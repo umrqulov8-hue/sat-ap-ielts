@@ -1,6 +1,3 @@
-const PIPED = ['https://pipedapi.kavin.rocks', 'https://pipedapi.adminforge.de'];
-const INVIDIOUS = ['https://inv.nadeko.net', 'https://yt.artemislena.eu'];
-
 function parseDuration(str) {
   if (!str) return 0;
   const parts = String(str).split(':').map(Number);
@@ -18,43 +15,14 @@ async function fetchTimeout(url, opts, ms = 3500) {
   }
 }
 
-async function searchPipedInvidious(q) {
-  for (const base of PIPED) {
-    try {
-      const r = await fetchTimeout(`${base}/search?q=${encodeURIComponent(q)}&filter=music_songs`, { headers: { 'User-Agent': 'Mozilla/5.0' } });
-      if (!r.ok) continue;
-      const j = await r.json();
-      const items = (j.items || []).filter((x) => x.url && /v=([A-Za-z0-9_-]{11})/.test(x.url));
-      if (items.length) {
-        return items.slice(0, 18).map((x) => {
-          const vid = /v=([A-Za-z0-9_-]{11})/.exec(x.url)[1];
-          return { id: 'yt_' + vid, ytId: vid, t: String(x.title || '').slice(0, 120), a: String(x.uploaderName || 'Music').slice(0, 80), d: Number(x.duration || 0), thumb: x.thumbnail || `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`, src: 'yt' };
-        });
-      }
-    } catch (e) { /* try next */ }
-  }
-  for (const base of INVIDIOUS) {
-    try {
-      const r = await fetchTimeout(`${base}/api/v1/search?q=${encodeURIComponent(q + ' audio')}`, { headers: { 'User-Agent': 'Mozilla/5.0' } });
-      if (!r.ok) continue;
-      const j = await r.json();
-      const items = (Array.isArray(j) ? j : []).filter((x) => x.videoId && Number(x.lengthSeconds || 0) >= 45 && Number(x.lengthSeconds || 0) <= 3600);
-      if (items.length) {
-        return items.slice(0, 18).map((x) => ({
-          id: 'yt_' + x.videoId, ytId: x.videoId, t: String(x.title || '').slice(0, 120), a: String(x.author || 'Music').slice(0, 80),
-          d: Number(x.lengthSeconds || 0), thumb: `https://i.ytimg.com/vi/${x.videoId}/hqdefault.jpg`, src: 'yt'
-        }));
-      }
-    } catch (e) { /* try next */ }
-  }
-  return null;
-}
-
-async function searchYouTubeFallback(q) {
+async function searchYouTube(q) {
   try {
     const r = await fetchTimeout('https://www.youtube.com/results?search_query=' + encodeURIComponent(q + ' audio'), {
-      headers: { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36', 'Accept-Language': 'en-US,en;q=0.9' }
-    }, 5000);
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36',
+        'Accept-Language': 'en-US,en;q=0.9'
+      }
+    }, 3500);
     if (!r.ok) return [];
     const html = await r.text();
     const m = /var ytInitialData = (\{.*?\});<\/script>/.exec(html);
@@ -71,10 +39,15 @@ async function searchYouTubeFallback(q) {
         const dur = parseDuration((v.lengthText || {}).simpleText || '');
         if (!title || dur < 45 || dur > 3600) continue;
         out.push({
-          id: 'yt_' + v.videoId, ytId: v.videoId, t: title.slice(0, 120), a: artist.slice(0, 80),
-          d: dur, thumb: `https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`, src: 'yt'
+          id: 'yt_' + v.videoId,
+          ytId: v.videoId,
+          t: title.slice(0, 120),
+          a: artist.slice(0, 80),
+          d: dur,
+          thumb: `https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`,
+          src: 'yt'
         });
-        if (out.length >= 18) return out;
+        if (out.length >= 20) return out;
       }
     }
     return out;
@@ -85,17 +58,21 @@ async function searchYouTubeFallback(q) {
 
 async function searchAudius(q) {
   try {
-    const r = await fetchTimeout('https://api.audius.co/v1/tracks/search?app_name=ufq&limit=10&query=' + encodeURIComponent(q), {
+    const r = await fetchTimeout('https://api.audius.co/v1/tracks/search?app_name=ufq&limit=8&query=' + encodeURIComponent(q), {
       headers: { 'User-Agent': 'Mozilla/5.0' }
-    }, 4000);
+    }, 2500);
     if (!r.ok) return [];
     const j = await r.json();
     return (j.data || [])
       .filter((x) => x.is_streamable && !x.is_delete && !x.is_stream_gated && Number(x.duration || 0) >= 45)
       .map((x) => ({
-        id: String(x.id), t: String(x.title || 'Untitled').slice(0, 120), a: String((x.user || {}).name || 'Artist').slice(0, 80),
-        d: Number(x.duration || 0), thumb: (x.artwork || {})['150x150'] || '',
-        url: 'https://api.audius.co/v1/tracks/' + encodeURIComponent(String(x.id)) + '/stream?app_name=ufq', src: 'audius'
+        id: String(x.id),
+        t: String(x.title || 'Untitled').slice(0, 120),
+        a: String((x.user || {}).name || 'Artist').slice(0, 80),
+        d: Number(x.duration || 0),
+        thumb: (x.artwork || {})['150x150'] || '',
+        url: 'https://api.audius.co/v1/tracks/' + encodeURIComponent(String(x.id)) + '/stream?app_name=ufq',
+        src: 'audius'
       }));
   } catch (e) {
     return [];
@@ -103,11 +80,10 @@ async function searchAudius(q) {
 }
 
 export default async function handler(req, res) {
-  res.setHeader('Cache-Control', 's-maxage=600, stale-while-revalidate=1200');
+  res.setHeader('Cache-Control', 's-maxage=900, stale-while-revalidate=1800');
   const q = String(req.query.q || '').trim();
   if (!q) return res.status(200).json({ results: [] });
 
-  const [audius, pi] = await Promise.all([searchAudius(q), searchPipedInvidious(q)]);
-  const yt = pi && pi.length ? pi : await searchYouTubeFallback(q);
-  return res.status(200).json({ results: audius.concat(yt) });
+  const [yt, audius] = await Promise.all([searchYouTube(q), searchAudius(q)]);
+  return res.status(200).json({ results: yt.concat(audius) });
 }
