@@ -71,7 +71,11 @@ function ParticipantTile({ item, isPinned, onPin }) {
   );
 }
 
-function ActiveStage({ roomId, minimized, onMinimizeChange, onLeave }) {
+function isFriendOnline(f) {
+  return f && f.lastSeen !== null && f.lastSeen !== undefined && Number(f.lastSeen) <= 90;
+}
+
+function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChange, onLeave }) {
   const connectionState = useConnectionState();
   const participants = useParticipants();
   const { localParticipant } = useLocalParticipant();
@@ -124,9 +128,26 @@ function ActiveStage({ roomId, minimized, onMinimizeChange, onLeave }) {
     if (panel !== 'people') return;
     const U = window.Ufq;
     if (U && U.friends && U.friends.hub) {
-      U.friends.hub().then((d) => setFriends((d && d.friends) || [])).catch(() => {});
+      U.friends.hub().then((d) => {
+        const list = ((d && d.friends) || []).slice().sort((a, b) => (isFriendOnline(b) ? 1 : 0) - (isFriendOnline(a) ? 1 : 0));
+        setFriends(list);
+      }).catch(() => {});
     }
   }, [panel]);
+
+  useEffect(() => {
+    const U = window.Ufq;
+    if (!U || !U.rest) return;
+    const beat = () => {
+      U.rest('/rest/v1/rpc/livechat_heartbeat', {
+        method: 'POST',
+        body: JSON.stringify({ p_code: roomId, p_count: Math.max(1, participants.length) }),
+      }).catch(() => {});
+    };
+    beat();
+    const id = setInterval(beat, 12000);
+    return () => clearInterval(id);
+  }, [roomId, participants.length]);
 
   const tiles = useMemo(() => {
     const items = [];
@@ -286,7 +307,8 @@ function ActiveStage({ roomId, minimized, onMinimizeChange, onLeave }) {
             <MinimizeIcon size={15} />
             <span>Kichraytirish</span>
           </button>
-          <span className="um-top-title">UFQ Meet</span>
+          <span className="um-top-title">{roomTitle || 'UFQ Meet'}</span>
+          <span className="um-pill" style={{ cursor: 'default' }}>{visibility === 'private' ? 'Private' : 'Public'}</span>
           <button type="button" className="um-pill" onClick={copyLink} title="Taklif havolasini nusxalash">
             {copied ? <CheckIcon size={15} /> : <LinkIcon size={15} />}
             <span>{copied ? 'Nusxalandi' : roomId}</span>
@@ -457,24 +479,30 @@ function ActiveStage({ roomId, minimized, onMinimizeChange, onLeave }) {
                 {friends.length > 0 && (
                   <>
                     <b style={{ fontSize: 13, color: '#F6DDB0', marginTop: 10 }}>Do‘stlarni chaqirish</b>
-                    {friends.map((f) => (
-                      <div key={f.nick} className="um-person">
-                        <div className="um-av">{initials(f.nick)}</div>
-                        <div className="um-person-meta">
-                          <b>{f.nick}</b>
-                          <span>{f.online ? 'Online' : 'Offline'}</span>
+                    {friends.map((f) => {
+                      const online = isFriendOnline(f);
+                      return (
+                        <div key={f.nick} className="um-person">
+                          <div className="um-av">{initials(f.nick)}</div>
+                          <div className="um-person-meta">
+                            <b>{f.nick}</b>
+                            <span>
+                              <i className={`um-status-dot${online ? ' on' : ''}`} />
+                              {online ? 'Online' : 'Offline'}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            className="um-btn red"
+                            style={{ minHeight: 32, padding: '0 12px', fontSize: 12 }}
+                            disabled={!!invited[f.nick] || inviteCooldown}
+                            onClick={() => inviteFriend(f.nick)}
+                          >
+                            {invited[f.nick] ? 'Yuborildi' : 'Chaqirish'}
+                          </button>
                         </div>
-                        <button
-                          type="button"
-                          className="um-btn red"
-                          style={{ minHeight: 32, padding: '0 12px', fontSize: 12 }}
-                          disabled={!!invited[f.nick] || inviteCooldown}
-                          onClick={() => inviteFriend(f.nick)}
-                        >
-                          {invited[f.nick] ? 'Yuborildi' : 'Chaqirish'}
-                        </button>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </>
                 )}
               </div>
@@ -571,6 +599,8 @@ function ActiveStage({ roomId, minimized, onMinimizeChange, onLeave }) {
 
 export default function MeetingRoom({
   roomId,
+  roomTitle = 'UFQ Meet',
+  visibility = 'public',
   token,
   serverUrl,
   initialAudio,
@@ -590,6 +620,8 @@ export default function MeetingRoom({
     >
       <ActiveStage
         roomId={roomId}
+        roomTitle={roomTitle}
+        visibility={visibility}
         minimized={minimized}
         onMinimizeChange={onMinimizeChange}
         onLeave={onLeave}

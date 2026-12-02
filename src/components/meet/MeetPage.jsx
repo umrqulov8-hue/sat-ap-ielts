@@ -50,6 +50,9 @@ function parseRoomInput(raw) {
 
 export default function MeetPage({ miniOnly = false }) {
   const [roomId, setRoomId] = useState(() => extractRoomFromPath(window.location.pathname, window.location.search));
+  const [roomTitle, setRoomTitle] = useState('');
+  const [roomVis, setRoomVis] = useState(() => new URLSearchParams(window.location.search).get('v') === 'private' ? 'private' : 'public');
+  const [publicRooms, setPublicRooms] = useState([]);
   const [joinCode, setJoinCode] = useState('');
   const [joinErr, setJoinErr] = useState('');
   const [initialName, setInitialName] = useState('Student');
@@ -58,6 +61,23 @@ export default function MeetPage({ miniOnly = false }) {
   const [tokenErr, setTokenErr] = useState('');
   const [session, setSession] = useState(() => readStoredSession());
   const [minimized, setMinimized] = useState(() => (miniOnly ? true : !!readStoredSession()?.minimized));
+
+  function loadPublicRooms() {
+    const U = window.Ufq;
+    if (!U || !U.rest) return;
+    U.rest('/rest/v1/rpc/livechat_list', { method: 'POST', body: '{}' })
+      .then((list) => setPublicRooms(Array.isArray(list) ? list : []))
+      .catch(() => {});
+  }
+
+  useEffect(() => {
+    if (miniOnly || roomId || (session && !minimized)) return;
+    loadPublicRooms();
+    const id = setInterval(() => {
+      if (!document.hidden) loadPublicRooms();
+    }, 5000);
+    return () => clearInterval(id);
+  }, [miniOnly, roomId, session, minimized]);
 
   useEffect(() => {
     const U = window.Ufq;
@@ -89,10 +109,12 @@ export default function MeetPage({ miniOnly = false }) {
     return () => window.removeEventListener('popstate', onPop);
   }, [miniOnly, session]);
 
-  function navigateToRoom(id) {
+  function navigateToRoom(id, vis, title) {
     setTokenErr('');
     setRoomId(id);
-    const nextUrl = id ? `/meet/${encodeURIComponent(id)}` : '/meet';
+    if (vis) setRoomVis(vis);
+    if (title !== undefined) setRoomTitle(title);
+    const nextUrl = id ? `/meet/${encodeURIComponent(id)}${vis ? `?v=${encodeURIComponent(vis)}` : ''}` : '/meet';
     try {
       window.history.pushState({}, '', nextUrl);
     } catch { /* ignore */ }
@@ -108,6 +130,10 @@ export default function MeetPage({ miniOnly = false }) {
   }
 
   function handleLeave() {
+    const leftRoom = session?.roomId || roomId;
+    if (leftRoom && window.Ufq?.rest) {
+      window.Ufq.rest('/rest/v1/rpc/livechat_close', { method: 'POST', body: JSON.stringify({ p_code: leftRoom }) }).catch(() => {});
+    }
     saveStoredSession(null);
     setSession(null);
     setMinimized(false);
@@ -115,7 +141,7 @@ export default function MeetPage({ miniOnly = false }) {
   }
 
   function handleCreate() {
-    navigateToRoom(genRoomId());
+    navigateToRoom(genRoomId(), roomVis, roomTitle.trim() || 'UFQ Live Meeting');
   }
 
   function handleJoinSubmit(e) {
@@ -126,7 +152,7 @@ export default function MeetPage({ miniOnly = false }) {
       return;
     }
     setJoinErr('');
-    navigateToRoom(id);
+    navigateToRoom(id, 'private', '');
   }
 
   async function handleJoinRoom({ username, audio, video }) {
@@ -142,7 +168,28 @@ export default function MeetPage({ miniOnly = false }) {
       if (!res.ok || !data.token || !data.url) {
         throw new Error(data.error || 'LiveKit token olishda xatolik yuz berdi.');
       }
-      const nextSession = { roomId, token: data.token, url: data.url, username, audio, video, minimized: false };
+      const visFromUrl = new URLSearchParams(window.location.search).get('v');
+      const finalVis = visFromUrl === 'private' ? 'private' : (visFromUrl === 'public' ? 'public' : roomVis);
+      const finalTitle = roomTitle.trim() || 'UFQ Live Meeting';
+
+      if (window.Ufq?.rest) {
+        window.Ufq.rest('/rest/v1/rpc/livechat_create', {
+          method: 'POST',
+          body: JSON.stringify({ p_code: roomId, p_title: finalTitle, p_visibility: finalVis }),
+        }).catch(() => {});
+      }
+
+      const nextSession = {
+        roomId,
+        title: finalTitle,
+        visibility: finalVis,
+        token: data.token,
+        url: data.url,
+        username,
+        audio,
+        video,
+        minimized: false,
+      };
       saveStoredSession(nextSession);
       setSession(nextSession);
       setMinimized(false);
@@ -156,6 +203,8 @@ export default function MeetPage({ miniOnly = false }) {
   const activeMeeting = session ? (
     <MeetingRoom
       roomId={session.roomId}
+      roomTitle={session.title}
+      visibility={session.visibility}
       token={session.token}
       serverUrl={session.url}
       initialAudio={session.audio}
@@ -195,8 +244,24 @@ export default function MeetPage({ miniOnly = false }) {
           <span className="cap" style={{ color: '#669BBC' }}>LiveKit HD · UFQ Meet</span>
           <h2>Yangi xona ochish</h2>
           <p>
-            Bir bosishda shaxsiy video va ovozli uchrashuv xonasi yarating, havolani do‘stlaringizga ulashing va jonli muloqot qiling.
+            Bir bosishda shaxsiy yoki ochiq (Public) video uchrashuv yarating, havolani do‘stlaringizga ulashing va jonli muloqot qiling.
           </p>
+          <input
+            className="um-inp"
+            style={{ background: 'rgba(255,255,255,.12)', color: '#FFFFFF', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.18)', flex: 'none' }}
+            value={roomTitle}
+            onChange={(e) => setRoomTitle(e.target.value)}
+            placeholder="Xona nomi (ixtiyoriy, masalan: SAT Speaking)…"
+            aria-label="Xona nomi"
+          />
+          <div className="um-vis" role="group" aria-label="Xona ko‘rinishi">
+            <button type="button" aria-pressed={roomVis === 'public'} onClick={() => setRoomVis('public')}>
+              Ochiq (Public)
+            </button>
+            <button type="button" aria-pressed={roomVis === 'private'} onClick={() => setRoomVis('private')}>
+              Yopiq (Private)
+            </button>
+          </div>
           <div className="um-row">
             <button type="button" className="um-btn red" onClick={handleCreate}>
               Yangi xona ochish
@@ -224,6 +289,38 @@ export default function MeetPage({ miniOnly = false }) {
           </div>
           {joinErr && <p style={{ color: '#C1121F', fontWeight: 600 }}>{joinErr}</p>}
         </form>
+      </section>
+
+      <section className="um-sec">
+        <div className="um-sec-head">
+          <h3>Hozir ochiq uchrashuvlar (Public)</h3>
+          <button type="button" className="um-btn" onClick={loadPublicRooms}>
+            Yangilash
+          </button>
+        </div>
+        <div className="um-rooms">
+          {publicRooms.length === 0 ? (
+            <p className="um-empty">
+              Hozircha ochiq xonalar yo‘q. Yuqorida “Ochiq (Public)” ni tanlab yangi xona yarating.
+            </p>
+          ) : (
+            publicRooms.map((r) => (
+              <button
+                key={r.code}
+                type="button"
+                className="um-room-card"
+                onClick={() => navigateToRoom(r.code, r.visibility || 'public', r.title || 'UFQ Live Meeting')}
+              >
+                <div className="um-room-top">
+                  <span className="um-livepill">Live</span>
+                  <span>{r.count || 1} ishtirokchi</span>
+                </div>
+                <b>{r.title || 'UFQ Live Meeting'}</b>
+                <span>Host: {r.host || 'Host'} · Kod: {r.code}</span>
+              </button>
+            ))
+          )}
+        </div>
       </section>
     </div>
   );
