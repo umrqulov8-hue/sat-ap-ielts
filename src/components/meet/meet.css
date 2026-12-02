@@ -540,26 +540,27 @@
   text-align: center;
 }
 
-/* Phone-Shaped Floating Mini-Meet Card (bottom-left, never blocks tests/games/music) */
+/* Phone-Shaped Draggable & Edge-Dockable Mini-Meet Card (defaults above bottom-right Music pill) */
 .um-mini {
   position: fixed;
-  left: 18px;
-  bottom: 18px;
-  z-index: 9400;
-  width: 220px;
+  z-index: 9600;
+  width: 224px;
   border-radius: 24px;
-  background: rgba(7, 24, 38, .92);
+  background: rgba(7, 24, 38, .94);
   color: #FFFFFF;
-  border: 1px solid rgba(255, 255, 255, .18);
-  box-shadow: 0 26px 54px -18px rgba(0, 0, 0, .65);
+  border: 1px solid rgba(255, 255, 255, .2);
+  box-shadow: 0 26px 54px -16px rgba(0, 0, 0, .72);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  animation: umMiniIn .32s cubic-bezier(.16, 1, .3, 1) both;
+  user-select: none;
+  touch-action: none;
+  animation: umMiniIn .28s cubic-bezier(.16, 1, .3, 1) both;
 }
-@keyframes umMiniIn { from { opacity: 0; transform: translateY(18px) scale(.94); } to { opacity: 1; transform: none; } }
+.um-mini.dragging { transition: none !important; cursor: grabbing; box-shadow: 0 34px 68px -14px rgba(0, 0, 0, .82); }
+@keyframes umMiniIn { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
 .um-mini-video {
   position: relative;
   width: 100%;
@@ -567,10 +568,11 @@
   background: #0A2236;
   display: grid;
   place-items: center;
-  cursor: pointer;
+  cursor: grab;
   overflow: hidden;
 }
-.um-mini-video video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.um-mini.dragging .um-mini-video { cursor: grabbing; }
+.um-mini-video video { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
 .um-mini-top {
   position: absolute;
   top: 8px;
@@ -584,7 +586,7 @@
 .um-mini-badge {
   padding: 3px 9px;
   border-radius: 999px;
-  background: rgba(0, 14, 24, .68);
+  background: rgba(0, 14, 24, .72);
   font: 600 11px 'Inter Tight', sans-serif;
   color: #F6DDB0;
 }
@@ -594,12 +596,12 @@
   justify-content: space-between;
   gap: 6px;
   padding: 8px 10px;
-  background: rgba(0, 12, 22, .65);
+  background: rgba(0, 12, 22, .75);
 }
 .um-mini-btn {
   border: 0;
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   background: rgba(255, 255, 255, .14);
   color: #FFFFFF;
@@ -612,8 +614,31 @@
 .um-mini-btn.off { background: #C1121F; }
 .um-mini-btn.hang { background: #C1121F; flex: 1; border-radius: 999px; width: auto; }
 
+/* Tucked Edge Pill (when dragged to left/right edge) */
+.um-mini-tab {
+  position: fixed;
+  z-index: 9600;
+  height: 52px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, .2);
+  background: rgba(7, 24, 38, .94);
+  color: #FFFFFF;
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, .65);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font: 600 12.5px 'Inter Tight', sans-serif;
+  animation: umMiniIn .25s cubic-bezier(.16, 1, .3, 1) both;
+}
+.um-mini-tab.left { left: 0; border-left: 0; border-radius: 0 999px 999px 0; }
+.um-mini-tab.right { right: 0; border-right: 0; border-radius: 999px 0 0 999px; }
+.um-mini-tab-dot { width: 8px; height: 8px; border-radius: 50%; background: #4ADE80; box-shadow: 0 0 8px rgba(74, 222, 128, .8); }
+
 @media (max-width: 600px) {
-  .um-mini { left: 10px; bottom: 10px; width: 180px; }
+  .um-mini { width: 176px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ufq-meet, .um-pre, .um-stage, .um-tile, .um-panel, .um-mini, .um-ai-orb, .um-spinner { animation: none !important; }

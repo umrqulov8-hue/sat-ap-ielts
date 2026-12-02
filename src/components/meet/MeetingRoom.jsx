@@ -108,6 +108,78 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
   const [invited, setInvited] = useState({});
   const [inviteCooldown, setInviteCooldown] = useState(false);
 
+  /* Mini-Meet drag & edge-dock state (defaults to bottom-right above Music player) */
+  const MINI_POS_KEY = 'ufq_meet_mini_pos';
+  const [miniPos, setMiniPos] = useState(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(MINI_POS_KEY) || 'null');
+      if (saved && typeof saved.x === 'number' && typeof saved.y === 'number') return saved;
+    } catch { /* ignore */ }
+    const w = typeof window !== 'undefined' ? window.innerWidth : 1200;
+    const h = typeof window !== 'undefined' ? window.innerHeight : 800;
+    const cardW = w <= 600 ? 176 : 224;
+    return { x: Math.max(12, w - cardW - 16), y: Math.max(12, h - 360), docked: null };
+  });
+  const [dragging, setDragging] = useState(false);
+  const dragRef = useRef(null);
+
+  function saveMiniPos(next) {
+    setMiniPos(next);
+    try { sessionStorage.setItem(MINI_POS_KEY, JSON.stringify(next)); } catch { /* ignore */ }
+  }
+
+  function onMiniPointerDown(e) {
+    if (e.target.closest('button')) return;
+    dragRef.current = {
+      startX: e.clientX,
+      startY: e.clientY,
+      origX: miniPos.x,
+      origY: miniPos.y,
+      moved: false,
+    };
+    setDragging(true);
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+  }
+
+  function onMiniPointerMove(e) {
+    const d = dragRef.current;
+    if (!d) return;
+    const dx = e.clientX - d.startX;
+    const dy = e.clientY - d.startY;
+    if (Math.abs(dx) > 5 || Math.abs(dy) > 5) d.moved = true;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const cardW = w <= 600 ? 176 : 224;
+    const nx = Math.max(-40, Math.min(w - cardW + 40, d.origX + dx));
+    const ny = Math.max(10, Math.min(h - 120, d.origY + dy));
+    setMiniPos({ x: nx, y: ny, docked: null });
+  }
+
+  function onMiniPointerUp(e) {
+    const d = dragRef.current;
+    if (!d) return;
+    dragRef.current = null;
+    setDragging(false);
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const cardW = w <= 600 ? 176 : 224;
+    const dx = e.clientX - d.startX;
+    const dy = e.clientY - d.startY;
+    if (!d.moved) {
+      onMinimizeChange(false);
+      return;
+    }
+    const finalX = d.origX + dx;
+    const finalY = Math.max(12, Math.min(h - 260, d.origY + dy));
+    if (finalX < -16) {
+      saveMiniPos({ x: 14, y: finalY, docked: 'left' });
+    } else if (finalX > w - cardW + 16) {
+      saveMiniPos({ x: w - cardW - 16, y: finalY, docked: 'right' });
+    } else {
+      saveMiniPos({ x: Math.max(10, Math.min(w - cardW - 10, finalX)), y: finalY, docked: null });
+    }
+  }
+
   useEffect(() => {
     if (panel === 'chat') {
       seenCountRef.current = chatMessages.length;
@@ -246,13 +318,40 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
     }
   }
 
-  /* Minimized Phone-Shaped Floating Card */
+  /* Minimized Phone-Shaped Floating Card (Draggable + Edge-Dockable, sits above Music player) */
   if (minimized) {
     const heroTile = tiles.find((t) => t.key === pinnedKey) || tiles.find((t) => !t.isLocal) || tiles[0];
     const hasHeroVideo = heroTile && heroTile.trackRef && !heroTile.trackRef.publication?.isMuted;
+
+    if (miniPos.docked === 'left' || miniPos.docked === 'right') {
+      return (
+        <>
+          <button
+            type="button"
+            className={`um-mini-tab ${miniPos.docked}`}
+            style={{ top: `${Math.max(20, Math.min((typeof window !== 'undefined' ? window.innerHeight : 800) - 80, miniPos.y))}px` }}
+            onClick={() => saveMiniPos({ ...miniPos, docked: null })}
+            title="Mini-Meet ni ochish"
+          >
+            <span className="um-mini-tab-dot" />
+            <CamIcon size={16} />
+            <span>{participants.length}</span>
+          </button>
+          <RoomAudioRenderer />
+        </>
+      );
+    }
+
     return (
-      <div className="um-mini">
-        <div className="um-mini-video" onClick={() => onMinimizeChange(false)} title="Meetingni ochish">
+      <div
+        className={`um-mini${dragging ? ' dragging' : ''}`}
+        style={{ left: `${miniPos.x}px`, top: `${miniPos.y}px` }}
+        onPointerDown={onMiniPointerDown}
+        onPointerMove={onMiniPointerMove}
+        onPointerUp={onMiniPointerUp}
+        onPointerCancel={onMiniPointerUp}
+      >
+        <div className="um-mini-video" title="Surish uchun ushlab torting, ochish uchun bosing">
           {hasHeroVideo ? (
             <VideoTrack trackRef={heroTile.trackRef} />
           ) : (
@@ -273,7 +372,16 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
             aria-label="Toggle microphone"
             title="Mikrofon"
           >
-            {micOn ? <MicIcon size={17} /> : <MicOffIcon size={17} />}
+            {micOn ? <MicIcon size={16} /> : <MicOffIcon size={16} />}
+          </button>
+          <button
+            type="button"
+            className="um-mini-btn"
+            onClick={() => saveMiniPos({ ...miniPos, docked: miniPos.x < window.innerWidth / 2 ? 'left' : 'right' })}
+            aria-label="Dock to edge"
+            title="Chetga yashirish"
+          >
+            <MinimizeIcon size={16} />
           </button>
           <button
             type="button"
@@ -282,7 +390,7 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
             aria-label="Expand meeting"
             title="Kattalashtirish"
           >
-            <MaximizeIcon size={17} />
+            <MaximizeIcon size={16} />
           </button>
           <button
             type="button"
@@ -291,7 +399,7 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
             aria-label="Leave call"
             title="Chiqish"
           >
-            <PhoneOffIcon size={17} />
+            <PhoneOffIcon size={16} />
           </button>
         </div>
         <RoomAudioRenderer />

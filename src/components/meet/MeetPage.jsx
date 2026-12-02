@@ -106,7 +106,14 @@ export default function MeetPage({ miniOnly = false }) {
       setRoomId(nextRoom);
     };
     window.addEventListener('popstate', onPop);
-    return () => window.removeEventListener('popstate', onPop);
+    const onHide = () => {
+      if (session) saveStoredSession({ ...session, minimized: true });
+    };
+    window.addEventListener('pagehide', onHide);
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      window.removeEventListener('pagehide', onHide);
+    };
   }, [miniOnly, session]);
 
   function navigateToRoom(id, vis, title) {
