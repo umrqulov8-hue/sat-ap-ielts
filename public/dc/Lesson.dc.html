@@ -267,7 +267,7 @@ html,body{margin:0;background:#003049}
 </section>
 
 <sc-if value="{{showFoot}}" hint-placeholder-val="{{ true }}">
-<footer style="position: sticky; bottom: 0; z-index: 5; background: #FFFFFF; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px clamp(16px, 3vw, 32px); border-top: 1px solid rgba(0,48,73,.12)">
+<footer style="position: sticky; bottom: 0; z-index: 5; background: #FFFFFF; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px clamp(16px, 3vw, 32px) calc(12px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid rgba(0,48,73,.12)">
 <button type="button" class="ghost" onClick="{{back}}" style="visibility: {{backVis}}">Back</button>
 <button type="button" class="btn navy" onClick="{{next}}" style="min-height: 46px; opacity: {{nextOp}}; pointer-events: {{nextPe}}">{{nextLabel}}</button>
 </footer>

@@ -232,6 +232,9 @@
   }
   function conv(m) {
     var t = m, prev;
+    t = t.replace(/\uE000/g, '$');
+    t = t.replace(/\\(?:displaystyle|textstyle|scriptstyle|scriptscriptstyle)\b\s*/g, '');
+    t = t.replace(/\\(?:begin|end)\s*\{[^}]*\}/g, ' ').replace(/\\hline\b/g, ' ');
     t = t.replace(/\\(?:left|right|big|Big|bigg|Bigg)\b\s*/g, '').replace(/\\[,;:! ]|\\quad|\\qquad/g, ' ');
     t = t.replace(/\\(?:text|textbf|mathrm|mathbf|mathit|operatorname|mbox)\s*\{([^{}]*)\}/g, '$1');
     t = t.replace(/\\[dt]frac/g, '\\frac');
@@ -258,18 +261,20 @@
     t = t.replace(/\\%/g, '%').replace(/\\\$/g, '$').replace(/\\&/g, '&').replace(/\\#/g, '#');
     t = t.replace(/\\(sin|cos|tan|cot|sec|csc|log|ln|min|max|lim)\b/g, '$1');
     t = t.replace(/\\([A-Za-z]+)/g, function (all, name) { return Object.prototype.hasOwnProperty.call(SYM, name) ? SYM[name] : name; });
-    t = t.replace(/[{}]/g, '').replace(/\\\\/g, ' ').replace(/\\/g, '');
+    t = t.replace(/[{}]/g, '').replace(/\\\\/g, ', ').replace(/\\/g, '');
     return t;
   }
   Ufq.tex = function (input) {
     if (input == null) return '';
     var s = String(input);
+    s = s.replace(/\\\$/g, '\uE000').replace(/(^|[^$])\$([^$\n]+?)\$\$(?!\$)/gm, '$1$$$$$2$$$$');
     s = s.replace(/<br\s*\/?>/gi, '\n').replace(/<\/(?:p|div|li|tr)>/gi, '\n').replace(/<\/?(?:p|div|b|i|em|strong|u|span|sub|sup|table|thead|tbody|tr|td|th|ul|ol|li)[^>]*>/gi, ' ');
     s = s.replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&quot;/g, '"');
     s = s.replace(/\$\$([\s\S]+?)\$\$/g, function (_, a) { return conv(a); }).replace(/\$([^$]+)\$/g, function (_, a) { return conv(a); });
     s = s.replace(/\\\(([\s\S]+?)\\\)/g, function (_, a) { return conv(a); }).replace(/\\\[([\s\S]+?)\\\]/g, function (_, a) { return conv(a); });
+    s = s.replace(/\*\*([^*\n]+?)\*\*/g, '$1').replace(/\\?displaystyle\b\s*/g, '');
     if (/\\[A-Za-z]/.test(s)) s = conv(s);
-    return s.replace(/[ \t\f\v]+/g, ' ').replace(/ *\n+ */g, '\n').trim();
+    return s.replace(/\uE000/g, '$').replace(/[ \t\f\v]+/g, ' ').replace(/ *\n+ */g, '\n').trim();
   };
 
   /* ---------------- questions + saving results ---------------- */
