@@ -245,7 +245,7 @@
       if (core.keepTick) core.keepTick();
       frame.focus();
     }
-    function wanted(u) { return !frame && (core.state().playing || core.state().buffering || !!core.state().track) && inApp(u); }
+    function wanted(u) { return !frame && core.state().playing && inApp(u); }
     if (window.navigation && window.navigation.addEventListener) {
       window.navigation.addEventListener('navigate', function (e) {
         if (!e.cancelable || e.hashChange || e.downloadRequest !== null || e.formData || e.destination.sameDocument || e.navigationType === 'traverse' || e.navigationType === 'reload') return;

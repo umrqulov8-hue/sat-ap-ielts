@@ -71,11 +71,23 @@
   function ensureFresh() {
     var s = read();
     if (!s || !s.refresh_token) return Promise.resolve(s);
-    if (s.expires_at && s.expires_at - 60 > Date.now() / 1000) return Promise.resolve(s);
+    if (s.expires_at && s.expires_at - 120 > Date.now() / 1000) return Promise.resolve(s);
     if (!refreshing) {
-      refreshing = api('/auth/v1/token?grant_type=refresh_token', {
-        method: 'POST', headers: authHeaders(), body: JSON.stringify({ refresh_token: s.refresh_token }),
-      }).then(function (j) { return save(j); }).catch(function () { return null; }).then(function (r) { refreshing = null; return r; });
+      refreshing = new Promise(function (resolve) {
+        setTimeout(function () {
+          var latest = read();
+          if (latest && latest.expires_at && latest.expires_at - 120 > Date.now() / 1000) { resolve(latest); return; }
+          var tok = (latest && latest.refresh_token) || s.refresh_token;
+          api('/auth/v1/token?grant_type=refresh_token', {
+            method: 'POST', headers: authHeaders(), body: JSON.stringify({ refresh_token: tok }),
+          }).then(function (j) { resolve(save(j)); }).catch(function (err) {
+            var cur = read();
+            if (cur && cur.expires_at && cur.expires_at > Date.now() / 1000) { resolve(cur); return; }
+            if (err && (err.status === 400 || err.status === 401)) resolve(s);
+            else resolve(s);
+          });
+        }, 10);
+      }).then(function (r) { refreshing = null; return r; });
     }
     return refreshing;
   }

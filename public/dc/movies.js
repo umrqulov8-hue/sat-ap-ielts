@@ -9,11 +9,11 @@
   var live = null; /* the room I am in */
 
   var MOVIE_SERVERS = [
-    { name: 'VidLink', url: function (id) { return 'https://vidlink.pro/movie/' + encodeURIComponent(id) + '?primaryColor=C1121F&secondaryColor=003049&autoplay=false'; } },
+    { name: 'VidLink', url: function (id) { return 'https://vidlink.pro/movie/' + encodeURIComponent(id); } },
     { name: 'VidSrc', url: function (id) { return 'https://vidsrc.to/embed/movie/' + encodeURIComponent(id); } }
   ];
   var TV_SERVERS = [
-    { name: 'VidLink', url: function (id, s, e) { return 'https://vidlink.pro/tv/' + encodeURIComponent(id) + '/' + s + '/' + e + '?primaryColor=C1121F&secondaryColor=003049&autoplay=false'; } },
+    { name: 'VidLink', url: function (id, s, e) { return 'https://vidlink.pro/tv/' + encodeURIComponent(id) + '/' + s + '/' + e; } },
     { name: 'VidSrc', url: function (id, s, e) { return 'https://vidsrc.to/embed/tv/' + encodeURIComponent(id) + '/' + s + '/' + e; } }
   ];
   function isComingSoon(item) {
