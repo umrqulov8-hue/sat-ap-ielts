@@ -326,13 +326,46 @@
     css.textContent = CSS + '.wrap{display:flex;flex-direction:column;gap:14px;color:#003049}.card{background:#fff;border-radius:22px;box-shadow:inset 0 0 0 1px rgba(0,48,73,.12);padding:16px}' +
       '.now{position:sticky;top:8px;z-index:2;box-shadow:0 0 0 1px rgba(0,48,73,.12),0 18px 40px -30px rgba(0,30,46,.6)}.list{overflow:visible}.line{display:flex;align-items:center;gap:6px}.line .item{flex:1;min-width:0}' +
       '.small{height:30px;padding:0 12px;border-radius:999px;background:#EEF2F5;flex:none}.small.red{background:#C1121F;color:#fff}.small:disabled{opacity:.5}' +
+      '.sbar{display:flex;gap:8px;align-items:center}.sbar input{flex:1;min-width:0;height:44px;border:0;border-radius:14px;box-shadow:inset 0 0 0 1.5px rgba(0,48,73,.2);padding:0 14px;font:500 15px "Inter Tight",sans-serif;color:#003049;background:#fff}' +
+      '.ytbox{border-radius:18px;overflow:hidden;background:#001B2B;color:#fff;padding:12px;display:flex;flex-direction:column;gap:8px}.ytframe{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}.ytframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}' +
+      '.srcb{font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:#EEF2F5;color:#003049;flex:none}' +
       '.admin{display:flex;flex-direction:column;gap:10px}.admin input[type=search],.admin select{height:42px;border:0;border-radius:12px;box-shadow:inset 0 0 0 1.5px rgba(0,48,73,.22);padding:0 12px;font-size:15px;color:#003049;background:#fff;min-width:0}.admin input{flex:1}';
     sh.appendChild(css);
-    var wrap = el('div', 'wrap'), chips = el('div', 'chips'), nowCard = el('div', 'card now'), now = nowRow(true), listCard = el('div', 'card'), list = el('div', 'list'), adminCard = el('div', 'card admin');
+    var wrap = el('div', 'wrap'), searchCard = el('div', 'card'), chips = el('div', 'chips'), nowCard = el('div', 'card now'), now = nowRow(true), ytCard = el('div', 'ytbox'), listCard = el('div', 'card'), list = el('div', 'list'), adminCard = el('div', 'card admin');
+    ytCard.style.display = 'none';
     nowCard.appendChild(now); listCard.appendChild(list); adminCard.style.display = 'none';
-    var credit = el('p', 'credit'); credit.innerHTML = 'Songs by independent artists, streamed from <a href="https://audius.co" target="_blank" rel="noopener">Audius</a>. Music pauses during mock tests.';
-    [chips, nowCard, adminCard, listCard, credit].forEach(function (n) { wrap.appendChild(n); });
+    var sForm = el('form', 'sbar'), sInp = el('input'), sBtn = btn('small red', 'Search', 'Search any song', null);
+    sInp.type = 'search'; sInp.placeholder = 'Dunyodagi istalgan qo‘shiq yoki ijrochini qidiring…'; sInp.setAttribute('aria-label', 'Search any song');
+    sBtn.type = 'submit'; sBtn.style.height = '44px'; sBtn.style.padding = '0 18px';
+    sForm.appendChild(sInp); sForm.appendChild(sBtn); searchCard.appendChild(sForm);
+    var sResults = null, sTerm = '';
+    var credit = el('p', 'credit'); credit.innerHTML = 'Streamed from <a href="https://audius.co" target="_blank" rel="noopener">Audius</a> &amp; global music search. Music pauses during mock tests.';
+    [searchCard, chips, nowCard, ytCard, adminCard, listCard, credit].forEach(function (n) { wrap.appendChild(n); });
     sh.appendChild(wrap);
+
+    function playYt(t) {
+      core.pause();
+      ytCard.style.display = '';
+      ytCard.innerHTML = '';
+      var top = el('div', 'row'); top.style.justifyContent = 'space-between';
+      var meta = el('div', 'meta'); meta.appendChild(el('b', '', t.t)); meta.appendChild(el('span', '', t.a));
+      top.appendChild(meta); top.appendChild(btn('small', '✕ Close', 'Close player', function () { ytCard.innerHTML = ''; ytCard.style.display = 'none'; }));
+      var fr = el('div', 'ytframe'), ifr = document.createElement('iframe');
+      ifr.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(t.ytId) + '?autoplay=1&rel=0';
+      ifr.allow = 'autoplay; fullscreen; encrypted-media'; ifr.allowFullscreen = true; ifr.title = t.t;
+      fr.appendChild(ifr); ytCard.appendChild(top); ytCard.appendChild(fr);
+    }
+    function runGlobalSearch() {
+      var q = sInp.value.trim();
+      if (!q) { sResults = null; sTerm = ''; show(); return; }
+      sTerm = q; sResults = 'loading'; show();
+      fetch('/api/music/search?q=' + encodeURIComponent(q)).then(function (r) { return r.json(); }).then(function (j) {
+        if (sTerm !== q) return;
+        sResults = j.results || []; show();
+      }).catch(function () { if (sTerm === q) { sResults = []; show(); } });
+    }
+    sForm.addEventListener('submit', function (e) { e.preventDefault(); runGlobalSearch(); });
+    sInp.addEventListener('input', function () { if (!sInp.value.trim() && sTerm) { sResults = null; sTerm = ''; show(); } });
 
     function row(c, rows) {
       if (!tableMissing) return window.Ufq.rest('/rest/v1/music_tracks?on_conflict=track_id,category', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(Object.assign({ category: c }, rows)) });
@@ -340,8 +373,29 @@
     }
     function reload() { return loadCatalogue(true).then(function (c) { data = c; show(); }); }
     function show() {
-      Array.prototype.forEach.call(chips.children, function (c) { c.setAttribute('aria-pressed', c.dataset.k === cat ? 'true' : 'false'); });
+      Array.prototype.forEach.call(chips.children, function (c) { c.setAttribute('aria-pressed', !sTerm && c.dataset.k === cat ? 'true' : 'false'); });
       list.innerHTML = '';
+      if (sTerm) {
+        if (sResults === 'loading') { list.appendChild(el('p', 'note', 'Qidirilmoqda…')); return; }
+        if (!sResults || !sResults.length) { list.appendChild(el('p', 'note', 'Hech narsa topilmadi. Boshqa nom bilan qidiring.')); return; }
+        var audiusList = sResults.filter(function (x) { return x.src === 'audius'; });
+        sResults.forEach(function (t, i) {
+          var line = el('div', 'line');
+          if (t.src === 'youtube') {
+            var b = btn('item', '', 'Play ' + t.t, function () { playYt(t); });
+            var num = el('span', 'num', String(i + 1)), meta = el('span', 'meta'); meta.appendChild(el('b', '', t.t)); meta.appendChild(el('span', '', t.a));
+            b.appendChild(num); b.appendChild(meta); b.appendChild(el('span', 'srcb', 'YouTube')); b.appendChild(el('span', 'time', clock(t.d)));
+            line.appendChild(b);
+          } else {
+            var ai = audiusList.indexOf(t);
+            line.appendChild(trackItem(audiusList, ai, 'search'));
+            line.firstChild.appendChild(el('span', 'srcb', 'Audio'));
+          }
+          list.appendChild(line);
+        });
+        markList(list);
+        return;
+      }
       if (!data) { list.appendChild(el('p', 'note', 'Loading…')); return; }
       if (!data[cat].length) list.appendChild(el('p', 'note', 'No songs here yet.'));
       data[cat].forEach(function (t, i) {
@@ -385,7 +439,7 @@
       });
       page.results = results;
     }
-    CATS.forEach(function (c) { var chip = btn('chip', c[1], null, function () { cat = c[0]; show(); }); chip.dataset.k = c[0]; chips.appendChild(chip); });
+    CATS.forEach(function (c) { var chip = btn('chip', c[1], null, function () { sTerm = ''; sResults = null; sInp.value = ''; cat = c[0]; show(); }); chip.dataset.k = c[0]; chips.appendChild(chip); });
     page = { update: function () { now.update(); markList(list); if (page.results) markList(page.results); } };
     show(); now.update();
     loadCatalogue(true).then(function (c) {
