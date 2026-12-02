@@ -185,7 +185,6 @@
       ifr.allow = 'fullscreen; encrypted-media; picture-in-picture';
       ifr.allowFullscreen = true;
       ifr.referrerPolicy = 'origin';
-      ifr.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-presentation');
       ifr.title = item.title;
       frame.appendChild(ifr);
     }
@@ -529,7 +528,6 @@
     ifr.allow = 'fullscreen; encrypted-media; picture-in-picture';
     ifr.allowFullscreen = true;
     ifr.referrerPolicy = 'origin';
-    ifr.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-presentation');
     l.sky = el('div', 'msky'); l.sky.setAttribute('aria-live', 'off');
     l.chatBox = el('aside', 'mchat'); l.chatBox.hidden = !l.chat; buildChat();
     [ifr, top, l.chatBox, l.sky].forEach(function (n) { l.stage.appendChild(n); });
