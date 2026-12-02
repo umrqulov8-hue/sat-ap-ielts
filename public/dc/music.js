@@ -478,13 +478,8 @@
     sInp.type = 'search'; sInp.placeholder = 'Dunyodagi istalgan qo‘shiq yoki ijrochini qidiring…'; sInp.setAttribute('aria-label', 'Search any song');
     sClear.style.display = 'none'; sBtn.type = 'submit'; sBtn.style.height = '44px'; sBtn.style.padding = '0 18px';
     sForm.appendChild(sInp); sForm.appendChild(sClear); sForm.appendChild(sBtn); searchCard.appendChild(sForm);
-    var qChips = el('div', 'qchips');
-    ['Lo-Fi Study', 'O\'zbekcha', 'Focus Beats', 'Top Hits', 'Phonk', 'Anime OST'].forEach(function (label) {
-      qChips.appendChild(btn('qchip', label, 'Search ' + label, function () { sInp.value = label; sClear.style.display = ''; runGlobalSearch(); }));
-    });
-    searchCard.appendChild(qChips);
-    var sResults = null, sTerm = '', sTimer = null;
-    sClear.addEventListener('click', function () { sInp.value = ''; sClear.style.display = 'none'; sResults = null; sTerm = ''; show(); sInp.focus(); });
+    var sResults = null, sTerm = '', sTimer = null, activeChip = '';
+    sClear.addEventListener('click', function () { sInp.value = ''; sClear.style.display = 'none'; sResults = null; sTerm = ''; activeChip = ''; show(); sInp.focus(); });
     var credit = el('p', 'credit'); credit.innerHTML = 'Full-length audio streamed directly in Ufq\'s player across all pages. Music pauses during mock tests.';
     [searchCard, chips, nowCard, adminCard, listCard, credit].forEach(function (n) { wrap.appendChild(n); });
     sh.appendChild(wrap);
@@ -501,6 +496,7 @@
     }
     sForm.addEventListener('submit', function (e) { e.preventDefault(); clearTimeout(sTimer); runGlobalSearch(); });
     sInp.addEventListener('input', function () {
+      activeChip = '';
       sClear.style.display = sInp.value.trim() ? '' : 'none';
       clearTimeout(sTimer);
       if (!sInp.value.trim()) { sResults = null; sTerm = ''; show(); return; }
@@ -513,7 +509,10 @@
     }
     function reload() { return loadCatalogue(true).then(function (c) { data = c; show(); }); }
     function show() {
-      Array.prototype.forEach.call(chips.children, function (c) { c.setAttribute('aria-pressed', !sTerm && c.dataset.k === cat ? 'true' : 'false'); });
+      Array.prototype.forEach.call(chips.children, function (c) {
+        var on = activeChip ? c.dataset.k === activeChip : (!sTerm && c.dataset.k === cat);
+        c.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
       list.innerHTML = '';
       if (sTerm) {
         if (sResults === 'loading') { list.appendChild(el('p', 'note', 'Qidirilmoqda…')); return; }
@@ -569,7 +568,11 @@
       });
       page.results = results;
     }
-    CATS.forEach(function (c) { var chip = btn('chip', c[1], null, function () { sTerm = ''; sResults = null; sInp.value = ''; cat = c[0]; show(); }); chip.dataset.k = c[0]; chips.appendChild(chip); });
+    CATS.forEach(function (c) { var chip = btn('chip', c[1], null, function () { activeChip = ''; sTerm = ''; sResults = null; sInp.value = ''; sClear.style.display = 'none'; cat = c[0]; show(); }); chip.dataset.k = c[0]; chips.appendChild(chip); });
+    [['uzbek', 'O‘zbekcha'], ['hits', 'Top Hits'], ['phonk', 'Phonk'], ['anime', 'Anime OST']].forEach(function (q) {
+      var chip = btn('chip', q[1], null, function () { activeChip = q[0]; sInp.value = q[1]; sClear.style.display = ''; runGlobalSearch(); });
+      chip.dataset.k = q[0]; chips.appendChild(chip);
+    });
     page = { update: function () { now.update(); markList(list); if (page.results) markList(page.results); } };
     show(); now.update();
     loadCatalogue(true).then(function (c) {
