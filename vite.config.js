@@ -35,7 +35,8 @@ function dcDesign() {
           res.end(configJs())
           return
         }
-        const name = dcRoutes[path.length > 1 ? path.replace(/\/$/, '') : path]
+        const clean = path.length > 1 ? path.replace(/\/$/, '') : path
+        const name = dcRoutes[clean] || (clean.startsWith('/meet/') ? 'Meet' : null)
         if (name && req.method === 'GET') req.url = `/dc/${name}.dc.html${query ? `?${query}` : ''}`
         next()
       })

@@ -28,5 +28,6 @@
   "/community": "Community",
   "/music": "Music",
   "/movies": "Movies",
-  "/live-chat": "LiveChat"
+  "/live-chat": "Meet",
+  "/meet": "Meet"
 }

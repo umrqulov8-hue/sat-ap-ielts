@@ -11,7 +11,7 @@
     Main: '/', Auth: '/auth', ResetPassword: '/reset-password', Welcome: '/welcome', Dashboard: '/dashboard',
     Lesson: '/lesson', PracticeHub: '/practice', Practice: '/practice/session', MockTests: '/mock-tests',
     MockTest: '/mock-test', Plan: '/plan', Mistakes: '/mistakes', Report: '/report', History: '/history',
-    Profile: '/profile', Settings: '/settings', Notifications: '/notifications', Help: '/help', Admin: '/admin', Games: '/games', SpeedRound: '/games/speed', Survival: '/games/survival', Leaderboard: '/games/leaderboard', Duel: '/games/duel', GameReview: '/games/review', Friends: '/games/friends', Community: '/community', Music: '/music', Movies: '/theater', Theater: '/theater', LiveChat: '/live-chat', Learning: '/learning',
+    Profile: '/profile', Settings: '/settings', Notifications: '/notifications', Help: '/help', Admin: '/admin', Games: '/games', SpeedRound: '/games/speed', Survival: '/games/survival', Leaderboard: '/games/leaderboard', Duel: '/games/duel', GameReview: '/games/review', Friends: '/games/friends', Community: '/community', Music: '/music', Movies: '/theater', Theater: '/theater', LiveChat: '/meet', Meet: '/meet', Learning: '/learning',
     NotFound: '/404',
   };
   var PUBLIC = { Main: 1, Auth: 1, ResetPassword: 1, NotFound: 1, Help: 1 };
@@ -21,7 +21,7 @@
   var BY_PATH = {};
   Object.keys(ROUTES).forEach(function (k) { BY_PATH[ROUTES[k]] = k; });
   var cleanPath = location.pathname.replace(/\/+$/, '') || '/';
-  var page = m ? m[1] : (BY_PATH[cleanPath] || null);
+  var page = m ? m[1] : (BY_PATH[cleanPath] || (cleanPath.indexOf('/meet/') === 0 ? 'Meet' : null));
   var cfg = window.UFQ_CONFIG || { url: '', key: '' };
 
   /* ---------------- session ---------------- */
@@ -876,7 +876,7 @@
     frpc('livechat_invites_take').then(function (list) {
       (list || []).forEach(function (i) {
         popupCard('Live Chat invite from ' + i.from, i.from + ' invited you to join a call', [
-          { label: 'Join', primary: true, run: function (close) { close(); location.assign('/live-chat?room=' + encodeURIComponent(i.roomCode)); } },
+          { label: 'Join', primary: true, run: function (close) { close(); location.assign('/meet/' + encodeURIComponent(i.roomCode)); } },
           { label: 'Not now', run: function (close) { close(); } },
         ], 90, i.title);
       });

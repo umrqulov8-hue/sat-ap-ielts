@@ -85,8 +85,16 @@
       "destination": "/dc/Movies.dc.html"
     },
     {
+      "source": "/meet",
+      "destination": "/dc/Meet.dc.html"
+    },
+    {
+      "source": "/meet/:roomId",
+      "destination": "/dc/Meet.dc.html"
+    },
+    {
       "source": "/live-chat",
-      "destination": "/dc/LiveChat.dc.html"
+      "destination": "/dc/Meet.dc.html"
     },
     {
       "source": "/movies",
