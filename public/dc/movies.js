@@ -396,19 +396,68 @@
     for (var i = 1; i <= n; i++) out.push(Math.round(duration * i / (n + 1)));
     return out;
   }
+  /* ---------------- Supabase Realtime Broadcast (instant <50ms chat & emojis) ---------------- */
+  function connectRT(l) {
+    try {
+      var cfg = window.UFQ_CONFIG || {};
+      if (!cfg.url || !cfg.key) return;
+      var wsUrl = cfg.url.replace(/^http/, 'ws') + '/realtime/v1/websocket?apikey=' + encodeURIComponent(cfg.key) + '&vsn=1.0.0';
+      var ws = new WebSocket(wsUrl);
+      l.ws = ws;
+      var ref = 1, topic = 'realtime:room:' + l.id;
+      ws.onopen = function () {
+        if (live !== l) { try { ws.close(); } catch (e) {} return; }
+        ws.send(JSON.stringify({ topic: topic, event: 'phx_join', payload: { config: { broadcast: { self: false, ack: false } } }, ref: String(ref++) }));
+        l.wsBeat = setInterval(function () {
+          if (ws.readyState === 1) ws.send(JSON.stringify({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: String(ref++) }));
+        }, 25000);
+      };
+      ws.onmessage = function (ev) {
+        if (live !== l) return;
+        try {
+          var msg = JSON.parse(ev.data);
+          if (msg.event !== 'broadcast' || !msg.payload) return;
+          var p = msg.payload;
+          if (p.event === 'react' && p.payload && p.payload.emoji) {
+            float(p.payload.emoji, p.payload.nick || 'Friend');
+          } else if (p.event === 'chat' && p.payload && p.payload.body) {
+            var m = { id: 'rt_' + (p.payload.ts || Date.now()), nick: p.payload.nick || 'Friend', mine: false, kind: 'text', body: p.payload.body, _temp: true };
+            l.msgs.push(m);
+            if (!l.chat) { l.unread++; updateWatch(); } else renderChat();
+          }
+        } catch (e) {}
+      };
+    } catch (e) {}
+  }
+  function sendRT(l, eventName, payload) {
+    try {
+      if (l && l.ws && l.ws.readyState === 1) {
+        l.ws.send(JSON.stringify({
+          topic: 'realtime:room:' + l.id,
+          event: 'broadcast',
+          payload: { type: 'broadcast', event: eventName, payload: payload },
+          ref: String(Date.now())
+        }));
+      }
+    } catch (e) {}
+  }
+
   function enter(id) {
     if (live) close(false);
     pauseMusic();
     var stage = el('div', 'mstage'); document.body.appendChild(stage); document.documentElement.style.overflow = 'hidden';
-    live = { id: id, stage: stage, room: null, since: 0, msgs: [], seenIds: {}, film: null, cues: [], cc: true, chat: window.innerWidth >= 900, unread: 0, timer: null, polling: false, busy: false, level: 1, view: '', quizKey: '', watchNick: '', qs: {}, at: 0 };
+    live = { id: id, stage: stage, room: null, since: 0, msgs: [], seenIds: {}, film: null, cues: [], cc: true, chat: window.innerWidth >= 900, unread: 0, timer: null, polling: false, busy: false, level: 1, view: '', quizKey: '', watchNick: '', qs: {}, at: 0, ws: null, wsBeat: null };
     try { history.replaceState(history.state, '', '/theater?room=' + id); } catch (e) { /* ignore */ }
     stage.appendChild(el('p', 'mload', 'Opening the room…'));
+    connectRT(live);
     tick();
   }
   function close(tell) {
     if (!live) return;
     var l = live; live = null;
-    clearTimeout(l.timer); stopVoice(false); stopPlaying(); if (l.offDuck) l.offDuck();
+    clearTimeout(l.timer); clearInterval(l.wsBeat);
+    if (l.ws) { try { l.ws.close(); } catch (e) {} }
+    stopVoice(false); stopPlaying(); if (l.offDuck) l.offDuck();
     if (l.video) { l.video.pause(); l.video.removeAttribute('src'); l.video.load(); }
     l.stage.remove(); document.documentElement.style.overflow = '';
     if (document.fullscreenElement) document.exitFullscreen().catch(function () { /* already out */ });
@@ -448,7 +497,7 @@
         }
         draw(added);
         /* other people's new reactions (not the ones already there when I came in) */
-        if (!first) added.forEach(function (m) { if (!m.mine && reactionOf(m)) float(reactionOf(m), m.nick); });
+        if (!first && (!l.ws || l.ws.readyState !== 1)) added.forEach(function (m) { if (!m.mine && reactionOf(m)) float(reactionOf(m), m.nick); });
       });
     }).catch(function (e) {
       if (live !== l) return;
@@ -544,11 +593,6 @@
         sb.setAttribute('aria-pressed', idx === l.srvIdx ? 'true' : 'false');
         top.appendChild(sb);
       });
-      l.hostPauseBtn = btn(r.playing ? '❚❚ Pause all' : '▶ Resume all', 'mbtn red', function () {
-        var nextPlay = !l.room.playing;
-        rpc('movie_control', { p_room: l.id, p_playing: nextPlay, p_pos: Math.max(0, Math.floor(target())) }).then(tick).catch(function (e) { fail(e, 'Could not update room.'); });
-      });
-      top.appendChild(l.hostPauseBtn);
     }
     var smile = btn('😊', 'mbtn glass mround', openTray); smile.setAttribute('aria-label', 'Reactions'); top.appendChild(smile);
     top.appendChild(btn('Invite', 'mbtn glass', inviteDialog));
@@ -562,12 +606,9 @@
     ifr.allow = 'encrypted-media; picture-in-picture';
     ifr.referrerPolicy = 'origin';
     l.embed = ifr;
-    l.pausedOverlay = el('div', 'mpaused'); l.pausedOverlay.hidden = !!r.playing;
-    l.pausedOverlay.appendChild(el('span', 'mcap', 'Paused by host'));
-    l.pausedOverlay.appendChild(el('h2', 'srf', r.host + ' paused the room'));
     l.sky = el('div', 'msky'); l.sky.setAttribute('aria-live', 'off');
     l.chatBox = el('aside', 'mchat'); l.chatBox.hidden = !l.chat; buildChat();
-    [ifr, l.pausedOverlay, top, l.chatBox, l.sky].forEach(function (n) { l.stage.appendChild(n); });
+    [ifr, top, l.chatBox, l.sky].forEach(function (n) { l.stage.appendChild(n); });
     if (fromLobby) { var wipe = el('div', 'mwipe'); wipe.appendChild(el('h2', 'srf', r.title)); l.stage.appendChild(wipe); setTimeout(function () { wipe.remove(); }, 1900); }
   }
   function buildPlayer(fromLobby) {
@@ -667,8 +708,6 @@
     if (l.tmdb) {
       if (l.who) l.who.textContent = r.members.filter(function (m) { return m.online; }).length + ' watching · ' + (r.isHost ? 'you host' : r.host + ' hosts');
       if (l.chatBtn) l.chatBtn.textContent = 'Chat' + (l.unread ? ' · ' + l.unread : '');
-      if (l.hostPauseBtn) l.hostPauseBtn.textContent = r.playing ? '❚❚ Pause all' : '▶ Resume all';
-      if (l.pausedOverlay) l.pausedOverlay.hidden = !!r.playing;
       return;
     }
     l.who.textContent = r.members.filter(function (m) { return m.online; }).length + ' watching · ' + (r.isHost ? 'you control the film' : r.host + ' controls the film');
@@ -708,10 +747,12 @@
     setTimeout(function () { f.remove(); }, 3400);
   }
   function react(emoji) {
-    var l = live; if (!l || (l.reacted && performance.now() - l.reacted < 200)) return;
+    var l = live; if (!l || (l.reacted && performance.now() - l.reacted < 150)) return;
     l.reacted = performance.now();
     float(emoji, 'You');
-    rpc('movie_send', { p_room: l.id, p_kind: 'text', p_body: MARK + emoji }).then(function () { l.polling = false; tick(); }).catch(function (e) { fail(e, 'The reaction was not sent.'); });
+    var me = (l.room && l.room.members || []).filter(function (m) { return m.me; })[0];
+    sendRT(l, 'react', { emoji: emoji, nick: (me && me.nick) || 'Friend' });
+    rpc('movie_send', { p_room: l.id, p_kind: 'text', p_body: MARK + emoji }).catch(function () {});
   }
   function closeTray() { var l = live; if (l && l.tray) { l.tray.remove(); l.tray = null; } }
   function openTray() {
@@ -749,6 +790,8 @@
       var temp = { id: 'tmp_' + Date.now(), mine: true, kind: 'text', body: text, _temp: true };
       l.msgs.push(temp);
       if (!l.chat) toggleChat(); else renderChat();
+      var me = (l.room && l.room.members || []).filter(function (m) { return m.me; })[0];
+      sendRT(l, 'chat', { body: text, nick: (me && me.nick) || 'Friend', ts: Date.now() });
       rpc('movie_send', { p_room: l.id, p_kind: 'text', p_body: text })
         .then(function () { l.polling = false; tick(); })
         .catch(function (e) { l.msgs = l.msgs.filter(function (m) { return m !== temp; }); renderChat(); input.value = text; fail(e, 'Could not send.'); });
