@@ -3,16 +3,37 @@
 (function () {
   'use strict';
   var API = 'https://commons.wikimedia.org/w/api.php?format=json&formatversion=2&origin=*';
-  var U, box, tab = 'films', rooms = [], roomsErr = false, found = null, query = '', filmCache = {};
+  var U, box, tab = 'all', rooms = [], roomsErr = false, found = null, trending = null, loadingGrid = false, query = '', filmCache = {};
+  var selected = null, activeSrv = 0, curSeason = 1, curEpisode = 1, tvSeasons = [], searchTimer = null, searchCtrl = null;
+  var playerBox, grid, chips;
   var live = null; /* the room I am in */
 
-  /* [Commons file name, title, year, has English subtitles] — English talking films in HD */
+  var MOVIE_SERVERS = [
+    { name: 'VidSrc', url: function (id) { return 'https://vidsrc.cc/v2/embed/movie/' + encodeURIComponent(id); } },
+    { name: 'VidLink', url: function (id) { return 'https://vidlink.pro/movie/' + encodeURIComponent(id); } },
+    { name: 'AutoEmbed', url: function (id) { return 'https://player.autoembed.cc/embed/movie/' + encodeURIComponent(id); } },
+    { name: '2Embed', url: function (id) { return /^tt\d+/.test(id) ? 'https://www.2embed.cc/embed/' + encodeURIComponent(id) : 'https://www.2embed.cc/embedtmdb/' + encodeURIComponent(id); } },
+    { name: 'SmashyStream', url: function (id) { return 'https://embed.smashystream.com/playere.php?tmdb=' + encodeURIComponent(id); } }
+  ];
+  var TV_SERVERS = [
+    { name: 'VidSrc', url: function (id, s, e) { return 'https://vidsrc.cc/v2/embed/tv/' + encodeURIComponent(id) + '/' + s + '/' + e; } },
+    { name: 'VidLink', url: function (id, s, e) { return 'https://vidlink.pro/tv/' + encodeURIComponent(id) + '/' + s + '/' + e; } },
+    { name: 'AutoEmbed', url: function (id, s, e) { return 'https://player.autoembed.cc/embed/tv/' + encodeURIComponent(id) + '/' + s + '/' + e; } },
+    { name: '2Embed', url: function (id, s, e) { return 'https://www.2embed.cc/embedtv/' + encodeURIComponent(id) + '&s=' + s + '&e=' + e; } }
+  ];
+  function serversFor(type) { return type === 'tv' ? TV_SERVERS : MOVIE_SERVERS; }
+  function parseTmdbFilm(str) {
+    var m = /^tmdb:(movie|tv):([^:]+)(?::(\d+):(\d+))?$/.exec(String(str || ''));
+    return m ? { type: m[1], id: m[2], season: Number(m[3] || 1), episode: Number(m[4] || 1) } : null;
+  }
+
+  /* [Commons file name, title, year, has English subtitles] — kept for legacy Watch Together rooms */
   var CURATED = [
     ['A Star Is Born (1937).webm', 'A Star Is Born', 1937, true],
     ['Cyrano de Bergerac (1950).webm', 'Cyrano de Bergerac', 1950, true],
     ['Night of the Living Dead (1968).webm', 'Night of the Living Dead', 1968, true],
     ['The Most Dangerous Game (1932) High Quality.webm', 'The Most Dangerous Game', 1932, true],
-    ['LAST MAN ON EARTH with Vincent Price 1964 HD - CC available.webm', 'The Last Man on Earth', 1964, true],
+    ['LAST MAN ON EARTH with Vincent Price 1964 HD - CC available.webm', 'The Last Man Earth', 1964, true],
     ['Santa Fe Trail (1940) by Michael Curtiz.webm', 'Santa Fe Trail', 1940, false],
     ['Go For Broke! (1951) by Robert Pirosh.webm', 'Go for Broke!', 1951, false],
     ['Dementia 13 (1963) by Francis Ford Coppola 2.webm', 'Dementia 13', 1963, false],
@@ -68,20 +89,126 @@
     });
   }
 
-  /* ---------------- library page ---------------- */
-  function filmCard(f) {
-    var card = btn('', 'mcard', function () { startDialog(f); });
-    var pic = el('span', 'mpic'); if (f.thumb) { var img = el('img'); img.src = f.thumb; img.alt = ''; img.loading = 'lazy'; pic.appendChild(img); }
-    pic.appendChild(el('i', 'mq', f.height >= 1000 ? '1080p' : f.height >= 700 ? '720p' : f.height + 'p'));
+  /* ---------------- TMDB / Theater catalog & Multi-Server Player ---------------- */
+  function loadTrending() {
+    var t = (tab === 'movie' || tab === 'tv') ? tab : 'all';
+    loadingGrid = true; renderPage();
+    return fetch('/api/tmdb/trending?type=' + encodeURIComponent(t))
+      .then(function (r) { return r.json(); })
+      .then(function (j) { loadingGrid = false; trending = j.results || []; renderPage(); })
+      .catch(function () { loadingGrid = false; trending = trending || []; renderPage(); });
+  }
+  function searchTmdb(q) {
+    if (searchCtrl) { try { searchCtrl.abort(); } catch (e) {} }
+    searchCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var t = (tab === 'movie' || tab === 'tv') ? tab : 'all';
+    loadingGrid = true; renderPage();
+    return fetch('/api/tmdb/search?q=' + encodeURIComponent(q) + '&type=' + encodeURIComponent(t), searchCtrl ? { signal: searchCtrl.signal } : {})
+      .then(function (r) { return r.json(); })
+      .then(function (j) { loadingGrid = false; found = j.results || []; renderPage(); })
+      .catch(function (err) {
+        if (err && err.name === 'AbortError') return;
+        loadingGrid = false; found = []; U.toast('Search failed. Check your connection.'); renderPage();
+      });
+  }
+  function openMedia(item) {
+    pauseMusic();
+    selected = item; activeSrv = 0; curSeason = 1; curEpisode = 1;
+    tvSeasons = [{ season_number: 1, name: 'Season 1', episode_count: 12 }];
+    renderPlayer();
+    if (playerBox && playerBox.scrollIntoView) playerBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (item.type === 'tv') {
+      fetch('/api/tmdb/tv?id=' + encodeURIComponent(item.id))
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (selected && selected.id === item.id && j && j.seasons && j.seasons.length) {
+            tvSeasons = j.seasons;
+            curSeason = tvSeasons[0].season_number || 1;
+            curEpisode = 1;
+            renderPlayer();
+          }
+        }).catch(function () { /* keep default seasons */ });
+    }
+  }
+  function renderPlayer() {
+    if (!playerBox) return;
+    playerBox.textContent = '';
+    if (!selected) { playerBox.hidden = true; return; }
+    playerBox.hidden = false;
+    var item = selected, srvs = serversFor(item.type);
+    if (activeSrv >= srvs.length) activeSrv = 0;
+    var wrap = el('section', 'tplayer');
+
+    var frame = el('div', 'tframe');
+    var ifr = document.createElement('iframe');
+    ifr.src = srvs[activeSrv].url(item.id, curSeason, curEpisode);
+    ifr.allow = 'autoplay; fullscreen; picture-in-picture';
+    ifr.allowFullscreen = true;
+    ifr.referrerPolicy = 'origin';
+    ifr.title = item.title;
+    frame.appendChild(ifr);
+    wrap.appendChild(frame);
+
+    var srvBar = el('div', 'tservers');
+    srvs.forEach(function (sv, idx) {
+      var b = btn(sv.name, 'tsrv', function () { activeSrv = idx; renderPlayer(); });
+      b.setAttribute('aria-pressed', idx === activeSrv ? 'true' : 'false');
+      srvBar.appendChild(b);
+    });
+    if (item.type === 'tv') {
+      var sels = el('div', 'tsels');
+      var sSel = el('select'); sSel.setAttribute('aria-label', 'Season');
+      tvSeasons.forEach(function (sn) { var o = el('option', '', sn.name || ('Season ' + sn.season_number)); o.value = sn.season_number; sSel.appendChild(o); });
+      sSel.value = String(curSeason);
+      sSel.onchange = function () { curSeason = Number(sSel.value) || 1; curEpisode = 1; renderPlayer(); };
+
+      var curSnObj = tvSeasons.filter(function (x) { return x.season_number === curSeason; })[0] || tvSeasons[0] || { episode_count: 12 };
+      var eCount = Math.max(1, Math.min(100, Number(curSnObj.episode_count || 12)));
+      var eSel = el('select'); eSel.setAttribute('aria-label', 'Episode');
+      for (var ep = 1; ep <= eCount; ep++) { var eo = el('option', '', 'Episode ' + ep); eo.value = ep; eSel.appendChild(eo); }
+      eSel.value = String(curEpisode);
+      eSel.onchange = function () { curEpisode = Number(eSel.value) || 1; renderPlayer(); };
+      sels.appendChild(sSel); sels.appendChild(eSel);
+      srvBar.appendChild(sels);
+    }
+    wrap.appendChild(srvBar);
+    wrap.appendChild(el('p', 'thint', 'Agar video yuklanmasa yoki sekin ishlasa, boshqa serverni tanlang.'));
+
+    var det = el('div', 'tdetails');
+    var left = el('div'); left.style.flex = '1'; left.style.minWidth = '220px';
+    var meta = el('div', 'tmeta');
+    meta.appendChild(el('span', '', item.type === 'tv' ? 'Serial' : 'Film'));
+    if (item.year) meta.appendChild(el('span', '', '· ' + item.year));
+    if (item.rating) meta.appendChild(el('span', '', '· ★ ' + item.rating));
+    left.appendChild(meta);
+    left.appendChild(el('h2', 'srf', item.title));
+    if (item.overview) left.appendChild(el('p', 'tover', item.overview));
+    det.appendChild(left);
+
+    var actions = el('div', 'mrow mwrap');
+    actions.appendChild(btn('Watch together · Create room', 'mbtn red', function () { startMediaDialog(item); }));
+    actions.appendChild(btn('Close player', 'mbtn glass', function () { selected = null; renderPlayer(); }));
+    det.appendChild(actions);
+    wrap.appendChild(det);
+
+    playerBox.appendChild(wrap);
+  }
+  function mediaCard(item) {
+    var card = btn('', 'mcard', function () { openMedia(item); });
+    var pic = el('span', 'mpic poster');
+    if (item.poster) { var img = el('img'); img.src = item.poster; img.alt = item.title; img.loading = 'lazy'; pic.appendChild(img); }
+    pic.appendChild(el('i', 'mq', item.type === 'tv' ? 'Serial' : 'Film'));
+    if (item.rating) pic.appendChild(el('i', 'mrate', '★ ' + item.rating));
     card.appendChild(pic);
-    card.appendChild(el('b', '', f.title));
-    card.appendChild(el('span', '', [f.year, Math.round(f.duration / 60) + ' min', f.subs ? 'English subtitles' : 'no subtitles'].filter(Boolean).join(' · ')));
+    card.appendChild(el('b', '', item.title));
+    card.appendChild(el('span', '', [item.year || '—', item.type === 'tv' ? 'TV Series' : 'Movie'].join(' · ')));
     return card;
   }
-  function startDialog(f) {
-    var d = dialog(f.title), vis = 'public';
-    d.box.appendChild(el('p', 'mnote', Math.round(f.duration / 60) + ' minutes · up to ' + f.height + 'p · ' + (f.subs ? 'English subtitles' : 'no subtitles') + '. The film stops now and then for a few SAT questions.'));
-    rooms.filter(function (r) { return r.film === f.file; }).forEach(function (r) {
+  function startMediaDialog(item) {
+    var filmKey = 'tmdb:' + item.type + ':' + item.id + (item.type === 'tv' ? ':' + curSeason + ':' + curEpisode : '');
+    var d = dialog(item.title), vis = 'public';
+    d.box.appendChild(el('p', 'mnote', 'Create a Watch Together room so friends can join and chat live while watching ' + item.title + '.'));
+    rooms.filter(function (r) { return r.film === filmKey; }).forEach(function (r) {
       d.box.appendChild(btn('Join ' + r.host + '’s room · ' + r.count + ' watching', 'mbtn dark', function () { d.close(); join(r.id); }));
     });
     var pick = el('div', 'mchips'), help = el('p', 'mnote');
@@ -95,38 +222,28 @@
     paint(); d.box.appendChild(pick); d.box.appendChild(help);
     var go = btn('Create room', 'mbtn red', function () {
       go.disabled = true;
-      rpc('movie_create', { p_film: f.file, p_title: f.title, p_duration: f.duration, p_visibility: vis })
+      rpc('movie_create', { p_film: filmKey, p_title: item.title, p_duration: 0, p_visibility: vis })
         .then(function (id) { d.close(); enter(id); }).catch(function (e) { go.disabled = false; fail(e, 'Could not create the room.'); });
     });
     d.box.appendChild(go);
   }
-  function askCode(room) {
-    var d = dialog('Private room'), input = el('input', 'minp'); input.maxLength = 6; input.placeholder = 'Room code'; input.setAttribute('aria-label', 'Room code');
-    d.box.appendChild(el('p', 'mnote', 'Ask the person who made the room for the 6-character code.'));
-    d.box.appendChild(input);
-    var go = function () { if (input.value.trim().length < 6) return; join(room ? room.id : null, input.value.trim(), d); };
-    input.onkeydown = function (e) { if (e.key === 'Enter') go(); };
-    d.box.appendChild(btn('Join', 'mbtn red', go)); input.focus();
-  }
-  function join(id, code, d) {
-    rpc('movie_join', { p_room: id || null, p_code: code || null }).then(function (r) {
-      if (r.error === 'private') { askCode({ id: id }); return; }
-      if (r.error) { U.toast(r.error === 'code' ? 'That code does not match.' : r.error === 'full' ? 'That room is full (10 people).' : 'That room has closed.'); return; }
-      if (d) d.close();
-      enter(r.roomId);
-    }).catch(function (e) { fail(e, 'Could not join.'); });
-  }
 
-  var grid, chips;
   function renderPage() {
     Array.prototype.forEach.call(chips.children, function (c) { c.setAttribute('aria-pressed', c.dataset.k === tab ? 'true' : 'false'); });
     chips.querySelector('[data-k=rooms]').textContent = 'Rooms' + (rooms.length ? ' · ' + rooms.length : '');
     grid.textContent = ''; grid.className = tab === 'words' ? 'mlist' : 'mgrid';
-    if (tab === 'films') {
-      if (query && found === null) { grid.appendChild(el('p', 'mnote', 'Searching…')); return; }
-      var films = query ? found : CURATED.map(function (c) { return filmCache[c[0]]; }).filter(Boolean);
-      films.forEach(function (f) { grid.appendChild(filmCard(f)); });
-      if (!films.length) grid.appendChild(el('p', 'mnote', query ? 'No free full-length film called “' + query + '” in this library. New cinema films are not in it. Try another title, actor or genre.' : 'Loading films…'));
+    if (tab === 'all' || tab === 'movie' || tab === 'tv') {
+      if (loadingGrid) {
+        for (var sk = 0; sk < 8; sk++) {
+          var s = el('div', 'mskel'); s.appendChild(el('span', 'mpic poster')); s.appendChild(el('i')); s.appendChild(el('i'));
+          s.lastChild.style.width = '60%'; grid.appendChild(s);
+        }
+        return;
+      }
+      var list = query ? (found || []) : (trending || []);
+      if (tab !== 'all') list = list.filter(function (x) { return x.type === tab; });
+      list.forEach(function (item) { grid.appendChild(mediaCard(item)); });
+      if (!list.length) grid.appendChild(el('p', 'mnote', query ? 'Hech narsa topilmadi: “' + query + '”. Boshqa nom bilan qidirib ko‘ring.' : 'Yuklanmoqda…'));
     } else if (tab === 'rooms') {
       grid.appendChild(btn('Enter a room code', 'mcard mcode', function () { askCode(null); }));
       rooms.forEach(function (r) {
@@ -137,12 +254,12 @@
         pic.appendChild(el('i', 'mq', r.visibility === 'private' ? '🔒 Private' : 'Public'));
         card.appendChild(pic);
         card.appendChild(el('b', '', hidden ? 'Private room' : r.title));
-        card.appendChild(el('span', '', r.host + ' · ' + r.count + ' in the room · ' + (r.status === 'lobby' ? 'not started' : 'at ' + clock(r.pos))));
+        card.appendChild(el('span', '', r.host + ' · ' + r.count + ' in the room · ' + (r.status === 'lobby' ? 'not started' : 'watching')));
         card.appendChild(el('em', '', hidden ? 'Enter code' : 'Join'));
         grid.appendChild(card);
       });
       if (roomsErr) grid.appendChild(el('p', 'mnote', 'Rooms need one setup step: run supabase/migrations/20261208_movies.sql in Supabase.'));
-      else if (!rooms.length) grid.appendChild(el('p', 'mnote', 'No rooms are open. Pick a film and create one.'));
+      else if (!rooms.length) grid.appendChild(el('p', 'mnote', 'No rooms are open. Pick any movie or series and press “Watch together”.'));
     } else {
       grid.appendChild(el('p', 'mnote', 'Loading…'));
       words().then(function (list) {
@@ -163,8 +280,26 @@
       roomsErr = false;
       var changed = JSON.stringify(list.map(function (r) { return [r.id, r.count, r.status]; })) !== JSON.stringify(rooms.map(function (r) { return [r.id, r.count, r.status]; }));
       rooms = list;
-      return details(list.map(function (r) { return r.film; }).filter(Boolean)).then(function () { if (changed && tab === 'rooms') renderPage(); else if (changed) chips.querySelector('[data-k=rooms]').textContent = 'Rooms' + (rooms.length ? ' · ' + rooms.length : ''); });
+      var files = list.map(function (r) { return r.film; }).filter(function (f) { return f && !parseTmdbFilm(f); });
+      return details(files).then(function () { if (changed && tab === 'rooms') renderPage(); else if (changed) chips.querySelector('[data-k=rooms]').textContent = 'Rooms' + (rooms.length ? ' · ' + rooms.length : ''); });
     }).catch(function (e) { if (setup(e) && !roomsErr) { roomsErr = true; if (tab === 'rooms') renderPage(); } });
+  }
+
+  function askCode(room) {
+    var d = dialog('Private room'), input = el('input', 'minp'); input.maxLength = 6; input.placeholder = 'Room code'; input.setAttribute('aria-label', 'Room code');
+    d.box.appendChild(el('p', 'mnote', 'Ask the person who made the room for the 6-character code.'));
+    d.box.appendChild(input);
+    var go = function () { if (input.value.trim().length < 6) return; join(room ? room.id : null, input.value.trim(), d); };
+    input.onkeydown = function (e) { if (e.key === 'Enter') go(); };
+    d.box.appendChild(btn('Join', 'mbtn red', go)); input.focus();
+  }
+  function join(id, code, d) {
+    rpc('movie_join', { p_room: id || null, p_code: code || null }).then(function (r) {
+      if (r.error === 'private') { askCode({ id: id }); return; }
+      if (r.error) { U.toast(r.error === 'code' ? 'That code does not match.' : r.error === 'full' ? 'That room is full (10 people).' : 'That room has closed.'); return; }
+      if (d) d.close();
+      enter(r.roomId);
+    }).catch(function (e) { fail(e, 'Could not join.'); });
   }
 
   /* ---------------- saved words ---------------- */
@@ -234,11 +369,12 @@
       if (r.error) { U.toast('This room has closed.'); close(false); loadRooms(); return; }
       var first = !l.room;
       l.room = r.room; l.at = performance.now();
-      var ready = first ? details([r.room.film]).then(function (d) {
+      var tmdbDesc = parseTmdbFilm(r.room.film);
+      var ready = first ? (tmdbDesc ? Promise.resolve().then(function () { l.tmdb = tmdbDesc; }) : details([r.room.film]).then(function (d) {
         l.film = d[0];
         if (!l.film) throw new Error('film');
         if (l.film.subs) subtitles(l.film.file).then(function (c) { l.cues = c; });
-      }) : Promise.resolve();
+      })) : Promise.resolve();
       return ready.then(function () {
         if (live !== l) return;
         if (r.messages.length) {
@@ -324,8 +460,39 @@
     live.sources = playable;
     return playable.filter(function (x) { return x.h <= want; })[0] || playable[playable.length - 1];
   }
+  function buildEmbedRoom(fromLobby) {
+    var l = live, r = l.room, t = l.tmdb; l.stage.textContent = '';
+    l.srvIdx = l.srvIdx || 0;
+    var srvs = serversFor(t.type);
+    var top = el('div', 'mtop');
+    top.appendChild(btn('✕ Leave', 'mbtn glass', function () { if (window.confirm('Leave the room?')) close(true); }));
+    var head = el('div', 'mhead'); head.appendChild(el('b', '', r.title)); l.who = el('span'); head.appendChild(l.who); top.appendChild(head);
+    srvs.forEach(function (sv, idx) {
+      var sb = btn(sv.name, 'tsrv', function () { l.srvIdx = idx; ifr.src = srvs[idx].url(t.id, t.season, t.episode); Array.prototype.forEach.call(top.querySelectorAll('.tsrv'), function (b, bi) { b.setAttribute('aria-pressed', bi === idx ? 'true' : 'false'); }); });
+      sb.setAttribute('aria-pressed', idx === l.srvIdx ? 'true' : 'false');
+      top.appendChild(sb);
+    });
+    var smile = btn('😊', 'mbtn glass mround', openTray); smile.setAttribute('aria-label', 'Reactions'); top.appendChild(smile);
+    top.appendChild(btn('Invite', 'mbtn glass', inviteDialog));
+    l.chatBtn = btn('Chat', 'mbtn glass', function () { toggleChat(); }); top.appendChild(l.chatBtn);
+    var fs = btn('⛶', 'mbtn glass', function () { if (document.fullscreenElement) document.exitFullscreen(); else if (l.stage.requestFullscreen) l.stage.requestFullscreen().catch(function () {}); });
+    if (l.stage.requestFullscreen) top.appendChild(fs);
+
+    var ifr = document.createElement('iframe');
+    ifr.className = 'membed';
+    ifr.src = srvs[l.srvIdx].url(t.id, t.season, t.episode);
+    ifr.allow = 'autoplay; fullscreen; picture-in-picture';
+    ifr.allowFullscreen = true;
+    ifr.referrerPolicy = 'origin';
+    l.sky = el('div', 'msky'); l.sky.setAttribute('aria-live', 'off');
+    l.chatBox = el('aside', 'mchat'); l.chatBox.hidden = !l.chat; buildChat();
+    [ifr, top, l.chatBox, l.sky].forEach(function (n) { l.stage.appendChild(n); });
+    if (fromLobby) { var wipe = el('div', 'mwipe'); wipe.appendChild(el('h2', 'srf', r.title)); l.stage.appendChild(wipe); setTimeout(function () { wipe.remove(); }, 1900); }
+  }
   function buildPlayer(fromLobby) {
-    var l = live, r = l.room; l.stage.textContent = '';
+    var l = live, r = l.room;
+    if (l.tmdb) { buildEmbedRoom(fromLobby); return; }
+    l.stage.textContent = '';
     var video = el('video', 'mvideo'); video.playsInline = true; video.preload = 'auto'; l.video = video;
     var src = pickSource(); l.height = src.h; video.src = src.src;
     var sub = el('div', 'msub'); l.sub = sub;
@@ -416,6 +583,11 @@
   }
   function updateWatch() {
     var l = live, r = l.room;
+    if (l.tmdb) {
+      if (l.who) l.who.textContent = r.members.filter(function (m) { return m.online; }).length + ' watching together';
+      if (l.chatBtn) l.chatBtn.textContent = 'Chat' + (l.unread ? ' · ' + l.unread : '');
+      return;
+    }
     l.who.textContent = r.members.filter(function (m) { return m.online; }).length + ' watching · ' + (r.isHost ? 'you control the film' : r.host + ' controls the film');
     l.playBtn.textContent = r.playing ? '❚❚' : '▶'; l.playBtn.disabled = !r.isHost; l.playBtn.setAttribute('aria-label', r.playing ? 'Pause for everyone' : 'Play for everyone');
     l.seek.disabled = !r.isHost;
@@ -665,22 +837,44 @@
     if (!box || box.closest('x-dc') || !window.Ufq || !window.UfqGameData) { setTimeout(mount, 80); return; }
     if (box.dataset.ready) return; box.dataset.ready = '1';
     U = window.Ufq;
-    var form = el('form', 'mrow'), q = el('input', 'minp'); q.type = 'search'; q.placeholder = 'Search any film: title, actor, genre'; q.setAttribute('aria-label', 'Search films');
-    var go = el('button', 'mbtn red', 'Search'); go.type = 'submit'; form.appendChild(q); form.appendChild(go);
-    form.onsubmit = function (e) {
-      e.preventDefault(); query = q.value.trim(); tab = 'films'; found = null; renderPage();
-      if (!query) return;
-      var asked = query;
-      search(asked).then(function (list) { if (query === asked) { found = list; renderPage(); } }).catch(function () { if (query === asked) { found = []; U.toast('Search failed. Check your connection.'); renderPage(); } });
+    var form = el('form', 'mrow'), sw = el('div', 'tsearch'); sw.style.flex = '1';
+    var q = el('input', 'minp'); q.type = 'search'; q.placeholder = 'Search movies, TV series, anime (e.g. Avengers, Attack on Titan, Inside Out)…'; q.setAttribute('aria-label', 'Search movies and series');
+    q.style.paddingRight = '42px';
+    var clr = btn('✕', 'tclear', function () { q.value = ''; clr.hidden = true; if (query) { query = ''; found = null; renderPage(); } q.focus(); });
+    clr.hidden = true; clr.setAttribute('aria-label', 'Clear search');
+    sw.appendChild(q); sw.appendChild(clr);
+    var go = el('button', 'mbtn red', 'Search'); go.type = 'submit';
+    form.appendChild(sw); form.appendChild(go);
+    function runSearch() {
+      var asked = q.value.trim();
+      clr.hidden = !asked;
+      if (!asked) { query = ''; found = null; loadingGrid = false; renderPage(); return; }
+      query = asked;
+      if (tab === 'rooms' || tab === 'words') tab = 'all';
+      searchTmdb(asked);
+    }
+    form.onsubmit = function (e) { e.preventDefault(); clearTimeout(searchTimer); runSearch(); };
+    q.oninput = function () {
+      clr.hidden = !q.value.trim();
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(runSearch, 350);
     };
-    q.oninput = function () { if (!q.value.trim() && query) { query = ''; renderPage(); } };
     chips = el('div', 'mchips');
-    [['films', 'Films'], ['rooms', 'Rooms'], ['words', 'My words']].forEach(function (t) { var c = btn(t[1], 'mchip', function () { tab = t[0]; renderPage(); if (tab === 'rooms') loadRooms(); }); c.dataset.k = t[0]; chips.appendChild(c); });
+    [['all', 'Hammasi'], ['movie', 'Filmlar'], ['tv', 'Seriallar'], ['rooms', 'Rooms'], ['words', 'My words']].forEach(function (t) {
+      var c = btn(t[1], 'mchip', function () {
+        tab = t[0];
+        if (tab === 'rooms') { loadRooms(); renderPage(); }
+        else if (tab === 'words') renderPage();
+        else if (query) renderPage();
+        else loadTrending();
+      });
+      c.dataset.k = t[0]; chips.appendChild(c);
+    });
+    playerBox = el('div'); playerBox.id = 'ufq-theater-player'; playerBox.hidden = true;
     grid = el('div', 'mgrid');
-    var credit = el('p', 'mnote'); credit.innerHTML = 'Free films from <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>. Cinema releases are not available here.';
-    box.textContent = ''; [form, chips, grid, credit].forEach(function (n) { box.appendChild(n); });
-    renderPage();
-    details(CURATED.map(function (c) { return c[0]; })).then(renderPage).catch(function () { grid.textContent = ''; grid.appendChild(el('p', 'mnote', 'Could not reach the film library. Check your connection.')); });
+    var credit = el('p', 'mnote'); credit.textContent = 'Powered by TMDB & multi-server streaming. Create a Room on any title to watch & chat with friends.';
+    box.textContent = ''; [form, chips, playerBox, grid, credit].forEach(function (n) { box.appendChild(n); });
+    loadTrending();
     loadRooms();
     setInterval(function () { if (!document.hidden && !live) loadRooms(); }, 8000);
     var wanted = new URLSearchParams(location.search).get('room');

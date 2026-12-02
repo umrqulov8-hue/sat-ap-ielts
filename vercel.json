@@ -73,6 +73,10 @@
       "destination": "/dc/Admin.dc.html"
     },
     {
+      "source": "/api/tmdb/tv/:id",
+      "destination": "/api/tmdb/tv?id=:id"
+    },
+    {
       "source": "/learning",
       "destination": "/dc/Learning.dc.html"
     },

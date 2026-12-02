@@ -1,0 +1,70 @@
+function mapTmdb(item, forcedType) {
+  const type = forcedType || (item.media_type === 'tv' ? 'tv' : 'movie');
+  const title = item.title || item.name || 'Untitled';
+  const rawDate = item.release_date || item.first_air_date || '';
+  return {
+    id: String(item.id),
+    type,
+    title,
+    year: rawDate ? rawDate.slice(0, 4) : '',
+    rating: item.vote_average ? Number(item.vote_average).toFixed(1) : '',
+    poster: item.poster_path ? 'https://image.tmdb.org/t/p/w500' + item.poster_path : '',
+    overview: item.overview || ''
+  };
+}
+
+async function fallbackSearch(q, type) {
+  const clean = q.trim().toLowerCase();
+  const first = (/^[a-z0-9]/.exec(clean) || ['a'])[0];
+  const url = `https://v3.sg.media-imdb.com/suggestion/${first}/${encodeURIComponent(clean)}.json`;
+  const r = await fetch(url);
+  if (!r.ok) return [];
+  const j = await r.json();
+  return (j.d || [])
+    .filter((x) => x.id && /^tt\d+/.test(x.id) && (x.qid === 'movie' || x.qid === 'tvSeries' || x.qid === 'tvMiniSeries'))
+    .map((x) => ({
+      id: x.id,
+      type: x.qid === 'movie' ? 'movie' : 'tv',
+      title: x.l || 'Untitled',
+      year: x.y ? String(x.y) : '',
+      rating: '',
+      poster: x.i && x.i.imageUrl ? x.i.imageUrl.replace(/\._V1_.*\./, '._V1_SX500.') : '',
+      overview: x.s || ''
+    }))
+    .filter((x) => type === 'all' || x.type === type);
+}
+
+export default async function handler(req, res) {
+  const q = String(req.query.q || '').trim();
+  const type = req.query.type === 'movie' ? 'movie' : req.query.type === 'tv' ? 'tv' : 'all';
+  if (!q) return res.status(200).json({ results: [] });
+
+  const apiKey = (process.env.TMDB_API_KEY || '').trim();
+  if (!apiKey) {
+    try {
+      const results = await fallbackSearch(q, type);
+      return res.status(200).json({ results, fallback: true });
+    } catch (err) {
+      return res.status(200).json({ results: [], fallback: true, error: err.message });
+    }
+  }
+
+  try {
+    const path = type === 'all' ? 'multi' : type;
+    const url = `https://api.themoviedb.org/3/search/${path}?api_key=${encodeURIComponent(apiKey)}&language=en-US&include_adult=false&query=${encodeURIComponent(q)}`;
+    const r = await fetch(url);
+    if (!r.ok) throw new Error('TMDB ' + r.status);
+    const j = await r.json();
+    const results = (j.results || [])
+      .filter((x) => x.media_type !== 'person')
+      .map((x) => mapTmdb(x, type === 'all' ? null : type));
+    return res.status(200).json({ results, fallback: false });
+  } catch (err) {
+    try {
+      const results = await fallbackSearch(q, type);
+      return res.status(200).json({ results, fallback: true });
+    } catch (e2) {
+      return res.status(500).json({ error: err.message });
+    }
+  }
+}
