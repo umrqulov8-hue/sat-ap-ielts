@@ -213,7 +213,7 @@
       srvBar.appendChild(sels);
     }
     wrap.appendChild(srvBar);
-    wrap.appendChild(el('p', 'thint', 'Agar video yuklanmasa yoki sekin ishlasa, boshqa serverni tanlang.'));
+    wrap.appendChild(el('p', 'thint', 'Agar video yuklanmasa yoki sekin ishlasa, boshqa serverni tanlang. Tashqi pleyerda birinchi bosishda reklama oynasi ochilsa, uni yoping — video darhol ishlaydi (reklamasiz ko‘rish uchun AdBlock / Brave brauzeri tavsiya etiladi).'));
 
     var det = el('div', 'tdetails');
     var left = el('div'); left.style.flex = '1'; left.style.minWidth = '220px';
