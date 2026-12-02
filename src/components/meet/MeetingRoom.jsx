@@ -118,7 +118,25 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
     return null;
   });
   const [dragging, setDragging] = useState(false);
+  const [leavingStage, setLeavingStage] = useState(false);
+  const [tuckingSide, setTuckingSide] = useState('');
   const dragRef = useRef(null);
+
+  function smoothMinimize() {
+    setLeavingStage(true);
+    setTimeout(() => {
+      setLeavingStage(false);
+      onMinimizeChange(true);
+    }, 230);
+  }
+
+  function smoothDock(next) {
+    setTuckingSide(next.docked);
+    setTimeout(() => {
+      setTuckingSide('');
+      saveMiniPos(next);
+    }, 210);
+  }
 
   function saveMiniPos(next) {
     setMiniPos(next);
@@ -179,9 +197,9 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
     const finalX = d.origX + dx;
     const finalY = Math.max(12, Math.min(h - 260, d.origY + dy));
     if (finalX < -16) {
-      saveMiniPos({ x: 14, y: finalY, docked: 'left' });
+      smoothDock({ x: 14, y: finalY, docked: 'left' });
     } else if (finalX > w - cardW + 16) {
-      saveMiniPos({ x: w - cardW - 16, y: finalY, docked: 'right' });
+      smoothDock({ x: w - cardW - 16, y: finalY, docked: 'right' });
     } else {
       saveMiniPos({ x: Math.max(10, Math.min(w - cardW - 10, finalX)), y: finalY, docked: null });
     }
@@ -355,7 +373,7 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
 
     return (
       <div
-        className={`um-mini${dragging ? ' dragging' : ''}`}
+        className={`um-mini${dragging ? ' dragging' : ''}${tuckingSide ? ` tucking-${tuckingSide}` : ''}`}
         style={posStyle}
         onPointerDown={onMiniPointerDown}
         onPointerMove={onMiniPointerMove}
@@ -390,7 +408,7 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
             className="um-mini-btn"
             onClick={(e) => {
               const cur = currentCoords(e.currentTarget.closest('.um-mini'));
-              saveMiniPos({ x: cur.x, y: cur.y, docked: cur.x < window.innerWidth / 2 ? 'left' : 'right' });
+              smoothDock({ x: cur.x, y: cur.y, docked: cur.x < window.innerWidth / 2 ? 'left' : 'right' });
             }}
             aria-label="Dock to edge"
             title="Chetga yashirish"
@@ -422,10 +440,10 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
   }
 
   return (
-    <div className="um-stage">
+    <div className={`um-stage${leavingStage ? ' leaving' : ''}`}>
       <div className="um-top">
         <div className="um-top-left">
-          <button type="button" className="um-pill" onClick={() => onMinimizeChange(true)} title="Kichraytirish va saytda davom etish">
+          <button type="button" className="um-pill" onClick={smoothMinimize} title="Kichraytirish va saytda davom etish">
             <MinimizeIcon size={15} />
             <span>Kichraytirish</span>
           </button>
