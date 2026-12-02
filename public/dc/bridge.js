@@ -11,7 +11,7 @@
     Main: '/', Auth: '/auth', ResetPassword: '/reset-password', Welcome: '/welcome', Dashboard: '/dashboard',
     Lesson: '/lesson', PracticeHub: '/practice', Practice: '/practice/session', MockTests: '/mock-tests',
     MockTest: '/mock-test', Plan: '/plan', Mistakes: '/mistakes', Report: '/report', History: '/history',
-    Profile: '/profile', Settings: '/settings', Notifications: '/notifications', Help: '/help', Admin: '/admin', Games: '/games', SpeedRound: '/games/speed', Survival: '/games/survival', Leaderboard: '/games/leaderboard', Duel: '/games/duel', GameReview: '/games/review', Friends: '/games/friends', Community: '/community', Music: '/music', Movies: '/theater', Theater: '/theater', Learning: '/learning',
+    Profile: '/profile', Settings: '/settings', Notifications: '/notifications', Help: '/help', Admin: '/admin', Games: '/games', SpeedRound: '/games/speed', Survival: '/games/survival', Leaderboard: '/games/leaderboard', Duel: '/games/duel', GameReview: '/games/review', Friends: '/games/friends', Community: '/community', Music: '/music', Movies: '/theater', Theater: '/theater', LiveChat: '/live-chat', Learning: '/learning',
     NotFound: '/404',
   };
   var PUBLIC = { Main: 1, Auth: 1, ResetPassword: 1, NotFound: 1, Help: 1 };
@@ -869,19 +869,7 @@
       return null;
     });
   }
-  /* "come and watch a film with me" */
-  var mvOff = false;
-  function takeMovieInvites() {
-    if (mvOff || page === 'Practice') return;
-    frpc('movie_invites_take').then(function (list) {
-      (list || []).forEach(function (i) {
-        popupCard('Movie invite from ' + i.from, i.from + ' wants to watch with you', [
-          { label: 'Join', primary: true, run: function (close) { close(); location.assign('/theater?room=' + encodeURIComponent(i.roomId)); } },
-          { label: 'Not now', run: function (close) { close(); } },
-        ], 90, i.title);
-      });
-    }).catch(function (e) { if (/movie_|schema cache|PGRST202/i.test(String(e && e.message))) mvOff = true; });
-  }
+  /* friend polling */
   Ufq.friends = {
     ping: fPing,
     last: function () { return fLast; },
@@ -909,7 +897,7 @@
     }, 1500);
   }
   if (Ufq.isSignedIn() && page && !PUBLIC[page]) {
-    var loop = function () { clearTimeout(fTimer); takeMovieInvites(); fPing().then(function () { if (!fOff) fTimer = setTimeout(loop, document.hidden ? 60000 : 12000); }); };
+    var loop = function () { clearTimeout(fTimer); fPing().then(function () { if (!fOff) fTimer = setTimeout(loop, document.hidden ? 60000 : 12000); }); };
     setTimeout(loop, 1200);
     document.addEventListener('visibilitychange', function () { if (!document.hidden && !fOff) loop(); });
   }

@@ -85,6 +85,10 @@
       "destination": "/dc/Movies.dc.html"
     },
     {
+      "source": "/live-chat",
+      "destination": "/dc/LiveChat.dc.html"
+    },
+    {
       "source": "/movies",
       "destination": "/dc/Movies.dc.html"
     },
