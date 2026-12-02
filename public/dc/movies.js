@@ -4,7 +4,7 @@
   'use strict';
   var API = 'https://commons.wikimedia.org/w/api.php?format=json&formatversion=2&origin=*';
   var U, box, tab = 'all', rooms = [], roomsErr = false, found = null, trending = null, loadingGrid = false, loadingMore = false, curPage = 1, hasMore = false, query = '', filmCache = {};
-  var selected = null, activeSrv = 0, curSeason = 1, curEpisode = 1, tvSeasons = [], searchTimer = null, searchCtrl = null, dnsGateTimer = null;
+  var selected = null, activeSrv = 0, curSeason = 1, curEpisode = 1, tvSeasons = [], searchTimer = null, searchCtrl = null;
   var playerBox, grid, chips, moreBox;
   var live = null; /* the room I am in */
 
@@ -146,24 +146,9 @@
   }
   function openMedia(item) {
     pauseMusic();
-    clearInterval(dnsGateTimer);
-    var seenDns = false;
-    try { seenDns = localStorage.getItem('ufq_dns_tip') === '1'; } catch (e) {}
     selected = item; activeSrv = 0; curSeason = 1; curEpisode = 1;
-    item._dnsWait = !seenDns && !isComingSoon(item) ? 5 : 0;
     tvSeasons = [{ season_number: 1, name: 'Season 1', episode_count: 12 }];
     renderPlayer();
-    if (item._dnsWait > 0) {
-      dnsGateTimer = setInterval(function () {
-        if (!selected || selected.id !== item.id || item._dnsWait <= 0) { clearInterval(dnsGateTimer); return; }
-        item._dnsWait--;
-        if (item._dnsWait <= 0) {
-          clearInterval(dnsGateTimer);
-          try { localStorage.setItem('ufq_dns_tip', '1'); } catch (e) {}
-        }
-        renderPlayer();
-      }, 1000);
-    }
     if (playerBox && playerBox.scrollIntoView) playerBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
     if (item.type === 'tv') {
       fetch('/api/tmdb/tv?id=' + encodeURIComponent(item.id))
@@ -196,22 +181,6 @@
       sb.appendChild(el('p', '', 'Premyera sanasi: ' + item.releaseDate + '. Bu film hali rasman chiqmagan, shu sababli hozircha stream mavjud emas.'));
       sb.appendChild(btn('Baribir serverlarni sinab ko‘rish', 'mbtn glass', function () { item._forcePlay = true; renderPlayer(); }));
       frame.appendChild(sb);
-    } else if (item._dnsWait > 0) {
-      var db = el('div', 'tsoonbox');
-      db.appendChild(el('span', 'mcap', 'Reklamasiz ko‘rish · ' + item._dnsWait + ' s'));
-      db.appendChild(el('h3', 'srf', 'Kinoni reklamasiz ko‘rish uchun DNS o‘rnating'));
-      db.appendChild(el('p', '', 'Sayt tizim sozlamasini avtomatik o‘zgartira olmaydi, lekin 10 soniyada o‘zingiz yoqsangiz barcha reklamalar yo‘qoladi: Android Sozlamalar → Private DNS → dns.adguard-dns.com (yoki Brave brauzeri).'));
-      var drow = el('div', 'mrow mwrap'); drow.style.justifyContent = 'center';
-      drow.appendChild(btn('Nusxalash: dns.adguard-dns.com', 'mbtn glass', function () {
-        try { navigator.clipboard.writeText('dns.adguard-dns.com'); U.toast('DNS manzili nusxalandi!', 'ok'); } catch (e) { U.toast('dns.adguard-dns.com', 'ok'); }
-      }));
-      drow.appendChild(btn('Davom etish →', 'mbtn red', function () {
-        clearInterval(dnsGateTimer); item._dnsWait = 0;
-        try { localStorage.setItem('ufq_dns_tip', '1'); } catch (e) {}
-        renderPlayer();
-      }));
-      db.appendChild(drow);
-      frame.appendChild(db);
     } else {
       var ifr = document.createElement('iframe');
       ifr.src = srvs[activeSrv].url(item.id, curSeason, curEpisode);
@@ -421,7 +390,7 @@
     if (live) close(false);
     pauseMusic();
     var stage = el('div', 'mstage'); document.body.appendChild(stage); document.documentElement.style.overflow = 'hidden';
-    live = { id: id, stage: stage, room: null, since: 0, msgs: [], film: null, cues: [], cc: true, chat: false, unread: 0, timer: null, busy: false, level: 1, view: '', quizKey: '', watchNick: '', qs: {}, at: 0 };
+    live = { id: id, stage: stage, room: null, since: 0, msgs: [], seenIds: {}, film: null, cues: [], cc: true, chat: window.innerWidth >= 900, unread: 0, timer: null, polling: false, busy: false, level: 1, view: '', quizKey: '', watchNick: '', qs: {}, at: 0 };
     try { history.replaceState(history.state, '', '/theater?room=' + id); } catch (e) { /* ignore */ }
     stage.appendChild(el('p', 'mload', 'Opening the room…'));
     tick();
@@ -439,7 +408,8 @@
     }).catch(function () { /* the room cleans itself up */ }).then(loadRooms);
   }
   function tick() {
-    var l = live; if (!l) return;
+    var l = live; if (!l || l.polling) return;
+    l.polling = true;
     clearTimeout(l.timer);
     rpc('movie_get', { p_room: l.id, p_since: l.since }).then(function (r) {
       if (live !== l) return;
@@ -454,21 +424,29 @@
       })) : Promise.resolve();
       return ready.then(function () {
         if (live !== l) return;
-        if (r.messages.length) {
-          l.since = r.messages[r.messages.length - 1].id;
-          l.msgs = l.msgs.concat(r.messages).slice(-200);
-          if (!l.chat) l.unread += r.messages.filter(function (m) { return !m.mine && !reactionOf(m); }).length;
+        var added = [];
+        (r.messages || []).forEach(function (m) {
+          if (l.seenIds[m.id]) return;
+          l.seenIds[m.id] = 1;
+          added.push(m);
+        });
+        if (added.length) {
+          l.since = added[added.length - 1].id;
+          /* drop any optimistic temp messages now confirmed by server */
+          l.msgs = l.msgs.filter(function (m) { return !m._temp; }).concat(added).slice(-200);
+          if (!l.chat) l.unread += added.filter(function (m) { return !m.mine && !reactionOf(m); }).length;
         }
-        draw(r.messages);
+        draw(added);
         /* other people's new reactions (not the ones already there when I came in) */
-        if (!first) r.messages.forEach(function (m) { if (!m.mine && reactionOf(m)) float(reactionOf(m), m.nick); });
+        if (!first) added.forEach(function (m) { if (!m.mine && reactionOf(m)) float(reactionOf(m), m.nick); });
       });
     }).catch(function (e) {
       if (live !== l) return;
       if (setup(e)) { fail(e); close(false); return; }
       if (String(e.message) === 'film') { U.toast('This film could not be loaded.'); close(true); }
     }).then(function () {
-      if (live === l) l.timer = setTimeout(tick, l.room && l.room.status === 'quiz' ? 1500 : 2000);
+      l.polling = false;
+      if (live === l) l.timer = setTimeout(tick, l.room && l.room.status === 'quiz' ? 1200 : 1400);
     });
   }
   function draw(fresh) {
@@ -558,8 +536,7 @@
     var ifr = document.createElement('iframe');
     ifr.className = 'membed';
     ifr.src = srvs[l.srvIdx].url(t.id, t.season, t.episode);
-    ifr.allow = 'fullscreen; encrypted-media; picture-in-picture';
-    ifr.allowFullscreen = true;
+    ifr.allow = 'encrypted-media; picture-in-picture';
     ifr.referrerPolicy = 'origin';
     l.sky = el('div', 'msky'); l.sky.setAttribute('aria-live', 'off');
     l.chatBox = el('aside', 'mchat'); l.chatBox.hidden = !l.chat; buildChat();
@@ -705,7 +682,7 @@
     var l = live; if (!l || (l.reacted && performance.now() - l.reacted < 900)) return;
     l.reacted = performance.now();
     float(emoji, 'You');
-    rpc('movie_send', { p_room: l.id, p_kind: 'text', p_body: MARK + emoji }).catch(function (e) { fail(e, 'The reaction was not sent.'); });
+    rpc('movie_send', { p_room: l.id, p_kind: 'text', p_body: MARK + emoji }).then(function () { l.polling = false; tick(); }).catch(function (e) { fail(e, 'The reaction was not sent.'); });
   }
   function closeTray() { var l = live; if (l && l.tray) { l.tray.remove(); l.tray = null; } }
   function openTray() {
@@ -740,7 +717,12 @@
     var input = el('input', 'minp'); input.maxLength = 500; input.placeholder = 'Message'; input.setAttribute('aria-label', 'Message');
     var send = function () {
       var text = input.value.trim(); if (!text) return; input.value = '';
-      rpc('movie_send', { p_room: l.id, p_kind: 'text', p_body: text }).then(tick).catch(function (e) { input.value = text; fail(e, 'Could not send.'); });
+      var temp = { id: 'tmp_' + Date.now(), mine: true, kind: 'text', body: text, _temp: true };
+      l.msgs.push(temp);
+      if (!l.chat) toggleChat(); else renderChat();
+      rpc('movie_send', { p_room: l.id, p_kind: 'text', p_body: text })
+        .then(function () { l.polling = false; tick(); })
+        .catch(function (e) { l.msgs = l.msgs.filter(function (m) { return m !== temp; }); renderChat(); input.value = text; fail(e, 'Could not send.'); });
     };
     input.onkeydown = function (e) { if (e.key === 'Enter') send(); };
     var mic = btn('🎤', 'mbtn', record); mic.setAttribute('aria-label', 'Record a voice message');
