@@ -3,24 +3,18 @@
 (function () {
   'use strict';
   var API = 'https://commons.wikimedia.org/w/api.php?format=json&formatversion=2&origin=*';
-  var U, box, tab = 'all', rooms = [], roomsErr = false, found = null, trending = null, loadingGrid = false, query = '', filmCache = {};
+  var U, box, tab = 'all', rooms = [], roomsErr = false, found = null, trending = null, loadingGrid = false, loadingMore = false, curPage = 1, hasMore = false, query = '', filmCache = {};
   var selected = null, activeSrv = 0, curSeason = 1, curEpisode = 1, tvSeasons = [], searchTimer = null, searchCtrl = null;
-  var playerBox, grid, chips;
+  var playerBox, grid, chips, moreBox;
   var live = null; /* the room I am in */
 
   var MOVIE_SERVERS = [
     { name: 'VidLink', url: function (id) { return 'https://vidlink.pro/movie/' + encodeURIComponent(id); } },
-    { name: 'VidSrc', url: function (id) { return 'https://vidsrc.to/embed/movie/' + encodeURIComponent(id); } },
-    { name: 'Embed.su', url: function (id) { return 'https://embed.su/embed/movie/' + encodeURIComponent(id); } },
-    { name: 'SmashyStream', url: function (id) { return 'https://embed.smashystream.com/playere.php?tmdb=' + encodeURIComponent(id); } },
-    { name: 'VidSrc Me', url: function (id) { return 'https://vidsrc.me/embed/movie?tmdb=' + encodeURIComponent(id); } }
+    { name: 'VidSrc', url: function (id) { return 'https://vidsrc.to/embed/movie/' + encodeURIComponent(id); } }
   ];
   var TV_SERVERS = [
     { name: 'VidLink', url: function (id, s, e) { return 'https://vidlink.pro/tv/' + encodeURIComponent(id) + '/' + s + '/' + e; } },
-    { name: 'VidSrc', url: function (id, s, e) { return 'https://vidsrc.to/embed/tv/' + encodeURIComponent(id) + '/' + s + '/' + e; } },
-    { name: 'Embed.su', url: function (id, s, e) { return 'https://embed.su/embed/tv/' + encodeURIComponent(id) + '/' + s + '/' + e; } },
-    { name: 'SmashyStream', url: function (id, s, e) { return 'https://embed.smashystream.com/playere.php?tmdb=' + encodeURIComponent(id) + '&season=' + s + '&episode=' + e; } },
-    { name: 'VidSrc Me', url: function (id, s, e) { return 'https://vidsrc.me/embed/tv?tmdb=' + encodeURIComponent(id) + '&season=' + s + '&episode=' + e; } }
+    { name: 'VidSrc', url: function (id, s, e) { return 'https://vidsrc.to/embed/tv/' + encodeURIComponent(id) + '/' + s + '/' + e; } }
   ];
   function serversFor(type) { return type === 'tv' ? TV_SERVERS : MOVIE_SERVERS; }
   function parseTmdbFilm(str) {
@@ -91,26 +85,52 @@
   }
 
   /* ---------------- TMDB / Theater catalog & Multi-Server Player ---------------- */
-  function loadTrending() {
-    var t = (tab === 'movie' || tab === 'tv') ? tab : 'all';
-    loadingGrid = true; renderPage();
-    return fetch('/api/tmdb/trending?type=' + encodeURIComponent(t))
+  function loadTrending(page) {
+    page = page || 1;
+    var t = (tab === 'movie' || tab === 'tv' || tab === 'anime') ? tab : 'all';
+    if (page === 1) { curPage = 1; hasMore = false; loadingGrid = true; renderPage(); }
+    else { loadingMore = true; renderMore(); }
+    return fetch('/api/tmdb/trending?type=' + encodeURIComponent(t) + '&page=' + page)
       .then(function (r) { return r.json(); })
-      .then(function (j) { loadingGrid = false; trending = j.results || []; renderPage(); })
-      .catch(function () { loadingGrid = false; trending = trending || []; renderPage(); });
+      .then(function (j) {
+        loadingGrid = false; loadingMore = false; curPage = page; hasMore = !!j.hasMore;
+        var rows = j.results || [];
+        trending = page === 1 ? rows : (trending || []).concat(rows);
+        renderPage();
+      })
+      .catch(function () { loadingGrid = false; loadingMore = false; trending = trending || []; renderPage(); });
   }
-  function searchTmdb(q) {
+  function searchTmdb(q, page) {
+    page = page || 1;
     if (searchCtrl) { try { searchCtrl.abort(); } catch (e) {} }
     searchCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    var t = (tab === 'movie' || tab === 'tv') ? tab : 'all';
-    loadingGrid = true; renderPage();
-    return fetch('/api/tmdb/search?q=' + encodeURIComponent(q) + '&type=' + encodeURIComponent(t), searchCtrl ? { signal: searchCtrl.signal } : {})
+    var t = (tab === 'movie' || tab === 'tv' || tab === 'anime') ? tab : 'all';
+    if (page === 1) { curPage = 1; hasMore = false; loadingGrid = true; renderPage(); }
+    else { loadingMore = true; renderMore(); }
+    return fetch('/api/tmdb/search?q=' + encodeURIComponent(q) + '&type=' + encodeURIComponent(t) + '&page=' + page, searchCtrl ? { signal: searchCtrl.signal } : {})
       .then(function (r) { return r.json(); })
-      .then(function (j) { loadingGrid = false; found = j.results || []; renderPage(); })
+      .then(function (j) {
+        loadingGrid = false; loadingMore = false; curPage = page; hasMore = !!j.hasMore;
+        var rows = j.results || [];
+        found = page === 1 ? rows : (found || []).concat(rows);
+        renderPage();
+      })
       .catch(function (err) {
         if (err && err.name === 'AbortError') return;
-        loadingGrid = false; found = []; U.toast('Search failed. Check your connection.'); renderPage();
+        loadingGrid = false; loadingMore = false; found = found || []; U.toast('Search failed. Check your connection.'); renderPage();
       });
+  }
+  function renderMore() {
+    if (!moreBox) return;
+    moreBox.textContent = '';
+    var show = (tab === 'all' || tab === 'movie' || tab === 'tv' || tab === 'anime') && !loadingGrid && hasMore;
+    if (!show) return;
+    var b = btn(loadingMore ? 'Yuklanmoqda…' : 'Ko‘proq yuklash', 'mbtn dark', function () {
+      if (loadingMore) return;
+      if (query) searchTmdb(query, curPage + 1); else loadTrending(curPage + 1);
+    });
+    b.disabled = loadingMore;
+    moreBox.appendChild(b);
   }
   function openMedia(item) {
     pauseMusic();
@@ -145,7 +165,7 @@
     ifr.src = srvs[activeSrv].url(item.id, curSeason, curEpisode);
     ifr.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture';
     ifr.allowFullscreen = true;
-    ifr.referrerPolicy = 'no-referrer';
+    ifr.referrerPolicy = 'origin';
     ifr.title = item.title;
     frame.appendChild(ifr);
     wrap.appendChild(frame);
@@ -233,18 +253,20 @@
     Array.prototype.forEach.call(chips.children, function (c) { c.setAttribute('aria-pressed', c.dataset.k === tab ? 'true' : 'false'); });
     chips.querySelector('[data-k=rooms]').textContent = 'Rooms' + (rooms.length ? ' · ' + rooms.length : '');
     grid.textContent = ''; grid.className = tab === 'words' ? 'mlist' : 'mgrid';
-    if (tab === 'all' || tab === 'movie' || tab === 'tv') {
+    if (tab === 'all' || tab === 'movie' || tab === 'tv' || tab === 'anime') {
       if (loadingGrid) {
         for (var sk = 0; sk < 8; sk++) {
           var s = el('div', 'mskel'); s.appendChild(el('span', 'mpic poster')); s.appendChild(el('i')); s.appendChild(el('i'));
           s.lastChild.style.width = '60%'; grid.appendChild(s);
         }
+        renderMore();
         return;
       }
       var list = query ? (found || []) : (trending || []);
-      if (tab !== 'all') list = list.filter(function (x) { return x.type === tab; });
+      if (tab === 'movie' || tab === 'tv') list = list.filter(function (x) { return x.type === tab; });
       list.forEach(function (item) { grid.appendChild(mediaCard(item)); });
       if (!list.length) grid.appendChild(el('p', 'mnote', query ? 'Hech narsa topilmadi: “' + query + '”. Boshqa nom bilan qidirib ko‘ring.' : 'Yuklanmoqda…'));
+      renderMore();
     } else if (tab === 'rooms') {
       grid.appendChild(btn('Enter a room code', 'mcard mcode', function () { askCode(null); }));
       rooms.forEach(function (r) {
@@ -484,7 +506,7 @@
     ifr.src = srvs[l.srvIdx].url(t.id, t.season, t.episode);
     ifr.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture';
     ifr.allowFullscreen = true;
-    ifr.referrerPolicy = 'no-referrer';
+    ifr.referrerPolicy = 'origin';
     l.sky = el('div', 'msky'); l.sky.setAttribute('aria-live', 'off');
     l.chatBox = el('aside', 'mchat'); l.chatBox.hidden = !l.chat; buildChat();
     [ifr, top, l.chatBox, l.sky].forEach(function (n) { l.stage.appendChild(n); });
@@ -861,21 +883,29 @@
       searchTimer = setTimeout(runSearch, 350);
     };
     chips = el('div', 'mchips');
-    [['all', 'Hammasi'], ['movie', 'Filmlar'], ['tv', 'Seriallar'], ['rooms', 'Rooms'], ['words', 'My words']].forEach(function (t) {
+    [['all', 'Hammasi'], ['movie', 'Filmlar'], ['tv', 'Seriallar'], ['anime', 'Anime'], ['rooms', 'Rooms'], ['words', 'My words']].forEach(function (t) {
       var c = btn(t[1], 'mchip', function () {
         tab = t[0];
-        if (tab === 'rooms') { loadRooms(); renderPage(); }
-        else if (tab === 'words') renderPage();
-        else if (query) renderPage();
-        else loadTrending();
+        if (tab === 'rooms') { loadRooms(); renderPage(); renderMore(); }
+        else if (tab === 'words') { renderPage(); renderMore(); }
+        else if (query) searchTmdb(query, 1);
+        else loadTrending(1);
       });
       c.dataset.k = t[0]; chips.appendChild(c);
     });
     playerBox = el('div'); playerBox.id = 'ufq-theater-player'; playerBox.hidden = true;
     grid = el('div', 'mgrid');
+    moreBox = el('div', 'mrow'); moreBox.style.justifyContent = 'center'; moreBox.style.padding = '8px 0';
     var credit = el('p', 'mnote'); credit.textContent = 'Powered by TMDB & multi-server streaming. Create a Room on any title to watch & chat with friends.';
-    box.textContent = ''; [form, chips, playerBox, grid, credit].forEach(function (n) { box.appendChild(n); });
-    loadTrending();
+    box.textContent = ''; [form, chips, playerBox, grid, moreBox, credit].forEach(function (n) { box.appendChild(n); });
+    if (typeof IntersectionObserver !== 'undefined') {
+      new IntersectionObserver(function (entries) {
+        if (entries[0] && entries[0].isIntersecting && hasMore && !loadingMore && !loadingGrid && (tab === 'all' || tab === 'movie' || tab === 'tv' || tab === 'anime')) {
+          if (query) searchTmdb(query, curPage + 1); else loadTrending(curPage + 1);
+        }
+      }, { rootMargin: '240px' }).observe(moreBox);
+    }
+    loadTrending(1);
     loadRooms();
     setInterval(function () { if (!document.hidden && !live) loadRooms(); }, 8000);
     var wanted = new URLSearchParams(location.search).get('room');

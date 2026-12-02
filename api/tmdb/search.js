@@ -36,33 +36,37 @@ async function fallbackSearch(q, type) {
 
 export default async function handler(req, res) {
   const q = String(req.query.q || '').trim();
-  const type = req.query.type === 'movie' ? 'movie' : req.query.type === 'tv' ? 'tv' : 'all';
-  if (!q) return res.status(200).json({ results: [] });
+  const rawType = req.query.type;
+  const type = rawType === 'movie' || rawType === 'tv' || rawType === 'anime' ? rawType : 'all';
+  const page = Math.max(1, Number(req.query.page) || 1);
+  if (!q) return res.status(200).json({ results: [], page, hasMore: false });
 
   const apiKey = (process.env.TMDB_API_KEY || '').trim();
   if (!apiKey) {
     try {
-      const results = await fallbackSearch(q, type);
-      return res.status(200).json({ results, fallback: true });
+      const results = await fallbackSearch(q, type === 'anime' ? 'all' : type);
+      return res.status(200).json({ results: page === 1 ? results : [], page, hasMore: false, fallback: true });
     } catch (err) {
-      return res.status(200).json({ results: [], fallback: true, error: err.message });
+      return res.status(200).json({ results: [], page, hasMore: false, fallback: true, error: err.message });
     }
   }
 
   try {
-    const path = type === 'all' ? 'multi' : type;
-    const url = `https://api.themoviedb.org/3/search/${path}?api_key=${encodeURIComponent(apiKey)}&language=en-US&include_adult=false&query=${encodeURIComponent(q)}`;
+    const path = (type === 'all' || type === 'anime') ? 'multi' : type;
+    const url = `https://api.themoviedb.org/3/search/${path}?api_key=${encodeURIComponent(apiKey)}&language=en-US&include_adult=false&page=${page}&query=${encodeURIComponent(q)}`;
     const r = await fetch(url);
     if (!r.ok) throw new Error('TMDB ' + r.status);
     const j = await r.json();
-    const results = (j.results || [])
-      .filter((x) => x.media_type !== 'person')
-      .map((x) => mapTmdb(x, type === 'all' ? null : type));
-    return res.status(200).json({ results, fallback: false });
+    const raw = (j.results || []).filter((x) => x.media_type !== 'person');
+    const filtered = type === 'anime'
+      ? raw.filter((x) => (Array.isArray(x.genre_ids) && x.genre_ids.indexOf(16) > -1) || x.original_language === 'ja')
+      : raw;
+    const results = (filtered.length ? filtered : raw).map((x) => mapTmdb(x, (type === 'all' || type === 'anime') ? null : type));
+    return res.status(200).json({ results, page, hasMore: page < Math.min(20, Number(j.total_pages || 1)), fallback: false });
   } catch (err) {
     try {
-      const results = await fallbackSearch(q, type);
-      return res.status(200).json({ results, fallback: true });
+      const results = await fallbackSearch(q, type === 'anime' ? 'all' : type);
+      return res.status(200).json({ results: page === 1 ? results : [], page, hasMore: false, fallback: true });
     } catch (e2) {
       return res.status(500).json({ error: err.message });
     }

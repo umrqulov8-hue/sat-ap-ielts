@@ -33,26 +33,40 @@ function mapTmdb(item, forcedType) {
 }
 
 export default async function handler(req, res) {
-  res.setHeader('Cache-Control', 's-maxage=1800, stale-while-revalidate=3600');
-  const type = req.query.type === 'movie' ? 'movie' : req.query.type === 'tv' ? 'tv' : 'all';
+  res.setHeader('Cache-Control', 's-maxage=900, stale-while-revalidate=1800');
+  const rawType = req.query.type;
+  const type = rawType === 'movie' || rawType === 'tv' || rawType === 'anime' ? rawType : 'all';
+  const page = Math.max(1, Number(req.query.page) || 1);
   const apiKey = (process.env.TMDB_API_KEY || '').trim();
 
   if (!apiKey) {
-    const list = type === 'all' ? CURATED_TRENDING : CURATED_TRENDING.filter((x) => x.type === type);
-    return res.status(200).json({ results: list, fallback: true });
+    const list = type === 'all' ? CURATED_TRENDING : type === 'anime' ? CURATED_TRENDING.filter((x) => /titan|solo|one piece|demon/i.test(x.title)) : CURATED_TRENDING.filter((x) => x.type === type);
+    return res.status(200).json({ results: page === 1 ? list : [], page, hasMore: false, fallback: true });
   }
 
   try {
-    const endpoint = `https://api.themoviedb.org/3/trending/${type}/week?api_key=${encodeURIComponent(apiKey)}&language=en-US`;
+    if (type === 'anime') {
+      const base = 'https://api.themoviedb.org/3/discover/';
+      const q = `?api_key=${encodeURIComponent(apiKey)}&language=en-US&with_genres=16&with_original_language=ja&sort_by=popularity.desc&page=${page}`;
+      const [tvR, mvR] = await Promise.all([fetch(base + 'tv' + q), fetch(base + 'movie' + q)]);
+      const [tvJ, mvJ] = await Promise.all([tvR.ok ? tvR.json() : { results: [] }, mvR.ok ? mvR.json() : { results: [] }]);
+      const merged = (tvJ.results || []).map((x) => Object.assign({}, x, { _pop: x.popularity || 0, _t: 'tv' }))
+        .concat((mvJ.results || []).map((x) => Object.assign({}, x, { _pop: x.popularity || 0, _t: 'movie' })))
+        .sort((a, b) => b._pop - a._pop)
+        .map((x) => mapTmdb(x, x._t));
+      return res.status(200).json({ results: merged, page, hasMore: page < 20 && merged.length > 0, fallback: false });
+    }
+
+    const endpoint = `https://api.themoviedb.org/3/trending/${type}/week?api_key=${encodeURIComponent(apiKey)}&language=en-US&page=${page}`;
     const r = await fetch(endpoint);
     if (!r.ok) throw new Error('TMDB ' + r.status);
     const j = await r.json();
     const results = (j.results || [])
       .filter((x) => x.media_type !== 'person')
       .map((x) => mapTmdb(x, type === 'all' ? null : type));
-    return res.status(200).json({ results, fallback: false });
+    return res.status(200).json({ results, page, hasMore: page < Math.min(20, Number(j.total_pages || 1)), fallback: false });
   } catch (err) {
     const list = type === 'all' ? CURATED_TRENDING : CURATED_TRENDING.filter((x) => x.type === type);
-    return res.status(200).json({ results: list, fallback: true, error: err.message });
+    return res.status(200).json({ results: page === 1 ? list : [], page, hasMore: false, fallback: true, error: err.message });
   }
 }
