@@ -26,6 +26,7 @@ function mapTmdb(item, forcedType) {
     type,
     title,
     year: rawDate ? rawDate.slice(0, 4) : '',
+    releaseDate: rawDate || '',
     rating: item.vote_average ? Number(item.vote_average).toFixed(1) : '',
     poster: item.poster_path ? 'https://image.tmdb.org/t/p/w500' + item.poster_path : '',
     overview: item.overview || ''

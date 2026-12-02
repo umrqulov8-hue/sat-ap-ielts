@@ -16,6 +16,16 @@
     { name: 'VidLink', url: function (id, s, e) { return 'https://vidlink.pro/tv/' + encodeURIComponent(id) + '/' + s + '/' + e; } },
     { name: 'VidSrc', url: function (id, s, e) { return 'https://vidsrc.to/embed/tv/' + encodeURIComponent(id) + '/' + s + '/' + e; } }
   ];
+  function isComingSoon(item) {
+    if (!item || !item.releaseDate) return false;
+    var today = new Date().toISOString().slice(0, 10);
+    return item.releaseDate > today;
+  }
+  function closePlayer() {
+    if (!selected) return;
+    selected = null;
+    renderPlayer();
+  }
   function serversFor(type) { return type === 'tv' ? TV_SERVERS : MOVIE_SERVERS; }
   function parseTmdbFilm(str) {
     var m = /^tmdb:(movie|tv):([^:]+)(?::(\d+):(\d+))?$/.exec(String(str || ''));
@@ -161,13 +171,23 @@
     var wrap = el('section', 'tplayer');
 
     var frame = el('div', 'tframe');
-    var ifr = document.createElement('iframe');
-    ifr.src = srvs[activeSrv].url(item.id, curSeason, curEpisode);
-    ifr.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture';
-    ifr.allowFullscreen = true;
-    ifr.referrerPolicy = 'origin';
-    ifr.title = item.title;
-    frame.appendChild(ifr);
+    var soon = isComingSoon(item) && !item._forcePlay;
+    if (soon) {
+      var sb = el('div', 'tsoonbox');
+      sb.appendChild(el('span', 'mcap', 'Coming soon'));
+      sb.appendChild(el('h3', 'srf', item.title));
+      sb.appendChild(el('p', '', 'Premyera sanasi: ' + item.releaseDate + '. Bu film hali rasman chiqmagan, shu sababli hozircha stream mavjud emas.'));
+      sb.appendChild(btn('Baribir serverlarni sinab ko‘rish', 'mbtn glass', function () { item._forcePlay = true; renderPlayer(); }));
+      frame.appendChild(sb);
+    } else {
+      var ifr = document.createElement('iframe');
+      ifr.src = srvs[activeSrv].url(item.id, curSeason, curEpisode);
+      ifr.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture';
+      ifr.allowFullscreen = true;
+      ifr.referrerPolicy = 'origin';
+      ifr.title = item.title;
+      frame.appendChild(ifr);
+    }
     wrap.appendChild(frame);
 
     var srvBar = el('div', 'tservers');
@@ -220,6 +240,7 @@
     if (item.poster) { var img = el('img'); img.src = item.poster; img.alt = item.title; img.loading = 'lazy'; pic.appendChild(img); }
     pic.appendChild(el('i', 'mq', item.type === 'tv' ? 'Serial' : 'Film'));
     if (item.rating) pic.appendChild(el('i', 'mrate', '★ ' + item.rating));
+    if (isComingSoon(item)) pic.appendChild(el('i', 'msoon', 'Coming soon · ' + (item.releaseDate || item.year)));
     card.appendChild(pic);
     card.appendChild(el('b', '', item.title));
     card.appendChild(el('span', '', [item.year || '—', item.type === 'tv' ? 'TV Series' : 'Movie'].join(' · ')));
@@ -885,6 +906,7 @@
     chips = el('div', 'mchips');
     [['all', 'Hammasi'], ['movie', 'Filmlar'], ['tv', 'Seriallar'], ['anime', 'Anime'], ['rooms', 'Rooms'], ['words', 'My words']].forEach(function (t) {
       var c = btn(t[1], 'mchip', function () {
+        closePlayer();
         tab = t[0];
         if (tab === 'rooms') { loadRooms(); renderPage(); renderMore(); }
         else if (tab === 'words') { renderPage(); renderMore(); }
@@ -893,11 +915,13 @@
       });
       c.dataset.k = t[0]; chips.appendChild(c);
     });
+    var bar = el('div', 'ttoolbar');
+    bar.appendChild(form); bar.appendChild(chips);
     playerBox = el('div'); playerBox.id = 'ufq-theater-player'; playerBox.hidden = true;
     grid = el('div', 'mgrid');
     moreBox = el('div', 'mrow'); moreBox.style.justifyContent = 'center'; moreBox.style.padding = '8px 0';
     var credit = el('p', 'mnote'); credit.textContent = 'Powered by TMDB & multi-server streaming. Create a Room on any title to watch & chat with friends.';
-    box.textContent = ''; [form, chips, playerBox, grid, moreBox, credit].forEach(function (n) { box.appendChild(n); });
+    box.textContent = ''; [bar, playerBox, grid, moreBox, credit].forEach(function (n) { box.appendChild(n); });
     if (typeof IntersectionObserver !== 'undefined') {
       new IntersectionObserver(function (entries) {
         if (entries[0] && entries[0].isIntersecting && hasMore && !loadingMore && !loadingGrid && (tab === 'all' || tab === 'movie' || tab === 'tv' || tab === 'anime')) {
