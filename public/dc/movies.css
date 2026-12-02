@@ -112,7 +112,8 @@
 .ttoolbar .mrow{flex:1 1 320px}
 .ttoolbar .mchips{flex:0 1 auto}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));gap:16px}
-.mcard{display:flex;flex-direction:column;gap:8px;text-align:left;border:0;background:#FFFFFF;border-radius:20px;padding:8px 8px 14px;box-shadow:0 8px 24px -18px rgba(0,48,73,.28),inset 0 0 0 1px rgba(0,48,73,.09);cursor:pointer;font:inherit;color:#003049;min-width:0;transition:transform .35s cubic-bezier(.16,1,.3,1),box-shadow .35s}
+.mcard{display:flex;flex-direction:column;gap:8px;text-align:left;border:0;background:#FFFFFF;border-radius:20px;padding:8px 8px 14px;box-shadow:0 8px 24px -18px rgba(0,48,73,.28),inset 0 0 0 1px rgba(0,48,73,.09);cursor:pointer;font:inherit;color:#003049;min-width:0;animation:mCardIn .45s cubic-bezier(.16,1,.3,1) both;transition:transform .35s cubic-bezier(.16,1,.3,1),box-shadow .35s}
+@keyframes mCardIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
 .mcard:hover{transform:translateY(-4px);box-shadow:0 22px 42px -24px rgba(0,48,73,.48),inset 0 0 0 1px rgba(0,48,73,.2)}
 .mcard:hover .mpic img{transform:scale(1.04)}
 .mpic img{width:100%;height:100%;object-fit:cover;transition:transform .45s cubic-bezier(.16,1,.3,1)}

@@ -3,7 +3,7 @@
 <head>
 <link rel="stylesheet" href="/dc/fonts.css"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/Newsreader-normal-latin.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/Newsreader-italic-latin.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/InterTight-normal-latin.woff2"><script src="/dc/config.js"></script><script src="/dc/bridge.js"></script>
 <style>@view-transition{navigation:none}::view-transition-old(root){animation:none}::view-transition-new(root){animation:.22s ease-out both vtIn}@keyframes vtIn{from{opacity:0}}.side{view-transition-name:ufqside}::view-transition-group(ufqside){animation:none}::view-transition-old(ufqside){display:none}::view-transition-new(ufqside){animation:none}@media (prefers-reduced-motion: reduce){@view-transition{navigation:none}}</style>
-<style>html,body{margin:0;background:#FFFFFF}</style>
+<style>html{scroll-behavior:smooth}html,body{margin:0;background:#FFFFFF}</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ufq — Settings</title>
@@ -60,7 +60,7 @@ a{color:#003049}
 }
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}.curtainUp{display:none}}
 
-html,body{margin:0;background:#FFFFFF}
+html{scroll-behavior:smooth}html,body{margin:0;background:#FFFFFF}
 .side a.nv{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 14px;border-radius:12px;text-decoration:none;font-weight:500;font-size:15px;color:rgba(0,48,73,.72);transition:background .3s,color .3s}
 .side a.nv:hover{background:#F4F6F8;color:#003049}
 .side a.nv[aria-current="page"]{background:#003049;color:#FFFFFF}
@@ -156,6 +156,7 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <a class="nv" href="/community"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.2-4.4A8 8 0 1 1 21 12z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path><path d="M8.5 11h7M8.5 14.5h4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>Community</a>
 <a class="nv" href="/music"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>Music</a>
 <a class="nv" href="/theater"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM10 9l5 3-5 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>Theater</a>
+<a class="nv" href="/games/friends"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>Friends</a>
 <a class="nv" href="/report"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>Report</a>
 <a class="nv" href="/history"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4M12 8v4l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>History</a>
 <a class="nv" href="/admin"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>Admin<span class="ownb">Owner</span></a>
