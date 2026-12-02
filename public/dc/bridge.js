@@ -580,6 +580,8 @@
         var st2 = document.createElement('style');
         st2.textContent = 'a.nv[href="/admin"]{display:flex!important}';
         document.head.appendChild(st2);
+      } else if (page === 'Admin') {
+        location.replace('/dashboard');
       }
     }).catch(function () { /* not an admin */ });
     Ufq.trackLogin();

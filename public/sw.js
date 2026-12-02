@@ -4,8 +4,8 @@ self.addEventListener('push', function (event) {
     const data = event.data.json()
     self.registration.showNotification(data.title || 'UFQ', {
       body: data.body || '',
-      icon: '/favicon.svg',
-      badge: '/favicon.svg',
+      icon: '/favicon-64.png',
+      badge: '/favicon-64.png',
       image: data.image || undefined,
       data: data.data || { url: '/' },
       actions: data.actions || [{ action: 'open', title: 'Open App' }],
@@ -22,8 +22,9 @@ self.addEventListener('notificationclick', function (event) {
   const url = event.notification.data?.url || '/dashboard'
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (clientList) {
+      const targetUrl = new URL(url, self.location.origin).href
       for (const client of clientList) {
-        if (client.url === url && 'focus' in client) return client.focus()
+        if (client.url === targetUrl && 'focus' in client) return client.focus()
       }
       if (clients.openWindow) return clients.openWindow(url)
     })

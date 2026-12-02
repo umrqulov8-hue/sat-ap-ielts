@@ -165,8 +165,14 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <span class="cap fu" style="color: #669BBC">{{eyebrow}}</span>
 <h1 class="srf" style="margin: 0; font-size: clamp(40px, 4.4vw, 68px); line-height: 1"><span class="mask ld"><span>{{title}} <em style="color: #C1121F">{{titleEm}}</em></span></span></h1>
 </div>
-<a href="/practice/session" class="btn fu" style="animation-delay: .2s">{{redoLabel}} <span class="ar" aria-hidden="true"><span>→</span><span>→</span></span></a>
+<sc-if value="{{hasMistakes}}" hint-placeholder-val="{{ true }}">
+<a href="{{redoHref}}" class="btn fu" style="animation-delay: .2s">{{redoLabel}} <span class="ar" aria-hidden="true"><span>→</span><span>→</span></span></a>
+</sc-if>
 </header>
+
+<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+<p class="fu" style="margin: -8px 0 0; max-width: 620px; font-size: 17px; color: rgba(0,48,73,.75)">No mistakes logged yet. Complete a practice set and any missed questions will appear here.</p>
+</sc-if>
 
 <sc-if value="{{overview}}" hint-placeholder-val="{{ true }}">
 <p class="fu" style="margin: -8px 0 0; max-width: 620px; font-size: 17px; color: rgba(0,48,73,.75)">Pick a topic to see every mistake you made in it. A mistake leaves the log after you get it right twice in a row.</p>
@@ -202,7 +208,7 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <p style="margin: 0; font-size: 15px; color: rgba(0,48,73,.75)"><ufq-math text="{{m.why}}"></ufq-math></p>
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(0,48,73,.1)">
 <span style="display: inline-flex; gap: 6px; align-items: center; font-size: 13px; color: rgba(0,48,73,.65)">Right in a row <span aria-hidden="true" style="display: inline-flex; gap: 3px"><span style="width: 10px; height: 10px; border-radius: 50%; background: {{m.s1}}"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: {{m.s2}}"></span></span></span>
-<a href="/practice/session" class="ghost" style="min-height: 40px">Redo</a>
+<a href="{{m.redoHref}}" class="ghost" style="min-height: 40px">Redo</a>
 </div>
 </article>
 </sc-for>
@@ -251,13 +257,18 @@ const inT = M.filter(m => m[1] === s.topic);
 const list = inT.filter(m => s.f === 'all' || m[0] === s.f);
 const items = list.map(([t, domain, when, q, yours, right, why, streak], i) => ({
 type: TY[t][0], tagBg: TY[t][1], tagFg: TY[t][2], when, q, yours, right, why,
+redoHref: '/practice/session' + (domain ? '?d=' + encodeURIComponent(domain) + '&n=1' : ''),
 s1: streak >= 1 ? '#003049' : '#E3E9EE', s2: streak >= 2 ? '#003049' : '#E3E9EE', delay: (i * 0.05).toFixed(2) + 's'
 }));
 const types = [['all', 'All'], ['misread', 'Misread'], ['concept', 'Concept'], ['careless', 'Careless'], ['time', 'Time']]
 .filter(([id]) => id === 'all' || inT.some(m => m[0] === id))
 .map(([id, label]) => ({ label, n: String(id === 'all' ? inT.length : inT.filter(m => m[0] === id).length), on: s.f === id ? 'true' : 'false', pick: () => this.setState({ f: id }) }));
+const hasMistakes = M.length > 0;
+const redoHref = inTopic
+? '/practice/session?d=' + encodeURIComponent(s.topic) + '&n=' + inT.length
+: '/practice/session' + (names.length ? '?d=' + encodeURIComponent(names.join(',')) + '&n=' + M.length : '');
 return {
-overview: !inTopic, inTopic, topics, items, types,
+overview: !inTopic && hasMistakes, inTopic, empty: !inTopic && !hasMistakes, hasMistakes, topics, items, types, redoHref,
 eyebrow: inTopic ? 'Mistakes · ' + (GROUP[s.topic] || '') : 'Mistakes · nothing gets forgotten',
 title: inTopic ? s.topic : 'Mistake', titleEm: inTopic ? '' : 'log.',
 redoLabel: inTopic ? 'Redo ' + inT.length + ' in this topic' : 'Redo all ' + M.length,

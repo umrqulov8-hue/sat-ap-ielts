@@ -117,7 +117,11 @@ export default function PreJoinLobby({
       navigator.clipboard.writeText(link).then(() => {
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
-      }).catch(() => {});
+      }).catch(() => {
+        window.Ufq?.toast?.(link);
+      });
+    } else {
+      window.Ufq?.toast?.(link);
     }
   }
 

@@ -67,7 +67,9 @@ export default function MeetPage({ miniOnly = false }) {
     if (!U || !U.rest) return;
     U.rest('/rest/v1/rpc/livechat_list', { method: 'POST', body: '{}' })
       .then((list) => setPublicRooms(Array.isArray(list) ? list : []))
-      .catch(() => {});
+      .catch(() => {
+        window.Ufq?.toast?.('Could not load public rooms.');
+      });
   }
 
   useEffect(() => {

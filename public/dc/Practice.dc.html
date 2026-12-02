@@ -398,7 +398,7 @@ const cover = { remove: window.Ufq.loader() };
 const done = () => { cover.remove(); };
 const first = this._resume ? window.Ufq.loadProgress(this._resume).then((st) => { if (!st || !st.qids) throw new Error('This saved set could not be found.'); this._saved = st; return window.Ufq.questionsByIds(st.qids); }) : this._mock ? window.Ufq.mockInfo(this._mock).then((info) => { if (!info) throw new Error('This mock test no longer exists.'); this._info = info; return window.Ufq.mockModule(this._mock, 'm1'); }) : window.Ufq.loadQuestions({ slugs: this._slugs, count: this._n, hard: this._hard, q: this._qkw });
 first.then((qs) => {
-if (!qs.length) { window.Ufq.toast('No questions are available for this set yet.'); setTimeout(() => location.assign(this._mock ? '/mock-tests' : '/practice'), 1600); return; }
+if (!qs.length) { window.Ufq.toast('No questions are available for this set yet.'); done(); setTimeout(() => location.assign(this._mock ? '/mock-tests' : '/practice'), 1600); return; }
 const names = [...new Set(qs.map((q) => q.subject))];
 this._t0 = Date.now(); this._modStart = Date.now(); this._qt = Date.now(); this.tm = {};
 if (this._saved) { const st = this._saved; const idx = {}; qs.forEach((x, i) => { idx[x.id] = i; }); const ans = {}, marked = {}, tm = {}; Object.keys(st.ansById || {}).forEach((id) => { if (idx[id] !== undefined) ans[idx[id]] = st.ansById[id]; }); Object.keys(st.markedById || {}).forEach((id) => { if (idx[id] !== undefined) marked[idx[id]] = true; }); Object.keys(st.tmById || {}).forEach((id) => { if (idx[id] !== undefined) tm[idx[id]] = st.tmById[id]; });
@@ -527,7 +527,7 @@ const t = src.replace(/π/g, 'p').replace(/√/g, 's').replace(/²/g, '^2').repl
 let i = 0;
 const num = () => { const j = i; while (i < t.length && /[0-9.]/.test(t[i])) i++; if (j === i) throw new Error('n'); return parseFloat(t.slice(j, i)); };
 const prim = () => { const c = t[i]; if (c === '(') { i++; const v = expr(); if (t[i] === ')') i++; return v; } if (c === '-') { i++; return -prim(); } if (c === 'p') { i++; return Math.PI; } if (c === 's') { i++; return Math.sqrt(prim()); } return num(); };
-const pw = () => { let b = prim(); while (t[i] === '^') { i++; b = Math.pow(b, prim()); } return b; };
+const pw = () => { const b = prim(); if (t[i] === '^') { i++; return Math.pow(b, pw()); } return b; };
 const term = () => { let v = pw(); while (i < t.length && '*/(ps'.indexOf(t[i]) >= 0) { const o = t[i]; if (o === '*' || o === '/') { i++; const r = pw(); v = o === '*' ? v * r : v / r; } else v = v * pw(); } return v; };
 const expr = () => { let v = term(); while (t[i] === '+' || t[i] === '-') { const o = t[i++]; const r = term(); v = o === '+' ? v + r : v - r; } return v; };
 try { const v = expr(); if (i < t.length || !isFinite(v)) return 'Error'; return String(Math.round(v * 1e10) / 1e10); } catch (e) { return 'Error'; }

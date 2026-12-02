@@ -47,14 +47,18 @@
     if (page === 1) { curPage = 1; hasMore = false; loadingGrid = true; renderPage(); }
     else { if (loadingMore || page <= curPage) return Promise.resolve(); loadingMore = true; renderMore(); }
     return fetch('/api/tmdb/trending?type=' + encodeURIComponent(t) + '&page=' + page)
-      .then(function (r) { return r.json(); })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (j) {
         loadingGrid = false; loadingMore = false; curPage = page; hasMore = !!j.hasMore;
         var rows = j.results || [];
         trending = dedupeItems(page === 1 ? rows : (trending || []).concat(rows));
         renderPage();
       })
-      .catch(function () { loadingGrid = false; loadingMore = false; trending = trending || []; renderPage(); });
+      .catch(function () {
+        loadingGrid = false; loadingMore = false; trending = trending || [];
+        if (window.Ufq && window.Ufq.toast) window.Ufq.toast('Could not load trending.');
+        renderPage();
+      });
   }
 
   function searchTmdb(q, page) {
@@ -66,7 +70,7 @@
     if (page === 1) { curPage = 1; hasMore = false; found = []; loadingGrid = true; renderPage(); }
     else { loadingMore = true; renderMore(); }
     return fetch('/api/tmdb/search?q=' + encodeURIComponent(q) + '&type=' + encodeURIComponent(t) + '&page=' + page, searchCtrl ? { signal: searchCtrl.signal } : {})
-      .then(function (r) { return r.json(); })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (j) {
         loadingGrid = false; loadingMore = false; curPage = page; hasMore = !!j.hasMore;
         var rows = j.results || [];
@@ -102,7 +106,7 @@
     if (playerBox && playerBox.scrollIntoView) playerBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
     if (item.type === 'tv') {
       fetch('/api/tmdb/tv?id=' + encodeURIComponent(item.id))
-        .then(function (r) { return r.json(); })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
         .then(function (j) {
           if (selected && selected.id === item.id && j && j.seasons && j.seasons.length) {
             tvSeasons = j.seasons;
