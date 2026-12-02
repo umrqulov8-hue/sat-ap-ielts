@@ -6,6 +6,7 @@ import {
   VideoTrack,
   useChat,
   useConnectionState,
+  useDataChannel,
   useLocalParticipant,
   useParticipants,
   useTracks,
@@ -25,9 +26,12 @@ import {
   PhoneOffIcon,
   PinIcon,
   ScreenShareIcon,
+  SmileIcon,
   SparkleIcon,
   UsersIcon,
 } from './MeetIcons';
+
+const REACTIONS = ['👍', '❤️', '😂', '😮', '👏', '🔥', '🎉'];
 
 function initials(name) {
   const parts = String(name || 'U').trim().split(/\s+/);
@@ -107,6 +111,37 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
   const [friends, setFriends] = useState([]);
   const [invited, setInvited] = useState({});
   const [inviteCooldown, setInviteCooldown] = useState(false);
+
+  /* LiveKit DataChannel Floating Emoji Reactions */
+  const [trayOpen, setTrayOpen] = useState(false);
+  const [floats, setFloats] = useState([]);
+
+  function spawnFloat(emoji, name) {
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const left = 14 + Math.random() * 72;
+    const drift = (Math.random() * 64 - 32).toFixed(0);
+    setFloats((prev) => [...prev.slice(-18), { id, emoji, name, left, drift }]);
+    setTimeout(() => {
+      setFloats((prev) => prev.filter((f) => f.id !== id));
+    }, 3300);
+  }
+
+  const { send: sendReactionData } = useDataChannel('ufq-reactions', (msg) => {
+    try {
+      const parsed = JSON.parse(new TextDecoder().decode(msg.payload));
+      if (parsed && parsed.emoji) spawnFloat(parsed.emoji, parsed.name || 'Student');
+    } catch { /* ignore */ }
+  });
+
+  function sendReaction(emoji) {
+    const myName = localParticipant?.name || localParticipant?.identity || 'Siz';
+    spawnFloat(emoji, 'Siz');
+    setTrayOpen(false);
+    try {
+      const bytes = new TextEncoder().encode(JSON.stringify({ emoji, name: myName }));
+      sendReactionData(bytes, { reliable: false });
+    } catch { /* ignore */ }
+  }
 
   /* Mini-Meet drag & edge-dock state (defaults to bottom-right right above Music player) */
   const MINI_POS_KEY = 'ufq_meet_mini_pos_v2';
@@ -447,8 +482,9 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
             <MinimizeIcon size={15} />
             <span>Kichraytirish</span>
           </button>
+          <span className="um-top-sep" aria-hidden="true" />
           <span className="um-top-title">{roomTitle || 'UFQ Meet'}</span>
-          <span className="um-pill" style={{ cursor: 'default' }}>{visibility === 'private' ? 'Private' : 'Public'}</span>
+          <span className="um-pill vis">{visibility === 'private' ? 'Private' : 'Public'}</span>
           <button type="button" className="um-pill" onClick={copyLink} title="Taklif havolasini nusxalash">
             {copied ? <CheckIcon size={15} /> : <LinkIcon size={15} />}
             <span>{copied ? 'Nusxalandi' : roomId}</span>
@@ -535,6 +571,13 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
                       );
                     })
                   )}
+                </div>
+                <div className="um-chat-emos">
+                  {REACTIONS.map((em) => (
+                    <button key={em} type="button" className="um-chat-emo" onClick={() => setDraft((d) => d + em)} title="Emoji qo‘shish">
+                      {em}
+                    </button>
+                  ))}
                 </div>
                 <form className="um-comp" onSubmit={handleSendChat}>
                   <input
@@ -651,6 +694,25 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
         )}
       </div>
 
+      <div className="um-sky" aria-hidden="true">
+        {floats.map((f) => (
+          <div key={f.id} className="um-float" style={{ left: `${f.left}%`, '--drift': `${f.drift}px` }}>
+            <span>{f.emoji}</span>
+            {f.name && <small>{f.name}</small>}
+          </div>
+        ))}
+      </div>
+
+      {trayOpen && (
+        <div className="um-react-tray" role="group" aria-label="Reactions">
+          {REACTIONS.map((em) => (
+            <button key={em} type="button" className="um-emo-btn" onClick={() => sendReaction(em)}>
+              {em}
+            </button>
+          ))}
+        </div>
+      )}
+
       <div className="um-bar-wrap">
         <div className="um-bar">
           <button
@@ -680,6 +742,16 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
             aria-label="Toggle screen share"
           >
             <ScreenShareIcon />
+          </button>
+          <button
+            type="button"
+            className="um-ctrl"
+            aria-pressed={trayOpen ? 'true' : 'false'}
+            onClick={() => setTrayOpen((v) => !v)}
+            title="Reaksiya yuborish"
+            aria-label="Send emoji reaction"
+          >
+            <SmileIcon />
           </button>
           <button
             type="button"

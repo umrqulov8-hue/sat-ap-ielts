@@ -212,22 +212,46 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
   padding: 14px 20px;
-  background: linear-gradient(rgba(0, 0, 0, .42), transparent);
+  background: linear-gradient(180deg, rgba(2, 10, 18, .72) 0%, rgba(2, 10, 18, 0) 100%);
   z-index: 4;
   flex-wrap: wrap;
 }
-.um-top-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex-wrap: wrap; }
-.um-top-title { font-family: 'Newsreader', serif; font-size: 20px; letter-spacing: -.01em; }
+.um-top-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+  padding: 5px 8px 5px 6px;
+  border-radius: 999px;
+  background: rgba(12, 28, 44, .68);
+  border: 1px solid rgba(255, 255, 255, .13);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, .55);
+}
+.um-top-title {
+  font-family: 'Newsreader', serif;
+  font-size: 19px;
+  letter-spacing: -.01em;
+  padding: 0 6px;
+  color: #FFFFFF;
+}
+.um-top-sep {
+  width: 1px;
+  height: 18px;
+  background: rgba(255, 255, 255, .16);
+}
 .um-pill {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 7px 13px;
+  padding: 6px 12px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, .11);
-  border: 1px solid rgba(255, 255, 255, .15);
+  background: rgba(255, 255, 255, .1);
+  border: 1px solid rgba(255, 255, 255, .14);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   font: 600 12.5px 'Inter Tight', sans-serif;
@@ -236,6 +260,8 @@
   transition: background .2s, transform .18s;
 }
 .um-pill:hover { background: rgba(255, 255, 255, .2); transform: translateY(-1px); }
+.um-pill.vis { cursor: default; background: rgba(246, 221, 176, .14); border-color: rgba(246, 221, 176, .25); color: #F6DDB0; }
+.um-pill.vis:hover { transform: none; background: rgba(246, 221, 176, .14); }
 .um-pill.reconn { background: rgba(193, 18, 31, .78); border-color: rgba(255, 255, 255, .25); }
 
 .um-body {
@@ -660,5 +686,90 @@
   .um-mini { width: 176px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ufq-meet, .um-pre, .um-stage, .um-tile, .um-panel, .um-mini, .um-ai-orb, .um-spinner { animation: none !important; }
+  .ufq-meet, .um-pre, .um-stage, .um-tile, .um-panel, .um-mini, .um-ai-orb, .um-spinner, .um-react-tray { animation: none !important; }
+  .um-float { animation: umFade .25s ease both !important; }
 }
+
+/* Google Meet-style Floating Emoji Reactions */
+.um-sky {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+  overflow: hidden;
+}
+.um-float {
+  position: absolute;
+  bottom: 92px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-size: clamp(32px, 4.5vw, 48px);
+  line-height: 1;
+  animation: umFloat 3.2s cubic-bezier(.22, .7, .3, 1) both;
+}
+.um-float small {
+  font: 600 11px 'Inter Tight', sans-serif;
+  background: rgba(0, 14, 24, .72);
+  color: #F6DDB0;
+  border-radius: 999px;
+  padding: 2px 9px;
+  white-space: nowrap;
+}
+@keyframes umFloat {
+  0% { transform: translate(0, 24px) scale(.45); opacity: 0; }
+  14% { transform: translate(0, 0) scale(1.16); opacity: 1; }
+  78% { opacity: 1; }
+  100% { transform: translate(var(--drift), -48vh) scale(.95); opacity: 0; }
+}
+.um-react-tray {
+  position: absolute;
+  left: 50%;
+  bottom: 82px;
+  transform: translateX(-50%);
+  z-index: 9;
+  display: flex;
+  gap: 4px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  background: rgba(12, 26, 40, .92);
+  border: 1px solid rgba(255, 255, 255, .18);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, .55);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  animation: umTrayPop .22s cubic-bezier(.34, 1.5, .64, 1) both;
+}
+@keyframes umTrayPop { from { transform: translate(-50%, 14px) scale(.9); opacity: 0; } to { transform: translate(-50%, 0) scale(1); opacity: 1; } }
+.um-emo-btn {
+  border: 0;
+  background: transparent;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 22px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform .15s, background .15s;
+}
+.um-emo-btn:hover { transform: scale(1.22); background: rgba(255, 255, 255, .16); }
+.um-chat-emos {
+  display: flex;
+  gap: 4px;
+  padding: 6px 12px 0;
+  flex-wrap: wrap;
+}
+.um-chat-emo {
+  border: 0;
+  background: rgba(255, 255, 255, .08);
+  border-radius: 999px;
+  width: 30px;
+  height: 30px;
+  font-size: 15px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform .15s, background .15s;
+}
+.um-chat-emo:hover { transform: scale(1.14); background: rgba(255, 255, 255, .18); }
