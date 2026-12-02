@@ -377,10 +377,10 @@ super(props);
 this.state = { q: 0, ans: {}, marked: {}, crossed: {}, crossMode: false, nav: false, review: false, done: false, rev: null, hideTimer: (() => { try { const sv = JSON.parse(localStorage.getItem('ufq_settings') || 'null'); return !!sv && sv.timer === false; } catch (e) { return false; } })(), Q: null, title: '', tick: 0 };
 this._t0 = Date.now(); this.tm = {}; this._q = 0; this._qt = Date.now(); this.saved = false;
 const params = new URLSearchParams(location.search);
-this._resume = params.get('resume') || ''; this._pid = this._resume; this._mock = params.get('mock') || ''; this._slugs = (params.get('d') || '').split(',').filter(Boolean); this._n = params.get('n') === 'all' ? 'all' : (Number(params.get('n')) || 10); this._hard = params.get('h') === '1';
+this._resume = params.get('resume') || ''; this._pid = this._resume; this._mock = params.get('mock') || ''; this._slugs = (params.get('d') || '').split(',').filter(Boolean); this._n = params.get('n') === 'all' ? 'all' : (Number(params.get('n')) || 10); this._hard = params.get('h') === '1'; this._qkw = params.get('q') || '';
 const cover = { remove: window.Ufq.loader() };
 const done = () => { cover.remove(); };
-const first = this._resume ? window.Ufq.loadProgress(this._resume).then((st) => { if (!st || !st.qids) throw new Error('This saved set could not be found.'); this._saved = st; return window.Ufq.questionsByIds(st.qids); }) : this._mock ? window.Ufq.mockInfo(this._mock).then((info) => { if (!info) throw new Error('This mock test no longer exists.'); this._info = info; return window.Ufq.mockModule(this._mock, 'm1'); }) : window.Ufq.loadQuestions({ slugs: this._slugs, count: this._n, hard: this._hard });
+const first = this._resume ? window.Ufq.loadProgress(this._resume).then((st) => { if (!st || !st.qids) throw new Error('This saved set could not be found.'); this._saved = st; return window.Ufq.questionsByIds(st.qids); }) : this._mock ? window.Ufq.mockInfo(this._mock).then((info) => { if (!info) throw new Error('This mock test no longer exists.'); this._info = info; return window.Ufq.mockModule(this._mock, 'm1'); }) : window.Ufq.loadQuestions({ slugs: this._slugs, count: this._n, hard: this._hard, q: this._qkw });
 first.then((qs) => {
 if (!qs.length) { window.Ufq.toast('No questions are available for this set yet.'); setTimeout(() => location.assign(this._mock ? '/mock-tests' : '/practice'), 1600); return; }
 const names = [...new Set(qs.map((q) => q.subject))];

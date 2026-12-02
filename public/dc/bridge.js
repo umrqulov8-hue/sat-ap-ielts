@@ -11,7 +11,7 @@
     Main: '/', Auth: '/auth', ResetPassword: '/reset-password', Welcome: '/welcome', Dashboard: '/dashboard',
     Lesson: '/lesson', PracticeHub: '/practice', Practice: '/practice/session', MockTests: '/mock-tests',
     MockTest: '/mock-test', Plan: '/plan', Mistakes: '/mistakes', Report: '/report', History: '/history',
-    Profile: '/profile', Settings: '/settings', Notifications: '/notifications', Help: '/help', Admin: '/admin', Games: '/games', SpeedRound: '/games/speed', Survival: '/games/survival', Leaderboard: '/games/leaderboard', Duel: '/games/duel', GameReview: '/games/review', Friends: '/games/friends', Community: '/community', Music: '/music', Movies: '/movies',
+    Profile: '/profile', Settings: '/settings', Notifications: '/notifications', Help: '/help', Admin: '/admin', Games: '/games', SpeedRound: '/games/speed', Survival: '/games/survival', Leaderboard: '/games/leaderboard', Duel: '/games/duel', GameReview: '/games/review', Friends: '/games/friends', Community: '/community', Music: '/music', Movies: '/theater', Theater: '/theater', Learning: '/learning',
     NotFound: '/404',
   };
   var PUBLIC = { Main: 1, Auth: 1, ResetPassword: 1, NotFound: 1, Help: 1 };
@@ -358,14 +358,20 @@
     o = o || {};
     var all = o.count === 'all';
     var want = all ? 100000 : Math.max(1, Math.min(Number(o.count) || 10, 120));
+    var slugs = (o.slugs || []).slice();
+    var isDesmos = slugs.indexOf('desmos') > -1;
+    var isPred = slugs.indexOf('prediction') > -1;
+    if (isDesmos || isPred) slugs = ['algebra', 'advanced-math', 'problem-solving', 'data-analysis', 'geometry'];
+    var kw = String(o.q || '').trim().replace(/[*%(),]/g, ' ').trim();
+    var kwFilter = kw ? '&question_text=ilike.*' + encodeURIComponent(kw) + '*' : '';
     return Ufq.subjects().then(function (subjects) {
-      var chosen = subjects.filter(function (x) { return !(o.slugs && o.slugs.length) || o.slugs.indexOf(x.slug) > -1; });
-      return Promise.all(chosen.map(function (x) { return countOf(x.id, o.hard).then(function (n) { return { sub: x, n: n }; }); })).then(function (pools) {
+      var chosen = subjects.filter(function (x) { return !(slugs && slugs.length) || slugs.indexOf(x.slug) > -1; });
+      return Promise.all(chosen.map(function (x) { return countOf(x.id, o.hard || isPred).then(function (n) { return { sub: x, n: n }; }); })).then(function (pools) {
         pools = pools.filter(function (p) { return p.n > 0; });
         var total = pools.reduce(function (t, p) { return t + p.n; }, 0);
         if (!total) return [];
         if (all) {
-          var hq = o.hard ? '&difficulty=in.(hard,elite)' : '';
+          var hq = (o.hard || isPred) ? '&difficulty=in.(hard,elite)' : '';
           var pageOf = function (p, from) {
             return Ufq.rest('/rest/v1/questions?select=' + QCOLS + '&subject_id=eq.' + p.sub.id + hq + '&order=id&limit=1000&offset=' + from).then(function (rows) {
               rows = rows || [];
@@ -376,15 +382,16 @@
           return Promise.all(pools.map(function (p) { return pageOf(p, 0); })).then(function (lists) { return shuffle([].concat.apply([], lists)); });
         }
         var got = {}, out = [], rounds = 0;
-        var hardQ = o.hard ? '&difficulty=in.(hard,elite)' : '';
-        function round() {
+        var hardQ = (o.hard || isPred) ? '&difficulty=in.(hard,elite)' : '';
+        function round(useKw) {
           rounds++;
           var need = want - out.length + 6, jobs = [];
           pools.forEach(function (p) {
             var k = Math.min(p.n, Math.ceil(need * p.n / total) + 2);
             if (k <= 0) return;
-            var start = Math.floor(Math.random() * Math.max(1, p.n - k + 1));
-            jobs.push(Ufq.rest('/rest/v1/questions?select=' + QCOLS + '&subject_id=eq.' + p.sub.id + hardQ + '&order=id&limit=' + k + '&offset=' + start)
+            var start = useKw ? 0 : Math.floor(Math.random() * Math.max(1, p.n - k + 1));
+            var lim = useKw ? Math.min(40, want * 2) : k;
+            jobs.push(Ufq.rest('/rest/v1/questions?select=' + QCOLS + '&subject_id=eq.' + p.sub.id + hardQ + (useKw ? kwFilter : '') + '&order=id&limit=' + lim + '&offset=' + start)
               .then(function (rows) { return (rows || []).map(function (q) { return { q: q, sub: p.sub }; }); }));
           });
           return Promise.all(jobs).then(function (lists) {
@@ -394,10 +401,10 @@
               var q = toQuestion(it.q, it.sub); if (!q) return;
               got[it.q.id] = 1; out.push(q);
             });
-            return out.length < want && rounds < 4 ? round() : out;
+            return out.length < want && rounds < 4 ? round(false) : out;
           });
         }
-        return round();
+        return round(!!kwFilter);
       });
     });
   };
@@ -597,15 +604,16 @@
   /* ---------------- adaptive mock tests: Module 1, then a harder or an easier Module 2 ---------------- */
   Ufq.satTests = function () {
     return Promise.all([
-      Ufq.rest('/rest/v1/mock_tests?select=id,title,module_size,created_at&order=created_at.asc'),
+      Ufq.rest('/rest/v1/mock_tests?select=id,title,module_size,difficulty_tier,created_at&order=created_at.asc&limit=500'),
       Ufq.restAll('/rest/v1/mock_test_questions?select=test_id,module&order=id'),
       Ufq.rest('/rest/v1/practice_tests?select=id,title,score,total,taken_at&subject=eq.SAT&order=taken_at.desc&limit=200'),
     ]).then(function (r) {
       var cnt = {}; (r[1] || []).forEach(function (x) { var c = cnt[x.test_id] = cnt[x.test_id] || {}; c[x.module] = (c[x.module] || 0) + 1; });
+      function numOf(s) { var m = /(\d+)/.exec(String(s || '')); return m ? Number(m[1]) : 99999; }
       return (r[0] || []).filter(function (t) { var c = cnt[t.id] || {}; return c.m1 && c.m2_hard && c.m2_easy; }).map(function (t) {
         var c = cnt[t.id], att = (r[2] || []).filter(function (a) { return a.title === t.title; })[0] || null;
-        return { id: t.id, title: t.title, questions: c.m1 + Math.max(c.m2_hard, c.m2_easy), size: t.module_size, attempt: att };
-      });
+        return { id: t.id, title: t.title, tier: t.difficulty_tier || 'Medium', questions: c.m1 + Math.max(c.m2_hard, c.m2_easy), size: t.module_size, attempt: att };
+      }).sort(function (a, b) { return numOf(a.title) - numOf(b.title); });
     });
   };
   /* questions by id, keeping the given order (used to resume a saved practice set) */
@@ -839,7 +847,7 @@
     frpc('movie_invites_take').then(function (list) {
       (list || []).forEach(function (i) {
         popupCard('Movie invite from ' + i.from, i.from + ' wants to watch with you', [
-          { label: 'Join', primary: true, run: function (close) { close(); location.assign('/movies?room=' + encodeURIComponent(i.roomId)); } },
+          { label: 'Join', primary: true, run: function (close) { close(); location.assign('/theater?room=' + encodeURIComponent(i.roomId)); } },
           { label: 'Not now', run: function (close) { close(); } },
         ], 90, i.title);
       });
@@ -1037,11 +1045,13 @@
   /* the whole bank, light, for the mock-test builder */
   Ufq.adminBank = function (slugById, stats) { return Ufq.restAll('/rest/v1/questions?select=' + QSEL + '&order=id').then(function (rows) { return rows.map(function (r) { return adminQ(r, slugById, stats); }); }); };
   /* video lessons: shown on the Lesson page, managed in Admin */
-  Ufq.videos = function () { return Ufq.rest('/rest/v1/videos?select=id,title,description,video_url,video_type,subject_id,order_index&order=order_index.asc,created_at.asc&limit=500'); };
+  Ufq.videos = function () { return Ufq.rest('/rest/v1/videos?select=id,title,description,video_url,video_type,thumbnail_url,subject_id,track,topic_tag,order_index&order=order_index.asc,created_at.asc&limit=500'); };
   Ufq.addVideo = function (v) { return Ufq.rest('/rest/v1/videos', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify(v) }).then(function (rows) { return rows[0]; }); };
   Ufq.deleteVideo = function (id) { return Ufq.rest('/rest/v1/videos?id=eq.' + id, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }); };
+  Ufq.ytId = function (url) { var m = /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{11})/.exec(String(url || '')); return m ? m[1] : ''; };
+  Ufq.ytThumb = function (url) { var id = Ufq.ytId(url); return id ? 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg' : ''; };
   /* a YouTube watch/short/share link -> embeddable address; other https links are kept as video files */
-  Ufq.ytEmbed = function (url) { var m = /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{11})/.exec(String(url || '')); return m ? 'https://www.youtube-nocookie.com/embed/' + m[1] : ''; };
+  Ufq.ytEmbed = function (url) { var id = Ufq.ytId(url); return id ? 'https://www.youtube-nocookie.com/embed/' + id : ''; };
   Ufq.adminMocks = function () {
     return Promise.all([Ufq.rest('/rest/v1/mock_tests?select=*&order=created_at.asc'), Ufq.restAll('/rest/v1/mock_test_questions?select=test_id,module,position,question_id&order=id')]).then(function (r) { return { tests: r[0] || [], rows: r[1] || [] }; });
   };

@@ -210,7 +210,7 @@
     pauseMusic();
     var stage = el('div', 'mstage'); document.body.appendChild(stage); document.documentElement.style.overflow = 'hidden';
     live = { id: id, stage: stage, room: null, since: 0, msgs: [], film: null, cues: [], cc: true, chat: false, unread: 0, timer: null, busy: false, level: 1, view: '', quizKey: '', watchNick: '', qs: {}, at: 0 };
-    try { history.replaceState(history.state, '', '/movies?room=' + id); } catch (e) { /* ignore */ }
+    try { history.replaceState(history.state, '', '/theater?room=' + id); } catch (e) { /* ignore */ }
     stage.appendChild(el('p', 'mload', 'Opening the room…'));
     tick();
   }
@@ -221,7 +221,7 @@
     if (l.video) { l.video.pause(); l.video.removeAttribute('src'); l.video.load(); }
     l.stage.remove(); document.documentElement.style.overflow = '';
     if (document.fullscreenElement) document.exitFullscreen().catch(function () { /* already out */ });
-    try { history.replaceState(history.state, '', '/movies'); } catch (e) { /* ignore */ }
+    try { history.replaceState(history.state, '', '/theater'); } catch (e) { /* ignore */ }
     if (tell) rpc('movie_leave', { p_room: l.id }).then(function (files) {
       if (files && files.length) U.rest('/storage/v1/object/movie', { method: 'DELETE', body: JSON.stringify({ prefixes: files }), keepCache: true }).catch(function () { /* gone */ });
     }).catch(function () { /* the room cleans itself up */ }).then(loadRooms);
