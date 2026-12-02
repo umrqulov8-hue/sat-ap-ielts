@@ -144,6 +144,7 @@ footer{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;z-i
 <button type="button" class="tool" onClick="{{toggleDraw}}" aria-pressed="{{drawOn}}">Draw</button>
 <button type="button" class="tool" onClick="{{openCalc}}" aria-pressed="{{calcOn}}">Calculator</button>
 <button type="button" class="tool hide-sm" onClick="{{openRef}}" aria-pressed="{{refOn}}">Reference</button>
+<sc-if value="{{showFsBtn}}" hint-placeholder-val="{{ false }}"><button type="button" class="tool" onClick="{{enterFs}}">Fullscreen</button></sc-if>
 <sc-if value="{{canSave}}" hint-placeholder-val="{{ true }}"><button type="button" class="tool" onClick="{{saveExit}}">Save &amp; archive</button></sc-if>
 </sc-if>
 <sc-if value="{{showExit}}" hint-placeholder-val="{{ false }}"><button type="button" class="tool" onClick="{{exitTest}}" style="color: #C1121F">{{exitLabel}}</button></sc-if>
@@ -309,6 +310,18 @@ footer{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;z-i
 </sc-if>
 
 <!-- bottom bar -->
+<!-- FULLSCREEN EXAM GATE FOR MOCK TESTS -->
+<sc-if value="{{showFsGate}}" hint-placeholder-val="{{ false }}">
+<div style="position: fixed; inset: 0; z-index: 60; background: #003049; color: #FFFFFF; display: grid; place-items: center; padding: 24px">
+<div style="width: min(520px, 100%); display: flex; flex-direction: column; gap: 18px; text-align: center; align-items: center">
+<span class="cap" style="color: #F6DDB0">Bluebook Exam Mode</span>
+<h2 class="srf" style="margin: 0; font-size: clamp(36px, 5vw, 54px); line-height: 1">{{partName}} · <em style="color: #F6DDB0">Fullscreen</em></h2>
+<p style="margin: 0; color: rgba(255,255,255,.78); font-size: 16px; max-width: 42ch">Your mock test is ready. Enter full screen for a distraction-free Bluebook exam experience. The timer starts as soon as you begin.</p>
+<button type="button" class="btn" onClick="{{startMockFs}}" style="min-width: 260px; margin-top: 6px">Enter Fullscreen &amp; Begin →</button>
+</div>
+</div>
+</sc-if>
+
 <footer style="position: sticky; bottom: 0; z-index: 5; background: #FFFFFF; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 12px clamp(16px, 3vw, 32px); border-top: 1px dashed rgba(0,48,73,.35)">
 <span class="srf hide-sm" style="font-size: 22px; font-style: italic">Ufq.</span>
 <button type="button" onClick="{{toggleNav}}" style="visibility: {{navVis}}; display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 18px; border-radius: 8px; border: 0; background: #003049; color: #FFFFFF; font: 600 14px 'Inter Tight', sans-serif; cursor: pointer">{{navLabel}} <span aria-hidden="true" style="display: inline-block; transform: rotate({{navRot}}); transition: transform .3s">▴</span></button>
@@ -392,9 +405,10 @@ if (this._saved) { const st = this._saved; const idx = {}; qs.forEach((x, i) => 
 let q0 = idx[st.curId] !== undefined ? idx[st.curId] : 0; if (ans[q0] !== undefined && q0 < qs.length - 1) q0++;
 this._t0 = Date.now() - (st.elapsed || 0) * 1000; this.tm = tm; this._q = q0; this._qt = Date.now();
 this.setState({ Q: qs, ans, marked, q: q0, mockStage: 0, title: st.title || 'Practice' }); done(); window.Ufq.toast('Continuing from question ' + (q0 + 1) + ' of ' + qs.length, 'ok'); return; }
-this.setState({ Q: qs, mockStage: this._mock ? 1 : 0, title: this._mock ? this._info.title : (this._slugs.length === 1 || names.length === 1 ? names[0] : 'Mixed practice') }); done();
+this.setState({ Q: qs, mockStage: this._mock ? 1 : 0, fsGate: !!this._mock && !(document.fullscreenElement || document.webkitFullscreenElement), title: this._mock ? this._info.title : (this._slugs.length === 1 || names.length === 1 ? names[0] : 'Mixed practice') }); done();
+if (this._mock && !this._fsl) { this._fsl = true; document.addEventListener('fullscreenchange', () => this.setState({ tick: Date.now() })); const el = document.documentElement; const fn = el.requestFullscreen || el.webkitRequestFullscreen; if (fn) { try { const p = fn.call(el); if (p && p.then) p.then(() => this.setState({ fsGate: false })).catch(() => {}); } catch (e) {} } }
 }).catch((err) => { window.Ufq.toast(err && err.message ? err.message : 'Could not load questions.'); done(); setTimeout(() => location.assign(this._mock ? '/mock-tests' : '/practice'), 1800); });
-this._iv = setInterval(() => { const t = this.state; if (!t.Q || t.done) return; if (this._mock) { if (this._left() <= 0 && !this._loadingM2) { window.Ufq.toast('Time is up for this module.'); if (this._submit) this._submit(); return; } this.setState({ tick: Date.now() }); return; } if (!t.hideTimer && !t.review && t.rev === null && !document.hidden) this.setState({ tick: Date.now() }); }, 1000);
+this._iv = setInterval(() => { const t = this.state; if (!t.Q || t.done) return; if (this._mock) { if (t.fsGate) return; if (this._left() <= 0 && !this._loadingM2) { window.Ufq.toast('Time is up for this module.'); if (this._submit) this._submit(); return; } this.setState({ tick: Date.now() }); return; } if (!t.hideTimer && !t.review && t.rev === null && !document.hidden) this.setState({ tick: Date.now() }); }, 1000);
 }
 saveExit() {
 const t = this.state; if (!t.Q || t.done || this._mock) return;
@@ -588,10 +602,16 @@ const subjectIds = [...new Set(qs.map((x) => x.subjectId))];
 window.Ufq.savePractice({ title: this._mock ? this._info.title : (t.title || 'Practice') + ' · ' + qs.length + ' questions', subjectId: !this._mock && subjectIds.length === 1 ? subjectIds[0] : null, subjectTitle: this._mock ? 'SAT' : (t.title || 'Mixed'), score: answers.filter((a) => a.correct).length, total: qs.length, minutes: Math.max(1, Math.round((Date.now() - this._t0) / 60000)), answers })
 .then(() => { if (this._pid) window.Ufq.deleteProgress(this._pid); window.Ufq.toast('Result saved', 'ok'); }).catch((err) => { this.saved = false; window.Ufq.toast('Could not save the result: ' + (err && err.message || 'error')); });
 }
-this.setState({ done: true, review: false });
+if (this._mock && t.fsGate) { this._modStart = Date.now(); this._qt = Date.now(); }
+this.setState({ done: true, review: false, fsGate: false });
+if (document.fullscreenElement && document.exitFullscreen) { try { document.exitFullscreen(); } catch (e) {} }
 },
 correctCount: String(correctN), rows, shownRows: s.rf === 'miss' ? missed : rows, rfAll: s.rf !== 'miss' ? 'true' : 'false', rfMiss: s.rf === 'miss' ? 'true' : 'false', setRfAll: () => this.setState({ rf: 'all' }), setRfMiss: () => this.setState({ rf: 'miss' }), skills, why, insight, statTiles, satScore: String(satScore), accPct: accN + '%', ringOff: String(100 - satPct), ringC: satScore >= 700 ? '#003049' : satScore >= 520 ? '#669BBC' : '#C1121F', headA: satScore === 800 ? 'Perfect' : satScore >= 700 ? 'Strong' : satScore >= 520 ? 'Getting' : 'Keep', headB: satScore === 800 ? '800.' : satScore >= 700 ? 'score.' : satScore >= 520 ? 'there.' : 'building.', missN: String(missed.length), nextTopic: weak.length ? weak[0] + ' · set 2' : 'Circles · set 2',
 showTools: mode !== 'done' && mode !== 'rev',
+showFsGate: !!(this._mock && s.fsGate && testing),
+showFsBtn: !!(this._mock && testing && !s.fsGate && !(document.fullscreenElement || document.webkitFullscreenElement)),
+enterFs: () => { const el = document.documentElement; const fn = el.requestFullscreen || el.webkitRequestFullscreen; if (fn) { try { const p = fn.call(el); if (p && p.catch) p.catch(() => {}); } catch (e) {} } },
+startMockFs: () => { const el = document.documentElement; const fn = el.requestFullscreen || el.webkitRequestFullscreen; if (fn) { try { const p = fn.call(el); if (p && p.catch) p.catch(() => {}); } catch (e) {} } this._t0 = Date.now(); this._modStart = Date.now(); this._qt = Date.now(); this.setState({ fsGate: false, tick: Date.now() }); },
 showExit: mode === 'done' || mode === 'rev',
 exitLabel: this._mock ? 'Back to Mock tests' : 'Back to Practice',
 exitTest: () => { location.assign(this._mock ? '/mock-tests' : '/practice'); },
