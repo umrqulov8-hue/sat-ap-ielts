@@ -1,4 +1,4 @@
-/* Ufq Live Chat: Google Meet-style video, audio, screen share, reactions & instant chat over WebRTC + Supabase Realtime. */
+/* Ufq Live Chat: Google Meet-style video, audio, screen share, friend invites, reactions & instant chat over WebRTC + Supabase Realtime. */
 (function () {
   'use strict';
 
@@ -6,14 +6,14 @@
     iceServers: [
       { urls: 'stun:stun.l.google.com:19302' },
       { urls: 'stun:stun1.l.google.com:19302' },
-      { urls: 'stun:stun2.l.google.com:19302' }
+      { urls: 'stun:stun2.l.google.com:19302' },
+      { urls: 'stun:stun3.l.google.com:19302' }
     ]
   };
   var EMOJIS = ['👍', '❤️', '😂', '😮', '👏', '🔥', '🎉'];
   var box, U, myName = 'Student', myId = '';
-  var lobbyWs = null, lobbyHb = null, publicRooms = {}, lobbyTimer = null;
-  var green = null; /* pre-join state */
-  var call = null;  /* active meeting state */
+  var publicRooms = [], lobbyTimer = null, joining = false;
+  var call = null;
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -26,6 +26,9 @@
     b.type = 'button';
     if (fn) b.onclick = fn;
     return b;
+  }
+  function rpc(name, args) {
+    return U.rest('/rest/v1/rpc/' + name, { method: 'POST', body: JSON.stringify(args || {}), keepCache: true });
   }
   function initials(name) {
     var parts = String(name || 'U').trim().split(/\s+/);
@@ -43,13 +46,13 @@
   function parseCode(raw) {
     var s = String(raw || '').trim();
     try {
-      if (s.indexOf('http') === 0 || s.indexOf('/') === 0) {
-        var u = new URL(s, location.origin);
+      if (s.indexOf('http') === 0 || s.indexOf('/') === 0 || s.indexOf('room=') >= 0) {
+        var u = new URL(s.indexOf('http') === 0 ? s : (location.origin + (s[0] === '/' ? s : '/' + s)));
         var r = u.searchParams.get('room');
         if (r) s = r;
       }
     } catch (e) { /* not a url */ }
-    return s.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 24);
+    return s.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 32);
   }
   function roomUrl(code) {
     return location.origin + '/live-chat?room=' + encodeURIComponent(code);
@@ -74,6 +77,10 @@
     if (!cfg.url || !cfg.key) return '';
     return cfg.url.replace(/^http/, 'ws') + '/realtime/v1/websocket?apikey=' + encodeURIComponent(cfg.key) + '&vsn=1.0.0';
   }
+  function stopStream(stream) {
+    if (!stream) return;
+    try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { /* ignore */ }
+  }
 
   function resolveIdentity() {
     var user = U && U.user ? U.user() : null;
@@ -95,60 +102,13 @@
     }
   }
 
-  /* ---------------- Lobby Realtime (Public Rooms Directory) ---------------- */
-  function connectLobby() {
-    var url = wsUrl();
-    if (!url || lobbyWs) return;
-    try {
-      var ws = new WebSocket(url);
-      lobbyWs = ws;
-      var ref = 1;
-      ws.onopen = function () {
-        if (lobbyWs !== ws) return;
-        ws.send(JSON.stringify({
-          topic: 'realtime:livechat:lobby',
-          event: 'phx_join',
-          payload: { config: { broadcast: { self: false } } },
-          ref: String(ref++)
-        }));
-        lobbyHb = setInterval(function () {
-          if (ws.readyState === 1) ws.send(JSON.stringify({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: String(ref++) }));
-        }, 25000);
-      };
-      ws.onmessage = function (ev) {
-        try {
-          var m = JSON.parse(ev.data);
-          if (m.event === 'broadcast' && m.payload && m.payload.event === 'room_ping') {
-            var p = m.payload.payload || {};
-            if (!p.code) return;
-            if (p.closed) delete publicRooms[p.code];
-            else publicRooms[p.code] = { code: p.code, title: p.title || 'Ufq Live Meeting', host: p.host || 'Host', count: p.count || 1, ts: Date.now() };
-            if (!green && !call) renderLobbyRooms();
-          }
-        } catch (e) { /* ignore */ }
-      };
-      ws.onclose = function () {
-        clearInterval(lobbyHb); lobbyHb = null;
-        if (lobbyWs === ws) lobbyWs = null;
-      };
-    } catch (e) { /* ignore */ }
-  }
-  function sendLobbyPing(closed) {
-    if (!call || call.visibility !== 'public') return;
-    if (!lobbyWs) connectLobby();
-    if (lobbyWs && lobbyWs.readyState === 1) {
-      lobbyWs.send(JSON.stringify({
-        topic: 'realtime:livechat:lobby',
-        event: 'broadcast',
-        payload: {
-          type: 'broadcast',
-          event: 'room_ping',
-          payload: closed
-            ? { code: call.code, closed: true }
-            : { code: call.code, title: call.title, host: myName, count: 1 + Object.keys(call.peers).length }
-        }
-      }));
-    }
+  /* ---------------- Public Rooms via Supabase ---------------- */
+  function loadPublicRooms() {
+    if (!U) return Promise.resolve();
+    return rpc('livechat_list').then(function (list) {
+      publicRooms = Array.isArray(list) ? list : [];
+      if (!call) renderLobbyRooms();
+    }).catch(function () { /* ignore */ });
   }
 
   /* ---------------- Lobby UI ---------------- */
@@ -161,7 +121,7 @@
     var startCard = el('div', 'lccard dark');
     startCard.appendChild(el('span', 'cap', 'Google Meet uslubida'));
     startCard.appendChild(el('h2', '', 'Yangi jonli uchrashuv boshlash'));
-    startCard.appendChild(el('p', '', 'Video, ovoz, ekran ulashish, jonli chat va reaksiyalar. Hech qanday tashqi akkaunt shart emas.'));
+    startCard.appendChild(el('p', '', 'Tugmani bosing — mikrofon va kamera avtomatik so‘raladi va darhol jonli suhbatga kirasiz. Do‘stlaringizni to‘g‘ridan-to‘g‘ri chaqirishingiz mumkin.'));
 
     var titleInp = el('input', 'lcinp');
     titleInp.placeholder = 'Uchrashuv nomi (ixtiyoriy, masalan: SAT Speaking)…';
@@ -179,18 +139,18 @@
       visBar.appendChild(b);
     });
 
-    var startBtn = btn('Uchrashuv yaratish', 'lcbtn red', function () {
-      openGreenRoom(genCode(), titleInp.value.trim() || 'Ufq Live Meeting', vis, true);
+    var startBtn = btn('Uchrashuv yaratish va kirish', 'lcbtn red', function () {
+      enterMeeting(genCode(), titleInp.value.trim() || 'Ufq Live Meeting', vis, true);
     });
     startCard.appendChild(titleInp);
     startCard.appendChild(visBar);
     startCard.appendChild(startBtn);
 
-    /* Join by code card */
+    /* Join by code / link card */
     var joinCard = el('div', 'lccard');
     joinCard.appendChild(el('span', 'cap', 'Kod yoki havola'));
     joinCard.appendChild(el('h2', '', 'Uchrashuvga qo‘shilish'));
-    joinCard.appendChild(el('p', '', 'Do‘stingiz yuborgan kodni (masalan, abc-defg-hij) yoki uchrashuv havolasini kiriting.'));
+    joinCard.appendChild(el('p', '', 'Do‘stingiz yuborgan kodni (masalan, abc-defg-hij) yoki to‘liq havolani kiriting va darhol qo‘shiling.'));
     var jForm = el('form', 'lcrow');
     var codeInp = el('input', 'lcinp');
     codeInp.placeholder = 'Kod yoki havola kiriting…';
@@ -203,7 +163,7 @@
       e.preventDefault();
       var code = parseCode(codeInp.value);
       if (code.length < 3) { if (U) U.toast('To‘g‘ri uchrashuv kodini kiriting.'); return; }
-      openGreenRoom(code, 'Live Meeting', 'private', false);
+      enterMeeting(code, '', 'private', false);
     };
     joinCard.appendChild(jForm);
 
@@ -215,220 +175,84 @@
     var sec = el('section', 'lcsec');
     var head = el('div', 'lcsec-head');
     head.appendChild(el('h3', '', 'Hozir ochiq uchrashuvlar'));
+    head.appendChild(btn('Yangilash', 'lcbtn', loadPublicRooms));
     roomsGridEl = el('div', 'lcrooms');
     sec.appendChild(head);
     sec.appendChild(roomsGridEl);
     box.appendChild(sec);
-    renderLobbyRooms();
 
-    connectLobby();
+    loadPublicRooms();
     clearInterval(lobbyTimer);
     lobbyTimer = setInterval(function () {
-      var now = Date.now(), changed = false;
-      Object.keys(publicRooms).forEach(function (k) {
-        if (now - publicRooms[k].ts > 14000) { delete publicRooms[k]; changed = true; }
-      });
-      if (changed && !green && !call) renderLobbyRooms();
+      if (!document.hidden && !call) loadPublicRooms();
     }, 5000);
   }
 
   function renderLobbyRooms() {
     if (!roomsGridEl) return;
     roomsGridEl.textContent = '';
-    var keys = Object.keys(publicRooms);
-    if (!keys.length) {
-      roomsGridEl.appendChild(el('p', 'lcempty', 'Hozircha ochiq xonalar yo‘q. Yuqoridan “Uchrashuv yaratish” tugmasini bosing va havolani do‘stlaringizga yuboring.'));
+    if (!publicRooms.length) {
+      roomsGridEl.appendChild(el('p', 'lcempty', 'Hozircha ochiq xonalar yo‘q. Yuqoridan “Uchrashuv yaratish va kirish” tugmasini bosing va do‘stlaringizni chaqiring.'));
       return;
     }
-    keys.forEach(function (k) {
-      var r = publicRooms[k];
+    publicRooms.forEach(function (r) {
       var card = btn('', 'lcroom', function () {
-        openGreenRoom(r.code, r.title, 'public', false);
+        enterMeeting(r.code, r.title, r.visibility || 'public', false);
       });
       var top = el('div', 'lcroom-top');
       top.appendChild(el('span', 'lclivepill', 'Live'));
-      top.appendChild(el('span', '', r.count + ' ishtirokchi'));
+      top.appendChild(el('span', '', (r.count || 1) + ' ishtirokchi'));
       card.appendChild(top);
-      card.appendChild(el('b', '', r.title));
-      card.appendChild(el('span', '', 'Host: ' + r.host + ' · Kod: ' + r.code));
+      card.appendChild(el('b', '', r.title || 'Ufq Live Meeting'));
+      card.appendChild(el('span', '', 'Host: ' + (r.host || 'Host') + ' · Kod: ' + r.code));
       roomsGridEl.appendChild(card);
     });
   }
 
-  /* ---------------- Pre-Join Green Room ---------------- */
-  function stopStream(stream) {
-    if (!stream) return;
-    try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { /* ignore */ }
-  }
-
-  function openGreenRoom(code, title, visibility, isHost) {
-    if (green) closeGreenRoom(true);
-    green = {
-      code: code,
-      title: title || 'Ufq Live Meeting',
-      visibility: visibility || 'private',
-      isHost: !!isHost,
-      stream: null,
-      micOn: true,
-      camOn: true,
-      audioCtx: null,
-      raf: 0
-    };
-    renderGreenRoom();
-    acquireGreenMedia();
-  }
-
-  function acquireGreenMedia() {
-    if (!green || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      if (green) { green.micOn = false; green.camOn = false; updateGreenPreview(); }
-      return;
+  /* ---------------- 1-Click Auto Mic/Cam Acquire & Join ---------------- */
+  function acquireInitialMedia() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      return Promise.resolve({ stream: null, micOn: false, camOn: false });
     }
-    navigator.mediaDevices.getUserMedia({ audio: true, video: { width: { ideal: 1280 }, height: { ideal: 720 } } })
+    return navigator.mediaDevices.getUserMedia({ audio: true, video: { width: { ideal: 1280 }, height: { ideal: 720 } } })
       .then(function (s) {
-        if (!green) { stopStream(s); return; }
-        green.stream = s;
-        green.micOn = s.getAudioTracks().length > 0;
-        green.camOn = s.getVideoTracks().length > 0;
-        updateGreenPreview();
-        startGreenMeter();
+        return { stream: s, micOn: s.getAudioTracks().length > 0, camOn: s.getVideoTracks().length > 0 };
       })
       .catch(function () {
-        /* Try audio-only fallback */
-        navigator.mediaDevices.getUserMedia({ audio: true, video: false })
-          .then(function (s) {
-            if (!green) { stopStream(s); return; }
-            green.stream = s;
-            green.micOn = s.getAudioTracks().length > 0;
-            green.camOn = false;
-            updateGreenPreview();
-            startGreenMeter();
-          })
-          .catch(function () {
-            if (!green) return;
-            green.micOn = false; green.camOn = false;
-            updateGreenPreview();
-          });
+        return navigator.mediaDevices.getUserMedia({ audio: true, video: false })
+          .then(function (s) { return { stream: s, micOn: s.getAudioTracks().length > 0, camOn: false }; })
+          .catch(function () { return { stream: null, micOn: false, camOn: false }; });
       });
   }
 
-  function startGreenMeter() {
-    if (!green || !green.stream || !green.stream.getAudioTracks().length) return;
-    try {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      var ctx = new AC();
-      var src = ctx.createMediaStreamSource(green.stream);
-      var an = ctx.createAnalyser(); an.fftSize = 256;
-      src.connect(an);
-      var data = new Uint8Array(an.frequencyBinCount);
-      green.audioCtx = ctx;
-      var step = function () {
-        if (!green) return;
-        an.getByteFrequencyData(data);
-        var sum = 0;
-        for (var i = 0; i < data.length; i++) sum += data[i];
-        var pct = green.micOn ? Math.min(100, Math.round((sum / data.length) * 1.8)) : 0;
-        if (green.meterEl) green.meterEl.style.width = pct + '%';
-        green.raf = requestAnimationFrame(step);
-      };
-      green.raf = requestAnimationFrame(step);
-    } catch (e) { /* ignore */ }
-  }
+  function enterMeeting(code, title, visibility, isHost) {
+    if (joining) return;
+    joining = true;
+    if (U) U.toast('Mikrofon va kameraga ulanilmoqda…');
 
-  function updateGreenPreview() {
-    if (!green || !green.previewEl) return;
-    green.previewEl.textContent = '';
-    var hasVideo = green.stream && green.stream.getVideoTracks().length > 0 && green.camOn;
-    if (hasVideo) {
-      var v = document.createElement('video');
-      v.muted = true; v.autoplay = true; v.playsInline = true;
-      v.srcObject = green.stream;
-      green.previewEl.appendChild(v);
-    } else {
-      green.previewEl.appendChild(el('div', 'lcav', initials(myName)));
-    }
-    if (green.micBtn) {
-      green.micBtn.textContent = green.micOn ? '🎙️ Mikrofon yoniq' : '🔇 Mikrofon o‘chiq';
-      green.micBtn.className = 'lcbtn ' + (green.micOn ? 'glass' : 'red');
-    }
-    if (green.camBtn) {
-      green.camBtn.textContent = green.camOn ? '📹 Kamera yoniq' : '📷 Kamera o‘chiq';
-      green.camBtn.className = 'lcbtn ' + (green.camOn ? 'glass' : 'red');
-    }
-  }
+    var mediaJob = acquireInitialMedia();
+    var roomJob = isHost
+      ? rpc('livechat_create', { p_code: code, p_title: title || 'Ufq Live Meeting', p_visibility: visibility || 'public' })
+          .catch(function () { return { code: code, title: title || 'Ufq Live Meeting', visibility: visibility || 'public' }; })
+      : rpc('livechat_get', { p_code: code }).catch(function () { return null; });
 
-  function closeGreenRoom(keepStream) {
-    if (!green) return;
-    cancelAnimationFrame(green.raf);
-    if (green.audioCtx) { try { green.audioCtx.close(); } catch (e) {} }
-    if (!keepStream) stopStream(green.stream);
-    green = null;
-  }
-
-  function renderGreenRoom() {
-    box.textContent = '';
-    var wrap = el('section', 'lcgreen');
-    var prevBox = el('div', 'lcpreview');
-    var mediaArea = el('div'); mediaArea.style.width = '100%'; mediaArea.style.height = '100%'; mediaArea.style.display = 'grid'; mediaArea.style.placeItems = 'center';
-    prevBox.appendChild(mediaArea);
-    green.previewEl = mediaArea;
-
-    var meter = el('div', 'lcmeter');
-    meter.appendChild(el('span', '', '🎙️'));
-    var mbar = el('div', 'lcmeter-bar');
-    var fill = el('i'); mbar.appendChild(fill);
-    meter.appendChild(mbar);
-    green.meterEl = fill;
-    prevBox.appendChild(meter);
-
-    var ctrls = el('div', 'lcprectrls');
-    green.micBtn = btn('🎙️ Mikrofon', 'lcbtn glass', function () {
-      if (!green.stream || !green.stream.getAudioTracks().length) {
-        if (U) U.toast('Mikrofon ruxsati berilmagan — faqat chat/tinglash rejimida kirishingiz mumkin.');
-        return;
-      }
-      green.micOn = !green.micOn;
-      green.stream.getAudioTracks().forEach(function (t) { t.enabled = green.micOn; });
-      updateGreenPreview();
+    Promise.all([mediaJob, roomJob]).then(function (res) {
+      joining = false;
+      var m = res[0] || { stream: null, micOn: false, camOn: false };
+      var info = res[1] || {};
+      startCall({
+        code: code,
+        title: title || info.title || 'Ufq Live Meeting',
+        visibility: info.visibility || visibility || 'private',
+        isHost: !!isHost,
+        stream: m.stream,
+        micOn: m.micOn,
+        camOn: m.camOn
+      });
+    }).catch(function () {
+      joining = false;
+      if (U) U.toast('Uchrashuvga kirib bo‘lmadi.');
     });
-    green.camBtn = btn('📹 Kamera', 'lcbtn glass', function () {
-      if (!green.stream || !green.stream.getVideoTracks().length) {
-        if (U) U.toast('Kamera topilmadi yoki ruxsat berilmagan.');
-        return;
-      }
-      green.camOn = !green.camOn;
-      green.stream.getVideoTracks().forEach(function (t) { t.enabled = green.camOn; });
-      updateGreenPreview();
-    });
-    ctrls.appendChild(green.micBtn);
-    ctrls.appendChild(green.camBtn);
-    prevBox.appendChild(ctrls);
-
-    var info = el('div', 'lcgreen-info');
-    info.appendChild(el('span', 'cap', 'Uchrashuvga tayyorgarlik'));
-    info.appendChild(el('h2', '', green.title));
-    var codeChip = el('div', 'lccodechip');
-    codeChip.appendChild(el('span', '', 'Kod: ' + green.code));
-    codeChip.appendChild(btn('Havolani nusxalash', 'lcbtn glass', function () { copyLink(green.code); }));
-    info.appendChild(codeChip);
-    info.appendChild(el('p', '', 'Kamera yoki mikrofonsiz ham “Hozir qo‘shilish” tugmasini bosib chat va ovozli suhbatga kirishingiz mumkin.'));
-
-    var actions = el('div', 'lcrow');
-    actions.appendChild(btn('Hozir qo‘shilish', 'lcbtn red', function () {
-      var g = green;
-      closeGreenRoom(true);
-      startCall(g);
-    }));
-    actions.appendChild(btn('Orqaga', 'lcbtn glass', function () {
-      closeGreenRoom(false);
-      renderLobby();
-    }));
-    info.appendChild(actions);
-
-    wrap.appendChild(prevBox);
-    wrap.appendChild(info);
-    box.appendChild(wrap);
-    updateGreenPreview();
   }
 
   /* ---------------- Active Google Meet Stage ---------------- */
@@ -456,17 +280,19 @@
       micOn: !!g.micOn,
       camOn: !!g.camOn,
       handOn: false,
-      peers: {},      /* peerId -> { id, name, mic, cam, screen, hand, pc, stream, makingOffer, ignoreOffer, isSettingRemoteAnswerPending, lastSeen, speaking } */
+      peers: {},
       msgs: [],
       unread: 0,
-      panel: '',      /* '', 'chat', 'people' */
+      panel: '',
       trayOpen: false,
       pinnedId: '',
       startedAt: Date.now(),
       ws: null,
+      wsReady: false,
       hb: null,
       helloTimer: null,
       tickTimer: null,
+      roomHb: null,
       audioCtx: null,
       analysers: {}
     };
@@ -474,7 +300,11 @@
     buildStage();
     connectRoomWS();
     setupAudioAnalysis(myId, call.localStream);
-    if (call.visibility === 'public') { connectLobby(); sendLobbyPing(false); }
+
+    call.roomHb = setInterval(function () {
+      if (!call) return;
+      rpc('livechat_heartbeat', { p_code: call.code, p_count: 1 + Object.keys(call.peers).length }).catch(function () {});
+    }, 15000);
   }
 
   function buildStage() {
@@ -491,6 +321,9 @@
     call.timerEl = el('span', 'lcpill', '00:00');
     left.appendChild(call.timerEl);
     left.appendChild(el('span', 'lcpill', call.visibility === 'public' ? 'Public' : 'Private'));
+    left.appendChild(btn('➕ Do‘stlarni chaqirish', 'lcpill', function () {
+      if (call.panel !== 'people') togglePanel('people');
+    }));
     top.appendChild(left);
     st.appendChild(top);
 
@@ -538,7 +371,7 @@
     call.chatBtn.appendChild(call.chatDot);
 
     call.pplBtn = btn('👥', 'lcctrl', function () { togglePanel('people'); });
-    call.pplBtn.title = 'Ishtirokchilar'; call.pplBtn.setAttribute('aria-label', 'Participants');
+    call.pplBtn.title = 'Ishtirokchilar va do‘stlar'; call.pplBtn.setAttribute('aria-label', 'Participants and friends');
     call.pplDot = el('span', 'lcdot', '1'); call.pplDot.style.background = '#003049';
     call.pplBtn.appendChild(call.pplDot);
 
@@ -756,7 +589,6 @@
       tile.appendChild(v);
     } else {
       tile.appendChild(el('div', 'lcav', initials(p.name)));
-      /* Keep hidden audio element for remote audio-only peers */
       if (!p.isMe && p.stream && p.stream.getAudioTracks().length > 0) {
         var a = document.createElement('audio');
         a.autoplay = true;
@@ -811,7 +643,7 @@
     syncControlButtons();
   }
 
-  /* ---------------- Side Panels (Chat & People) ---------------- */
+  /* ---------------- Side Panels (Chat & People + Friends Invite) ---------------- */
   function togglePanel(name) {
     if (!call) return;
     call.panel = call.panel === name ? '' : name;
@@ -879,6 +711,56 @@
         var pr = call.peers[pid];
         list.appendChild(personRow(pr.name || 'Student', pr.mic, pr.cam, pr.hand, false));
       });
+
+      /* Friends Invite Section */
+      var fTitle = el('b', '', 'Do‘stlarni chaqirish');
+      fTitle.style.fontSize = '13px';
+      fTitle.style.color = '#F6DDB0';
+      fTitle.style.marginTop = '10px';
+      list.appendChild(fTitle);
+
+      var fWrap = el('div');
+      fWrap.style.display = 'flex';
+      fWrap.style.flexDirection = 'column';
+      fWrap.style.gap = '6px';
+      fWrap.appendChild(el('span', '', 'Yuklanmoqda…'));
+      list.appendChild(fWrap);
+
+      if (U && U.friends && U.friends.hub) {
+        U.friends.hub().then(function (d) {
+          if (!call || call.panel !== 'people') return;
+          fWrap.textContent = '';
+          var friends = (d && d.friends) || [];
+          if (!friends.length) {
+            var empty = el('span', '', 'Hozircha do‘stlar yo‘q. Friends bo‘limidan do‘st qo‘shishingiz mumkin.');
+            empty.style.fontSize = '12.5px'; empty.style.opacity = '.65';
+            fWrap.appendChild(empty);
+            return;
+          }
+          friends.forEach(function (f) {
+            var row = el('div', 'lcperson');
+            row.appendChild(el('div', 'lcav', initials(f.nick)));
+            var meta = el('div', 'lcperson-meta');
+            meta.appendChild(el('b', '', f.nick));
+            meta.appendChild(el('span', '', f.online ? '🟢 Online' : 'Offline'));
+            row.appendChild(meta);
+            var invBtn = btn('Chaqirish', 'lcbtn red', function () {
+              invBtn.disabled = true;
+              invBtn.textContent = 'Yuborildi ✓';
+              rpc('livechat_invite', { p_code: call.code, p_username: f.nick }).then(function (r) {
+                if (r && r.error) { invBtn.disabled = false; invBtn.textContent = 'Chaqirish'; if (U) U.toast('Taklif yuborilmadi.'); }
+                else if (U) U.toast(f.nick + ' ga taklif yuborildi!');
+              }).catch(function () { invBtn.disabled = false; invBtn.textContent = 'Chaqirish'; });
+            });
+            invBtn.style.minHeight = '32px'; invBtn.style.padding = '0 12px'; invBtn.style.fontSize = '12px';
+            row.appendChild(invBtn);
+            fWrap.appendChild(row);
+          });
+        }).catch(function () { fWrap.textContent = ''; });
+      } else {
+        fWrap.textContent = '';
+      }
+
       p.appendChild(list);
     }
   }
@@ -928,7 +810,7 @@
   function connectRoomWS() {
     var url = wsUrl();
     if (!url || !call) return;
-    var c = call, ref = 1;
+    var c = call, ref = 1, joinRef = 'join-1';
     var ws = new WebSocket(url);
     c.ws = ws;
     ws.onopen = function () {
@@ -937,23 +819,24 @@
         topic: 'realtime:livechat:' + c.code,
         event: 'phx_join',
         payload: { config: { broadcast: { self: false } } },
-        ref: String(ref++)
+        ref: joinRef
       }));
-      sendRoom('hello', myState());
       c.hb = setInterval(function () {
         if (ws.readyState === 1) ws.send(JSON.stringify({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: String(ref++) }));
       }, 25000);
-      c.helloTimer = setInterval(function () {
-        if (call === c) {
-          sendRoom('hello', myState());
-          if (c.visibility === 'public') sendLobbyPing(false);
-        }
-      }, 4500);
     };
     ws.onmessage = function (ev) {
       if (call !== c) return;
       try {
         var m = JSON.parse(ev.data);
+        if (m.event === 'phx_reply' && m.ref === joinRef && m.payload && m.payload.status === 'ok') {
+          c.wsReady = true;
+          sendRoom('hello', myState());
+          c.helloTimer = setInterval(function () {
+            if (call === c) sendRoom('hello', myState());
+          }, 4000);
+          return;
+        }
         if (m.event !== 'broadcast' || !m.payload) return;
         var evName = m.payload.event, p = m.payload.payload || {};
         if (evName === 'hello' && p.id && p.id !== myId) onPeerHello(p);
@@ -970,11 +853,11 @@
         }
       } catch (e) { /* ignore */ }
     };
-    ws.onclose = function () { clearInterval(c.hb); clearInterval(c.helloTimer); };
+    ws.onclose = function () { c.wsReady = false; clearInterval(c.hb); clearInterval(c.helloTimer); };
   }
 
   function sendRoom(eventName, payload) {
-    if (!call || !call.ws || call.ws.readyState !== 1) return;
+    if (!call || !call.ws || !call.wsReady || call.ws.readyState !== 1) return;
     call.ws.send(JSON.stringify({
       topic: 'realtime:livechat:' + call.code,
       event: 'broadcast',
@@ -1048,12 +931,9 @@
     peer.mic = !!p.mic; peer.cam = !!p.cam; peer.screen = !!p.screen; peer.hand = !!p.hand;
     if (isNew) {
       sendRoom('hello', myState());
-      if (peer.pc && myId > p.id) {
-        /* Impolite peer initiates offer if no track triggered negotiation */
-        if (!call.localStream && !call.screenStream) {
-          peer.pc.addTransceiver('audio', { direction: 'recvonly' });
-          peer.pc.addTransceiver('video', { direction: 'recvonly' });
-        }
+      if (peer.pc && myId > p.id && !call.localStream && !call.screenStream) {
+        peer.pc.addTransceiver('audio', { direction: 'recvonly' });
+        peer.pc.addTransceiver('video', { direction: 'recvonly' });
       }
     }
     renderGrid();
@@ -1106,8 +986,8 @@
     if (!call) return;
     var c = call;
     sendRoom('bye', { id: myId });
-    if (c.visibility === 'public') sendLobbyPing(true);
-    clearInterval(c.hb); clearInterval(c.helloTimer); clearInterval(c.tickTimer); clearInterval(c.speakTimer);
+    if (c.isHost) rpc('livechat_close', { p_code: c.code }).catch(function () {});
+    clearInterval(c.hb); clearInterval(c.helloTimer); clearInterval(c.tickTimer); clearInterval(c.speakTimer); clearInterval(c.roomHb);
     if (c.ws) { try { c.ws.close(); } catch (e) {} }
     if (c.audioCtx) { try { c.audioCtx.close(); } catch (e) {} }
     Object.keys(c.peers).forEach(function (pid) { removePeer(pid); });
@@ -1128,13 +1008,13 @@
     resolveIdentity();
 
     var wanted = parseCode(new URLSearchParams(location.search).get('room'));
-    if (wanted && wanted.length >= 3) openGreenRoom(wanted, 'Live Meeting', 'private', false);
+    if (wanted && wanted.length >= 3) enterMeeting(wanted, '', 'private', false);
     else renderLobby();
 
     window.addEventListener('beforeunload', function () {
       if (call) {
         sendRoom('bye', { id: myId });
-        if (call.visibility === 'public') sendLobbyPing(true);
+        if (call.isHost) rpc('livechat_close', { p_code: call.code }).catch(function () {});
       }
     });
   }

@@ -869,7 +869,19 @@
       return null;
     });
   }
-  /* friend polling */
+  /* friend & live chat invite polling */
+  var lcOff = false;
+  function takeLiveChatInvites() {
+    if (lcOff || page === 'Practice') return;
+    frpc('livechat_invites_take').then(function (list) {
+      (list || []).forEach(function (i) {
+        popupCard('Live Chat invite from ' + i.from, i.from + ' invited you to join a call', [
+          { label: 'Join', primary: true, run: function (close) { close(); location.assign('/live-chat?room=' + encodeURIComponent(i.roomCode)); } },
+          { label: 'Not now', run: function (close) { close(); } },
+        ], 90, i.title);
+      });
+    }).catch(function (e) { if (/livechat_|schema cache|PGRST202/i.test(String(e && e.message))) lcOff = true; });
+  }
   Ufq.friends = {
     ping: fPing,
     last: function () { return fLast; },
@@ -897,7 +909,7 @@
     }, 1500);
   }
   if (Ufq.isSignedIn() && page && !PUBLIC[page]) {
-    var loop = function () { clearTimeout(fTimer); fPing().then(function () { if (!fOff) fTimer = setTimeout(loop, document.hidden ? 60000 : 12000); }); };
+    var loop = function () { clearTimeout(fTimer); takeLiveChatInvites(); fPing().then(function () { if (!fOff) fTimer = setTimeout(loop, document.hidden ? 60000 : 12000); }); };
     setTimeout(loop, 1200);
     document.addEventListener('visibilitychange', function () { if (!document.hidden && !fOff) loop(); });
   }
