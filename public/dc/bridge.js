@@ -1257,6 +1257,9 @@
     var music = document.createElement('script'); music.src = '/dc/music.js';
     (document.head || document.documentElement).appendChild(music);
 
+    var snow = document.createElement('script'); snow.src = '/dc/snow.js'; snow.defer = true;
+    (document.head || document.documentElement).appendChild(snow);
+
     // persistent floating Mini-Meet card across all pages while in an active call
     try {
       if (page !== 'Meet' && sessionStorage.getItem('ufq_meet_session')) {
