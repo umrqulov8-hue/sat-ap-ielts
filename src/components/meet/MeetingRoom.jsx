@@ -11,6 +11,23 @@ import {
   useTracks,
 } from '@livekit/components-react';
 import { ConnectionState, Track } from 'livekit-client';
+import {
+  CamIcon,
+  CamOffIcon,
+  ChatIcon,
+  CheckIcon,
+  CloseIcon,
+  LinkIcon,
+  MaximizeIcon,
+  MicIcon,
+  MicOffIcon,
+  MinimizeIcon,
+  PhoneOffIcon,
+  PinIcon,
+  ScreenShareIcon,
+  SparkleIcon,
+  UsersIcon,
+} from './MeetIcons';
 
 function initials(name) {
   const parts = String(name || 'U').trim().split(/\s+/);
@@ -27,22 +44,34 @@ function ParticipantTile({ item, isPinned, onPin }) {
     <div
       className={`um-tile${participant.isSpeaking ? ' speaking' : ''}${isPinned ? ' pinned' : ''}${isLocal && !isScreen ? ' mirror' : ''}${isScreen ? ' screen' : ''}`}
       onClick={onPin}
-      title={isPinned ? 'Kichraytirish' : 'Kattalashtirish (Pin)'}
     >
       {hasVideo ? (
         <VideoTrack trackRef={trackRef} />
       ) : (
         <div className="um-av">{initials(participant.name || participant.identity)}</div>
       )}
+      <button
+        type="button"
+        className={`um-pin-btn${isPinned ? ' active' : ''}`}
+        onClick={(e) => { e.stopPropagation(); onPin(); }}
+        aria-label={isPinned ? 'Unpin' : 'Pin'}
+      >
+        <PinIcon size={14} />
+        <span>{isPinned ? 'Pinned' : 'Pin'}</span>
+      </button>
       <div className="um-tile-bar">
         <span className="um-tile-name">{label}</span>
-        {micMuted && <span className="um-badge" title="Mikrofon o‘chiq">🔇</span>}
+        {micMuted && (
+          <span className="um-badge" title="Mikrofon o‘chiq">
+            <MicOffIcon size={15} />
+          </span>
+        )}
       </div>
     </div>
   );
 }
 
-function ActiveStage({ roomId, onLeave }) {
+function ActiveStage({ roomId, minimized, onMinimizeChange, onLeave }) {
   const connectionState = useConnectionState();
   const participants = useParticipants();
   const { localParticipant } = useLocalParticipant();
@@ -55,16 +84,25 @@ function ActiveStage({ roomId, onLeave }) {
   );
   const { chatMessages, send, isSending } = useChat();
 
-  const [panel, setPanel] = useState(''); /* '', 'chat', 'people' */
+  const [panel, setPanel] = useState(''); /* '', 'chat', 'people', 'ai' */
   const [pinnedKey, setPinnedKey] = useState('');
   const [copied, setCopied] = useState(false);
   const [draft, setDraft] = useState('');
   const [unread, setUnread] = useState(0);
+  const [aiSlotOn, setAiSlotOn] = useState(false);
+  const [aiMsgs, setAiMsgs] = useState([
+    { role: 'ai', text: 'Salom! Men Orbi AI. Uchrashuv davomida SAT, ingliz tili yoki matematika bo‘yicha savollaringizga javob beraman.' },
+  ]);
+  const [aiDraft, setAiDraft] = useState('');
+  const [aiBusy, setAiBusy] = useState(false);
+
   const seenCountRef = useRef(0);
   const feedRef = useRef(null);
+  const aiFeedRef = useRef(null);
 
   const [friends, setFriends] = useState([]);
   const [invited, setInvited] = useState({});
+  const [inviteCooldown, setInviteCooldown] = useState(false);
 
   useEffect(() => {
     if (panel === 'chat') {
@@ -75,6 +113,12 @@ function ActiveStage({ roomId, onLeave }) {
       setUnread(chatMessages.length - seenCountRef.current);
     }
   }, [chatMessages.length, panel]);
+
+  useEffect(() => {
+    if (panel === 'ai' && aiFeedRef.current) {
+      aiFeedRef.current.scrollTop = aiFeedRef.current.scrollHeight;
+    }
+  }, [aiMsgs.length, panel]);
 
   useEffect(() => {
     if (panel !== 'people') return;
@@ -112,6 +156,7 @@ function ActiveStage({ roomId, onLeave }) {
     return items;
   }, [tracks, participants, localParticipant?.identity, pinnedKey]);
 
+  const totalTiles = tiles.length + (aiSlotOn ? 1 : 0);
   const micOn = !!localParticipant?.isMicrophoneEnabled;
   const camOn = !!localParticipant?.isCameraEnabled;
   const scrOn = !!localParticipant?.isScreenShareEnabled;
@@ -135,8 +180,11 @@ function ActiveStage({ roomId, onLeave }) {
   }
 
   function inviteFriend(nick) {
+    if (inviteCooldown) return;
     const U = window.Ufq;
     if (!U) return;
+    setInviteCooldown(true);
+    setTimeout(() => setInviteCooldown(false), 2500);
     setInvited((prev) => ({ ...prev, [nick]: true }));
     U.rest('/rest/v1/rpc/livechat_invite', {
       method: 'POST',
@@ -146,26 +194,123 @@ function ActiveStage({ roomId, onLeave }) {
     }).catch(() => setInvited((prev) => ({ ...prev, [nick]: false })));
   }
 
+  async function handleAskAi(e) {
+    e.preventDefault();
+    const q = aiDraft.trim();
+    if (!q || aiBusy) return;
+    setAiDraft('');
+    setAiMsgs((prev) => [...prev, { role: 'user', text: q }]);
+    setAiBusy(true);
+    try {
+      const token = window.Ufq?.session?.()?.access_token || '';
+      const res = await fetch('/api/ai', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          systemPrompt: 'You are Orbi, a concise and helpful SAT & study assistant inside a live UFQ Meet call. Reply clearly in the user language (Uzbek or English).',
+          prompt: q,
+          maxTokens: 600,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      const answer = data.text || data.reply || data.error || 'AI javob bera olmadi.';
+      setAiMsgs((prev) => [...prev, { role: 'ai', text: answer }]);
+    } catch {
+      setAiMsgs((prev) => [...prev, { role: 'ai', text: 'AI xizmatiga ulanib bo‘lmadi.' }]);
+    } finally {
+      setAiBusy(false);
+    }
+  }
+
+  /* Minimized Phone-Shaped Floating Card */
+  if (minimized) {
+    const heroTile = tiles.find((t) => t.key === pinnedKey) || tiles.find((t) => !t.isLocal) || tiles[0];
+    const hasHeroVideo = heroTile && heroTile.trackRef && !heroTile.trackRef.publication?.isMuted;
+    return (
+      <div className="um-mini">
+        <div className="um-mini-video" onClick={() => onMinimizeChange(false)} title="Meetingni ochish">
+          {hasHeroVideo ? (
+            <VideoTrack trackRef={heroTile.trackRef} />
+          ) : (
+            <div className="um-av" style={{ width: 58, height: 58, fontSize: 20 }}>
+              {initials(heroTile?.participant?.name || roomId)}
+            </div>
+          )}
+          <div className="um-mini-top">
+            <span className="um-mini-badge">{roomId}</span>
+            <span className="um-mini-badge">{participants.length}</span>
+          </div>
+        </div>
+        <div className="um-mini-bar">
+          <button
+            type="button"
+            className={`um-mini-btn${micOn ? '' : ' off'}`}
+            onClick={() => localParticipant?.setMicrophoneEnabled(!micOn)}
+            aria-label="Toggle microphone"
+            title="Mikrofon"
+          >
+            {micOn ? <MicIcon size={17} /> : <MicOffIcon size={17} />}
+          </button>
+          <button
+            type="button"
+            className="um-mini-btn"
+            onClick={() => onMinimizeChange(false)}
+            aria-label="Expand meeting"
+            title="Kattalashtirish"
+          >
+            <MaximizeIcon size={17} />
+          </button>
+          <button
+            type="button"
+            className="um-mini-btn hang"
+            onClick={onLeave}
+            aria-label="Leave call"
+            title="Chiqish"
+          >
+            <PhoneOffIcon size={17} />
+          </button>
+        </div>
+        <RoomAudioRenderer />
+      </div>
+    );
+  }
+
   return (
     <div className="um-stage">
       <div className="um-top">
         <div className="um-top-left">
+          <button type="button" className="um-pill" onClick={() => onMinimizeChange(true)} title="Kichraytirish va saytda davom etish">
+            <MinimizeIcon size={15} />
+            <span>Kichraytirish</span>
+          </button>
           <span className="um-top-title">UFQ Meet</span>
           <button type="button" className="um-pill" onClick={copyLink} title="Taklif havolasini nusxalash">
-            {copied ? '✓ Nusxalandi!' : `🔗 ${roomId} · Linkni nusxalash`}
+            {copied ? <CheckIcon size={15} /> : <LinkIcon size={15} />}
+            <span>{copied ? 'Nusxalandi' : roomId}</span>
           </button>
           {connectionState === ConnectionState.Reconnecting && (
             <span className="um-pill reconn">Qayta ulanilmoqda…</span>
           )}
         </div>
         <button type="button" className="um-pill" onClick={() => setPanel(panel === 'people' ? '' : 'people')}>
-          👥 {participants.length} ishtirokchi
+          <UsersIcon size={15} />
+          <span>{participants.length} ishtirokchi</span>
         </button>
       </div>
 
       <div className="um-body">
         <div className="um-grid-wrap">
-          <div className="um-grid" data-n={String(tiles.length)} data-pinned={pinnedKey ? '1' : '0'}>
+          {connectionState === ConnectionState.Connecting && (
+            <div className="um-connecting">
+              <div className="um-spinner" />
+              <span style={{ fontSize: 14, color: 'rgba(255,255,255,.8)' }}>Xonaga ulanilmoqda…</span>
+            </div>
+          )}
+
+          <div className="um-grid" data-n={String(totalTiles)} data-pinned={pinnedKey ? '1' : '0'}>
             {tiles.map((item) => (
               <ParticipantTile
                 key={item.key}
@@ -174,19 +319,39 @@ function ActiveStage({ roomId, onLeave }) {
                 onPin={() => setPinnedKey((k) => (k === item.key ? '' : item.key))}
               />
             ))}
+
+            {aiSlotOn && (
+              <div
+                className={`um-tile ai-slot${pinnedKey === 'ai-slot' ? ' pinned' : ''}`}
+                onClick={() => setPanel('ai')}
+              >
+                <div className="um-ai-orb">
+                  <SparkleIcon size={32} />
+                </div>
+                <div className="um-tile-bar">
+                  <span className="um-tile-name">Orbi AI · Study Slot</span>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
         {panel && (
           <aside className="um-panel">
             <div className="um-panel-head">
-              <b>{panel === 'chat' ? 'Jonli chat' : `Ishtirokchilar (${participants.length})`}</b>
-              <button type="button" className="um-btn glass" style={{ minHeight: 34, padding: '0 12px' }} onClick={() => setPanel('')}>
-                ✕
+              <b>
+                {panel === 'chat'
+                  ? 'Jonli chat'
+                  : panel === 'ai'
+                    ? 'Orbi AI Yordamchi'
+                    : `Ishtirokchilar (${participants.length})`}
+              </b>
+              <button type="button" className="um-btn glass" style={{ minHeight: 34, padding: '0 10px' }} onClick={() => setPanel('')}>
+                <CloseIcon size={16} />
               </button>
             </div>
 
-            {panel === 'chat' ? (
+            {panel === 'chat' && (
               <>
                 <div className="um-feed" ref={feedRef}>
                   {chatMessages.length === 0 ? (
@@ -221,23 +386,73 @@ function ActiveStage({ roomId, onLeave }) {
                   </button>
                 </form>
               </>
-            ) : (
+            )}
+
+            {panel === 'ai' && (
+              <>
+                <div className="um-feed" ref={aiFeedRef}>
+                  {aiMsgs.map((m, i) => (
+                    <div key={i} className={`um-msg${m.role === 'user' ? ' mine' : ' ai'}`}>
+                      <b><span>{m.role === 'user' ? 'Siz' : 'Orbi AI'}</span></b>
+                      <span>{m.text}</span>
+                      {m.role === 'ai' && i > 0 && (
+                        <button
+                          type="button"
+                          className="um-btn glass"
+                          style={{ minHeight: 28, padding: '0 10px', fontSize: 11.5, alignSelf: 'flex-start', marginTop: 4 }}
+                          onClick={() => send(`Orbi AI: ${m.text}`).catch(() => {})}
+                        >
+                          Chatga ulashish
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+                <form className="um-comp" onSubmit={handleAskAi}>
+                  <input
+                    value={aiDraft}
+                    onChange={(e) => setAiDraft(e.target.value)}
+                    placeholder="AI dan so‘rang…"
+                    aria-label="Ask Orbi AI"
+                  />
+                  <button type="submit" className="um-btn red" style={{ minHeight: 40 }} disabled={aiBusy}>
+                    {aiBusy ? '…' : 'So‘rash'}
+                  </button>
+                </form>
+              </>
+            )}
+
+            {panel === 'people' && (
               <div className="um-plist">
                 <button type="button" className="um-btn glass" style={{ width: '100%' }} onClick={copyLink}>
-                  {copied ? 'Nusxalandi! ✓' : '🔗 Taklif havolasini nusxalash'}
+                  {copied ? <CheckIcon size={16} /> : <LinkIcon size={16} />}
+                  <span>{copied ? 'Nusxalandi' : 'Taklif havolasini nusxalash'}</span>
                 </button>
-                {participants.map((p) => (
-                  <div key={p.identity} className="um-person">
-                    <div className="um-av">{initials(p.name || p.identity)}</div>
-                    <div className="um-person-meta">
-                      <b>{(p.name || p.identity) + (p.identity === localParticipant?.identity ? ' (Siz)' : '')}</b>
-                      <span>
-                        {p.isMicrophoneEnabled ? 'Mikrofon yoniq' : 'Ovoz o‘chiq'}
-                        {p.isCameraEnabled ? ' · Kamera yoniq' : ''}
-                      </span>
+                {participants.map((p) => {
+                  const key = `cam:${p.identity}`;
+                  const isP = pinnedKey === key;
+                  return (
+                    <div key={p.identity} className="um-person">
+                      <div className="um-av">{initials(p.name || p.identity)}</div>
+                      <div className="um-person-meta">
+                        <b>{(p.name || p.identity) + (p.identity === localParticipant?.identity ? ' (Siz)' : '')}</b>
+                        <span>
+                          {p.isMicrophoneEnabled ? 'Mikrofon yoniq' : 'Ovoz o‘chiq'}
+                          {p.isCameraEnabled ? ' · Kamera yoniq' : ''}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        className="um-btn glass"
+                        style={{ minHeight: 30, padding: '0 10px', fontSize: 11.5 }}
+                        onClick={() => setPinnedKey(isP ? '' : key)}
+                      >
+                        <PinIcon size={13} />
+                        <span>{isP ? 'Unpin' : 'Pin'}</span>
+                      </button>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
 
                 {friends.length > 0 && (
                   <>
@@ -247,16 +462,16 @@ function ActiveStage({ roomId, onLeave }) {
                         <div className="um-av">{initials(f.nick)}</div>
                         <div className="um-person-meta">
                           <b>{f.nick}</b>
-                          <span>{f.online ? '🟢 Online' : 'Offline'}</span>
+                          <span>{f.online ? 'Online' : 'Offline'}</span>
                         </div>
                         <button
                           type="button"
                           className="um-btn red"
                           style={{ minHeight: 32, padding: '0 12px', fontSize: 12 }}
-                          disabled={!!invited[f.nick]}
+                          disabled={!!invited[f.nick] || inviteCooldown}
                           onClick={() => inviteFriend(f.nick)}
                         >
-                          {invited[f.nick] ? 'Yuborildi ✓' : 'Chaqirish'}
+                          {invited[f.nick] ? 'Yuborildi' : 'Chaqirish'}
                         </button>
                       </div>
                     ))}
@@ -277,7 +492,7 @@ function ActiveStage({ roomId, onLeave }) {
             title="Mikrofon"
             aria-label="Toggle microphone"
           >
-            {micOn ? '🎙️' : '🔇'}
+            {micOn ? <MicIcon /> : <MicOffIcon />}
           </button>
           <button
             type="button"
@@ -286,7 +501,7 @@ function ActiveStage({ roomId, onLeave }) {
             title="Kamera"
             aria-label="Toggle camera"
           >
-            {camOn ? '📹' : '📷'}
+            {camOn ? <CamIcon /> : <CamOffIcon />}
           </button>
           <button
             type="button"
@@ -296,7 +511,21 @@ function ActiveStage({ roomId, onLeave }) {
             title="Ekran ulashish"
             aria-label="Toggle screen share"
           >
-            🖥️
+            <ScreenShareIcon />
+          </button>
+          <button
+            type="button"
+            className="um-ctrl"
+            aria-pressed={aiSlotOn || panel === 'ai' ? 'true' : 'false'}
+            onClick={() => {
+              const next = !(aiSlotOn && panel === 'ai');
+              setAiSlotOn(next);
+              setPanel(next ? 'ai' : '');
+            }}
+            title="Orbi AI Slot"
+            aria-label="Toggle AI assistant"
+          >
+            <SparkleIcon />
           </button>
           <button
             type="button"
@@ -306,7 +535,7 @@ function ActiveStage({ roomId, onLeave }) {
             title="Jonli chat"
             aria-label="Toggle chat"
           >
-            💬
+            <ChatIcon />
             {unread > 0 && panel !== 'chat' && <span className="um-dot">{unread > 9 ? '9+' : unread}</span>}
           </button>
           <button
@@ -317,7 +546,7 @@ function ActiveStage({ roomId, onLeave }) {
             title="Ishtirokchilar"
             aria-label="Toggle participants"
           >
-            👥
+            <UsersIcon />
           </button>
           <button
             type="button"
@@ -326,10 +555,11 @@ function ActiveStage({ roomId, onLeave }) {
             title="Linkni nusxalash"
             aria-label="Copy invite link"
           >
-            {copied ? '✓' : '🔗'}
+            {copied ? <CheckIcon /> : <LinkIcon />}
           </button>
           <button type="button" className="um-ctrl hang" onClick={onLeave} aria-label="Leave call">
-            📞 Chiqish
+            <PhoneOffIcon size={18} />
+            <span>Chiqish</span>
           </button>
         </div>
       </div>
@@ -339,7 +569,16 @@ function ActiveStage({ roomId, onLeave }) {
   );
 }
 
-export default function MeetingRoom({ roomId, token, serverUrl, initialAudio, initialVideo, onLeave }) {
+export default function MeetingRoom({
+  roomId,
+  token,
+  serverUrl,
+  initialAudio,
+  initialVideo,
+  minimized = false,
+  onMinimizeChange,
+  onLeave,
+}) {
   return (
     <LiveKitRoom
       token={token}
@@ -349,7 +588,12 @@ export default function MeetingRoom({ roomId, token, serverUrl, initialAudio, in
       video={initialVideo}
       onDisconnected={onLeave}
     >
-      <ActiveStage roomId={roomId} onLeave={onLeave} />
+      <ActiveStage
+        roomId={roomId}
+        minimized={minimized}
+        onMinimizeChange={onMinimizeChange}
+        onLeave={onLeave}
+      />
     </LiveKitRoom>
   );
 }

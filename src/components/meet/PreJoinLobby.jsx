@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { CamIcon, CamOffIcon, CheckIcon, LinkIcon, MicIcon, MicOffIcon } from './MeetIcons';
 
 function initials(name) {
   const parts = String(name || 'U').trim().split(/\s+/);
@@ -67,7 +68,7 @@ export default function PreJoinLobby({
             setHasCam(false);
             setCamOn(false);
             setMicOn(audioStream.getAudioTracks().length > 0);
-            setPermWarn('Kamera topilmadi yoki ruxsat berilmadi — faqat ovoz va chat bilan qo‘shilishingiz mumkin.');
+            setPermWarn('Kamera topilmadi yoki ruxsat berilmadi — ovoz va chat bilan qo‘shilishingiz mumkin.');
           })
           .catch(() => {
             if (!active) return;
@@ -140,10 +141,12 @@ export default function PreJoinLobby({
         )}
         <div className="um-pre-ctrls">
           <button type="button" className={`um-btn ${micOn ? 'glass' : 'red'}`} onClick={toggleMic}>
-            {micOn ? '🎙️ Mikrofon yoniq' : '🔇 Mikrofon o‘chiq'}
+            {micOn ? <MicIcon size={17} /> : <MicOffIcon size={17} />}
+            <span>{micOn ? 'Mikrofon' : 'O‘chiq'}</span>
           </button>
           <button type="button" className={`um-btn ${camOn && hasCam ? 'glass' : 'red'}`} onClick={toggleCam} disabled={!hasCam}>
-            {camOn && hasCam ? '📹 Kamera yoniq' : '📷 Kamera o‘chiq'}
+            {camOn && hasCam ? <CamIcon size={17} /> : <CamOffIcon size={17} />}
+            <span>{camOn && hasCam ? 'Kamera' : 'O‘chiq'}</span>
           </button>
         </div>
       </div>
@@ -155,7 +158,8 @@ export default function PreJoinLobby({
         <div className="um-codechip">
           <span>Xona: {roomId}</span>
           <button type="button" className="um-btn glass" style={{ minHeight: 34, padding: '0 12px', fontSize: 12.5 }} onClick={copyInvite}>
-            {copied ? 'Nusxalandi! ✓' : 'Linkni nusxalash'}
+            {copied ? <CheckIcon size={15} /> : <LinkIcon size={15} />}
+            <span>{copied ? 'Nusxalandi' : 'Linkni nusxalash'}</span>
           </button>
         </div>
 

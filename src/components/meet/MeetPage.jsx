@@ -2,6 +2,24 @@ import { useEffect, useState } from 'react';
 import PreJoinLobby from './PreJoinLobby';
 import MeetingRoom from './MeetingRoom';
 
+const SESSION_KEY = 'ufq_meet_session';
+
+function readStoredSession() {
+  try {
+    const raw = sessionStorage.getItem(SESSION_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveStoredSession(data) {
+  try {
+    if (!data) sessionStorage.removeItem(SESSION_KEY);
+    else sessionStorage.setItem(SESSION_KEY, JSON.stringify(data));
+  } catch { /* ignore */ }
+}
+
 function genRoomId() {
   const chars = 'abcdefghijkmnpqrstuvwxyz23456789';
   const seg = (n) => Array.from({ length: n }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
@@ -30,7 +48,7 @@ function parseRoomInput(raw) {
   return s.toLowerCase().replace(/[^a-z0-9-_]/g, '').slice(0, 64);
 }
 
-export default function MeetPage() {
+export default function MeetPage({ miniOnly = false }) {
   const [roomId, setRoomId] = useState(() => extractRoomFromPath(window.location.pathname, window.location.search));
   const [joinCode, setJoinCode] = useState('');
   const [joinErr, setJoinErr] = useState('');
@@ -38,7 +56,8 @@ export default function MeetPage() {
 
   const [joining, setJoining] = useState(false);
   const [tokenErr, setTokenErr] = useState('');
-  const [session, setSession] = useState(null); /* { token, url, audio, video } */
+  const [session, setSession] = useState(() => readStoredSession());
+  const [minimized, setMinimized] = useState(() => (miniOnly ? true : !!readStoredSession()?.minimized));
 
   useEffect(() => {
     const U = window.Ufq;
@@ -56,23 +75,43 @@ export default function MeetPage() {
   }, []);
 
   useEffect(() => {
+    if (miniOnly) return;
     const onPop = () => {
-      setSession(null);
-      setTokenErr('');
-      setRoomId(extractRoomFromPath(window.location.pathname, window.location.search));
+      const nextRoom = extractRoomFromPath(window.location.pathname, window.location.search);
+      if (session && !nextRoom) {
+        /* Pressing Back while in a meeting minimizes it to the bottom-left card instead of dropping the call */
+        setMinimized(true);
+        saveStoredSession({ ...session, minimized: true });
+      }
+      setRoomId(nextRoom);
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
-  }, []);
+  }, [miniOnly, session]);
 
   function navigateToRoom(id) {
-    setSession(null);
     setTokenErr('');
     setRoomId(id);
     const nextUrl = id ? `/meet/${encodeURIComponent(id)}` : '/meet';
     try {
       window.history.pushState({}, '', nextUrl);
     } catch { /* ignore */ }
+  }
+
+  function handleMinimizeChange(nextMin) {
+    setMinimized(nextMin);
+    if (session) saveStoredSession({ ...session, minimized: nextMin });
+    if (!miniOnly && nextMin && roomId) {
+      try { window.history.pushState({}, '', '/meet'); } catch { /* ignore */ }
+      setRoomId('');
+    }
+  }
+
+  function handleLeave() {
+    saveStoredSession(null);
+    setSession(null);
+    setMinimized(false);
+    if (!miniOnly) navigateToRoom('');
   }
 
   function handleCreate() {
@@ -103,7 +142,10 @@ export default function MeetPage() {
       if (!res.ok || !data.token || !data.url) {
         throw new Error(data.error || 'LiveKit token olishda xatolik yuz berdi.');
       }
-      setSession({ token: data.token, url: data.url, audio, video });
+      const nextSession = { roomId, token: data.token, url: data.url, username, audio, video, minimized: false };
+      saveStoredSession(nextSession);
+      setSession(nextSession);
+      setMinimized(false);
     } catch (err) {
       setTokenErr(err?.message || 'Ulanib bo‘lmadi.');
     } finally {
@@ -111,20 +153,28 @@ export default function MeetPage() {
     }
   }
 
-  if (session && roomId) {
-    return (
-      <MeetingRoom
-        roomId={roomId}
-        token={session.token}
-        serverUrl={session.url}
-        initialAudio={session.audio}
-        initialVideo={session.video}
-        onLeave={() => navigateToRoom('')}
-      />
-    );
+  const activeMeeting = session ? (
+    <MeetingRoom
+      roomId={session.roomId}
+      token={session.token}
+      serverUrl={session.url}
+      initialAudio={session.audio}
+      initialVideo={session.video}
+      minimized={minimized}
+      onMinimizeChange={handleMinimizeChange}
+      onLeave={handleLeave}
+    />
+  ) : null;
+
+  if (miniOnly) {
+    return activeMeeting;
   }
 
-  if (roomId) {
+  if (session && !minimized) {
+    return activeMeeting;
+  }
+
+  if (roomId && !session) {
     return (
       <PreJoinLobby
         roomId={roomId}
@@ -139,6 +189,7 @@ export default function MeetPage() {
 
   return (
     <div className="ufq-meet">
+      {activeMeeting}
       <section className="um-hero">
         <div className="um-card dark">
           <span className="cap" style={{ color: '#669BBC' }}>LiveKit HD · UFQ Meet</span>

@@ -1241,7 +1241,7 @@
     location.replace('/auth');
     return;
   }
-  if (page && ROUTES[page] && page !== 'NotFound' && location.pathname !== ROUTES[page]) {
+  if (page && ROUTES[page] && page !== 'NotFound' && page !== 'Meet' && location.pathname !== ROUTES[page]) {
     try { history.replaceState(null, '', ROUTES[page] + location.search + location.hash); } catch (e) { /* ignore */ }
   }
 
@@ -1254,6 +1254,16 @@
   if (page && !PUBLIC[page] && Ufq.isSignedIn()) {
     var music = document.createElement('script'); music.src = '/dc/music.js';
     (document.head || document.documentElement).appendChild(music);
+
+    // persistent floating Mini-Meet card across all pages while in an active call
+    try {
+      if (page !== 'Meet' && sessionStorage.getItem('ufq_meet_session')) {
+        var mCss = document.createElement('link'); mCss.rel = 'stylesheet'; mCss.href = '/dc/meet.css';
+        var mJs = document.createElement('script'); mJs.src = '/dc/meet.js'; mJs.defer = true;
+        (document.head || document.documentElement).appendChild(mCss);
+        (document.head || document.documentElement).appendChild(mJs);
+      }
+    } catch (e) { /* ignore */ }
   }
 
   // any "Sign out" / "Log out" control signs the user out of the real session
