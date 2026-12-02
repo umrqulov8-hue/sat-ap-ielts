@@ -138,12 +138,15 @@ footer{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;z-i
 <span style="font: 600 22px 'Inter Tight', sans-serif; font-variant-numeric: tabular-nums; letter-spacing: .02em; min-height: 30px; opacity: {{timerOp}}; transition: opacity .3s">{{timer}}</span>
 <button type="button" class="lnk" onClick="{{toggleTimer}}" style="font-size: 12px; text-decoration: none; padding: 2px 10px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(0,48,73,.3)">{{timerBtn}}</button>
 </div>
-<div style="display: flex; justify-content: flex-end; gap: 4px">
+<div style="display: flex; justify-content: flex-end; gap: 4px; align-items: center">
+<sc-if value="{{showTools}}" hint-placeholder-val="{{ true }}">
 <button type="button" class="tool hide-sm" onClick="{{openDir}}">Directions</button>
 <button type="button" class="tool" onClick="{{toggleDraw}}" aria-pressed="{{drawOn}}">Draw</button>
 <button type="button" class="tool" onClick="{{openCalc}}" aria-pressed="{{calcOn}}">Calculator</button>
 <button type="button" class="tool hide-sm" onClick="{{openRef}}" aria-pressed="{{refOn}}">Reference</button>
 <sc-if value="{{canSave}}" hint-placeholder-val="{{ true }}"><button type="button" class="tool" onClick="{{saveExit}}">Save &amp; archive</button></sc-if>
+</sc-if>
+<button type="button" class="tool" onClick="{{exitTest}}" style="color: #C1121F">{{exitLabel}}</button>
 </div>
 </header>
 
@@ -211,7 +214,7 @@ footer{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;z-i
 <section class="rcard rgrid" style="display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(20px, 4vw, 48px); align-items: center; padding: clamp(22px, 3vw, 36px)">
 <div style="position: relative; width: 170px; height: 170px; margin: 0 auto">
 <svg viewBox="0 0 120 120" width="170" height="170" aria-hidden="true" style="transform: rotate(-90deg)"><circle cx="60" cy="60" r="50" fill="none" stroke="#EEF2F5" stroke-width="10"></circle><circle cx="60" cy="60" r="50" fill="none" stroke="{{ringC}}" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="{{ringOff}}"></circle></svg>
-<div style="position: absolute; inset: 0; display: grid; place-items: center; text-align: center"><div style="display: flex; flex-direction: column; line-height: 1"><span class="srf" style="font-size: 54px">{{accPct}}</span><span class="cap" style="color: #669BBC; margin-top: 6px; font-size: 11px">accuracy</span></div></div>
+<div style="position: absolute; inset: 0; display: grid; place-items: center; text-align: center"><div style="display: flex; flex-direction: column; line-height: 1"><span class="srf" style="font-size: 54px">{{satScore}}</span><span class="cap" style="color: #669BBC; margin-top: 6px; font-size: 11px">out of 800</span></div></div>
 </div>
 <div style="display: flex; flex-direction: column; gap: 14px">
 <span class="cap" style="color: #669BBC">{{subName}}</span>
@@ -227,9 +230,9 @@ footer{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;z-i
 
 <div class="rgrid" style="display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 22px; align-items: start">
 <section class="rcard" style="overflow: hidden">
-<div style="padding: 18px 18px 12px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span class="srf" style="font-size: 26px">Question by question</span><span class="cap" style="color: rgba(0,48,73,.55)">pace target 95 s</span></div>
+<div style="padding: 18px 18px 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap"><div style="display: flex; align-items: baseline; gap: 12px"><span class="srf" style="font-size: 26px">Question by question</span><span class="cap" style="color: rgba(0,48,73,.55)">pace target 95 s</span></div><div style="display: flex; gap: 6px"><button type="button" class="tool" aria-pressed="{{rfAll}}" onClick="{{setRfAll}}" style="min-height: 32px; font-size: 12.5px">All ({{total}})</button><button type="button" class="tool" aria-pressed="{{rfMiss}}" onClick="{{setRfMiss}}" style="min-height: 32px; font-size: 12.5px">Missed ({{missN}})</button></div></div>
 <div class="rrow cap" style="background: #F4F6F8; color: rgba(0,48,73,.6); border-top: 0; padding-top: 10px; padding-bottom: 10px"><span>#</span><span>Skill</span><span class="hide-sm">Result</span><span>Time</span><span class="hide-sm">Yours</span><span></span></div>
-<sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+<sc-for list="{{shownRows}}" as="r" hint-placeholder-count="5">
 <div class="rrow">
 <span style="display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; background: {{r.bg}}; color: #FFFFFF; font-weight: 700">{{r.n}}</span>
 <span style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: 15px; font-weight: 600">{{r.skill}}</span><span style="font-size: 13px; color: rgba(0,48,73,.6); max-height: 1.9em; line-height: 1.7; overflow: hidden"><ufq-math class="rstem" text="{{r.raw}}"></ufq-math></span></span>
@@ -259,7 +262,7 @@ footer{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;z-i
 
 <section class="rgrid" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px">
 <a href="/mistakes" class="tile" style="background: #003049; color: #FFFFFF"><span class="go" aria-hidden="true" style="box-shadow: inset 0 0 0 1px rgba(255,255,255,.4)">→</span><span class="cap" style="color: #F6DDB0">1 · Save</span><span class="srf" style="font-size: 26px; line-height: 1.1">{{missN}} added to your mistake log</span><span style="font-size: 14px; color: rgba(255,255,255,.78)">They come back until you get them right twice in a row.</span></a>
-<button type="button" class="tile" onClick="{{retry}}" style="border: 0; text-align: left; cursor: pointer; font: inherit"><span class="go" aria-hidden="true">↺</span><span class="cap" style="color: #669BBC">2 · Fix</span><span class="srf" style="font-size: 28px; line-height: 1.1">Retry this set</span><span style="font-size: 14px; color: rgba(0,48,73,.7)">Same five questions, fresh start — see if the fixes stuck.</span></button>
+<button type="button" class="tile" onClick="{{retry}}" style="border: 0; text-align: left; cursor: pointer; font: inherit"><span class="go" aria-hidden="true">↺</span><span class="cap" style="color: #669BBC">2 · Fix</span><span class="srf" style="font-size: 28px; line-height: 1.1">Retry this set</span><span style="font-size: 14px; color: rgba(0,48,73,.7)">Fresh start — see if the fixes stuck.</span></button>
 <a href="/practice" class="tile"><span class="go" aria-hidden="true">→</span><span class="cap" style="color: #669BBC">3 · Next</span><span class="srf" style="font-size: 28px; line-height: 1.1">{{nextTopic}}</span><span style="font-size: 14px; color: rgba(0,48,73,.7)">Your next best set, picked from what you just missed.</span></a>
 </section>
 <span style="font-size: 12px; color: rgba(0,48,73,.5)">Times are measured as you work; results are saved to your history.</span>
@@ -471,14 +474,26 @@ return { n: String(i + 1), stem: x.stem, raw: x.stemRaw || x.stem, skill: SK[i],
 });
 const accN = Math.round(correctN / total * 100);
 const totalT = TM.reduce((a, b) => a + b, 0);
+const m1Len = this._m1 ? this._m1.Q.length : 0;
+const m1Ok = this._m1 ? this._m1.Q.filter((x, i) => okQ(x, this._m1.ans[i])).length : 0;
+const m2Len = this._m1 ? Math.max(0, total - m1Len) : 0;
+const m2Ok = this._m1 ? Math.max(0, correctN - m1Ok) : 0;
+const routedEasy = !!(this._mock && this._m1 && this._m1.variant === 'easy');
+const satRaw = routedEasy
+  ? 200 + Math.round((correctN / Math.max(1, total)) * 42) * 10
+  : 200 + Math.round(Math.pow(correctN / Math.max(1, total), 0.92) * 60) * 10;
+const satScore = Math.max(200, Math.min(routedEasy ? 620 : 800, satRaw));
+const satPct = Math.round(((satScore - 200) / 600) * 100);
 const skillNames = [...new Set(SK)];
 const skills = skillNames.map(n => { const idx = SK.map((x, i) => x === n ? i : -1).filter(i => i >= 0); const got = idx.filter(i => rows[i].kind === 'ok').length; const f = got / idx.length; return { name: n, score: got + ' of ' + idx.length, w: Math.round(f * 100) + '%', c: f === 1 ? '#003049' : f >= .5 ? '#669BBC' : '#C1121F', f }; });
 const missed = rows.filter(r => r.kind !== 'ok');
 const why = missed.length === 0 ? [{ tag: 'Clean', bg: '#E6EEF3', fg: '#003049', text: 'No points lost. Try a harder set next.' }] : missed.map(r => ({ tag: r.tag, bg: r.tagBg, fg: r.tagFg, text: 'Q' + r.n + ' · ' + ({ skip: 'Left blank. If time is short, guess — there is no penalty.', trap: 'You picked the answer built to look right (' + TL[+r.n - 1] + '). Check what the question actually asks for.', concept: 'The method was off. Re-read the steps in the review, then redo it.' })[r.kind] }));
 const weak = skills.filter(k => k.f < 1).map(k => k.name);
 const best = skills.filter(k => k.f === 1).map(k => k.name);
-const insight = missed.length === 0 ? 'Every question right, at about ' + Math.round(totalT / total) + ' seconds each. Time to raise the difficulty.' : (best.length ? 'Solid on ' + best.join(' and ').toLowerCase() + '. ' : '') + 'Points left on ' + (weak.join(' and ').toLowerCase() || 'a few questions') + '. Open each miss below to see why.';
-const statTiles = [{ v: correctN + '/' + total, l: 'correct' }, { v: fmt(totalT), l: 'total time' }, { v: Math.round(totalT / total) + ' s', l: 'per question · target 95' }, { v: String(TM.filter(t => t > 95).length), l: 'over the pace target' }];
+const insight = missed.length === 0 ? 'Every question right — ' + satScore + '/800 at about ' + Math.round(totalT / total) + ' seconds each.' : (best.length ? 'Solid on ' + best.join(' and ').toLowerCase() + '. ' : '') + 'Points left on ' + (weak.join(' and ').toLowerCase() || 'a few questions') + '. Open each miss below to review.';
+const statTiles = this._mock && this._m1
+  ? [{ v: correctN + '/' + total, l: 'raw score (' + accN + '%)' }, { v: m1Ok + '/' + m1Len, l: 'Module 1' }, { v: m2Ok + '/' + m2Len, l: 'Module 2 (' + (routedEasy ? 'easy' : 'hard') + ')' }, { v: fmt(totalT), l: 'total time' }]
+  : [{ v: correctN + '/' + total, l: 'raw score (' + accN + '%)' }, { v: fmt(totalT), l: 'total time' }, { v: Math.round(totalT / total) + ' s', l: 'per question · target 95' }, { v: String(TM.filter(t => t > 95).length), l: 'over the pace target' }];
 const R = s.rev !== null ? Q[s.rev] : Q[0];
 const ry = s.rev !== null ? s.ans[s.rev] : undefined;
 const rvOpts = R.opts.map((v, i) => {
@@ -575,7 +590,10 @@ window.Ufq.savePractice({ title: this._mock ? this._info.title : (t.title || 'Pr
 }
 this.setState({ done: true, review: false });
 },
-correctCount: String(correctN), rows, skills, why, insight, statTiles, accPct: accN + '%', ringOff: String(100 - accN), ringC: accN >= 80 ? '#003049' : accN >= 50 ? '#669BBC' : '#C1121F', headA: accN === 100 ? 'Perfect' : accN >= 80 ? 'Strong' : accN >= 50 ? 'Getting' : 'Rough', headB: accN === 100 ? 'set.' : accN >= 80 ? 'set.' : accN >= 50 ? 'there.' : 'start.', missN: String(missed.length), nextTopic: weak.length ? weak[0] + ' · set 2' : 'Circles · set 2',
+correctCount: String(correctN), rows, shownRows: s.rf === 'miss' ? missed : rows, rfAll: s.rf !== 'miss' ? 'true' : 'false', rfMiss: s.rf === 'miss' ? 'true' : 'false', setRfAll: () => this.setState({ rf: 'all' }), setRfMiss: () => this.setState({ rf: 'miss' }), skills, why, insight, statTiles, satScore: String(satScore), accPct: accN + '%', ringOff: String(100 - satPct), ringC: satScore >= 700 ? '#003049' : satScore >= 520 ? '#669BBC' : '#C1121F', headA: satScore === 800 ? 'Perfect' : satScore >= 700 ? 'Strong' : satScore >= 520 ? 'Getting' : 'Keep', headB: satScore === 800 ? '800.' : satScore >= 700 ? 'score.' : satScore >= 520 ? 'there.' : 'building.', missN: String(missed.length), nextTopic: weak.length ? weak[0] + ' · set 2' : 'Circles · set 2',
+showTools: mode !== 'done' && mode !== 'rev',
+exitLabel: mode === 'done' || mode === 'rev' ? (this._mock ? 'Back to Mock tests' : 'Back to Practice') : 'Exit',
+exitTest: () => { const dest = this._mock ? '/mock-tests' : '/practice'; if (mode === 'done' || mode === 'rev' || window.confirm('Leave this session? Unsaved progress will be lost.')) location.assign(dest); },
 canSave: !this._mock && testing && !s.done, saveExit: () => this.saveExit(),
 drawOn: window.UfqDraw && window.UfqDraw.isOpen() ? 'true' : 'false', toggleDraw: () => { if (!window.UfqDraw) return; if (!this._dl) { this._dl = true; window.addEventListener('ufq-draw', () => this.setState({ tick: Date.now() })); } window.UfqDraw.toggle(cur.id || s.q); },
 submitLabel: this._mock && s.mockStage === 1 ? 'Finish Module 1' : this._mock ? 'Submit test' : 'Submit set',
