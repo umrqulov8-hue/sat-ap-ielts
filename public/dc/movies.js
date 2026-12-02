@@ -4,7 +4,7 @@
   'use strict';
   var API = 'https://commons.wikimedia.org/w/api.php?format=json&formatversion=2&origin=*';
   var U, box, tab = 'all', rooms = [], roomsErr = false, found = null, trending = null, loadingGrid = false, loadingMore = false, curPage = 1, hasMore = false, query = '', filmCache = {};
-  var selected = null, activeSrv = 0, curSeason = 1, curEpisode = 1, tvSeasons = [], searchTimer = null, searchCtrl = null;
+  var selected = null, activeSrv = 0, curSeason = 1, curEpisode = 1, tvSeasons = [], searchTimer = null, searchCtrl = null, dnsGateTimer = null;
   var playerBox, grid, chips, moreBox;
   var live = null; /* the room I am in */
 
@@ -146,9 +146,24 @@
   }
   function openMedia(item) {
     pauseMusic();
+    clearInterval(dnsGateTimer);
+    var seenDns = false;
+    try { seenDns = localStorage.getItem('ufq_dns_tip') === '1'; } catch (e) {}
     selected = item; activeSrv = 0; curSeason = 1; curEpisode = 1;
+    item._dnsWait = !seenDns && !isComingSoon(item) ? 5 : 0;
     tvSeasons = [{ season_number: 1, name: 'Season 1', episode_count: 12 }];
     renderPlayer();
+    if (item._dnsWait > 0) {
+      dnsGateTimer = setInterval(function () {
+        if (!selected || selected.id !== item.id || item._dnsWait <= 0) { clearInterval(dnsGateTimer); return; }
+        item._dnsWait--;
+        if (item._dnsWait <= 0) {
+          clearInterval(dnsGateTimer);
+          try { localStorage.setItem('ufq_dns_tip', '1'); } catch (e) {}
+        }
+        renderPlayer();
+      }, 1000);
+    }
     if (playerBox && playerBox.scrollIntoView) playerBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
     if (item.type === 'tv') {
       fetch('/api/tmdb/tv?id=' + encodeURIComponent(item.id))
@@ -181,6 +196,22 @@
       sb.appendChild(el('p', '', 'Premyera sanasi: ' + item.releaseDate + '. Bu film hali rasman chiqmagan, shu sababli hozircha stream mavjud emas.'));
       sb.appendChild(btn('Baribir serverlarni sinab ko‘rish', 'mbtn glass', function () { item._forcePlay = true; renderPlayer(); }));
       frame.appendChild(sb);
+    } else if (item._dnsWait > 0) {
+      var db = el('div', 'tsoonbox');
+      db.appendChild(el('span', 'mcap', 'Reklamasiz ko‘rish · ' + item._dnsWait + ' s'));
+      db.appendChild(el('h3', 'srf', 'Kinoni reklamasiz ko‘rish uchun DNS o‘rnating'));
+      db.appendChild(el('p', '', 'Sayt tizim sozlamasini avtomatik o‘zgartira olmaydi, lekin 10 soniyada o‘zingiz yoqsangiz barcha reklamalar yo‘qoladi: Android Sozlamalar → Private DNS → dns.adguard-dns.com (yoki Brave brauzeri).'));
+      var drow = el('div', 'mrow mwrap'); drow.style.justifyContent = 'center';
+      drow.appendChild(btn('Nusxalash: dns.adguard-dns.com', 'mbtn glass', function () {
+        try { navigator.clipboard.writeText('dns.adguard-dns.com'); U.toast('DNS manzili nusxalandi!', 'ok'); } catch (e) { U.toast('dns.adguard-dns.com', 'ok'); }
+      }));
+      drow.appendChild(btn('Davom etish →', 'mbtn red', function () {
+        clearInterval(dnsGateTimer); item._dnsWait = 0;
+        try { localStorage.setItem('ufq_dns_tip', '1'); } catch (e) {}
+        renderPlayer();
+      }));
+      db.appendChild(drow);
+      frame.appendChild(db);
     } else {
       var ifr = document.createElement('iframe');
       ifr.src = srvs[activeSrv].url(item.id, curSeason, curEpisode);
