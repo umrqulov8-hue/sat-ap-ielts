@@ -9,11 +9,11 @@
   var live = null; /* the room I am in */
 
   var MOVIE_SERVERS = [
-    { name: 'VidLink', url: function (id) { return 'https://vidlink.pro/movie/' + encodeURIComponent(id); } },
+    { name: 'VidLink', url: function (id) { return 'https://vidlink.pro/movie/' + encodeURIComponent(id) + '?primaryColor=C1121F&secondaryColor=003049&autoplay=false'; } },
     { name: 'VidSrc', url: function (id) { return 'https://vidsrc.to/embed/movie/' + encodeURIComponent(id); } }
   ];
   var TV_SERVERS = [
-    { name: 'VidLink', url: function (id, s, e) { return 'https://vidlink.pro/tv/' + encodeURIComponent(id) + '/' + s + '/' + e; } },
+    { name: 'VidLink', url: function (id, s, e) { return 'https://vidlink.pro/tv/' + encodeURIComponent(id) + '/' + s + '/' + e + '?primaryColor=C1121F&secondaryColor=003049&autoplay=false'; } },
     { name: 'VidSrc', url: function (id, s, e) { return 'https://vidsrc.to/embed/tv/' + encodeURIComponent(id) + '/' + s + '/' + e; } }
   ];
   function isComingSoon(item) {
@@ -182,7 +182,7 @@
     } else {
       var ifr = document.createElement('iframe');
       ifr.src = srvs[activeSrv].url(item.id, curSeason, curEpisode);
-      ifr.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture';
+      ifr.allow = 'fullscreen; encrypted-media; picture-in-picture';
       ifr.allowFullscreen = true;
       ifr.referrerPolicy = 'origin';
       ifr.title = item.title;
@@ -525,7 +525,7 @@
     var ifr = document.createElement('iframe');
     ifr.className = 'membed';
     ifr.src = srvs[l.srvIdx].url(t.id, t.season, t.episode);
-    ifr.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture';
+    ifr.allow = 'fullscreen; encrypted-media; picture-in-picture';
     ifr.allowFullscreen = true;
     ifr.referrerPolicy = 'origin';
     l.sky = el('div', 'msky'); l.sky.setAttribute('aria-live', 'off');
