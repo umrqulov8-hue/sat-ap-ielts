@@ -10,10 +10,12 @@
 
   var MOVIE_SERVERS = [
     { name: 'VidLink', url: function (id) { return 'https://vidlink.pro/movie/' + encodeURIComponent(id); } },
+    { name: 'VidLink JW', url: function (id) { return 'https://vidlink.pro/movie/' + encodeURIComponent(id) + '?player=jw'; } },
     { name: 'VidSrc', url: function (id) { return 'https://vidsrc.to/embed/movie/' + encodeURIComponent(id); } }
   ];
   var TV_SERVERS = [
-    { name: 'VidLink', url: function (id, s, e) { return 'https://vidlink.pro/tv/' + encodeURIComponent(id) + '/' + s + '/' + e; } },
+    { name: 'VidLink', url: function (id, s, e) { return 'https://vidlink.pro/tv/' + encodeURIComponent(id) + '/' + s + '/' + e + '?nextbutton=true'; } },
+    { name: 'VidLink JW', url: function (id, s, e) { return 'https://vidlink.pro/tv/' + encodeURIComponent(id) + '/' + s + '/' + e + '?player=jw&nextbutton=true'; } },
     { name: 'VidSrc', url: function (id, s, e) { return 'https://vidsrc.to/embed/tv/' + encodeURIComponent(id) + '/' + s + '/' + e; } }
   ];
   function isComingSoon(item) {
