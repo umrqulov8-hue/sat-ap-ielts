@@ -146,7 +146,7 @@ footer{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;z-i
 <button type="button" class="tool hide-sm" onClick="{{openRef}}" aria-pressed="{{refOn}}">Reference</button>
 <sc-if value="{{canSave}}" hint-placeholder-val="{{ true }}"><button type="button" class="tool" onClick="{{saveExit}}">Save &amp; archive</button></sc-if>
 </sc-if>
-<button type="button" class="tool" onClick="{{exitTest}}" style="color: #C1121F">{{exitLabel}}</button>
+<sc-if value="{{showExit}}" hint-placeholder-val="{{ false }}"><button type="button" class="tool" onClick="{{exitTest}}" style="color: #C1121F">{{exitLabel}}</button></sc-if>
 </div>
 </header>
 
@@ -592,8 +592,9 @@ this.setState({ done: true, review: false });
 },
 correctCount: String(correctN), rows, shownRows: s.rf === 'miss' ? missed : rows, rfAll: s.rf !== 'miss' ? 'true' : 'false', rfMiss: s.rf === 'miss' ? 'true' : 'false', setRfAll: () => this.setState({ rf: 'all' }), setRfMiss: () => this.setState({ rf: 'miss' }), skills, why, insight, statTiles, satScore: String(satScore), accPct: accN + '%', ringOff: String(100 - satPct), ringC: satScore >= 700 ? '#003049' : satScore >= 520 ? '#669BBC' : '#C1121F', headA: satScore === 800 ? 'Perfect' : satScore >= 700 ? 'Strong' : satScore >= 520 ? 'Getting' : 'Keep', headB: satScore === 800 ? '800.' : satScore >= 700 ? 'score.' : satScore >= 520 ? 'there.' : 'building.', missN: String(missed.length), nextTopic: weak.length ? weak[0] + ' · set 2' : 'Circles · set 2',
 showTools: mode !== 'done' && mode !== 'rev',
-exitLabel: mode === 'done' || mode === 'rev' ? (this._mock ? 'Back to Mock tests' : 'Back to Practice') : 'Exit',
-exitTest: () => { const dest = this._mock ? '/mock-tests' : '/practice'; if (mode === 'done' || mode === 'rev' || window.confirm('Leave this session? Unsaved progress will be lost.')) location.assign(dest); },
+showExit: mode === 'done' || mode === 'rev',
+exitLabel: this._mock ? 'Back to Mock tests' : 'Back to Practice',
+exitTest: () => { location.assign(this._mock ? '/mock-tests' : '/practice'); },
 canSave: !this._mock && testing && !s.done, saveExit: () => this.saveExit(),
 drawOn: window.UfqDraw && window.UfqDraw.isOpen() ? 'true' : 'false', toggleDraw: () => { if (!window.UfqDraw) return; if (!this._dl) { this._dl = true; window.addEventListener('ufq-draw', () => this.setState({ tick: Date.now() })); } window.UfqDraw.toggle(cur.id || s.q); },
 submitLabel: this._mock && s.mockStage === 1 ? 'Finish Module 1' : this._mock ? 'Submit test' : 'Submit set',
