@@ -97,34 +97,44 @@
   }
 
   /* ---------------- TMDB / Theater catalog & Multi-Server Player ---------------- */
+  function dedupeItems(arr) {
+    var seen = {};
+    return (arr || []).filter(function (x) {
+      var k = (x.type || 'movie') + ':' + String(x.id);
+      if (seen[k]) return false;
+      seen[k] = 1;
+      return true;
+    });
+  }
   function loadTrending(page) {
     page = page || 1;
     var t = (tab === 'movie' || tab === 'tv' || tab === 'anime') ? tab : 'all';
     if (page === 1) { curPage = 1; hasMore = false; loadingGrid = true; renderPage(); }
-    else { loadingMore = true; renderMore(); }
+    else { if (loadingMore || page <= curPage) return Promise.resolve(); loadingMore = true; renderMore(); }
     return fetch('/api/tmdb/trending?type=' + encodeURIComponent(t) + '&page=' + page)
       .then(function (r) { return r.json(); })
       .then(function (j) {
         loadingGrid = false; loadingMore = false; curPage = page; hasMore = !!j.hasMore;
         var rows = j.results || [];
-        trending = page === 1 ? rows : (trending || []).concat(rows);
+        trending = dedupeItems(page === 1 ? rows : (trending || []).concat(rows));
         renderPage();
       })
       .catch(function () { loadingGrid = false; loadingMore = false; trending = trending || []; renderPage(); });
   }
   function searchTmdb(q, page) {
     page = page || 1;
+    if (page > 1 && (loadingMore || page <= curPage)) return Promise.resolve();
     if (searchCtrl) { try { searchCtrl.abort(); } catch (e) {} }
     searchCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var t = (tab === 'movie' || tab === 'tv' || tab === 'anime') ? tab : 'all';
-    if (page === 1) { curPage = 1; hasMore = false; loadingGrid = true; renderPage(); }
+    if (page === 1) { curPage = 1; hasMore = false; found = []; loadingGrid = true; renderPage(); }
     else { loadingMore = true; renderMore(); }
     return fetch('/api/tmdb/search?q=' + encodeURIComponent(q) + '&type=' + encodeURIComponent(t) + '&page=' + page, searchCtrl ? { signal: searchCtrl.signal } : {})
       .then(function (r) { return r.json(); })
       .then(function (j) {
         loadingGrid = false; loadingMore = false; curPage = page; hasMore = !!j.hasMore;
         var rows = j.results || [];
-        found = page === 1 ? rows : (found || []).concat(rows);
+        found = dedupeItems(page === 1 ? rows : (found || []).concat(rows));
         renderPage();
       })
       .catch(function (err) {
@@ -446,7 +456,7 @@
       if (String(e.message) === 'film') { U.toast('This film could not be loaded.'); close(true); }
     }).then(function () {
       l.polling = false;
-      if (live === l) l.timer = setTimeout(tick, l.room && l.room.status === 'quiz' ? 1200 : 1400);
+      if (live === l) l.timer = setTimeout(tick, l.room && l.room.status === 'quiz' ? 1000 : 800);
     });
   }
   function draw(fresh) {
@@ -519,14 +529,27 @@
     var l = live, r = l.room, t = l.tmdb; l.stage.textContent = '';
     l.srvIdx = l.srvIdx || 0;
     var srvs = serversFor(t.type);
+    function embedSrc(idx) {
+      var u = srvs[idx].url(t.id, t.season, t.episode);
+      var at = Math.max(0, Math.floor(target()));
+      if (idx < 2 && at > 15) u += (u.indexOf('?') > -1 ? '&' : '?') + 'startAt=' + at;
+      return u;
+    }
     var top = el('div', 'mtop');
     top.appendChild(btn('✕ Leave', 'mbtn glass', function () { if (window.confirm('Leave the room?')) close(true); }));
     var head = el('div', 'mhead'); head.appendChild(el('b', '', r.title)); l.who = el('span'); head.appendChild(l.who); top.appendChild(head);
-    srvs.forEach(function (sv, idx) {
-      var sb = btn(sv.name, 'tsrv', function () { l.srvIdx = idx; ifr.src = srvs[idx].url(t.id, t.season, t.episode); Array.prototype.forEach.call(top.querySelectorAll('.tsrv'), function (b, bi) { b.setAttribute('aria-pressed', bi === idx ? 'true' : 'false'); }); });
-      sb.setAttribute('aria-pressed', idx === l.srvIdx ? 'true' : 'false');
-      top.appendChild(sb);
-    });
+    if (r.isHost) {
+      srvs.forEach(function (sv, idx) {
+        var sb = btn(sv.name, 'tsrv', function () { l.srvIdx = idx; ifr.src = embedSrc(idx); Array.prototype.forEach.call(top.querySelectorAll('.tsrv'), function (b, bi) { b.setAttribute('aria-pressed', bi === idx ? 'true' : 'false'); }); });
+        sb.setAttribute('aria-pressed', idx === l.srvIdx ? 'true' : 'false');
+        top.appendChild(sb);
+      });
+      l.hostPauseBtn = btn(r.playing ? '❚❚ Pause all' : '▶ Resume all', 'mbtn red', function () {
+        var nextPlay = !l.room.playing;
+        rpc('movie_control', { p_room: l.id, p_playing: nextPlay, p_pos: Math.max(0, Math.floor(target())) }).then(tick).catch(function (e) { fail(e, 'Could not update room.'); });
+      });
+      top.appendChild(l.hostPauseBtn);
+    }
     var smile = btn('😊', 'mbtn glass mround', openTray); smile.setAttribute('aria-label', 'Reactions'); top.appendChild(smile);
     top.appendChild(btn('Invite', 'mbtn glass', inviteDialog));
     l.chatBtn = btn('Chat', 'mbtn glass', function () { toggleChat(); }); top.appendChild(l.chatBtn);
@@ -535,12 +558,16 @@
 
     var ifr = document.createElement('iframe');
     ifr.className = 'membed';
-    ifr.src = srvs[l.srvIdx].url(t.id, t.season, t.episode);
+    ifr.src = embedSrc(l.srvIdx);
     ifr.allow = 'encrypted-media; picture-in-picture';
     ifr.referrerPolicy = 'origin';
+    l.embed = ifr;
+    l.pausedOverlay = el('div', 'mpaused'); l.pausedOverlay.hidden = !!r.playing;
+    l.pausedOverlay.appendChild(el('span', 'mcap', 'Paused by host'));
+    l.pausedOverlay.appendChild(el('h2', 'srf', r.host + ' paused the room'));
     l.sky = el('div', 'msky'); l.sky.setAttribute('aria-live', 'off');
     l.chatBox = el('aside', 'mchat'); l.chatBox.hidden = !l.chat; buildChat();
-    [ifr, top, l.chatBox, l.sky].forEach(function (n) { l.stage.appendChild(n); });
+    [ifr, l.pausedOverlay, top, l.chatBox, l.sky].forEach(function (n) { l.stage.appendChild(n); });
     if (fromLobby) { var wipe = el('div', 'mwipe'); wipe.appendChild(el('h2', 'srf', r.title)); l.stage.appendChild(wipe); setTimeout(function () { wipe.remove(); }, 1900); }
   }
   function buildPlayer(fromLobby) {
@@ -638,8 +665,10 @@
   function updateWatch() {
     var l = live, r = l.room;
     if (l.tmdb) {
-      if (l.who) l.who.textContent = r.members.filter(function (m) { return m.online; }).length + ' watching together';
+      if (l.who) l.who.textContent = r.members.filter(function (m) { return m.online; }).length + ' watching · ' + (r.isHost ? 'you host' : r.host + ' hosts');
       if (l.chatBtn) l.chatBtn.textContent = 'Chat' + (l.unread ? ' · ' + l.unread : '');
+      if (l.hostPauseBtn) l.hostPauseBtn.textContent = r.playing ? '❚❚ Pause all' : '▶ Resume all';
+      if (l.pausedOverlay) l.pausedOverlay.hidden = !!r.playing;
       return;
     }
     l.who.textContent = r.members.filter(function (m) { return m.online; }).length + ' watching · ' + (r.isHost ? 'you control the film' : r.host + ' controls the film');
@@ -679,7 +708,7 @@
     setTimeout(function () { f.remove(); }, 3400);
   }
   function react(emoji) {
-    var l = live; if (!l || (l.reacted && performance.now() - l.reacted < 900)) return;
+    var l = live; if (!l || (l.reacted && performance.now() - l.reacted < 200)) return;
     l.reacted = performance.now();
     float(emoji, 'You');
     rpc('movie_send', { p_room: l.id, p_kind: 'text', p_body: MARK + emoji }).then(function () { l.polling = false; tick(); }).catch(function (e) { fail(e, 'The reaction was not sent.'); });
@@ -687,10 +716,10 @@
   function closeTray() { var l = live; if (l && l.tray) { l.tray.remove(); l.tray = null; } }
   function openTray() {
     var l = live; if (l.tray) { closeTray(); return; }
-    var veil = el('div', 'mreact'), box = el('div', 'mtray'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Reactions');
-    REACTIONS.forEach(function (e) { box.appendChild(btn(e, 'memo', function () { closeTray(); react(e); })); });
-    veil.onclick = function (ev) { if (ev.target === veil) closeTray(); };
-    veil.appendChild(box); l.stage.appendChild(veil); l.tray = veil;
+    var bar = el('div', 'mreact'), box = el('div', 'mtray'); box.setAttribute('role', 'toolbar'); box.setAttribute('aria-label', 'Reactions');
+    REACTIONS.slice(0, 10).forEach(function (e) { box.appendChild(btn(e, 'memo', function () { react(e); })); });
+    box.appendChild(btn('✕', 'memo', closeTray));
+    bar.appendChild(box); l.stage.appendChild(bar); l.tray = bar;
   }
 
   /* ---- chat: text and voice ---- */

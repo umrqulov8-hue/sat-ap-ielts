@@ -71,7 +71,9 @@ export default async function handler(req, res) {
     const filtered = type === 'anime'
       ? raw.filter((x) => (Array.isArray(x.genre_ids) && x.genre_ids.indexOf(16) > -1) || x.original_language === 'ja')
       : raw;
-    const results = (filtered.length ? filtered : raw).map((x) => mapTmdb(x, (type === 'all' || type === 'anime') ? null : type));
+    const seen = {};
+    const results = (filtered.length ? filtered : raw).map((x) => mapTmdb(x, (type === 'all' || type === 'anime') ? null : type))
+      .filter((x) => { var k = x.type + ':' + x.id; if (seen[k]) return false; seen[k] = 1; return true; });
     return res.status(200).json({ results, page, hasMore: page < Math.min(20, Number(j.total_pages || 1)), fallback: false });
   } catch (err) {
     try {
