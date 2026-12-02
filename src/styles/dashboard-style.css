@@ -2733,7 +2733,7 @@ select.settings-input {
 .sat-opt:hover { border-color: var(--gray-500); }
 .sat-opt.selected { border-color: var(--black); background: #f0f0f0; }
 .sat-opt-letter { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border: 2px solid var(--black); font-weight: 700; font-size: 0.75rem; flex-shrink: 0; }
-.sat-opt-text { font-size: 0.85rem; }
+.sat-opt-text { font-size: 0.85rem; flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .sat-footer { position: sticky; bottom: 0; padding: 0.75rem 1rem; border-top: 2px solid var(--black); background: var(--white); display: flex; justify-content: flex-end; }
 .sat-next-btn { padding: 0.6rem 2rem; font-size: 0.75rem; font-weight: 700; border: 2px solid var(--black); background: var(--black); color: var(--white); cursor: pointer; letter-spacing: 0.05em; }
 .sat-next-btn:disabled { background: var(--gray-300); border-color: var(--gray-300); color: var(--gray-500); cursor: default; }

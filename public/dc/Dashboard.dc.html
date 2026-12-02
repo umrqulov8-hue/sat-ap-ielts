@@ -69,7 +69,7 @@ html,body{margin:0;background:#FFFFFF}
 a.tile:hover,.tile.lk:hover{transform:translateY(-4px);box-shadow:0 24px 48px -28px rgba(0,48,73,.45)}
 .tile .go{position:absolute;top:20px;right:20px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(0,48,73,.2);transition:transform .5s cubic-bezier(.16,1,.3,1),background .3s,color .3s}
 .tile .stretch{position:absolute;inset:0;z-index:1;border-radius:inherit}
-.letsgo{position:relative;z-index:2;margin-top:8px;padding:7px 13px;border-radius:99px;background:#003049;color:#FFFFFF;font-size:12px;font-weight:600;white-space:nowrap;text-decoration:none;transition:background .3s}
+.letsgo{position:relative;z-index:2;margin-top:6px;padding:5px 10px;border-radius:99px;background:#003049;color:#FFFFFF;font-size:11.5px;line-height:1.1;font-weight:600;white-space:nowrap;text-decoration:none;transition:background .3s}
 .letsgo:hover{background:#C1121F;color:#FFFFFF}
 a.tile:hover .go,.tile.lk:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 @keyframes tileIn{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}
@@ -194,7 +194,7 @@ a.tile:hover .go,.tile.lk:hover .go{transform:rotate(-45deg);background:#003049;
 <span class="cap fu" style="color: #669BBC">{{dateLine}}</span>
 <h1 class="srf" style="margin: 0; font-size: clamp(40px, 4.4vw, 68px); line-height: 1"><span class="mask ld"><span>{{greeting}} <em style="color: #C1121F">One thing</em> today.</span></span></h1>
 </div>
-<div class="fu" style="animation-delay: .2s; position: relative; display: flex; align-items: center; gap: 10px">
+<div class="fu" style="animation-delay: .2s; position: relative; display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
 <button type="button" class="ghost" onClick="{{toggleNotif}}" aria-label="Notifications" aria-expanded="{{notifOn}}" style="width: 52px; min-height: 52px; padding: 0; position: relative"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9zM10 19a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg><sc-if value="{{hasUnread}}" hint-placeholder-val="{{ true }}"><span style="position: absolute; top: 8px; right: 8px; min-width: 18px; height: 18px; border-radius: 9px; background: #C1121F; color: #FFFFFF; font-size: 11px; font-weight: 700; display: grid; place-items: center; padding: 0 4px">{{unread}}</span></sc-if></button>
 <sc-if value="{{showNotif}}" hint-placeholder-val="{{ false }}">
 <div class="swap" role="dialog" aria-label="Notifications" style="position: absolute; top: 62px; right: 0; z-index: 20; width: min(380px, calc(100vw - 32px)); background: #FFFFFF; border-radius: 20px; box-shadow: 0 0 0 1px rgba(0,48,73,.12), 0 30px 60px -24px rgba(0,48,73,.45); padding: 10px">

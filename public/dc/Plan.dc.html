@@ -184,8 +184,8 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <div style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap"><span class="cap" style="color: #669BBC">Phases</span><span class="cap" style="color: rgba(0,48,73,.55)">You are in week {{weekNo}}</span></div>
 <div style="position: relative; display: grid; grid-template-columns: 4fr 5fr 4fr 1fr; gap: 6px">
 <sc-for list="{{phases}}" as="p" hint-placeholder-count="4">
-<button type="button" onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="border: 0; text-align: left; cursor: pointer; font: inherit; color: {{p.fg}}; background: {{p.bg}}; border-radius: 14px; padding: 14px 16px; min-height: 92px; display: flex; flex-direction: column; justify-content: space-between; transition: background .35s, color .35s">
-<span class="cap" style="opacity: .75">{{p.weeks}}</span><span style="font-weight: 600; font-size: 16px">{{p.name}}</span></button>
+<button type="button" onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="min-width: 0; overflow: hidden; border: 0; text-align: left; cursor: pointer; font: inherit; color: {{p.fg}}; background: {{p.bg}}; border-radius: 14px; padding: clamp(10px, 2vw, 14px) clamp(10px, 2vw, 16px); min-height: 92px; display: flex; flex-direction: column; justify-content: space-between; transition: background .35s, color .35s">
+<span class="cap" style="opacity: .75; overflow-wrap: anywhere">{{p.weeks}}</span><span style="font-weight: 600; font-size: clamp(13px, 2.2vw, 16px); overflow-wrap: anywhere">{{p.name}}</span></button>
 </sc-for>
 <span aria-hidden="true" style="position: absolute; left: calc(2.5 / 14 * 100%); top: -10px; bottom: -10px; width: 2px; background: #C1121F"></span>
 </div>

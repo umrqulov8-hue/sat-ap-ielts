@@ -313,8 +313,13 @@ html body .shape-picker-menu { border-radius: 22px; border: 2px solid #EADBC2; b
 html body .shape-picker-options button { border-radius: 14px; border: 2px solid #EADBC2; }
 html body .shape-picker-options button:hover, html body .shape-picker-options button.selected { background: var(--ac-tint, #E7EDFC); border-color: var(--ac, #1F45A8); }
 
+@media (max-width: 1024px) {
+  html body .bb-top { height: auto; min-height: 54px; padding: 8px 14px; flex-wrap: wrap; gap: 6px; }
+  html body .bb-bottom { padding: 10px 14px; flex-wrap: wrap; gap: 6px; }
+}
+
 @media (max-width: 720px) {
-  html body .bb-top { padding: 0 12px; height: 54px; }
+  html body .bb-top { padding: 8px 12px; height: auto; min-height: 54px; }
   html body .bb-bottom { padding: 10px 12px; }
   html body .bb-body { padding: 16px; }
   html body :is(.bb-next-btn, .bb-review-btn) { padding: 9px 18px; }

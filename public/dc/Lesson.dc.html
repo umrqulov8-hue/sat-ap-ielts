@@ -68,6 +68,8 @@ html,body{margin:0;background:#003049}
 .opt[aria-pressed="true"] .let{background:#003049;color:#FFFFFF}
 .opt.crossed{opacity:.45}
 .opt.crossed .txt{text-decoration:line-through}
+.opt .txt{min-width:0;overflow-wrap:anywhere}
+@media (max-width: 560px){.chkgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 .xbtn{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:transparent;box-shadow:inset 0 0 0 1px rgba(0,48,73,.3);font:600 12px 'Inter Tight',sans-serif;color:#003049;cursor:pointer;text-decoration:line-through}
 .xbtn:hover{box-shadow:inset 0 0 0 1px #003049}
 .tool{white-space:nowrap;flex:none;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border-radius:8px;border:0;background:transparent;font:600 14px 'Inter Tight',sans-serif;color:#003049;cursor:pointer;transition:background .25s}
@@ -225,7 +227,7 @@ html,body{margin:0;background:#003049}
 <sc-for list="{{checks}}" as="c" hint-placeholder-count="2">
 <div class="rcard" style="padding: clamp(20px, 2.6vw, 28px); display: flex; flex-direction: column; gap: 14px">
 <span style="font-size: 18px; font-weight: 500">{{c.q}}</span>
-<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+<div class="chkgrid" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
 <sc-for list="{{c.opts}}" as="o" hint-placeholder-count="4"><button type="button" class="opt" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="justify-content: center; box-shadow: {{o.ring}}; background: {{o.bg}}"><span class="txt">{{o.v}}</span></button></sc-for>
 </div>
 <sc-if value="{{c.answered}}" hint-placeholder-val="{{ false }}"><span class="swap" style="font-size: 15px; color: {{c.fc}}"><b>{{c.verdict}}</b> {{c.why}}</span></sc-if>

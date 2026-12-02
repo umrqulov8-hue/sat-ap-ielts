@@ -2376,7 +2376,7 @@ mark.hl-mark:hover { opacity: 0.6; }
   background: transparent; color: var(--dark);
 }
 .bb-choice.selected .bb-choice-letter { background: var(--dark); color: var(--yellow); border-color: var(--dark); }
-.bb-choice-text { flex: 1; }
+.bb-choice-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .bb-written-input {
   border: 1px solid var(--dark); padding: 8px 12px;
   font-family: 'Inter', -apple-system, sans-serif; font-size: 14px;

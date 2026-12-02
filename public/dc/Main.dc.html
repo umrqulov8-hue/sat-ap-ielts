@@ -98,6 +98,8 @@ a{color:#003049}
 .srf.silver.still{animation:none;background-position:-60% 0}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}.curtainUp{display:none}}
 @media (max-width: 980px){.hide-md{display:none!important}.idx{display:none!important}}
+@media (max-width: 560px){.waitform{border-radius:22px!important;padding:8px!important}.waitform .btn{width:100%;justify-content:center}}
+@media (max-width: 420px){.fixPill .btn{padding:8px 14px!important;min-height:38px!important;font-size:13px!important;gap:6px!important}.blendbar .wrap{padding-top:20px!important;padding-right:155px!important}}
 #contact::placeholder{color:rgba(255,255,255,.5)}
 
 
@@ -336,7 +338,7 @@ a{color:#003049}
 <h2 class="srf" style="margin: 0; font-size: clamp(48px, 7vw, 112px); line-height: .98"><span class="mask li"><span>Find your</span></span><span class="mask li"><span><em style="color: #F6DDB0">starting point.</em></span></span></h2>
 <div class="inUp" style="display: flex; flex-direction: column; gap: 18px">
 <p style="margin: 0; font-size: 18px; color: #DCE6EC; max-width: 44ch">A real-format Math practice set and a report for every domain — then a plan built around your test date. Next intake: [DATE].</p>
-<form onSubmit="{{submit}}" style="display: flex; gap: 8px; flex-wrap: wrap; padding: 6px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.4)">
+<form class="waitform" onSubmit="{{submit}}" style="display: flex; gap: 8px; flex-wrap: wrap; padding: 6px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.4)">
 <label for="contact" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Email</label>
 <input id="contact" type="text" placeholder="Email" style="flex: 1 1 200px; min-width: 0; min-height: 48px; padding: 0 18px; border: 0; background: transparent; outline: none; color: #FFFFFF; font: 400 16px 'Inter Tight', sans-serif">
 <button type="submit" class="btn">{{btn}} <span class="ar" aria-hidden="true"><span>→</span><span>→</span></span></button>

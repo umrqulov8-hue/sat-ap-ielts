@@ -110,11 +110,22 @@
     document.body.appendChild(box);
   }
 
-  /* the side menu must fit short screens (tablets, in-app browsers with their own top bar) */
+  /* the side menu must fit short screens, tablets, and mobile; standardize button text alignment & touch behavior */
   var fit = document.createElement('style');
   fit.textContent = '@media (min-width:821px){html aside.side.dk{height:100vh!important;height:100dvh!important;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:none}html aside.side.dk::-webkit-scrollbar{display:none}html aside.side.dk>:not(.sbg){flex-shrink:0}}' +
     '@media (min-width:821px) and (max-height:940px){html aside.side.dk{gap:3px!important;padding:14px!important}html aside.side.dk a.nv{min-height:38px!important}html aside.side.dk .sideExtra{gap:4px!important}html aside.side.dk .sideExtra>div:has(>.cap){display:none!important}}' +
-    '@media (min-width:821px) and (max-height:640px){html aside.side.dk{gap:1px!important;padding:10px 12px!important}html aside.side.dk a.nv{min-height:32px!important;font-size:14px!important}}';
+    '@media (min-width:821px) and (max-height:640px){html aside.side.dk{gap:1px!important;padding:10px 12px!important}html aside.side.dk a.nv{min-height:32px!important;font-size:14px!important}}' +
+    '@media (min-width:821px) and (max-width:1060px){html .shell{grid-template-columns:212px minmax(0,1fr)!important}html aside.side.dk{padding:18px 12px!important}html aside.side a.nv{padding:0 11px;font-size:14px;gap:10px}}' +
+    '@media (max-width:820px){html aside.side.dk{overflow-x:auto!important;overflow-y:hidden!important;align-items:center!important;padding:10px 14px!important;gap:6px!important;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}html aside.side.dk>.sbg{display:none!important}html aside.side>a.srf{padding:0 10px 0 4px!important;font-size:26px!important;line-height:1!important;flex:none}html aside.side .sideExtra{display:flex!important;flex-direction:row!important;align-items:center!important;margin-top:0!important;margin-left:auto!important;gap:4px!important;flex:none}html aside.side .sideExtra>div:has(>.cap){display:none!important}html aside.side .sideExtra .acct{padding:4px 8px!important;gap:8px!important;flex:none!important}html aside.side .sideExtra .acct>span:last-child>span:last-child{display:none!important}}' +
+    'html .btn{padding:10px 22px;line-height:1.2;text-align:center;white-space:nowrap;max-width:100%}' +
+    'html .ghost{padding:8px 18px;line-height:1.2;text-align:center;white-space:nowrap;max-width:100%}' +
+    'html .gbtn,html .fbtn{padding:10px 22px;line-height:1.2;text-align:center;white-space:nowrap;max-width:100%}' +
+    'html .seg,html .tab2,html .lpill,html .tool{line-height:1.2;text-align:center;white-space:nowrap}' +
+    'html .btn .ar,html .btn svg,html .ghost svg,html .gbtn svg,html .fbtn svg,html .tool svg{flex:none}' +
+    'html .btn,html .ghost,html .gbtn,html .fbtn,html .tool,html .seg,html .tab2,html .lpill,html .opt,html .opt2,html .navq,html .ck{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}' +
+    '@media (hover:none){html a.tile:hover,html .tile.lk:hover,html .dom:hover,html .opt2:hover,html .gbtn:hover,html .navq:hover,html .gcard:hover{transform:none}}' +
+    '@media (max-width:560px){html .btn,html .gbtn,html .fbtn{padding:10px 18px;font-size:14px;gap:8px}html .btn[style*="min-width"],html .gbtn[style*="min-width"]{min-width:min(240px,100%)!important}html .ghost{padding:8px 14px;font-size:13.5px;gap:8px}}' +
+    '@media (max-width:400px){html .btn,html .ghost,html .gbtn{white-space:normal;text-wrap:balance}html header .btn,html header .ghost,html footer .btn,html footer .ghost{white-space:nowrap}}';
   (document.head || document.documentElement).appendChild(fit);
 
   /* ---------------- public API ---------------- */

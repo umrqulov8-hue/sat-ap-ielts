@@ -100,6 +100,7 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 
 @keyframes barUp{from{transform:scaleY(0)}}
 .barUp{transform-origin:bottom;animation:barUp 1.3s .2s cubic-bezier(.16,1,.3,1) both}
+@media (max-width: 520px){.rdomrow{grid-template-columns:minmax(108px,132px) minmax(0,1fr) 56px!important;gap:8px!important}}
 </style>
 <style>
 .side.dk{background:#003049;color:#FFFFFF;border-right:0!important;overflow:hidden;isolation:isolate}
@@ -190,7 +191,7 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <span class="cap" style="color: #669BBC">Accuracy by domain · this month</span>
 <div style="display: flex; flex-direction: column; gap: 14px; margin-top: auto">
 <sc-for list="{{doms}}" as="d" hint-placeholder-count="4">
-<div style="display: grid; grid-template-columns: 150px 1fr 74px; gap: 12px; align-items: center"><span style="font-weight: 600; font-size: 14px">{{d.name}}</span><div style="height: 8px; border-radius: 8px; background: #E3E9EE; overflow: hidden"><div class="grow" style="width: {{d.bar}}; height: 100%; border-radius: 8px; background: {{d.c}}"></div></div><span style="font-size: 14px; text-align: right">{{d.w}} <span style="color: {{d.dc}}; font-size: 12px">{{d.delta}}</span></span></div>
+<div class="rdomrow" style="display: grid; grid-template-columns: 150px 1fr 74px; gap: 12px; align-items: center"><span style="font-weight: 600; font-size: 14px; min-width: 0; overflow-wrap: anywhere">{{d.name}}</span><div style="height: 8px; border-radius: 8px; background: #E3E9EE; overflow: hidden"><div class="grow" style="width: {{d.bar}}; height: 100%; border-radius: 8px; background: {{d.c}}"></div></div><span style="font-size: 14px; text-align: right">{{d.w}} <span style="color: {{d.dc}}; font-size: 12px">{{d.delta}}</span></span></div>
 </sc-for>
 </div>
 </div>
