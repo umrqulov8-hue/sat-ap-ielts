@@ -236,11 +236,15 @@
       frame.setAttribute('allow', 'autoplay; microphone; clipboard-write; fullscreen');
       frame.setAttribute('title', 'Ufq');
       frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;margin:0;z-index:2147483000;background:#fff';
-      frame.addEventListener('load', sync);
+      frame.addEventListener('load', function () {
+        sync();
+        Array.prototype.slice.call(document.body.children).forEach(function (ch) {
+          if (ch !== frame && ch.id !== 'ufq-music-ui' && ch.id !== 'ufq-yt-audio-host') ch.remove();
+        });
+      });
       frame.src = u.href;
       history.pushState(null, '', u.href);
       document.documentElement.style.overflow = 'hidden';
-      document.body.innerHTML = '';
       document.body.appendChild(frame);
       if (core.keepTick) core.keepTick();
       frame.focus();
