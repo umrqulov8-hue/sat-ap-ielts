@@ -603,16 +603,33 @@
   };
   /* ---------------- adaptive mock tests: Module 1, then a harder or an easier Module 2 ---------------- */
   Ufq.satTests = function () {
+    function numOf(s) { var m = /(\d+)/.exec(String(s || '')); return m ? Number(m[1]) : 99999; }
     return Promise.all([
-      Ufq.rest('/rest/v1/mock_tests?select=id,title,module_size,difficulty_tier,created_at&order=created_at.asc&limit=500'),
-      Ufq.restAll('/rest/v1/mock_test_questions?select=test_id,module&order=id'),
-      Ufq.rest('/rest/v1/practice_tests?select=id,title,score,total,taken_at&subject=eq.SAT&order=taken_at.desc&limit=200'),
+      rpc('get_mock_tests_summary', {}).catch(function () {
+        return Promise.all([
+          Ufq.rest('/rest/v1/mock_tests?select=id,title,module_size,difficulty_tier,created_at&order=created_at.asc&limit=500'),
+          Ufq.restAll('/rest/v1/mock_test_questions?select=test_id,module&order=id'),
+        ]).then(function (x) {
+          var cnt = {}; (x[1] || []).forEach(function (q) { var c = cnt[q.test_id] = cnt[q.test_id] || {}; c[q.module] = (c[q.module] || 0) + 1; });
+          return (x[0] || []).filter(function (t) { var c = cnt[t.id] || {}; return c.m1 && c.m2_hard && c.m2_easy; }).map(function (t) {
+            var c = cnt[t.id];
+            return { id: t.id, title: t.title, module_size: t.module_size, difficulty_tier: t.difficulty_tier, m1_count: c.m1, m2_hard_count: c.m2_hard, m2_easy_count: c.m2_easy };
+          });
+        });
+      }),
+      Ufq.rest('/rest/v1/practice_tests?select=id,title,score,total,taken_at&subject=eq.SAT&order=taken_at.desc&limit=200').catch(function () { return []; }),
     ]).then(function (r) {
-      var cnt = {}; (r[1] || []).forEach(function (x) { var c = cnt[x.test_id] = cnt[x.test_id] || {}; c[x.module] = (c[x.module] || 0) + 1; });
-      function numOf(s) { var m = /(\d+)/.exec(String(s || '')); return m ? Number(m[1]) : 99999; }
-      return (r[0] || []).filter(function (t) { var c = cnt[t.id] || {}; return c.m1 && c.m2_hard && c.m2_easy; }).map(function (t) {
-        var c = cnt[t.id], att = (r[2] || []).filter(function (a) { return a.title === t.title; })[0] || null;
-        return { id: t.id, title: t.title, tier: t.difficulty_tier || 'Medium', questions: c.m1 + Math.max(c.m2_hard, c.m2_easy), size: t.module_size, attempt: att };
+      var rows = r[0] || [], atts = r[1] || [];
+      return rows.map(function (t) {
+        var att = atts.filter(function (a) { return a.title === t.title; })[0] || null;
+        return {
+          id: t.id,
+          title: t.title,
+          tier: t.difficulty_tier || 'Medium',
+          questions: Number(t.m1_count || 22) + Math.max(Number(t.m2_hard_count || 22), Number(t.m2_easy_count || 22)),
+          size: t.module_size || 22,
+          attempt: att
+        };
       }).sort(function (a, b) { return numOf(a.title) - numOf(b.title); });
     });
   };

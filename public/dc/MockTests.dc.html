@@ -167,11 +167,11 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 </sc-for>
 </div>
 </header>
-<div class="fu mstrip" style="animation-delay: .1s; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: rgba(0,48,73,.12); border-radius: 20px; overflow: hidden">
-<div style="background: #FFFFFF; padding: 18px 20px"><span class="cap" style="color: #669BBC">Questions</span><div class="srf" style="font-size: 36px; line-height: 1.1">44</div></div>
-<div style="background: #FFFFFF; padding: 18px 20px"><span class="cap" style="color: #669BBC">Time</span><div class="srf" style="font-size: 36px; line-height: 1.1">70 min</div></div>
-<div style="background: #FFFFFF; padding: 18px 20px"><span class="cap" style="color: #669BBC">Modules</span><div class="srf" style="font-size: 36px; line-height: 1.1">2 × 35 min</div></div>
-<div style="background: #FFFFFF; padding: 18px 20px"><span class="cap" style="color: #669BBC">Calculator</span><div class="srf" style="font-size: 36px; line-height: 1.1">Built in</div></div>
+<div class="fu mstrip" style="animation-delay: .1s; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: rgba(0,48,73,.14); border: 1px solid rgba(0,48,73,.12); border-radius: 20px; overflow: hidden">
+<div style="background: #F4F6F8; padding: 18px 20px"><span class="cap" style="color: #669BBC">Questions</span><div class="srf" style="font-size: 36px; line-height: 1.1">44</div></div>
+<div style="background: #F4F6F8; padding: 18px 20px"><span class="cap" style="color: #669BBC">Time</span><div class="srf" style="font-size: 36px; line-height: 1.1">70 min</div></div>
+<div style="background: #F4F6F8; padding: 18px 20px"><span class="cap" style="color: #669BBC">Modules</span><div class="srf" style="font-size: 36px; line-height: 1.1">2 × 35 min</div></div>
+<div style="background: #F4F6F8; padding: 18px 20px"><span class="cap" style="color: #669BBC">Calculator</span><div class="srf" style="font-size: 36px; line-height: 1.1">Built in</div></div>
 </div>
 
 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 16px">
@@ -180,26 +180,15 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <div style="display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap"><span class="cap" style="color: {{t.capc}}">{{t.kind}}</span><div style="display: flex; gap: 6px; align-items: center"><span class="cap" style="padding: 5px 10px; border-radius: 999px; background: {{t.tierBg}}; color: {{t.tierFg}}">{{t.tier}}</span><span class="cap" style="padding: 5px 10px; border-radius: 999px; background: {{t.badgeBg}}; color: {{t.badgeFg}}">{{t.status}}</span></div></div>
 <span class="srf" style="font-size: 40px; line-height: 1">{{t.name}}</span>
 <span style="font-size: 14px; opacity: .78">{{t.note}}</span>
-<div style="margin-top: auto; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px">
+<div style="margin-top: auto; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap">
 <span class="srf" style="font-size: 52px; line-height: .9">{{t.score}}</span>
 <sc-if value="{{t.canStart}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{t.open}}" style="min-height: 46px">Start</button></sc-if>
-<sc-if value="{{t.hasReport}}" hint-placeholder-val="{{ false }}"><a href="{{t.report}}" class="ghost" style="min-height: 42px">View report</a></sc-if>
+<sc-if value="{{t.hasReport}}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: 8px; flex-wrap: wrap"><a href="{{t.report}}" class="ghost" style="min-height: 42px; padding: 0 14px">View report</a><button type="button" class="btn" onClick="{{t.open}}" style="min-height: 42px; padding: 0 16px">Retake</button></div></sc-if>
 <sc-if value="{{t.locked}}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; gap: 8px; align-items: center; font-size: 13px; opacity: .7"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="7" width="12" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"></rect><path d="M4 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.6"></path></svg>{{t.unlock}}</span></sc-if>
 </div>
 </article>
 </sc-for>
 </div>
-
-<section style="display: flex; flex-direction: column; gap: 14px">
-<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; border-top: 1px solid #003049; padding-top: 18px">
-<h2 class="srf" style="margin: 0; font-size: clamp(30px, 2.8vw, 44px); line-height: 1">Module <em style="color: #C1121F">tests.</em></h2>
-<span class="cap" style="color: rgba(0,48,73,.55)">When you only have 40 minutes</span>
-</div>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 14px">
-<button type="button" class="tile" onClick="{{openM1}}" style="border: 0; text-align: left; cursor: pointer; font: inherit; flex-direction: row; align-items: center; gap: 20px"><span class="srf" style="font-size: 44px; line-height: 1">35<span style="font-size: 18px"> min</span></span><div style="display: flex; flex-direction: column"><span style="font-weight: 600">Module 1 only</span><span style="font-size: 14px; color: rgba(0,48,73,.65)">22 questions · the routing module</span></div><span class="go" aria-hidden="true">→</span></button>
-<button type="button" class="tile" onClick="{{openM2}}" style="border: 0; text-align: left; cursor: pointer; font: inherit; flex-direction: row; align-items: center; gap: 20px"><span class="srf" style="font-size: 44px; line-height: 1">35<span style="font-size: 18px"> min</span></span><div style="display: flex; flex-direction: column"><span style="font-weight: 600">Module 2 only</span><span style="font-size: 14px; color: rgba(0,48,73,.65)">22 questions · adapts to your level</span></div><span class="go" aria-hidden="true">→</span></button>
-</div>
-</section>
 
 <!-- start sheet -->
 <div aria-hidden="{{sheetHidden}}" style="position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgba(0,48,73,{{veil}}); pointer-events: {{pe}}; transition: background .5s, backdrop-filter .5s">
@@ -257,7 +246,7 @@ status: st === 'done' ? 'Completed' : st === 'ready' ? 'Ready' : 'Locked',
 canStart: st === 'ready', hasReport: st === 'done', locked: st === 'locked',
 bg: st === 'ready' ? '#003049' : st === 'done' ? '#F4F6F8' : '#FFFFFF',
 fg: st === 'ready' ? '#FFFFFF' : '#003049',
-ring: st === 'locked' ? 'inset 0 0 0 1px rgba(0,48,73,.15)' : 'none',
+ring: st === 'done' ? 'inset 0 0 0 1px rgba(0,48,73,.14)' : st === 'locked' ? 'inset 0 0 0 1px rgba(0,48,73,.15)' : 'none',
 capc: st === 'ready' ? '#F6DDB0' : '#669BBC',
 tierBg: st === 'ready' ? 'rgba(255,255,255,.14)' : 'rgba(0,48,73,.08)',
 tierFg: st === 'ready' ? '#F6DDB0' : '#003049',
