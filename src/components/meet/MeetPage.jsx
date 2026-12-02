@@ -244,9 +244,10 @@ export default function MeetPage({ miniOnly = false }) {
   }
 
   return (
-    <div className="ufq-meet">
+    <>
       {activeMeeting}
-      <section className="um-hero">
+      <div className="ufq-meet">
+        <section className="um-hero">
         <div className="um-card dark">
           <span className="cap" style={{ color: '#669BBC' }}>LiveKit HD · UFQ Meet</span>
           <h2>Yangi xona ochish</h2>
@@ -329,6 +330,7 @@ export default function MeetPage({ miniOnly = false }) {
           )}
         </div>
       </section>
-    </div>
+      </div>
+    </>
   );
 }

@@ -108,17 +108,14 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
   const [invited, setInvited] = useState({});
   const [inviteCooldown, setInviteCooldown] = useState(false);
 
-  /* Mini-Meet drag & edge-dock state (defaults to bottom-right above Music player) */
-  const MINI_POS_KEY = 'ufq_meet_mini_pos';
+  /* Mini-Meet drag & edge-dock state (defaults to bottom-right right above Music player) */
+  const MINI_POS_KEY = 'ufq_meet_mini_pos_v2';
   const [miniPos, setMiniPos] = useState(() => {
     try {
       const saved = JSON.parse(sessionStorage.getItem(MINI_POS_KEY) || 'null');
-      if (saved && typeof saved.x === 'number' && typeof saved.y === 'number') return saved;
+      if (saved && (saved.docked || typeof saved.x === 'number')) return saved;
     } catch { /* ignore */ }
-    const w = typeof window !== 'undefined' ? window.innerWidth : 1200;
-    const h = typeof window !== 'undefined' ? window.innerHeight : 800;
-    const cardW = w <= 600 ? 176 : 224;
-    return { x: Math.max(12, w - cardW - 16), y: Math.max(12, h - 360), docked: null };
+    return null;
   });
   const [dragging, setDragging] = useState(false);
   const dragRef = useRef(null);
@@ -128,13 +125,23 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
     try { sessionStorage.setItem(MINI_POS_KEY, JSON.stringify(next)); } catch { /* ignore */ }
   }
 
+  function currentCoords(el) {
+    if (miniPos && typeof miniPos.x === 'number') return { x: miniPos.x, y: miniPos.y };
+    const rect = el ? el.getBoundingClientRect() : null;
+    if (rect) return { x: rect.left, y: rect.top };
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    return { x: Math.max(12, w - (w <= 600 ? 176 : 224) - 16), y: Math.max(12, h - 350) };
+  }
+
   function onMiniPointerDown(e) {
     if (e.target.closest('button')) return;
+    const cur = currentCoords(e.currentTarget);
     dragRef.current = {
       startX: e.clientX,
       startY: e.clientY,
-      origX: miniPos.x,
-      origY: miniPos.y,
+      origX: cur.x,
+      origY: cur.y,
       moved: false,
     };
     setDragging(true);
@@ -323,13 +330,13 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
     const heroTile = tiles.find((t) => t.key === pinnedKey) || tiles.find((t) => !t.isLocal) || tiles[0];
     const hasHeroVideo = heroTile && heroTile.trackRef && !heroTile.trackRef.publication?.isMuted;
 
-    if (miniPos.docked === 'left' || miniPos.docked === 'right') {
+    if (miniPos && (miniPos.docked === 'left' || miniPos.docked === 'right')) {
       return (
         <>
           <button
             type="button"
             className={`um-mini-tab ${miniPos.docked}`}
-            style={{ top: `${Math.max(20, Math.min((typeof window !== 'undefined' ? window.innerHeight : 800) - 80, miniPos.y))}px` }}
+            style={{ top: `${Math.max(20, Math.min((typeof window !== 'undefined' ? window.innerHeight : 800) - 80, miniPos.y || 220))}px` }}
             onClick={() => saveMiniPos({ ...miniPos, docked: null })}
             title="Mini-Meet ni ochish"
           >
@@ -342,10 +349,14 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
       );
     }
 
+    const posStyle = miniPos && typeof miniPos.x === 'number'
+      ? { left: `${miniPos.x}px`, top: `${miniPos.y}px`, right: 'auto', bottom: 'auto' }
+      : { right: '16px', bottom: '86px', left: 'auto', top: 'auto' };
+
     return (
       <div
         className={`um-mini${dragging ? ' dragging' : ''}`}
-        style={{ left: `${miniPos.x}px`, top: `${miniPos.y}px` }}
+        style={posStyle}
         onPointerDown={onMiniPointerDown}
         onPointerMove={onMiniPointerMove}
         onPointerUp={onMiniPointerUp}
@@ -377,7 +388,10 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
           <button
             type="button"
             className="um-mini-btn"
-            onClick={() => saveMiniPos({ ...miniPos, docked: miniPos.x < window.innerWidth / 2 ? 'left' : 'right' })}
+            onClick={(e) => {
+              const cur = currentCoords(e.currentTarget.closest('.um-mini'));
+              saveMiniPos({ x: cur.x, y: cur.y, docked: cur.x < window.innerWidth / 2 ? 'left' : 'right' });
+            }}
             aria-label="Dock to edge"
             title="Chetga yashirish"
           >
