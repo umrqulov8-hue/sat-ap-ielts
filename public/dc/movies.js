@@ -9,17 +9,18 @@
   var live = null; /* the room I am in */
 
   var MOVIE_SERVERS = [
-    { name: 'VidSrc', url: function (id) { return 'https://vidsrc.cc/v2/embed/movie/' + encodeURIComponent(id); } },
     { name: 'VidLink', url: function (id) { return 'https://vidlink.pro/movie/' + encodeURIComponent(id); } },
-    { name: 'AutoEmbed', url: function (id) { return 'https://player.autoembed.cc/embed/movie/' + encodeURIComponent(id); } },
-    { name: '2Embed', url: function (id) { return /^tt\d+/.test(id) ? 'https://www.2embed.cc/embed/' + encodeURIComponent(id) : 'https://www.2embed.cc/embedtmdb/' + encodeURIComponent(id); } },
-    { name: 'SmashyStream', url: function (id) { return 'https://embed.smashystream.com/playere.php?tmdb=' + encodeURIComponent(id); } }
+    { name: 'VidSrc', url: function (id) { return 'https://vidsrc.to/embed/movie/' + encodeURIComponent(id); } },
+    { name: 'Embed.su', url: function (id) { return 'https://embed.su/embed/movie/' + encodeURIComponent(id); } },
+    { name: 'SmashyStream', url: function (id) { return 'https://embed.smashystream.com/playere.php?tmdb=' + encodeURIComponent(id); } },
+    { name: 'VidSrc Me', url: function (id) { return 'https://vidsrc.me/embed/movie?tmdb=' + encodeURIComponent(id); } }
   ];
   var TV_SERVERS = [
-    { name: 'VidSrc', url: function (id, s, e) { return 'https://vidsrc.cc/v2/embed/tv/' + encodeURIComponent(id) + '/' + s + '/' + e; } },
     { name: 'VidLink', url: function (id, s, e) { return 'https://vidlink.pro/tv/' + encodeURIComponent(id) + '/' + s + '/' + e; } },
-    { name: 'AutoEmbed', url: function (id, s, e) { return 'https://player.autoembed.cc/embed/tv/' + encodeURIComponent(id) + '/' + s + '/' + e; } },
-    { name: '2Embed', url: function (id, s, e) { return 'https://www.2embed.cc/embedtv/' + encodeURIComponent(id) + '&s=' + s + '&e=' + e; } }
+    { name: 'VidSrc', url: function (id, s, e) { return 'https://vidsrc.to/embed/tv/' + encodeURIComponent(id) + '/' + s + '/' + e; } },
+    { name: 'Embed.su', url: function (id, s, e) { return 'https://embed.su/embed/tv/' + encodeURIComponent(id) + '/' + s + '/' + e; } },
+    { name: 'SmashyStream', url: function (id, s, e) { return 'https://embed.smashystream.com/playere.php?tmdb=' + encodeURIComponent(id) + '&season=' + s + '&episode=' + e; } },
+    { name: 'VidSrc Me', url: function (id, s, e) { return 'https://vidsrc.me/embed/tv?tmdb=' + encodeURIComponent(id) + '&season=' + s + '&episode=' + e; } }
   ];
   function serversFor(type) { return type === 'tv' ? TV_SERVERS : MOVIE_SERVERS; }
   function parseTmdbFilm(str) {
@@ -142,9 +143,9 @@
     var frame = el('div', 'tframe');
     var ifr = document.createElement('iframe');
     ifr.src = srvs[activeSrv].url(item.id, curSeason, curEpisode);
-    ifr.allow = 'autoplay; fullscreen; picture-in-picture';
+    ifr.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture';
     ifr.allowFullscreen = true;
-    ifr.referrerPolicy = 'origin';
+    ifr.referrerPolicy = 'no-referrer';
     ifr.title = item.title;
     frame.appendChild(ifr);
     wrap.appendChild(frame);
@@ -481,9 +482,9 @@
     var ifr = document.createElement('iframe');
     ifr.className = 'membed';
     ifr.src = srvs[l.srvIdx].url(t.id, t.season, t.episode);
-    ifr.allow = 'autoplay; fullscreen; picture-in-picture';
+    ifr.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture';
     ifr.allowFullscreen = true;
-    ifr.referrerPolicy = 'origin';
+    ifr.referrerPolicy = 'no-referrer';
     l.sky = el('div', 'msky'); l.sky.setAttribute('aria-live', 'off');
     l.chatBox = el('aside', 'mchat'); l.chatBox.hidden = !l.chat; buildChat();
     [ifr, top, l.chatBox, l.sky].forEach(function (n) { l.stage.appendChild(n); });
