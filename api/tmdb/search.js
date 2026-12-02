@@ -1,3 +1,11 @@
+const PORN_QUERY = /\b(porn|porno|pornography|pornhub|xvideos|xnxx|hentai|jav|brazzers|bangbros|onlyfans|erotica|softcore|xxx|milf|bdsm|fetish|nsfw|incest|chaturbate|redtube|youporn)\b/i;
+const PORN_TEXT = /\b(porn|porno|pornographic|pornography|hentai|jav|erotica|softcore|xxx|brazzers|onlyfans|fetish|bdsm|explicit sex|hardcore sex|adult film|adult video)\b/i;
+function isPorn(item) {
+  if (!item) return true;
+  if (item.adult === true) return true;
+  return PORN_TEXT.test(String(item.title || item.name || '') + ' ' + String(item.overview || ''));
+}
+
 function mapTmdb(item, forcedType) {
   const type = forcedType || (item.media_type === 'tv' ? 'tv' : 'movie');
   const title = item.title || item.name || 'Untitled';
@@ -41,6 +49,7 @@ export default async function handler(req, res) {
   const type = rawType === 'movie' || rawType === 'tv' || rawType === 'anime' ? rawType : 'all';
   const page = Math.max(1, Number(req.query.page) || 1);
   if (!q) return res.status(200).json({ results: [], page, hasMore: false });
+  if (PORN_QUERY.test(q)) return res.status(200).json({ results: [], page, hasMore: false, blocked: true });
 
   const apiKey = (process.env.TMDB_API_KEY || '').trim();
   if (!apiKey) {
@@ -58,7 +67,7 @@ export default async function handler(req, res) {
     const r = await fetch(url);
     if (!r.ok) throw new Error('TMDB ' + r.status);
     const j = await r.json();
-    const raw = (j.results || []).filter((x) => x.media_type !== 'person');
+    const raw = (j.results || []).filter((x) => x.media_type !== 'person' && !isPorn(x));
     const filtered = type === 'anime'
       ? raw.filter((x) => (Array.isArray(x.genre_ids) && x.genre_ids.indexOf(16) > -1) || x.original_language === 'ja')
       : raw;

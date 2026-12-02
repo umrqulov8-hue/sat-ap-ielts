@@ -17,6 +17,13 @@ const CURATED_TRENDING = [
   { id: '37854', type: 'tv', title: 'One Piece', year: '1999', rating: '8.7', poster: 'https://image.tmdb.org/t/p/w500/cMD9Ygz11zjJzAovURpO75Qg7rT.jpg', overview: 'Monkey D. Luffy sets off on an adventure with his pirate crew in hopes of finding the greatest treasure ever, known as the "One Piece."' }
 ];
 
+const PORN_TEXT = /\b(porn|porno|pornographic|pornography|hentai|jav|erotica|softcore|xxx|brazzers|onlyfans|fetish|bdsm|explicit sex|hardcore sex|adult film|adult video)\b/i;
+function isPorn(item) {
+  if (!item) return true;
+  if (item.adult === true) return true;
+  return PORN_TEXT.test(String(item.title || item.name || '') + ' ' + String(item.overview || ''));
+}
+
 function mapTmdb(item, forcedType) {
   const type = forcedType || (item.media_type === 'tv' ? 'tv' : 'movie');
   const title = item.title || item.name || 'Untitled';
@@ -51,8 +58,8 @@ export default async function handler(req, res) {
       const q = `?api_key=${encodeURIComponent(apiKey)}&language=en-US&with_genres=16&with_original_language=ja&sort_by=popularity.desc&page=${page}`;
       const [tvR, mvR] = await Promise.all([fetch(base + 'tv' + q), fetch(base + 'movie' + q)]);
       const [tvJ, mvJ] = await Promise.all([tvR.ok ? tvR.json() : { results: [] }, mvR.ok ? mvR.json() : { results: [] }]);
-      const merged = (tvJ.results || []).map((x) => Object.assign({}, x, { _pop: x.popularity || 0, _t: 'tv' }))
-        .concat((mvJ.results || []).map((x) => Object.assign({}, x, { _pop: x.popularity || 0, _t: 'movie' })))
+      const merged = (tvJ.results || []).filter((x) => !isPorn(x)).map((x) => Object.assign({}, x, { _pop: x.popularity || 0, _t: 'tv' }))
+        .concat((mvJ.results || []).filter((x) => !isPorn(x)).map((x) => Object.assign({}, x, { _pop: x.popularity || 0, _t: 'movie' })))
         .sort((a, b) => b._pop - a._pop)
         .map((x) => mapTmdb(x, x._t));
       return res.status(200).json({ results: merged, page, hasMore: page < 20 && merged.length > 0, fallback: false });
@@ -63,7 +70,7 @@ export default async function handler(req, res) {
     if (!r.ok) throw new Error('TMDB ' + r.status);
     const j = await r.json();
     const results = (j.results || [])
-      .filter((x) => x.media_type !== 'person')
+      .filter((x) => x.media_type !== 'person' && !isPorn(x))
       .map((x) => mapTmdb(x, type === 'all' ? null : type));
     return res.status(200).json({ results, page, hasMore: page < Math.min(20, Number(j.total_pages || 1)), fallback: false });
   } catch (err) {
