@@ -32,7 +32,7 @@
     function load(i, autoplay) {
       if (!list.length) return;
       index = (i + list.length) % list.length; pending = 0;
-      audio.src = API + '/tracks/' + encodeURIComponent(list[index].id) + '/stream?app_name=ufq';
+      audio.src = list[index].url || (API + '/tracks/' + encodeURIComponent(list[index].id) + '/stream?app_name=ufq');
       if (autoplay) start();
       if ('mediaSession' in navigator && window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({ title: list[index].t, artist: list[index].a, album: 'Ufq' });
       save(); emit();
@@ -72,7 +72,7 @@
       var s = JSON.parse(localStorage.getItem(STORE) || 'null');
       if (s && s.list && s.list[s.index]) {
         list = s.list; index = s.index; cat = s.cat || 'today'; pending = s.time || 0; level = s.volume >= 0 && s.volume <= 1 ? s.volume : 1; applyVolume();
-        audio.src = API + '/tracks/' + encodeURIComponent(list[index].id) + '/stream?app_name=ufq';
+        audio.src = list[index].url || (API + '/tracks/' + encodeURIComponent(list[index].id) + '/stream?app_name=ufq');
         audio.addEventListener('loadedmetadata', function once() { audio.removeEventListener('loadedmetadata', once); if (pending) { try { audio.currentTime = pending; } catch (e) { /* ignore */ } pending = 0; } });
       }
     } catch (e) { /* nothing saved */ }
@@ -331,30 +331,17 @@
       '.srcb{font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:#EEF2F5;color:#003049;flex:none}' +
       '.admin{display:flex;flex-direction:column;gap:10px}.admin input[type=search],.admin select{height:42px;border:0;border-radius:12px;box-shadow:inset 0 0 0 1.5px rgba(0,48,73,.22);padding:0 12px;font-size:15px;color:#003049;background:#fff;min-width:0}.admin input{flex:1}';
     sh.appendChild(css);
-    var wrap = el('div', 'wrap'), searchCard = el('div', 'card'), chips = el('div', 'chips'), nowCard = el('div', 'card now'), now = nowRow(true), ytCard = el('div', 'ytbox'), listCard = el('div', 'card'), list = el('div', 'list'), adminCard = el('div', 'card admin');
-    ytCard.style.display = 'none';
+    var wrap = el('div', 'wrap'), searchCard = el('div', 'card'), chips = el('div', 'chips'), nowCard = el('div', 'card now'), now = nowRow(true), listCard = el('div', 'card'), list = el('div', 'list'), adminCard = el('div', 'card admin');
     nowCard.appendChild(now); listCard.appendChild(list); adminCard.style.display = 'none';
     var sForm = el('form', 'sbar'), sInp = el('input'), sBtn = btn('small red', 'Search', 'Search any song', null);
     sInp.type = 'search'; sInp.placeholder = 'Dunyodagi istalgan qo‘shiq yoki ijrochini qidiring…'; sInp.setAttribute('aria-label', 'Search any song');
     sBtn.type = 'submit'; sBtn.style.height = '44px'; sBtn.style.padding = '0 18px';
     sForm.appendChild(sInp); sForm.appendChild(sBtn); searchCard.appendChild(sForm);
     var sResults = null, sTerm = '';
-    var credit = el('p', 'credit'); credit.innerHTML = 'Streamed from <a href="https://audius.co" target="_blank" rel="noopener">Audius</a> &amp; global music search. Music pauses during mock tests.';
-    [searchCard, chips, nowCard, ytCard, adminCard, listCard, credit].forEach(function (n) { wrap.appendChild(n); });
+    var credit = el('p', 'credit'); credit.innerHTML = 'Audio streamed directly in Ufq player from <a href="https://audius.co" target="_blank" rel="noopener">Audius</a> &amp; music previews. Music pauses during mock tests.';
+    [searchCard, chips, nowCard, adminCard, listCard, credit].forEach(function (n) { wrap.appendChild(n); });
     sh.appendChild(wrap);
 
-    function playYt(t) {
-      core.pause();
-      ytCard.style.display = '';
-      ytCard.innerHTML = '';
-      var top = el('div', 'row'); top.style.justifyContent = 'space-between';
-      var meta = el('div', 'meta'); meta.appendChild(el('b', '', t.t)); meta.appendChild(el('span', '', t.a));
-      top.appendChild(meta); top.appendChild(btn('small', '✕ Close', 'Close player', function () { ytCard.innerHTML = ''; ytCard.style.display = 'none'; }));
-      var fr = el('div', 'ytframe'), ifr = document.createElement('iframe');
-      ifr.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(t.ytId) + '?autoplay=1&rel=0';
-      ifr.allow = 'autoplay; fullscreen; encrypted-media'; ifr.allowFullscreen = true; ifr.title = t.t;
-      fr.appendChild(ifr); ytCard.appendChild(top); ytCard.appendChild(fr);
-    }
     function runGlobalSearch() {
       var q = sInp.value.trim();
       if (!q) { sResults = null; sTerm = ''; show(); return; }
@@ -378,19 +365,10 @@
       if (sTerm) {
         if (sResults === 'loading') { list.appendChild(el('p', 'note', 'Qidirilmoqda…')); return; }
         if (!sResults || !sResults.length) { list.appendChild(el('p', 'note', 'Hech narsa topilmadi. Boshqa nom bilan qidiring.')); return; }
-        var audiusList = sResults.filter(function (x) { return x.src === 'audius'; });
         sResults.forEach(function (t, i) {
           var line = el('div', 'line');
-          if (t.src === 'youtube') {
-            var b = btn('item', '', 'Play ' + t.t, function () { playYt(t); });
-            var num = el('span', 'num', String(i + 1)), meta = el('span', 'meta'); meta.appendChild(el('b', '', t.t)); meta.appendChild(el('span', '', t.a));
-            b.appendChild(num); b.appendChild(meta); b.appendChild(el('span', 'srcb', 'YouTube')); b.appendChild(el('span', 'time', clock(t.d)));
-            line.appendChild(b);
-          } else {
-            var ai = audiusList.indexOf(t);
-            line.appendChild(trackItem(audiusList, ai, 'search'));
-            line.firstChild.appendChild(el('span', 'srcb', 'Audio'));
-          }
+          line.appendChild(trackItem(sResults, i, 'search'));
+          if (t.src) line.firstChild.appendChild(el('span', 'srcb', t.src));
           list.appendChild(line);
         });
         markList(list);
