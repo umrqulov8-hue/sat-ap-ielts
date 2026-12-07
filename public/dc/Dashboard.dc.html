@@ -379,7 +379,7 @@ let entry = ''; try { entry = sessionStorage.getItem('ufqWipe') || ''; sessionSt
 this._entry = entry.indexOf('wipe') === 0; this._entryOp = entry === 'wipeW' ? '.18' : '.9';
 this.state = { done: {}, seg: 'all', day: 0, m: 11, sel: new Date().getDate(), notif: false, read: {}, R: null };
 const off = window.Ufq.cover('Loading your numbers…');
-window.Ufq.dashboard().then((R) => { off(); this.setState({ R }); }).catch((err) => { off(); window.Ufq.toast(err.message || 'Could not load your numbers.'); this.setState({ R: { domains: [], days: {}, join: window.Ufq.today(), today: window.Ufq.today(), streak: 0, longest: 0, weekIn: 0, signedIn: 0, since: 1, history: [], last: null, accWeek: null, accPrev: null, mistakes: 0, weakest: null } }); });
+window.Ufq.dashboard(false, (R) => this.setState({ R })).then((R) => { off(); this.setState({ R }); }).catch((err) => { off(); window.Ufq.toast(err.message || 'Could not load your numbers.'); this.setState({ R: { domains: [], days: {}, join: window.Ufq.today(), today: window.Ufq.today(), streak: 0, longest: 0, weekIn: 0, signedIn: 0, since: 1, history: [], last: null, accWeek: null, accPrev: null, mistakes: 0, weakest: null } }); });
 }
 renderVals() {
 const s = this.state;

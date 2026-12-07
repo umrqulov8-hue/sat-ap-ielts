@@ -213,10 +213,22 @@
     return core;
   }
 
-  /* ---------------- keep playing across pages ---------------- */
+  /* ---------------- keep playing (and keep a call alive) across pages ---------------- */
   var STAY_OUT = /^\/(|auth|reset-password|welcome|api\/.*|dc\/(Main|Auth|ResetPassword|Welcome)\.dc\.html)$/;
+  /* tests and games run on their own clocks: those pages are never left running underneath for a call */
+  var TIMED = /^\/(practice\/session|mock-test|games\/(speed|survival|duel)|dc\/(Practice|MockTest|SpeedRound|Survival|Duel)\.dc\.html)$/;
+  var KEEP = ['ufq-music-ui', 'ufq-yt-audio-host', 'ufq-meet-live', 'ufq-meet-mini'];
+  function inCall() { return !!(window.__ufqCall && window.__ufqCall.active()); }
   function setupHosting(core) {
     var frame = null;
+    /* a meeting joined from a framed page is run here, in the window that stays */
+    window.__ufqAdoptCall = function () {
+      if (window.__ufqCall) { window.__ufqCall.adopt(); return; }
+      if (document.querySelector('script[src="/dc/meet.js"]')) return;
+      var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/dc/meet.css';
+      var js = document.createElement('script'); js.src = '/dc/meet.js';
+      document.head.appendChild(css); document.head.appendChild(js);
+    };
     function inApp(u) { return u.origin === location.origin && !STAY_OUT.test(u.pathname); }
     function sync() {
       try {
@@ -229,17 +241,23 @@
     }
     function host(u) {
       core.unduck(); /* the page underneath is going away, with whatever it was recording */
-      /* the page underneath is done: stop its timers (polling, countdowns) and drop its content */
-      var last = setTimeout(function () {}, 0);
-      for (var i = 0; i <= last; i++) { clearTimeout(i); clearInterval(i); }
+      /* the page underneath is done: stop its timers (polling, countdowns) and drop its content.
+         A call needs its timers, so then only the page's own requests are held back (see Ufq.rest). */
+      if (!inCall()) {
+        var last = setTimeout(function () {}, 0);
+        for (var i = 0; i <= last; i++) { clearTimeout(i); clearInterval(i); }
+      }
+      window.__ufqHosted = true;
+      document.documentElement.classList.add('ufq-hosted');
+      window.dispatchEvent(new Event('ufq-hosted'));
       frame = document.createElement('iframe');
-      frame.setAttribute('allow', 'autoplay; microphone; clipboard-write; fullscreen');
+      frame.setAttribute('allow', 'autoplay; microphone; camera; display-capture; clipboard-write; fullscreen');
       frame.setAttribute('title', 'Ufq');
       frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;margin:0;z-index:2147483000;background:#fff';
       frame.addEventListener('load', function () {
         sync();
         Array.prototype.slice.call(document.body.children).forEach(function (ch) {
-          if (ch !== frame && ch.id !== 'ufq-music-ui' && ch.id !== 'ufq-yt-audio-host') ch.remove();
+          if (ch !== frame && KEEP.indexOf(ch.id) < 0) ch.remove();
         });
       });
       frame.src = u.href;
@@ -249,7 +267,11 @@
       if (core.keepTick) core.keepTick();
       frame.focus();
     }
-    function wanted(u) { return !frame && core.state().playing && inApp(u); }
+    function wanted(u) {
+      if (frame || !inApp(u)) return false;
+      if (inCall()) return !TIMED.test(location.pathname);
+      return core.state().playing;
+    }
     if (window.navigation && window.navigation.addEventListener) {
       window.navigation.addEventListener('navigate', function (e) {
         if (!e.cancelable || e.hashChange || e.downloadRequest !== null || e.formData || e.destination.sameDocument || e.navigationType === 'traverse' || e.navigationType === 'reload') return;

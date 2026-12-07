@@ -4,6 +4,7 @@ import {
   LiveKitRoom,
   RoomAudioRenderer,
   VideoTrack,
+  useAudioPlayback,
   useChat,
   useConnectionState,
   useDataChannel,
@@ -30,6 +31,8 @@ import {
   SparkleIcon,
   UsersIcon,
 } from './MeetIcons';
+
+import { explainDeviceError, screenShareSupported } from './deviceHelp';
 
 const REACTIONS = ['👍', '❤️', '😂', '😮', '👏', '🔥', '🎉'];
 
@@ -79,7 +82,7 @@ function isFriendOnline(f) {
   return f && f.lastSeen !== null && f.lastSeen !== undefined && Number(f.lastSeen) <= 90;
 }
 
-function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChange, onLeave, onDeviceChange }) {
+function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChange, onLeave, onDeviceChange, deviceFailure }) {
   const connectionState = useConnectionState();
   const participants = useParticipants();
   const { localParticipant } = useLocalParticipant();
@@ -112,6 +115,33 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
   const [invited, setInvited] = useState({});
   const [inviteCooldown, setInviteCooldown] = useState(false);
 
+  /* a refused microphone, camera or screen is explained, never silent */
+  const [notice, setNotice] = useState('');
+  const { canPlayAudio, startAudio } = useAudioPlayback();
+
+  useEffect(() => {
+    if (deviceFailure) setNotice(deviceFailure);
+  }, [deviceFailure]);
+
+  async function toggleDevice(kind, next) {
+    setNotice('');
+    try {
+      if (kind === 'screen') {
+        if (next && !screenShareSupported()) {
+          setNotice(explainDeviceError(null, 'screen'));
+          return;
+        }
+        await localParticipant?.setScreenShareEnabled(next);
+        return;
+      }
+      if (kind === 'audio') await localParticipant?.setMicrophoneEnabled(next);
+      else await localParticipant?.setCameraEnabled(next);
+      onDeviceChange?.(kind, next);
+    } catch (err) {
+      setNotice(explainDeviceError(err, kind));
+    }
+  }
+
   /* LiveKit DataChannel Floating Emoji Reactions */
   const [trayOpen, setTrayOpen] = useState(false);
   const [floats, setFloats] = useState([]);
@@ -137,10 +167,10 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
     const myName = localParticipant?.name || localParticipant?.identity || 'Siz';
     spawnFloat(emoji, 'Siz');
     setTrayOpen(false);
-    try {
-      const bytes = new TextEncoder().encode(JSON.stringify({ emoji, name: myName }));
-      sendReactionData(bytes, { reliable: false });
-    } catch { /* ignore */ }
+    const bytes = new TextEncoder().encode(JSON.stringify({ emoji, name: myName }));
+    Promise.resolve()
+      .then(() => sendReactionData(bytes, { reliable: true }))
+      .catch(() => setNotice('Reaksiya yuborilmadi. Aloqa tiklangach qayta bosing.'));
   }
 
   /* Mini-Meet drag & edge-dock state (defaults to bottom-right right above Music player) */
@@ -378,6 +408,33 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
     }
   }
 
+  const banners = (
+    <>
+      {!canPlayAudio && (
+        <button type="button" className="um-hear" onClick={() => startAudio().catch(() => {})}>
+          Ovozni eshitish uchun bosing
+        </button>
+      )}
+      {notice && (
+        <button type="button" className="um-notice" onClick={() => setNotice('')} title="Yopish">
+          <span>{notice}</span>
+          <CloseIcon size={14} />
+        </button>
+      )}
+    </>
+  );
+
+  const sky = (
+    <div className="um-sky" aria-hidden="true">
+      {floats.map((f) => (
+        <div key={f.id} className="um-float" style={{ left: `${f.left}%`, '--drift': `${f.drift}px` }}>
+          <span>{f.emoji}</span>
+          {f.name && <small>{f.name}</small>}
+        </div>
+      ))}
+    </div>
+  );
+
   /* Minimized Phone-Shaped Floating Card (Draggable + Edge-Dockable, sits above Music player) */
   if (minimized) {
     const heroTile = tiles.find((t) => t.key === pinnedKey) || tiles.find((t) => !t.isLocal) || tiles[0];
@@ -427,12 +484,14 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
             <span className="um-mini-badge">{roomId}</span>
             <span className="um-mini-badge">{participants.length}</span>
           </div>
+          {sky}
         </div>
+        <div className="um-mini-banners">{banners}</div>
         <div className="um-mini-bar">
           <button
             type="button"
             className={`um-mini-btn${micOn ? '' : ' off'}`}
-            onClick={() => { onDeviceChange?.('audio', !micOn); localParticipant?.setMicrophoneEnabled(!micOn); }}
+            onClick={() => toggleDevice('audio', !micOn)}
             aria-label="Toggle microphone"
             title="Mikrofon"
           >
@@ -694,14 +753,8 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
         )}
       </div>
 
-      <div className="um-sky" aria-hidden="true">
-        {floats.map((f) => (
-          <div key={f.id} className="um-float" style={{ left: `${f.left}%`, '--drift': `${f.drift}px` }}>
-            <span>{f.emoji}</span>
-            {f.name && <small>{f.name}</small>}
-          </div>
-        ))}
-      </div>
+      {sky}
+      <div className="um-banners">{banners}</div>
 
       {trayOpen && (
         <div className="um-react-tray" role="group" aria-label="Reactions">
@@ -718,7 +771,7 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
           <button
             type="button"
             className={`um-ctrl${micOn ? '' : ' off'}`}
-            onClick={() => { onDeviceChange?.('audio', !micOn); localParticipant?.setMicrophoneEnabled(!micOn); }}
+            onClick={() => toggleDevice('audio', !micOn)}
             title="Mikrofon"
             aria-label="Toggle microphone"
           >
@@ -727,7 +780,7 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
           <button
             type="button"
             className={`um-ctrl${camOn ? '' : ' off'}`}
-            onClick={() => { onDeviceChange?.('video', !camOn); localParticipant?.setCameraEnabled(!camOn); }}
+            onClick={() => toggleDevice('video', !camOn)}
             title="Kamera"
             aria-label="Toggle camera"
           >
@@ -737,7 +790,7 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
             type="button"
             className="um-ctrl"
             aria-pressed={scrOn ? 'true' : 'false'}
-            onClick={() => localParticipant?.setScreenShareEnabled(!scrOn)}
+            onClick={() => toggleDevice('screen', !scrOn)}
             title="Ekran ulashish"
             aria-label="Toggle screen share"
           >
@@ -824,8 +877,13 @@ export default function MeetingRoom({
   onDisconnected,
   onDeviceChange,
 }) {
+  const [deviceFailure, setDeviceFailure] = useState('');
   return (
     <LiveKitRoom
+      onMediaDeviceFailure={(failure, kind) => {
+        const name = failure === 'PermissionDenied' ? 'NotAllowedError' : failure === 'NotFound' ? 'NotFoundError' : failure === 'DeviceInUse' ? 'NotReadableError' : '';
+        setDeviceFailure(explainDeviceError({ name }, kind === 'videoinput' ? 'video' : 'audio'));
+      }}
       token={token}
       serverUrl={serverUrl}
       connect={true}
@@ -835,6 +893,7 @@ export default function MeetingRoom({
       onDisconnected={onDisconnected}
     >
       <ActiveStage
+        deviceFailure={deviceFailure}
         roomId={roomId}
         roomTitle={roomTitle}
         visibility={visibility}

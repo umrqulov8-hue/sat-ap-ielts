@@ -228,7 +228,7 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 class Component extends DCLogic {
 constructor(props) { super(props); this.state = { open: 0, phase: 0, R: null };
 const off = window.Ufq.cover('Building your plan…');
-window.Ufq.dashboard().then((R) => { const pl = window.Ufq.plan(R); off(); this.setState({ R, open: pl.week - 1 }); }).catch(() => { window.Ufq?.toast?.('Could not load study plan.'); off(); }); }
+window.Ufq.dashboard(false, (R) => this.setState({ R })).then((R) => { const pl = window.Ufq.plan(R); off(); this.setState({ R, open: pl.week - 1 }); }).catch(() => { window.Ufq?.toast?.('Could not load study plan.'); off(); }); }
 renderVals() {
 const s = this.state;
 const PH = [['Foundation', 'Weeks 1–4', 'Close the widest gaps first: Geometry, Problem-Solving and systems of equations. One mock early to set your baseline.'], ['Build', 'Weeks 5–9', 'Mixed practice across all four domains, harder second-module questions, a mock every other week.'], ['Sharpen', 'Weeks 10–13', 'Timed modules, pace work and the mistake log. Two full mocks under test conditions.'], ['Taper', 'Week 14', 'Light review only. Sleep, logistics, a calm final day.']];

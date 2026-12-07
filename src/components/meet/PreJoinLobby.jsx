@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { CamIcon, CamOffIcon, CheckIcon, LinkIcon, MicIcon, MicOffIcon } from './MeetIcons';
+import { explainDeviceError } from './deviceHelp';
 
 function initials(name) {
   const parts = String(name || 'U').trim().split(/\s+/);
@@ -16,6 +17,7 @@ export default function PreJoinLobby({
 }) {
   const videoRef = useRef(null);
   const streamRef = useRef(null);
+  const mounted = useRef(true);
   const [name, setName] = useState(initialName || 'Student');
   const [micOn, setMicOn] = useState(true);
   const [camOn, setCamOn] = useState(true);
@@ -31,6 +33,7 @@ export default function PreJoinLobby({
 
   useEffect(() => {
     let active = true;
+    mounted.current = true;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       setMicOn(false);
       setCamOn(false);
@@ -81,6 +84,7 @@ export default function PreJoinLobby({
 
     return () => {
       active = false;
+      mounted.current = false;
       if (streamRef.current) {
         streamRef.current.getTracks().forEach((t) => t.stop());
         streamRef.current = null;
@@ -94,21 +98,39 @@ export default function PreJoinLobby({
     }
   }, [camOn, hasCam]);
 
-  function toggleMic() {
-    const next = !micOn;
-    setMicOn(next);
-    if (streamRef.current) {
-      streamRef.current.getAudioTracks().forEach((t) => { t.enabled = next; });
+  /* no access yet: pressing the button asks the browser again */
+  async function request(kind) {
+    setPermWarn('');
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) throw new Error('unsupported');
+      const got = await navigator.mediaDevices.getUserMedia(kind === 'audio' ? { audio: true } : { video: true });
+      if (!mounted.current) {
+        got.getTracks().forEach((t) => t.stop());
+        return;
+      }
+      if (!streamRef.current) streamRef.current = new MediaStream();
+      got.getTracks().forEach((t) => streamRef.current.addTrack(t));
+      if (kind === 'audio') setMicOn(true);
+      else {
+        setHasCam(true);
+        setCamOn(true);
+        if (videoRef.current) videoRef.current.srcObject = streamRef.current;
+      }
+    } catch (err) {
+      setPermWarn(explainDeviceError(err, kind));
     }
   }
 
-  function toggleCam() {
-    if (!hasCam) return;
-    const next = !camOn;
-    setCamOn(next);
-    if (streamRef.current) {
-      streamRef.current.getVideoTracks().forEach((t) => { t.enabled = next; });
+  function toggle(kind) {
+    const tracks = (kind === 'audio' ? streamRef.current?.getAudioTracks() : streamRef.current?.getVideoTracks()) || [];
+    if (!tracks.length) {
+      request(kind);
+      return;
     }
+    const next = kind === 'audio' ? !micOn : !camOn;
+    if (kind === 'audio') setMicOn(next);
+    else setCamOn(next);
+    tracks.forEach((t) => { t.enabled = next; });
   }
 
   function copyInvite() {
@@ -144,11 +166,11 @@ export default function PreJoinLobby({
           <div className="um-av">{initials(name)}</div>
         )}
         <div className="um-pre-ctrls">
-          <button type="button" className={`um-btn ${micOn ? 'glass' : 'red'}`} onClick={toggleMic}>
+          <button type="button" className={`um-btn ${micOn ? 'glass' : 'red'}`} onClick={() => toggle('audio')}>
             {micOn ? <MicIcon size={17} /> : <MicOffIcon size={17} />}
             <span>{micOn ? 'Mikrofon' : 'O‘chiq'}</span>
           </button>
-          <button type="button" className={`um-btn ${camOn && hasCam ? 'glass' : 'red'}`} onClick={toggleCam} disabled={!hasCam}>
+          <button type="button" className={`um-btn ${camOn && hasCam ? 'glass' : 'red'}`} onClick={() => toggle('video')}>
             {camOn && hasCam ? <CamIcon size={17} /> : <CamOffIcon size={17} />}
             <span>{camOn && hasCam ? 'Kamera' : 'O‘chiq'}</span>
           </button>

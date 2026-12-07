@@ -241,7 +241,7 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
 class Component extends DCLogic {
 constructor(props) { super(props); let goal = null; try { goal = JSON.parse(localStorage.getItem('ufq_goal') || 'null'); } catch (e) {} const dates = ['Mar 2027', 'May 2027', 'Jun 2027', 'Not sure yet']; this.state = { R: null, name: (window.Ufq && window.Ufq.displayName()) || 'Your name', handle: (window.Ufq && window.Ufq.email()) || 'yourname@gmail.com', target: goal ? goal.target : 750, date: goal && dates.indexOf(goal.date) > -1 ? dates.indexOf(goal.date) : 1 };
-window.Ufq.dashboard().then((R) => this.setState({ R })).catch(() => {}); }
+window.Ufq.dashboard(false, (R) => this.setState({ R })).then((R) => this.setState({ R })).catch(() => {}); }
 renderVals() {
 const s = this.state;
 const DATES = ['Mar 2027', 'May 2027', 'Jun 2027', 'Not sure yet'];

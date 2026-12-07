@@ -44,16 +44,32 @@
   function cacheGet(key) { try { var r = JSON.parse(sessionStorage.getItem(key) || 'null'); if (r && Date.now() - r.t < 90000) return r.v; } catch (e) { /* ignore */ } return undefined; }
   function cachePut(key, v) { try { var j = JSON.stringify({ t: Date.now(), v: v }); if (j.length < 600000) sessionStorage.setItem(key, j); } catch (e) { /* storage full or blocked */ } }
   function cacheClear() { try { Object.keys(sessionStorage).forEach(function (k) { if (k.indexOf('ufq_c:') === 0) sessionStorage.removeItem(k); }); } catch (e) { /* ignore */ } }
+  /* last known numbers, kept on this device: a page shows them at once and swaps in the server's answer when it arrives */
+  var SAVED = 'ufq_d:';
+  function savedKey(name) { return SAVED + ((Ufq.user() || {}).id || '') + ':' + name; }
+  function savedGet(name, maxAge) { try { var r = JSON.parse(localStorage.getItem(savedKey(name)) || 'null'); if (r && Date.now() - r.t < (maxAge || 604800000)) return r; } catch (e) { /* ignore */ } return null; }
+  function savedPut(name, v) { try { var j = JSON.stringify({ t: Date.now(), v: v }); if (j.length < 400000) localStorage.setItem(savedKey(name), j); } catch (e) { /* storage full or blocked */ } }
+  function savedForget(name) { try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf(SAVED) === 0 && (!name || k.slice(-name.length - 1) === ':' + name)) localStorage.removeItem(k); }); } catch (e) { /* ignore */ } }
   window.__ufqBootUntil = Date.now() + 900;
   function read() {
     try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; }
   }
   function save(s) {
-    if (!s) { try { localStorage.removeItem(KEY); } catch (e) { /* storage blocked */ } return null; }
+    if (!s) { savedForget(); try { localStorage.removeItem(KEY); } catch (e) { /* storage blocked */ } return null; }
     if (!s.expires_at && s.expires_in) s.expires_at = Math.floor(Date.now() / 1000) + Number(s.expires_in);
     try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* storage blocked */ }
     return s;
   }
+  /* a sign-in issued by another database (the site moved) cannot work here: drop it, so the person signs in again
+     instead of seeing empty pages */
+  (function () {
+    var s = read();
+    if (!s || !s.access_token || !cfg.url) return;
+    try {
+      var iss = JSON.parse(atob(String(s.access_token).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).iss;
+      if (iss && String(iss).indexOf(cfg.url.replace(/\/+$/, '') + '/') !== 0) { save(null); cacheClear(); }
+    } catch (e) { /* not a readable token: leave it */ }
+  })();
   function authHeaders(token) {
     return { apikey: cfg.key, Authorization: 'Bearer ' + (token || cfg.key), 'Content-Type': 'application/json' };
   }
@@ -218,6 +234,9 @@
     },
     /* authenticated PostgREST call, e.g. Ufq.rest('/rest/v1/profiles?select=*&id=eq.' + id) */
     rest: function (path, opts) {
+      /* this page is hidden under a frame (music or a call): only the call and the player may still talk to the server,
+         so nothing here marks messages as read or takes invites that nobody can see */
+      if (window.__ufqHosted && !/rpc\/(livechat_(?!invites)|friends_hub)|music_tracks/.test(path)) return new Promise(function () {});
       opts = opts || {};
       var method = String(opts.method || 'GET').toUpperCase();
       var key = method === 'GET' && CACHEABLE.test(path) ? 'ufq_c:' + ((Ufq.user() || {}).id || '') + ':' + path : '';
@@ -231,6 +250,8 @@
         return api(path, opts);
       }).then(function (res) {
         if (key) cachePut(key, res); else if (method !== 'GET' && !opts.keepCache) cacheClear();
+        /* results changed: the remembered numbers are out of date */
+        if (method !== 'GET' && /\/rest\/v1\/(practice_tests|user_scores)\b/.test(path)) { savedForget('dash'); savedForget('history'); }
         return res;
       });
       if (method === 'GET') {
@@ -257,6 +278,14 @@
       requestAnimationFrame(function () { el.style.opacity = '1'; el.style.transform = 'translate(-50%,0)'; });
       setTimeout(function () { el.style.opacity = '0'; setTimeout(function () { el.remove(); }, 300); }, 4200);
     },
+  };
+  /* Ufq.swr(name, load, onFresh): answers from this device straight away, then calls onFresh if the server differs */
+  Ufq.swr = function (name, load, onFresh) {
+    var old = onFresh && savedGet(name);
+    var live = load().then(function (v) { savedPut(name, v); return v; });
+    if (!old) return live;
+    live.then(function (v) { if (JSON.stringify(v) !== JSON.stringify(old.v)) onFresh(v); }).catch(function () { /* offline: the saved copy stays */ });
+    return Promise.resolve(old.v);
   };
   window.Ufq = Ufq;
 
@@ -343,8 +372,13 @@
   Ufq.subjectIds = function (section) { return Ufq.subjects().then(function (subs) { return subs.filter(function (x) { return SLUGS[x.slug] === section; }).map(function (x) { return x.id; }); }); };
   Ufq.subjects = function () {
     if (!Ufq._subjects) {
-      Ufq._subjects = fetch(cfg.url + '/rest/v1/subjects?select=id,slug,title&order=order_index', { headers: { apikey: cfg.key } })
-        .then(function (r) { return r.json(); }).then(function (rows) { return rows.filter(function (x) { return SLUGS[x.slug]; }); });
+      var load = function () {
+        return fetch(cfg.url + '/rest/v1/subjects?select=id,slug,title&order=order_index', { headers: { apikey: cfg.key } })
+          .then(function (r) { return r.json(); }).then(function (rows) { var list = rows.filter(function (x) { return SLUGS[x.slug]; }); if (list.length) savedPut('subjects', list); return list; });
+      };
+      var old = savedGet('subjects');
+      if (old && old.v.length) { Ufq._subjects = Promise.resolve(old.v); if (Date.now() - old.t > 600000) load().catch(function () { /* next visit */ }); }
+      else Ufq._subjects = load();
     }
     return Ufq._subjects;
   };
@@ -484,23 +518,28 @@
   };
 
 
-  /* how many questions the bank holds per subject: { algebra: 724, ... } */
-  Ufq.bankCounts = function () {
-    if (!Ufq._bank) {
-      var ck = 'ufq_c:bank2'; var cached; try { cached = JSON.parse(sessionStorage.getItem(ck) || 'null'); } catch (e) { cached = null; }
-      if (cached && Date.now() - cached.t < 300000) { Ufq._bank = Promise.resolve(cached.v); return Ufq._bank; }
-      Ufq._bank = Ufq.subjects().then(function (subs) {
-        return Promise.all(subs.map(function (x) { return countOf(x.id).then(function (n) { return [x.slug, n]; }); }));
-      }).then(function (pairs) { var o = {}; pairs.forEach(function (p) { o[p[0]] = p[1]; }); try { sessionStorage.setItem('ufq_c:bank2', JSON.stringify({ t: Date.now(), v: o })); } catch (e) { /* ignore */ } return o; });
-    }
-    return Ufq._bank;
-  };
+  /* how many questions the bank holds per subject: { algebra: 724, ... }
+     Counting takes one request per subject, so the last counts are remembered: shown at once, recounted after 10 minutes.
+     Without onFresh (Admin) they are always counted. */
+  var counting = {}; /* one count at a time, shared by everything on the page */
+  function counts(name, pred, onFresh) {
+    var old = onFresh && savedGet(name);
+    if (old && Date.now() - old.t < 600000) return Promise.resolve(old.v);
+    var live = counting[name] || (counting[name] = Ufq.subjects().then(function (subs) {
+      return Promise.all(subs.map(function (x) { return countOf(x.id, false, pred).then(function (n) { return [x.slug, n]; }); }));
+    }).then(function (pairs) {
+      var o = {}, any = false; pairs.forEach(function (p) { o[p[0]] = p[1]; if (p[1]) any = true; });
+      if (any) savedPut(name, o);
+      delete counting[name];
+      return o;
+    }, function (e) { delete counting[name]; throw e; }));
+    if (!old) return live;
+    live.then(function (v) { if (JSON.stringify(v) !== JSON.stringify(old.v)) onFresh(v); }).catch(function () { /* the saved counts stay */ });
+    return Promise.resolve(old.v);
+  }
+  Ufq.bankCounts = function (onFresh) { return counts('bank', false, onFresh); };
   /* prediction-test questions per subject slug (all zero before the 20261209 migration) */
-  Ufq.predictionCounts = function () {
-    return Ufq.subjects().then(function (subs) {
-      return Promise.all(subs.map(function (x) { return countOf(x.id, false, true).then(function (n) { return [x.slug, n]; }); }));
-    }).then(function (pairs) { var o = {}; pairs.forEach(function (p) { o[p[0]] = p[1]; }); return o; });
-  };
+  Ufq.predictionCounts = function (onFresh) { return counts('prediction', true, onFresh); };
 
   /* no loading cover: pages paint at once with cached data, then update quietly */
   /* no cover screen: the page animates in at once. When the numbers arrive later, the charts and figures
@@ -671,20 +710,36 @@
       });
     });
   };
-  (function () { var raw = Ufq.dashboard; Ufq.dashboard = function (fresh) { if (!fresh && Ufq._dashP && Date.now() - Ufq._dashT < 20000) return Ufq._dashP; Ufq._dashT = Date.now(); Ufq._dashP = raw(); return Ufq._dashP; }; })();
+  /* onFresh: show the last numbers immediately and pass the new ones when they arrive */
+  (function () {
+    var raw = Ufq.dashboard;
+    Ufq.dashboard = function (fresh, onFresh) {
+      if (fresh || !Ufq._dashP || Date.now() - Ufq._dashT >= 20000) {
+        Ufq._dashT = Date.now();
+        Ufq._dashP = raw().then(function (R) { savedPut('dash', R); return R; });
+        Ufq._dashP.catch(function () { Ufq._dashT = 0; });
+      }
+      var live = Ufq._dashP, old = !fresh && onFresh && savedGet('dash');
+      if (!old) return live;
+      var shown = Object.assign({}, old.v, { today: Ufq.today() });
+      live.then(function (R) { if (JSON.stringify(R) !== JSON.stringify(shown)) onFresh(R); }).catch(function () { /* offline: the saved copy stays */ });
+      return Promise.resolve(shown);
+    };
+  })();
   /* remove the design's sample-only areas and fix role-based links */
   var hideAdmin = document.createElement('style'); hideAdmin.textContent = 'a.nv[href="/admin"]{display:none!important}.drawer,.dlg,.dlg *{scrollbar-width:none}.drawer::-webkit-scrollbar,.dlg::-webkit-scrollbar,.dlg *::-webkit-scrollbar{display:none}'; (document.head || document.documentElement).appendChild(hideAdmin);
+  function showAdminLink(role) {
+    if (role !== 'admin' && role !== 'owner') return false;
+    var st2 = document.createElement('style');
+    st2.textContent = 'a.nv[href="/admin"]{display:flex!important}';
+    document.head.appendChild(st2);
+    return true;
+  }
   if (Ufq.isSignedIn()) {
-    Ufq.rest('/rest/v1/profiles?select=role&id=eq.' + (Ufq.user() || {}).id).then(function (rows) {
-      var role = rows && rows[0] && rows[0].role;
-      if (role === 'admin' || role === 'owner') {
-        var st2 = document.createElement('style');
-        st2.textContent = 'a.nv[href="/admin"]{display:flex!important}';
-        document.head.appendChild(st2);
-      } else if (page === 'Admin') {
-        location.replace('/dashboard');
-      }
-    }).catch(function () { /* not an admin */ });
+    /* app pages ask once, below, together with the suspended flag */
+    if (!page || PUBLIC[page]) {
+      Ufq.rest('/rest/v1/profiles?select=role&id=eq.' + (Ufq.user() || {}).id).then(function (rows) { showAdminLink(rows && rows[0] && rows[0].role); }).catch(function () { /* not an admin */ });
+    }
     Ufq.trackLogin();
   }
 
@@ -876,7 +931,7 @@
     claim.then(function () { return Ufq.rest('/rest/v1/profiles?select=role,suspended&id=eq.' + me0.id).catch(function () { return Ufq.rest('/rest/v1/profiles?select=role&id=eq.' + me0.id); }); }).then(function (rows) {
       var row = rows && rows[0] || {};
       if (row.suspended) { Ufq.signOut('/auth?suspended=1'); return; }
-      if (page === 'Admin' && row.role !== 'admin' && row.role !== 'owner') location.replace('/dashboard');
+      if (!showAdminLink(row.role) && page === 'Admin') location.replace('/dashboard');
     }).catch(function () { if (page === 'Admin') location.replace('/dashboard'); });
   }
   /* study reminders as browser notifications, shown while Ufq is open (no email service is connected) */
@@ -1024,7 +1079,7 @@
   if (Ufq.isSignedIn() && page && !PUBLIC[page]) {
     var nickKey = 'ufq_nick_' + (Ufq.user() || {}).id + '_' + Ufq.displayName(), nickDone = false;
     try { nickDone = !!sessionStorage.getItem(nickKey); } catch (e) { /* ignore */ }
-    if (!nickDone) Ufq.syncNick().then(function () { try { sessionStorage.setItem(nickKey, '1'); } catch (e) { /* ignore */ } if (!fOff) fPing(); }).catch(function () { /* games are not set up yet: try again next page */ });
+    if (!nickDone) Ufq.syncNick().then(function () { try { sessionStorage.setItem(nickKey, '1'); } catch (e) { /* ignore */ } if (!fOff && page === 'Friends') fPing(); }).catch(function () { /* games are not set up yet: try again next page */ });
   }
   /* unread messages from friends are mentioned inside Games only */
   if (Ufq.isSignedIn() && page === 'Games') {
@@ -1037,7 +1092,7 @@
   }
   if (Ufq.isSignedIn() && page && !PUBLIC[page]) {
     var loop = function () { clearTimeout(fTimer); takeLiveChatInvites(); fPing().then(function () { if (!fOff) fTimer = setTimeout(loop, document.hidden ? 60000 : 12000); }); };
-    setTimeout(loop, 1200);
+    setTimeout(loop, 2500);
     document.addEventListener('visibilitychange', function () { if (!document.hidden && !fOff) loop(); });
   }
   /* "Back" buttons: return to the previous page of this site, or the given parent page when opened directly */
@@ -1199,7 +1254,7 @@
     if (schema) { body.passage = String(e.passage || '').trim() || null; var sk = String(e.sk || '').trim(); body.skill = sk && sk !== e.dom ? sk : null; body.is_prediction = !!e.pred; }
     return body;
   }
-  function clearBank() { Ufq._bank = null; try { sessionStorage.removeItem('ufq_c:bank2'); } catch (err) { /* ignore */ } }
+  function clearBank() { counting = {}; savedForget('bank'); savedForget('prediction'); }
   Ufq.adminSaveQuestion = function (e, idBySlug) {
     var isNew = !e.id;
     return Ufq.hasEnglishSchema().then(function (schema) {

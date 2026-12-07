@@ -263,7 +263,7 @@ const TAGS = { mock: ['Mock test', '#C1121F'], practice: ['Practice set', '#669B
 class Component extends DCLogic {
 constructor(props) { super(props); this.state = { f: 'all', sort: 'new', open: 0, H: null };
 const off = window.Ufq.cover('Loading your history…');
-window.Ufq.history().then((H) => { off(); this.setState({ H, open: H.length ? H[0].id : 0 }); }).catch((err) => { off(); window.Ufq.toast(err.message || 'Could not load your history.'); this.setState({ H: [] }); });
+window.Ufq.swr('history', window.Ufq.history, (H) => this.setState({ H })).then((H) => { off(); this.setState({ H, open: H.length ? H[0].id : 0 }); }).catch((err) => { off(); window.Ufq.toast(err.message || 'Could not load your history.'); this.setState({ H: [] }); });
 }
 renderVals() {
 const s = this.state;

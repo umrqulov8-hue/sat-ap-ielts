@@ -316,8 +316,8 @@ constructor(props) { super(props); this.state = { R: null, bank: null, pred: nul
 this.cur = null; this.anims = []; this.rec = 0; this.recAt = Date.now(); this.held = false;
 window.Ufq.progressList().then((saved) => this.setState({ saved })).catch(() => {});
 this.load();
-window.Ufq.bankCounts().then((bank) => this.setState({ bank })).catch((err) => { window.Ufq.toast(err.message || 'Could not load the question bank.'); this.setState({ bank: {} }); });
-window.Ufq.predictionCounts().then((pred) => this.setState({ pred })).catch(() => this.setState({ pred: {} }));
+window.Ufq.bankCounts((bank) => this.setState({ bank })).then((bank) => this.setState({ bank })).catch((err) => { window.Ufq.toast(err.message || 'Could not load the question bank.'); this.setState({ bank: {} }); });
+window.Ufq.predictionCounts((pred) => this.setState({ pred })).then((pred) => this.setState({ pred })).catch(() => this.setState({ pred: {} }));
 this._esc = (e) => { if (e.key === 'Escape' && this.cur) this.closeSubject(); };
 window.addEventListener('keydown', this._esc);
 /* coming back with the Back button: today's counts may have changed */
@@ -328,7 +328,7 @@ const first = fromHash();
 if (first) { let tries = 0; const go = () => { if (document.getElementById('panel-' + first)) this.openSubject(first, true); else if (tries++ < 100) setTimeout(go, 50); }; setTimeout(go, 0); }
 }
 load(fresh) {
-window.Ufq.dashboard(fresh).then((R) => this.setState({ R })).catch(() => {});
+window.Ufq.dashboard(fresh, (R) => this.setState({ R })).then((R) => this.setState({ R })).catch(() => {});
 Promise.all([window.Ufq.subjects(), window.Ufq.rest('/rest/v1/user_scores?select=subject_id,score')]).then(([subs, rows]) => { const slug = {}; subs.forEach((x) => { slug[x.id] = x.slug; }); const scores = {}; (rows || []).forEach((x) => { scores[slug[x.subject_id]] = x.score; }); this.setState({ scores }); }).catch(() => {});
 }
 componentWillUnmount() { window.removeEventListener('keydown', this._esc); window.removeEventListener('pageshow', this._show); clearInterval(this._tick); }

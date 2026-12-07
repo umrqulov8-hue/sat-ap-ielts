@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { DisconnectReason } from 'livekit-client';
 import PreJoinLobby from './PreJoinLobby';
 import MeetingRoom from './MeetingRoom';
@@ -19,6 +20,26 @@ function saveStoredSession(data) {
     if (!data) sessionStorage.removeItem(SESSION_KEY);
     else sessionStorage.setItem(SESSION_KEY, JSON.stringify(data));
   } catch { /* ignore */ }
+}
+
+/* the live call hangs directly under <body>, so it survives when the page under a frame is cleared */
+function liveHost() {
+  let el = document.getElementById('ufq-meet-live');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'ufq-meet-live';
+    document.body.appendChild(el);
+  }
+  return el;
+}
+
+/* inside the frame that covers a running page, the window above owns the call */
+export function callOwner() {
+  try {
+    return window.parent !== window && window.parent.__ufqHosted ? window.parent : null;
+  } catch {
+    return null;
+  }
 }
 
 function genRoomId() {
@@ -60,8 +81,14 @@ export default function MeetPage({ miniOnly = false }) {
 
   const [joining, setJoining] = useState(false);
   const [tokenErr, setTokenErr] = useState('');
-  const [session, setSession] = useState(() => readStoredSession());
-  const [minimized, setMinimized] = useState(() => (miniOnly ? true : !!readStoredSession()?.minimized));
+  const [owner] = useState(callOwner);
+  const [ownerBusy, setOwnerBusy] = useState(() => !!owner?.__ufqCall?.active());
+  const [session, setSession] = useState(() => (owner ? null : readStoredSession()));
+  const [minimized, setMinimized] = useState(() => (miniOnly && !window.__ufqHosted ? true : !!readStoredSession()?.minimized));
+  /* "hosted": other pages are now shown in a frame over this one, which keeps the call and screen share alive */
+  const [hosted, setHosted] = useState(() => !!window.__ufqHosted);
+  const sessionRef = useRef(session);
+  sessionRef.current = session;
 
   /* every move between site pages is a full page load: the call drops for a moment and joins again */
   const [epoch, setEpoch] = useState(0);
@@ -90,6 +117,33 @@ export default function MeetPage({ miniOnly = false }) {
     };
   }, []);
 
+  useEffect(() => {
+    if (owner) {
+      const id = setInterval(() => setOwnerBusy(!!owner.__ufqCall?.active()), 500);
+      return () => clearInterval(id);
+    }
+    const onHosted = () => {
+      setHosted(true);
+      setMinimized(true);
+    };
+    window.addEventListener('ufq-hosted', onHosted);
+    window.__ufqCall = {
+      active: () => !!sessionRef.current,
+      expand: () => setMinimized(false),
+      /* a meeting joined from the framed page */
+      adopt: () => {
+        retries.current = 0;
+        setSession(readStoredSession());
+        setMinimized(false);
+        setEpoch((n) => n + 1);
+      },
+    };
+    return () => {
+      window.removeEventListener('ufq-hosted', onHosted);
+      delete window.__ufqCall;
+    };
+  }, [owner]);
+
   /* only the red button ends a meeting; a dropped connection must not */
   function handleDisconnected(reason) {
     if (unloading.current || reason === DisconnectReason.CLIENT_INITIATED) return;
@@ -111,7 +165,7 @@ export default function MeetPage({ miniOnly = false }) {
     saveStoredSession(null);
     setSession(null);
     setMinimized(false);
-    if (!miniOnly) navigateToRoom('');
+    if (!miniOnly && !window.__ufqHosted) navigateToRoom('');
   }
 
   /* remember a muted mic or camera, so the next page does not switch it back on */
@@ -135,13 +189,13 @@ export default function MeetPage({ miniOnly = false }) {
   }
 
   useEffect(() => {
-    if (miniOnly || roomId || (session && !minimized)) return;
+    if (miniOnly || hosted || roomId || (session && !minimized)) return;
     loadPublicRooms();
     const id = setInterval(() => {
       if (!document.hidden) loadPublicRooms();
     }, 5000);
     return () => clearInterval(id);
-  }, [miniOnly, roomId, session, minimized]);
+  }, [miniOnly, hosted, roomId, session, minimized]);
 
   useEffect(() => {
     const U = window.Ufq;
@@ -152,7 +206,7 @@ export default function MeetPage({ miniOnly = false }) {
   }, []);
 
   useEffect(() => {
-    if (miniOnly) return;
+    if (miniOnly || hosted) return;
     const onPop = () => {
       const nextRoom = extractRoomFromPath(window.location.pathname, window.location.search);
       if (session && !nextRoom) {
@@ -171,7 +225,7 @@ export default function MeetPage({ miniOnly = false }) {
       window.removeEventListener('popstate', onPop);
       window.removeEventListener('pagehide', onHide);
     };
-  }, [miniOnly, session]);
+  }, [miniOnly, hosted, session]);
 
   function navigateToRoom(id, vis, title) {
     setTokenErr('');
@@ -187,7 +241,7 @@ export default function MeetPage({ miniOnly = false }) {
   function handleMinimizeChange(nextMin) {
     setMinimized(nextMin);
     if (session) saveStoredSession({ ...session, minimized: nextMin });
-    if (!miniOnly && nextMin && roomId) {
+    if (!miniOnly && !hosted && nextMin && roomId) {
       try { window.history.pushState({}, '', '/meet'); } catch { /* ignore */ }
       setRoomId('');
     }
@@ -253,6 +307,11 @@ export default function MeetPage({ miniOnly = false }) {
       };
       retries.current = 0;
       saveStoredSession(nextSession);
+      if (owner) {
+        owner.__ufqAdoptCall();
+        setOwnerBusy(true);
+        return;
+      }
       setSession(nextSession);
       setMinimized(false);
     } catch (err) {
@@ -262,7 +321,7 @@ export default function MeetPage({ miniOnly = false }) {
     }
   }
 
-  const activeMeeting = session ? (
+  const activeMeeting = session ? createPortal(
     <MeetingRoom
       key={epoch}
       onConnected={() => { retries.current = 0; }}
@@ -278,11 +337,28 @@ export default function MeetPage({ miniOnly = false }) {
       minimized={minimized}
       onMinimizeChange={handleMinimizeChange}
       onLeave={handleLeave}
-    />
+    />,
+    liveHost(),
   ) : null;
 
-  if (miniOnly) {
+  if (miniOnly || hosted) {
     return activeMeeting;
+  }
+
+  if (owner && ownerBusy) {
+    return (
+      <div className="ufq-meet">
+        <div className="um-card dark">
+          <h2>Uchrashuv davom etyapti</h2>
+          <p>Siz hozir uchrashuvdasiz. Boshqa xonaga kirish uchun avval undan chiqing.</p>
+          <div className="um-row">
+            <button type="button" className="um-btn red" onClick={() => owner.__ufqCall?.expand()}>
+              Uchrashuvni ochish
+            </button>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   if (session && !minimized) {

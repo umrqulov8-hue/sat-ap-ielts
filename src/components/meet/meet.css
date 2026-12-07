@@ -1,6 +1,7 @@
 /* UFQ Meet — Liquid Glass & Editorial Theme (Navy #001B2B/#003049, Crimson #C1121F, Sand #F6DDB0, Sky #669BBC) */
 #ufq-meet .lk-room-container,
-#ufq-meet-mini .lk-room-container {
+#ufq-meet-mini .lk-room-container,
+#ufq-meet-live .lk-room-container {
   display: contents !important;
 }
 
@@ -773,3 +774,29 @@
   transition: transform .15s, background .15s;
 }
 .um-chat-emo:hover { transform: scale(1.14); background: rgba(255, 255, 255, .18); }
+
+/* permission help, blocked sound, reactions on the small card */
+/* in the normal flow above the control bar, so it can never cover a button */
+.um-banners { flex: none; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0 12px; }
+.um-banners:not(:empty) { padding-top: 8px; }
+.um-notice, .um-hear { border: 0; cursor: pointer; font-family: inherit; box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .6); }
+.um-notice { display: flex; align-items: flex-start; gap: 10px; max-width: 520px; max-height: 28vh; overflow: auto; padding: 12px 14px; border-radius: 16px; background: #FDF0D5; color: #003049; font-size: 13.5px; line-height: 1.45; text-align: left; }
+.um-notice svg { flex: none; margin-top: 3px; }
+.um-hear { min-height: 44px; padding: 0 20px; border-radius: 999px; background: #C1121F; color: #FFFFFF; font-size: 14px; font-weight: 600; }
+.um-mini-banners { display: flex; flex-direction: column; }
+.um-mini-banners .um-notice { border-radius: 0; font-size: 12px; max-height: 130px; box-shadow: none; }
+.um-mini-banners .um-hear { border-radius: 0; font-size: 12.5px; box-shadow: none; }
+.um-mini-video .um-sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 3; }
+.um-mini-video .um-float { animation-name: umMiniFloat; bottom: 6px; }
+.um-mini-video .um-float span { font-size: 28px; }
+.um-mini-video .um-float small { display: none; }
+@keyframes umMiniFloat { 0% { opacity: 0; transform: translate(-50%, 10px) scale(.6); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--drift, 0px) / 3), -150px) scale(1.1); } }
+
+/* the page is covered by a frame: the call stays on top of it */
+html.ufq-hosted .um-stage,
+html.ufq-hosted .um-mini,
+html.ufq-hosted .um-mini-tab { z-index: 2147483100; }
+
+/* the live call sits directly under <body>: give it the same type as the Meet page */
+#ufq-meet-live { font-family: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif; font-size: 16px; line-height: 1.5; color: #003049; }
+#ufq-meet-live *, #ufq-meet-mini * { box-sizing: border-box; }

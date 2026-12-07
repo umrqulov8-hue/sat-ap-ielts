@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client';
-import MeetPage from './components/meet/MeetPage';
+import MeetPage, { callOwner } from './components/meet/MeetPage';
 import './components/meet/meet.css';
 
 function mount() {
@@ -10,6 +10,9 @@ function mount() {
     createRoot(host).render(<MeetPage />);
     return;
   }
+
+  /* a second connection from the framed page would throw the first one out of the room */
+  if (!host && callOwner()) return;
 
   /* Mini-Meet global persistence when user is on another UFQ page */
   if (!host && window.Ufq && sessionStorage.getItem('ufq_meet_session')) {
