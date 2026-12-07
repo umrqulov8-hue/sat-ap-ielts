@@ -169,6 +169,15 @@
       ]
     },
     {
+      "source": "/((?!api/|assets/|dc/|sw\\.js|favicon|robots\\.txt|sitemap\\.xml).*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=60, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
       "source": "/dc/version.json",
       "headers": [{ "key": "Cache-Control", "value": "no-store" }]
     },

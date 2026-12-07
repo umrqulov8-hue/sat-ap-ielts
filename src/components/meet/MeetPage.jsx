@@ -106,12 +106,10 @@ export default function MeetPage({ miniOnly = false }) {
       setSession(stored);
       setEpoch((n) => n + 1);
     };
-    window.addEventListener('beforeunload', onUnload);
     window.addEventListener('pagehide', onUnload);
     window.addEventListener('pageshow', onShow);
     return () => {
       clearTimeout(retryTimer.current);
-      window.removeEventListener('beforeunload', onUnload);
       window.removeEventListener('pagehide', onUnload);
       window.removeEventListener('pageshow', onShow);
     };
@@ -157,7 +155,7 @@ export default function MeetPage({ miniOnly = false }) {
       return;
     }
     endLocally();
-    window.Ufq?.toast?.(final ? 'Uchrashuv yakunlandi.' : 'Uchrashuv bilan aloqa uzildi. Xonaga qayta kiring.');
+    window.Ufq?.toast?.(final ? 'The meeting has ended.' : 'The connection to the meeting was lost. Join the room again.');
   }
 
   function endLocally() {
@@ -263,7 +261,7 @@ export default function MeetPage({ miniOnly = false }) {
     e.preventDefault();
     const id = parseRoomInput(joinCode);
     if (!id || id.length < 3) {
-      setJoinErr('To‘g‘ri xona kodini yoki havolasini kiriting (kamida 3 ta belgi).');
+      setJoinErr('Enter a valid room code or link (at least 3 characters).');
       return;
     }
     setJoinErr('');
@@ -281,7 +279,7 @@ export default function MeetPage({ miniOnly = false }) {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.token || !data.url) {
-        throw new Error(data.error || 'LiveKit token olishda xatolik yuz berdi.');
+        throw new Error(data.error || 'Could not get a meeting pass.');
       }
       const visFromUrl = new URLSearchParams(window.location.search).get('v');
       const finalVis = visFromUrl === 'private' ? 'private' : (visFromUrl === 'public' ? 'public' : roomVis);
@@ -315,7 +313,7 @@ export default function MeetPage({ miniOnly = false }) {
       setSession(nextSession);
       setMinimized(false);
     } catch (err) {
-      setTokenErr(err?.message || 'Ulanib bo‘lmadi.');
+      setTokenErr(err?.message || 'Could not connect.');
     } finally {
       setJoining(false);
     }
@@ -349,11 +347,11 @@ export default function MeetPage({ miniOnly = false }) {
     return (
       <div className="ufq-meet">
         <div className="um-card dark">
-          <h2>Uchrashuv davom etyapti</h2>
-          <p>Siz hozir uchrashuvdasiz. Boshqa xonaga kirish uchun avval undan chiqing.</p>
+          <h2>Your meeting is still running</h2>
+          <p>You are in a meeting now. Leave it first to join another room.</p>
           <div className="um-row">
             <button type="button" className="um-btn red" onClick={() => owner.__ufqCall?.expand()}>
-              Uchrashuvni ochish
+              Open the meeting
             </button>
           </div>
         </div>
@@ -385,49 +383,49 @@ export default function MeetPage({ miniOnly = false }) {
         <section className="um-hero">
         <div className="um-card dark">
           <span className="cap" style={{ color: '#669BBC' }}>LiveKit HD · UFQ Meet</span>
-          <h2>Yangi xona ochish</h2>
+          <h2>New room</h2>
           <p>
-            Bir bosishda shaxsiy yoki ochiq (Public) video uchrashuv yarating, havolani do‘stlaringizga ulashing va jonli muloqot qiling.
+            Create a private or public video meeting in one press, share the link with friends and talk live.
           </p>
           <input
             className="um-inp"
             style={{ background: 'rgba(255,255,255,.12)', color: '#FFFFFF', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.18)', flex: 'none' }}
             value={roomTitle}
             onChange={(e) => setRoomTitle(e.target.value)}
-            placeholder="Xona nomi (ixtiyoriy, masalan: SAT Speaking)…"
-            aria-label="Xona nomi"
+            placeholder="Room name (optional, for example: SAT Speaking)…"
+            aria-label="Room name"
           />
-          <div className="um-vis" role="group" aria-label="Xona ko‘rinishi">
+          <div className="um-vis" role="group" aria-label="Room visibility">
             <button type="button" aria-pressed={roomVis === 'public'} onClick={() => setRoomVis('public')}>
-              Ochiq (Public)
+              Public
             </button>
             <button type="button" aria-pressed={roomVis === 'private'} onClick={() => setRoomVis('private')}>
-              Yopiq (Private)
+              Private
             </button>
           </div>
           <div className="um-row">
             <button type="button" className="um-btn red" onClick={handleCreate}>
-              Yangi xona ochish
+              New room
             </button>
           </div>
         </div>
 
         <form className="um-card" onSubmit={handleJoinSubmit}>
-          <span className="cap" style={{ color: '#669BBC' }}>Kod yoki havola</span>
-          <h2>Xonaga qo‘shilish</h2>
+          <span className="cap" style={{ color: '#669BBC' }}>Code or link</span>
+          <h2>Join a room</h2>
           <p>
-            Do‘stingiz yuborgan xona kodini (masalan, <code>ufq-a7k-92m</code>) yoki to‘liq havolani kiriting.
+            Enter the room code your friend sent (for example, <code>ufq-a7k-92m</code>) or the full link.
           </p>
           <div className="um-row">
             <input
               className="um-inp"
               value={joinCode}
               onChange={(e) => setJoinCode(e.target.value)}
-              placeholder="ufq-a7k-92m yoki https://.../meet/..."
-              aria-label="Xona kodi yoki havola"
+              placeholder="ufq-a7k-92m or https://.../meet/..."
+              aria-label="Room code or link"
             />
             <button type="submit" className="um-btn navy">
-              Qo‘shilish
+              Join
             </button>
           </div>
           {joinErr && <p style={{ color: '#C1121F', fontWeight: 600 }}>{joinErr}</p>}
@@ -436,15 +434,15 @@ export default function MeetPage({ miniOnly = false }) {
 
       <section className="um-sec">
         <div className="um-sec-head">
-          <h3>Hozir ochiq uchrashuvlar (Public)</h3>
+          <h3>Public meetings open now</h3>
           <button type="button" className="um-btn" onClick={loadPublicRooms}>
-            Yangilash
+            Refresh
           </button>
         </div>
         <div className="um-rooms">
           {publicRooms.length === 0 ? (
             <p className="um-empty">
-              Hozircha ochiq xonalar yo‘q. Yuqorida “Ochiq (Public)” ni tanlab yangi xona yarating.
+              No public rooms yet. Choose “Public” above and create one.
             </p>
           ) : (
             publicRooms.map((r) => (

@@ -1,4 +1,4 @@
-/* UFQ Winter Snowfall & Frost — Antigravity-inspired multi-shape crystal snowflakes, flush snow-draped card tops, adaptive corner frost, smooth bottom drift & top-right toggle pill. */
+/* UFQ winter: layered snowfall moved by the graphics card (no per-frame script), snow-draped card tops, frost ornaments in the corners. */
 (function () {
   'use strict';
   if (window.__ufqSnowInit) return;
@@ -28,10 +28,24 @@
     '.ufq-snow-cap svg{display:block;width:100%;height:100%}',
     '.ufq-snow-frost{position:absolute;inset:0;pointer-events:none;z-index:3;border-radius:inherit;overflow:hidden;transition:opacity .35s ease;color:rgba(116,166,208,.36);background:radial-gradient(125px 82px at 0% 100%,rgba(165,204,236,.18),transparent 72%),radial-gradient(125px 82px at 100% 100%,rgba(165,204,236,.18),transparent 72%),radial-gradient(110px 70px at 100% 0%,rgba(165,204,236,.10),transparent 72%)}',
     '.ufq-snow-host.ufq-snow-dark .ufq-snow-frost{color:rgba(220,238,255,.5);background:radial-gradient(130px 85px at 0% 100%,rgba(220,238,255,.22),transparent 72%),radial-gradient(130px 85px at 100% 100%,rgba(220,238,255,.22),transparent 72%),radial-gradient(115px 72px at 100% 0%,rgba(220,238,255,.12),transparent 72%)}',
-    '.ufq-snow-frost svg{position:absolute;width:128px;height:84px;opacity:.75}',
+    '.ufq-snow-frost svg{position:absolute;width:150px;height:110px;max-width:46%;opacity:.82;animation:ufqFrostIn 1.5s cubic-bezier(.16,1,.3,1) both;transition:opacity .5s ease}',
+    /* each ornament slides out of its own corner */
+    '@keyframes ufqFrostIn{from{opacity:0;translate:var(--fx,-26px) var(--fy,20px)}}',
+    '.ufq-snow-host:hover .ufq-snow-frost svg{opacity:1}',
+    '@keyframes ufqGlint{0%,100%{opacity:.15}50%{opacity:1}}',
+    '@keyframes ufqTurn{to{rotate:360deg}}',
+    /* only the card under the pointer moves its crystals, so a page full of cards costs nothing */
+    '.ufq-glint{opacity:.55}',
+    '.ufq-snow-host:hover .ufq-glint{animation:ufqGlint 2.6s ease-in-out infinite}',
+    '.ufq-snow-host:hover .ufq-turn{animation:ufqTurn 14s linear infinite}',
+    '#ufq-snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:8900;contain:strict;transition:opacity .4s ease}',
+    '.ufq-snow-sway{position:absolute;inset:0 -30px;animation:ufqSway ease-in-out infinite alternate}',
+    '@keyframes ufqSway{from{transform:translate3d(calc(var(--sway) * -1),0,0)}to{transform:translate3d(var(--sway),0,0)}}',
+    '.ufq-snow-fall{position:absolute;left:0;right:0;top:-480px;bottom:0;background-size:480px 480px;animation:ufqFall linear infinite;will-change:transform}',
+    '@keyframes ufqFall{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,480px,0)}}',
     '.ufq-snow-frost .ufq-f-bl{left:0;bottom:0}',
-    '.ufq-snow-frost .ufq-f-br{right:0;bottom:0;transform:scaleX(-1)}',
-    '.ufq-snow-frost .ufq-f-tr{right:0;top:0;transform:scale(-1,-1);opacity:.48}',
+    '.ufq-snow-frost .ufq-f-br{right:0;bottom:0;transform:scaleX(-1);--fx:26px;animation-delay:.18s}',
+    '.ufq-snow-frost .ufq-f-tr{right:0;top:0;transform:scale(-1,-1);opacity:.5;--fx:26px;--fy:-20px;animation-delay:.36s}',
     'html.ufq-snow-off .ufq-snow-cap,html.ufq-snow-off .ufq-snow-frost{opacity:0!important;transform:translateY(-3px)}'
   ].join('');
   (document.head || document.documentElement).appendChild(style);
@@ -154,179 +168,69 @@
     buildSnowSprite(3)
   ];
 
-  /* ---------------- 3. Canvas Snowfall ---------------- */
-  var canvas = document.createElement('canvas');
-  canvas.id = 'ufq-snow';
-  canvas.setAttribute('aria-hidden', 'true');
-  canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8900;transition:opacity .4s ease';
-  canvas.style.opacity = off ? '0' : '1';
-  document.body.appendChild(canvas);
+  /* ---------------- 3. Snowfall ----------------
+     Each depth is one picture of scattered crystals that repeats downwards and is only slid by the
+     compositor, so scrolling and clicking never wait for the snow. */
+  var TILE = 480;
+  var touch = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  var weak = touch || (navigator.hardwareConcurrency || 8) <= 4;
+  var DEPTHS = [
+    /* count, smallest, largest, opacity, pixels per second, sideways, seconds per sway */
+    { n: 24, min: 6, max: 10, alpha: 0.55, speed: 26, sway: 10, beat: 7 },
+    { n: 12, min: 11, max: 16, alpha: 0.82, speed: 44, sway: 18, beat: 9 },
+    { n: 5, min: 17, max: 25, alpha: 0.95, speed: 66, sway: 26, beat: 11 }
+  ];
+  if (weak) DEPTHS = [DEPTHS[0], DEPTHS[1]];
 
-  var ctx = canvas.getContext('2d');
-  if (!ctx) return;
+  var sky = document.createElement('div');
+  sky.id = 'ufq-snow';
+  sky.setAttribute('aria-hidden', 'true');
+  sky.style.opacity = off ? '0' : '1';
+  if (off) sky.style.display = 'none';
+  document.body.appendChild(sky);
 
-  var W = 0, H = 0, dpr = 1;
-  var flakes = [];
-  var driftCols = 96;
-  var drift = new Float32Array(driftCols);
-  var mouse = { x: -9999, y: -9999, vx: 0, vy: 0, active: false };
-  var raf = 0, t = 0, lastDraw = 0;
-
-  function resize() {
-    /* 1.5x is plenty for soft snow: 44% fewer pixels to clear and draw each frame than 2x */
-    dpr = Math.min(1.5, window.devicePixelRatio || 1);
-    W = window.innerWidth;
-    H = window.innerHeight;
-    canvas.width = Math.floor(W * dpr);
-    canvas.height = Math.floor(H * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var target = Math.min(92, Math.max(40, Math.floor((W * H) / 18000)));
-    while (flakes.length < target) flakes.push(makeFlake(true));
-    if (flakes.length > target) flakes.length = target;
-  }
-
-  function makeFlake(randomY) {
-    var layer = Math.random();
-    /* 18% distant 4-point ice glints, 82% varied 6-arm crystal snowflakes */
-    var shape = layer < 0.18 ? 0 : (1 + Math.floor(Math.random() * 3));
-    var size = shape === 0 ? (7 + Math.random() * 5) : (10 + layer * 13);
-    return {
-      x: Math.random() * (W || 1200),
-      y: randomY ? Math.random() * (H || 800) : -20 - Math.random() * 44,
-      size: size,
-      shape: shape,
-      vy: 0.38 + layer * 1.1,
-      vx: (Math.random() - 0.5) * 0.25,
-      phase: Math.random() * Math.PI * 2,
-      swayAmp: 0.24 + Math.random() * 0.36,
-      rot: Math.random() * Math.PI * 2,
-      vrot: (Math.random() - 0.5) * 0.022,
-      alpha: shape === 0 ? (0.48 + Math.random() * 0.32) : (0.58 + Math.random() * 0.38),
-      ix: 0,
-      iy: 0
-    };
-  }
-
-  window.addEventListener('pointermove', function (e) {
-    if (off) return;
-    if (mouse.active) {
-      mouse.vx = Math.max(-18, Math.min(18, e.clientX - mouse.x));
-      mouse.vy = Math.max(-18, Math.min(18, e.clientY - mouse.y));
-    }
-    mouse.x = e.clientX;
-    mouse.y = e.clientY;
-    mouse.active = true;
-
-    if (H - mouse.y < 52) {
-      var col = Math.floor((mouse.x / Math.max(1, W)) * driftCols);
-      for (var c = Math.max(0, col - 5); c <= Math.min(driftCols - 1, col + 5); c++) {
-        drift[c] *= 0.48;
-      }
-    }
-  }, { passive: true });
-
-  window.addEventListener('resize', resize);
-  resize();
-
-  /* A rAF loop repaints 60 times a second, and every paint makes the browser recompute style and
-     layout for the whole page (that is what makes the animated SVG art elsewhere on the page
-     expensive). Snow falls slowly, so 30 fps is invisible and halves that cost: drive it with a
-     timer instead of requestAnimationFrame. */
-  var FRAME_MS = 33;
-  function schedule() {
-    if (raf || off || document.hidden) return;
-    raf = setTimeout(step, FRAME_MS);
-  }
-
-  function step() {
-    raf = 0;
-    if (off || document.hidden) return;
-    raf = setTimeout(step, FRAME_MS);
-    var now = (window.performance && performance.now) ? performance.now() : Date.now();
-    var elapsed = lastDraw ? now - lastDraw : 16.7;
-    lastDraw = now;
-    /* Motion is scaled by the real elapsed time so the snow keeps the same speed. */
-    var fstep = Math.max(0.35, Math.min(2.6, elapsed / 16.7));
-
-    t += 0.012 * fstep;
-    ctx.clearRect(0, 0, W, H);
-
-    var wind = Math.sin(t * 0.55) * 0.28 + Math.sin(t * 1.35) * 0.12;
-    for (var i = 0; i < flakes.length; i++) {
-      var f = flakes[i];
-      if (mouse.active) {
-        var dx = f.x - mouse.x;
-        var dy = f.y - mouse.y;
-        var dist2 = dx * dx + dy * dy;
-        if (dist2 < 7200 && dist2 > 1) {
-          var dist = Math.sqrt(dist2);
-          var force = (1 - dist / 85) * 1.45;
-          f.ix += ((dx / dist) * force + mouse.vx * 0.045) * fstep;
-          f.iy += ((dy / dist) * force * 0.5 + mouse.vy * 0.03) * fstep;
+  function paintTile(d, done) {
+    var scale = Math.min(weak ? 1.5 : 2, window.devicePixelRatio || 1);
+    var c = document.createElement('canvas');
+    c.width = c.height = Math.round(TILE * scale);
+    var g = c.getContext('2d');
+    if (!g) return;
+    g.scale(scale, scale);
+    /* one crystal per cell of a loose grid, so there are no clumps and no bare patches */
+    var cols = Math.ceil(Math.sqrt(d.n)), cell = TILE / cols;
+    for (var i = 0; i < d.n; i++) {
+      var size = d.min + Math.random() * (d.max - d.min);
+      var x = (i % cols + 0.1 + Math.random() * 0.8) * cell;
+      var y = (Math.floor(i / cols) + 0.1 + Math.random() * 0.8) * (TILE / Math.ceil(d.n / cols));
+      var shape = size < 9 ? 0 : 1 + Math.floor(Math.random() * 3);
+      var turn = Math.random() * Math.PI;
+      g.globalAlpha = d.alpha * (0.75 + Math.random() * 0.25);
+      /* drawn again across the edges, so the repeat has no seam */
+      for (var ox = -TILE; ox <= TILE; ox += TILE) {
+        for (var oy = -TILE; oy <= TILE; oy += TILE) {
+          g.save();
+          g.translate(x + ox, y + oy);
+          g.rotate(turn);
+          g.drawImage(sprites[shape], -size / 2, -size / 2, size, size);
+          g.restore();
         }
       }
-
-      var damp = Math.pow(0.91, fstep);
-      f.ix *= damp;
-      f.iy *= damp;
-      f.x += (f.vx + wind + Math.sin(t * 1.65 + f.phase) * f.swayAmp + f.ix) * fstep;
-      f.y += (f.vy + f.iy) * fstep;
-      f.rot += f.vrot * fstep;
-
-      if (f.x > W + 20) f.x = -20;
-      else if (f.x < -20) f.x = W + 20;
-
-      if (f.y > H - 2) {
-        var col = Math.max(0, Math.min(driftCols - 1, Math.floor((f.x / Math.max(1, W)) * driftCols)));
-        if (drift[col] < 15) drift[col] += 0.24 * fstep;
-        flakes[i] = makeFlake(false);
-        continue;
-      }
-
-      var shimmer = 0.85 + 0.15 * Math.sin(t * 2.4 + f.phase);
-      ctx.save();
-      ctx.globalAlpha = f.alpha * shimmer;
-      ctx.translate(f.x, f.y);
-      ctx.rotate(f.rot);
-      var s = f.size;
-      ctx.drawImage(sprites[f.shape], -s * 0.5, -s * 0.5, s, s);
-      ctx.restore();
     }
-
-    /* Smooth curved bottom snow drift with icy rim */
-    var hasDrift = false;
-    for (var d = 0; d < driftCols; d++) {
-      if (drift[d] > 0.2) { hasDrift = true; break; }
-    }
-    if (hasDrift) {
-      ctx.beginPath();
-      ctx.moveTo(0, H);
-      var stepW = W / (driftCols - 1);
-      ctx.lineTo(0, H - drift[0]);
-      for (var j = 0; j < driftCols - 1; j++) {
-        var x0 = j * stepW;
-        var y0 = H - drift[j];
-        var x1 = (j + 1) * stepW;
-        var y1 = H - drift[j + 1];
-        ctx.quadraticCurveTo(x0, y0, (x0 + x1) * 0.5, (y0 + y1) * 0.5);
-      }
-      ctx.lineTo(W, H - drift[driftCols - 1]);
-      ctx.lineTo(W, H);
-      ctx.closePath();
-      var grad = ctx.createLinearGradient(0, H - 18, 0, H);
-      grad.addColorStop(0, 'rgba(242, 248, 255, 0.92)');
-      grad.addColorStop(1, 'rgba(218, 235, 250, 0.85)');
-      ctx.fillStyle = grad;
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(148, 192, 228, 0.55)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-    }
-
-    var mdamp = Math.pow(0.8, fstep);
-    mouse.vx *= mdamp;
-    mouse.vy *= mdamp;
+    if (c.toBlob && window.URL) c.toBlob(function (blob) { if (blob) done(URL.createObjectURL(blob)); });
+    else done(c.toDataURL());
   }
+
+  DEPTHS.forEach(function (d, i) {
+    var sway = document.createElement('div');
+    sway.className = 'ufq-snow-sway';
+    sway.style.cssText = '--sway:' + d.sway + 'px;animation-duration:' + d.beat + 's;animation-delay:-' + (i * 2.3) + 's';
+    var fall = document.createElement('div');
+    fall.className = 'ufq-snow-fall';
+    fall.style.animationDuration = (TILE / d.speed).toFixed(2) + 's';
+    sway.appendChild(fall);
+    sky.appendChild(sway);
+    paintTile(d, function (url) { fall.style.backgroundImage = 'url(' + url + ')'; });
+  });
 
   /* ---------------- 4. Flush Snow Caps & Fine Corner Frost on Cards ---------------- */
   var CAP_SVG =
@@ -335,19 +239,43 @@
       '<path d="M0,0 L600,0 L600,5.5 C572,9 545,2.5 512,6.5 C478,10.5 446,2 408,6 C370,10 336,2 298,6.5 C260,11 224,2 186,6 C148,10 114,2.5 76,6.5 C44,10 20,3.5 0,5.5 Z" fill="#FFFFFF"/>' +
     '</svg>';
 
+  /* a frost fern growing out of the bottom-left corner of a 150 x 110 box, with two six-point
+     crystals and a few glints; the other corners are mirror images of it */
+  function fern(x, y, angle, len, width) {
+    var out = '', rad = angle * Math.PI / 180;
+    var ex = x + Math.cos(rad) * len, ey = y - Math.sin(rad) * len;
+    var mx = x + Math.cos(rad + 0.09) * len * 0.55, my = y - Math.sin(rad + 0.09) * len * 0.55;
+    out += '<path stroke-width="' + width + '" d="M' + x + ',' + y + ' Q' + mx.toFixed(1) + ',' + my.toFixed(1) + ' ' + ex.toFixed(1) + ',' + ey.toFixed(1) + '"/>';
+    for (var k = 1; k <= 5; k++) {
+      var at = k / 6, bx = x + (ex - x) * at, by = y + (ey - y) * at, bl = len * 0.26 * (1 - at * 0.65);
+      [48, -48].forEach(function (side) {
+        var r2 = (angle + side) * Math.PI / 180;
+        var tx = bx + Math.cos(r2) * bl, ty = by - Math.sin(r2) * bl;
+        out += '<path stroke-width="' + (width * 0.65).toFixed(2) + '" d="M' + bx.toFixed(1) + ',' + by.toFixed(1) + ' L' + tx.toFixed(1) + ',' + ty.toFixed(1) + '"/>';
+      });
+    }
+    return out;
+  }
+  function crystal(x, y, r) {
+    var d = '';
+    for (var i = 0; i < 6; i++) {
+      var a = i * Math.PI / 3, cx = Math.cos(a), cy = Math.sin(a);
+      d += 'M' + x + ',' + y + 'L' + (x + cx * r).toFixed(1) + ',' + (y + cy * r).toFixed(1);
+      [-0.7, 0.7].forEach(function (s) {
+        d += 'M' + (x + cx * r * 0.55).toFixed(1) + ',' + (y + cy * r * 0.55).toFixed(1) + 'L' + (x + cx * r * 0.55 + Math.cos(a + s) * r * 0.34).toFixed(1) + ',' + (y + cy * r * 0.55 + Math.sin(a + s) * r * 0.34).toFixed(1);
+      });
+    }
+    return '<path stroke-width="0.9" d="' + d + '"/>';
+  }
+  function glint(x, y, r, delay) {
+    return '<path class="ufq-glint" style="animation-delay:' + delay + 's" fill="currentColor" stroke="none" d="M' + x + ',' + (y - r) + 'Q' + x + ',' + y + ' ' + (x + r) + ',' + y + 'Q' + x + ',' + y + ' ' + x + ',' + (y + r) + 'Q' + x + ',' + y + ' ' + (x - r) + ',' + y + 'Q' + x + ',' + y + ' ' + x + ',' + (y - r) + 'Z"/>';
+  }
   var FROST_CORNER_SVG =
-    '<svg viewBox="0 0 128 84" fill="none" aria-hidden="true">' +
-      '<g stroke="currentColor" stroke-width="0.7" stroke-linecap="round">' +
-        '<path d="M1,83 L40,42 M14,69 L10,56 M14,69 L27,73 M25,58 L22,46 M25,58 L37,61 M34,48 L32,39 M34,48 L43,50"/>' +
-        '<path d="M1,83 L66,68 M22,78 L18,68 M22,78 L31,82 M42,73 L39,64 M42,73 L50,79 M57,70 L55,63"/>' +
-        '<path d="M1,83 L16,20 M7,56 L1,47 M7,56 L17,52 M11,38 L4,30 M11,38 L20,34 M14,26 L9,19"/>' +
-        '<path d="M1,83 L52,55 M28,68 L26,59 M28,68 L37,70"/>' +
-      '</g>' +
-      '<g fill="currentColor">' +
-        '<circle cx="19" cy="41" r="0.9"/><circle cx="48" cy="54" r="0.8"/><circle cx="72" cy="74" r="0.75"/>' +
-        '<circle cx="29" cy="28" r="0.7"/><circle cx="58" cy="46" r="0.65"/><circle cx="84" cy="77" r="0.65"/>' +
-        '<circle cx="11" cy="24" r="0.6"/><circle cx="38" cy="66" r="0.75"/>' +
-      '</g>' +
+    '<svg viewBox="0 0 150 110" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true">' +
+      fern(0, 110, 38, 92, 1.1) + fern(0, 110, 10, 118, 0.9) + fern(0, 110, 68, 78, 0.9) + fern(0, 110, 88, 52, 0.7) +
+      '<g class="ufq-turn" style="transform-origin:86px 66px">' + crystal(86, 66, 9) + '</g>' +
+      '<g class="ufq-turn" style="transform-origin:38px 30px;animation-direction:reverse">' + crystal(38, 30, 6) + '</g>' +
+      glint(112, 88, 5, 0) + glint(60, 44, 4, 1.1) + glint(24, 56, 3.2, 2.3) +
     '</svg>';
 
   function isDarkColor(bg) {
@@ -475,12 +403,11 @@
     off = !nextOn;
     try { localStorage.setItem(KEY, off ? '1' : '0'); } catch (e) { /* ignore */ }
     root.classList.toggle('ufq-snow-off', off);
-    canvas.style.opacity = off ? '0' : '1';
-    if (!off) {
-      scanAndDecorate();
-      lastDraw = 0;
-      schedule();
-    }
+    sky.style.display = '';
+    sky.style.opacity = off ? '0' : '1';
+    /* hidden altogether once faded out, so no layer keeps moving unseen */
+    if (off) setTimeout(function () { if (off) sky.style.display = 'none'; }, 450);
+    else scanAndDecorate();
   }
 
   window.UfqSnow = {
@@ -493,9 +420,4 @@
     if (e.key === KEY) setSnowOn(e.newValue !== '1');
   });
 
-  document.addEventListener('visibilitychange', function () {
-    if (!document.hidden && !off) { lastDraw = 0; schedule(); }
-  });
-
-  schedule();
 })();

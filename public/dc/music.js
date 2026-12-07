@@ -253,12 +253,32 @@
       frame = document.createElement('iframe');
       frame.setAttribute('allow', 'autoplay; microphone; camera; display-capture; clipboard-write; fullscreen');
       frame.setAttribute('title', 'Ufq');
-      frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;margin:0;z-index:2147483000;background:#fff';
-      frame.addEventListener('load', function () {
-        sync();
+      frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;margin:0;z-index:2147483000;background:#fff;opacity:0;transition:opacity .24s ease';
+      /* until then the page underneath stays on screen, with a line on top to show it heard the press */
+      var done = window.Ufq && window.Ufq.progress ? window.Ufq.progress() : null, shown = false, watch;
+      var clear = function () {
         Array.prototype.slice.call(document.body.children).forEach(function (ch) {
           if (ch !== frame && KEEP.indexOf(ch.id) < 0) ch.remove();
         });
+      };
+      var reveal = function () {
+        if (shown) return;
+        shown = true;
+        clearInterval(watch);
+        frame.style.opacity = '1';
+        if (done) done();
+        setTimeout(clear, 300);
+      };
+      watch = setInterval(function () {
+        try {
+          var d = frame.contentDocument;
+          if (d && d.readyState !== 'loading' && d.querySelector('main, aside')) requestAnimationFrame(reveal);
+        } catch (e) { reveal(); }
+      }, 60);
+      setTimeout(reveal, 6000);
+      frame.addEventListener('load', function () {
+        sync();
+        if (shown) clear(); else reveal();
       });
       frame.src = u.href;
       history.pushState(null, '', u.href);
@@ -267,6 +287,8 @@
       if (core.keepTick) core.keepTick();
       frame.focus();
     }
+    /* during a call the front page would hang up; for someone signed in it only leads to Today anyway */
+    function aim(u) { return inCall() && u.origin === location.origin && u.pathname === '/' ? new URL('/dashboard', u) : u; }
     function wanted(u) {
       if (frame || !inApp(u)) return false;
       if (inCall()) return !TIMED.test(location.pathname);
@@ -275,14 +297,14 @@
     if (window.navigation && window.navigation.addEventListener) {
       window.navigation.addEventListener('navigate', function (e) {
         if (!e.cancelable || e.hashChange || e.downloadRequest !== null || e.formData || e.destination.sameDocument || e.navigationType === 'traverse' || e.navigationType === 'reload') return;
-        var u = new URL(e.destination.url);
+        var u = aim(new URL(e.destination.url));
         if (wanted(u)) { e.preventDefault(); host(u); }
       });
     } else {
       window.addEventListener('click', function (e) {
         var a = e.target && e.target.closest && e.target.closest('a[href]');
         if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || (a.target && a.target !== '_self') || a.hasAttribute('download') || a.getAttribute('href').charAt(0) === '#') return;
-        var u = new URL(a.href, location.href);
+        var u = aim(new URL(a.href, location.href));
         if (wanted(u)) { e.preventDefault(); host(u); }
       });
     }
@@ -519,7 +541,7 @@
     var wrap = el('div', 'wrap'), searchCard = el('div', 'card'), chips = el('div', 'chips'), nowCard = el('div', 'card now'), now = nowRow(true), listCard = el('div', 'card'), list = el('div', 'list'), adminCard = el('div', 'card admin');
     nowCard.appendChild(now); listCard.appendChild(list); adminCard.style.display = 'none';
     var sForm = el('form', 'sbar'), sInp = el('input'), sClear = btn('small', '✕', 'Clear search', null), sBtn = btn('small red', 'Search', 'Search any song', null);
-    sInp.type = 'search'; sInp.placeholder = 'Dunyodagi istalgan qo‘shiq yoki ijrochini qidiring…'; sInp.setAttribute('aria-label', 'Search any song');
+    sInp.type = 'search'; sInp.placeholder = 'Search any song or artist…'; sInp.setAttribute('aria-label', 'Search any song');
     sClear.style.display = 'none'; sBtn.type = 'submit'; sBtn.style.height = '44px'; sBtn.style.padding = '0 18px';
     sForm.appendChild(sInp); sForm.appendChild(sClear); sForm.appendChild(sBtn); searchCard.appendChild(sForm);
     var sResults = null, sTerm = '', sTimer = null, activeChip = '';
@@ -559,8 +581,8 @@
       });
       list.innerHTML = '';
       if (sTerm) {
-        if (sResults === 'loading') { list.appendChild(el('p', 'note', 'Qidirilmoqda…')); return; }
-        if (!sResults || !sResults.length) { list.appendChild(el('p', 'note', 'Hech narsa topilmadi. Boshqa nom bilan qidiring.')); return; }
+        if (sResults === 'loading') { list.appendChild(el('p', 'note', 'Searching…')); return; }
+        if (!sResults || !sResults.length) { list.appendChild(el('p', 'note', 'Nothing found. Try another name.')); return; }
         sResults.forEach(function (t, i) {
           var line = el('div', 'line');
           line.appendChild(trackItem(sResults, i, 'search'));

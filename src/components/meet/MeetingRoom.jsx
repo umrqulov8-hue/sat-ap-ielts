@@ -9,6 +9,7 @@ import {
   useConnectionState,
   useDataChannel,
   useLocalParticipant,
+  useRoomContext,
   useParticipants,
   useTracks,
 } from '@livekit/components-react';
@@ -43,7 +44,7 @@ function initials(name) {
 
 function ParticipantTile({ item, isPinned, onPin }) {
   const { participant, trackRef, isScreen, isLocal } = item;
-  const label = (participant.name || participant.identity || 'Student') + (isLocal ? ' (Siz)' : '') + (isScreen ? ' · Ekran' : '');
+  const label = (participant.name || participant.identity || 'Student') + (isLocal ? ' (You)' : '') + (isScreen ? ' · Screen' : '');
   const micMuted = !participant.isMicrophoneEnabled;
   const hasVideo = !!trackRef && !trackRef.publication?.isMuted;
 
@@ -69,7 +70,7 @@ function ParticipantTile({ item, isPinned, onPin }) {
       <div className="um-tile-bar">
         <span className="um-tile-name">{label}</span>
         {micMuted && (
-          <span className="um-badge" title="Mikrofon o‘chiq">
+          <span className="um-badge" title="Microphone is off">
             <MicOffIcon size={15} />
           </span>
         )}
@@ -102,7 +103,7 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
   const [unread, setUnread] = useState(0);
   const [aiSlotOn, setAiSlotOn] = useState(false);
   const [aiMsgs, setAiMsgs] = useState([
-    { role: 'ai', text: 'Salom! Men Orbi AI. Uchrashuv davomida SAT, ingliz tili yoki matematika bo‘yicha savollaringizga javob beraman.' },
+    { role: 'ai', text: 'Hi! I am Orbi AI. Ask me about the SAT, English or math while you are in the meeting.' },
   ]);
   const [aiDraft, setAiDraft] = useState('');
   const [aiBusy, setAiBusy] = useState(false);
@@ -119,12 +120,29 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
   const [notice, setNotice] = useState('');
   const { canPlayAudio, startAudio } = useAudioPlayback();
 
+  /* a shared screen cannot be restored after a reload, so the browser asks before the page is left */
+  const room = useRoomContext();
+  const sharing = !!localParticipant?.isScreenShareEnabled;
+  useEffect(() => {
+    if (!sharing) return undefined;
+    const warn = (e) => { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [sharing]);
+  useEffect(() => {
+    const bye = () => { room.disconnect(); };
+    window.addEventListener('pagehide', bye);
+    return () => window.removeEventListener('pagehide', bye);
+  }, [room]);
+
   useEffect(() => {
     if (deviceFailure) setNotice(deviceFailure);
   }, [deviceFailure]);
 
+  const [waiting, setWaiting] = useState('');
   async function toggleDevice(kind, next) {
     setNotice('');
+    if (next) setWaiting(kind);
     try {
       if (kind === 'screen') {
         if (next && !screenShareSupported()) {
@@ -139,6 +157,8 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
       onDeviceChange?.(kind, next);
     } catch (err) {
       setNotice(explainDeviceError(err, kind));
+    } finally {
+      setWaiting('');
     }
   }
 
@@ -164,13 +184,13 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
   });
 
   function sendReaction(emoji) {
-    const myName = localParticipant?.name || localParticipant?.identity || 'Siz';
-    spawnFloat(emoji, 'Siz');
+    const myName = localParticipant?.name || localParticipant?.identity || 'You';
+    spawnFloat(emoji, 'You');
     setTrayOpen(false);
     const bytes = new TextEncoder().encode(JSON.stringify({ emoji, name: myName }));
     Promise.resolve()
       .then(() => sendReactionData(bytes, { reliable: true }))
-      .catch(() => setNotice('Reaksiya yuborilmadi. Aloqa tiklangach qayta bosing.'));
+      .catch(() => setNotice('The reaction was not sent. Press again once the connection is back.'));
   }
 
   /* Mini-Meet drag & edge-dock state (defaults to bottom-right right above Music player) */
@@ -399,10 +419,10 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
         }),
       });
       const data = await res.json().catch(() => ({}));
-      const answer = data.text || data.reply || data.error || 'AI javob bera olmadi.';
+      const answer = data.text || data.reply || data.error || 'The AI could not answer.';
       setAiMsgs((prev) => [...prev, { role: 'ai', text: answer }]);
     } catch {
-      setAiMsgs((prev) => [...prev, { role: 'ai', text: 'AI xizmatiga ulanib bo‘lmadi.' }]);
+      setAiMsgs((prev) => [...prev, { role: 'ai', text: 'Could not reach the AI service.' }]);
     } finally {
       setAiBusy(false);
     }
@@ -412,11 +432,11 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
     <>
       {!canPlayAudio && (
         <button type="button" className="um-hear" onClick={() => startAudio().catch(() => {})}>
-          Ovozni eshitish uchun bosing
+          Press to hear the sound
         </button>
       )}
       {notice && (
-        <button type="button" className="um-notice" onClick={() => setNotice('')} title="Yopish">
+        <button type="button" className="um-notice" onClick={() => setNotice('')} title="Close">
           <span>{notice}</span>
           <CloseIcon size={14} />
         </button>
@@ -448,7 +468,7 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
             className={`um-mini-tab ${miniPos.docked}`}
             style={{ top: `${Math.max(20, Math.min((typeof window !== 'undefined' ? window.innerHeight : 800) - 80, miniPos.y || 220))}px` }}
             onClick={() => saveMiniPos({ ...miniPos, docked: null })}
-            title="Mini-Meet ni ochish"
+            title="Open Mini-Meet"
           >
             <span className="um-mini-tab-dot" />
             <CamIcon size={16} />
@@ -472,7 +492,7 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
         onPointerUp={onMiniPointerUp}
         onPointerCancel={onMiniPointerUp}
       >
-        <div className="um-mini-video" title="Surish uchun ushlab torting, ochish uchun bosing">
+        <div className="um-mini-video" title="Drag to move, press to open">
           {hasHeroVideo ? (
             <VideoTrack trackRef={heroTile.trackRef} />
           ) : (
@@ -493,7 +513,7 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
             className={`um-mini-btn${micOn ? '' : ' off'}`}
             onClick={() => toggleDevice('audio', !micOn)}
             aria-label="Toggle microphone"
-            title="Mikrofon"
+            title="Microphone"
           >
             {micOn ? <MicIcon size={16} /> : <MicOffIcon size={16} />}
           </button>
@@ -505,7 +525,7 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
               smoothDock({ x: cur.x, y: cur.y, docked: cur.x < window.innerWidth / 2 ? 'left' : 'right' });
             }}
             aria-label="Dock to edge"
-            title="Chetga yashirish"
+            title="Hide at the edge"
           >
             <MinimizeIcon size={16} />
           </button>
@@ -514,7 +534,7 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
             className="um-mini-btn"
             onClick={() => onMinimizeChange(false)}
             aria-label="Expand meeting"
-            title="Kattalashtirish"
+            title="Expand"
           >
             <MaximizeIcon size={16} />
           </button>
@@ -523,7 +543,7 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
             className="um-mini-btn hang"
             onClick={onLeave}
             aria-label="Leave call"
-            title="Chiqish"
+            title="Leave"
           >
             <PhoneOffIcon size={16} />
           </button>
@@ -537,19 +557,19 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
     <div className={`um-stage${leavingStage ? ' leaving' : ''}`}>
       <div className="um-top">
         <div className="um-top-left">
-          <button type="button" className="um-pill" onClick={smoothMinimize} title="Kichraytirish va saytda davom etish">
+          <button type="button" className="um-pill" onClick={smoothMinimize} title="Minimize and keep using the site">
             <MinimizeIcon size={15} />
-            <span>Kichraytirish</span>
+            <span>Minimize</span>
           </button>
           <span className="um-top-sep" aria-hidden="true" />
           <span className="um-top-title">{roomTitle || 'UFQ Meet'}</span>
           <span className="um-pill vis">{visibility === 'private' ? 'Private' : 'Public'}</span>
-          <button type="button" className="um-pill" onClick={copyLink} title="Taklif havolasini nusxalash">
+          <button type="button" className="um-pill" onClick={copyLink} title="Copy invite link">
             {copied ? <CheckIcon size={15} /> : <LinkIcon size={15} />}
-            <span>{copied ? 'Nusxalandi' : roomId}</span>
+            <span>{copied ? 'Copied' : roomId}</span>
           </button>
           {connectionState === ConnectionState.Reconnecting && (
-            <span className="um-pill reconn">Qayta ulanilmoqda…</span>
+            <span className="um-pill reconn">Reconnecting…</span>
           )}
         </div>
         <button type="button" className="um-pill" onClick={() => setPanel(panel === 'people' ? '' : 'people')}>
@@ -563,7 +583,7 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
           {connectionState === ConnectionState.Connecting && (
             <div className="um-connecting">
               <div className="um-spinner" />
-              <span style={{ fontSize: 14, color: 'rgba(255,255,255,.8)' }}>Xonaga ulanilmoqda…</span>
+              <span style={{ fontSize: 14, color: 'rgba(255,255,255,.8)' }}>Joining the room…</span>
             </div>
           )}
 
@@ -598,10 +618,10 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
             <div className="um-panel-head">
               <b>
                 {panel === 'chat'
-                  ? 'Jonli chat'
+                  ? 'Live chat'
                   : panel === 'ai'
-                    ? 'Orbi AI Yordamchi'
-                    : `Ishtirokchilar (${participants.length})`}
+                    ? 'Orbi AI Assistant'
+                    : `Participants (${participants.length})`}
               </b>
               <button type="button" className="um-btn glass" style={{ minHeight: 34, padding: '0 10px' }} onClick={() => setPanel('')}>
                 <CloseIcon size={16} />
@@ -613,7 +633,7 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
                 <div className="um-feed" ref={feedRef}>
                   {chatMessages.length === 0 ? (
                     <p style={{ opacity: .6, fontSize: 13.5, textAlign: 'center', margin: '24px 0' }}>
-                      Hozircha xabarlar yo‘q. Suhbatni boshlang!
+                      No messages yet. Start the conversation!
                     </p>
                   ) : (
                     chatMessages.map((m, idx) => {
@@ -633,7 +653,7 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
                 </div>
                 <div className="um-chat-emos">
                   {REACTIONS.map((em) => (
-                    <button key={em} type="button" className="um-chat-emo" onClick={() => setDraft((d) => d + em)} title="Emoji qo‘shish">
+                    <button key={em} type="button" className="um-chat-emo" onClick={() => setDraft((d) => d + em)} title="Add emoji">
                       {em}
                     </button>
                   ))}
@@ -642,11 +662,11 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
                   <input
                     value={draft}
                     onChange={(e) => setDraft(e.target.value)}
-                    placeholder="Xabar yoki havola yozing…"
+                    placeholder="Write a message or paste a link…"
                     aria-label="Chat message"
                   />
                   <button type="submit" className="um-btn red" style={{ minHeight: 40 }} disabled={isSending}>
-                    Yuborish
+                    Send
                   </button>
                 </form>
               </>
@@ -657,7 +677,7 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
                 <div className="um-feed" ref={aiFeedRef}>
                   {aiMsgs.map((m, i) => (
                     <div key={i} className={`um-msg${m.role === 'user' ? ' mine' : ' ai'}`}>
-                      <b><span>{m.role === 'user' ? 'Siz' : 'Orbi AI'}</span></b>
+                      <b><span>{m.role === 'user' ? 'You' : 'Orbi AI'}</span></b>
                       <span>{m.text}</span>
                       {m.role === 'ai' && i > 0 && (
                         <button
@@ -666,7 +686,7 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
                           style={{ minHeight: 28, padding: '0 10px', fontSize: 11.5, alignSelf: 'flex-start', marginTop: 4 }}
                           onClick={() => send(`Orbi AI: ${m.text}`).catch(() => {})}
                         >
-                          Chatga ulashish
+                          Share to chat
                         </button>
                       )}
                     </div>
@@ -676,11 +696,11 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
                   <input
                     value={aiDraft}
                     onChange={(e) => setAiDraft(e.target.value)}
-                    placeholder="AI dan so‘rang…"
+                    placeholder="Ask the AI…"
                     aria-label="Ask Orbi AI"
                   />
                   <button type="submit" className="um-btn red" style={{ minHeight: 40 }} disabled={aiBusy}>
-                    {aiBusy ? '…' : 'So‘rash'}
+                    {aiBusy ? '…' : 'Ask'}
                   </button>
                 </form>
               </>
@@ -690,7 +710,7 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
               <div className="um-plist">
                 <button type="button" className="um-btn glass" style={{ width: '100%' }} onClick={copyLink}>
                   {copied ? <CheckIcon size={16} /> : <LinkIcon size={16} />}
-                  <span>{copied ? 'Nusxalandi' : 'Taklif havolasini nusxalash'}</span>
+                  <span>{copied ? 'Copied' : 'Copy invite link'}</span>
                 </button>
                 {participants.map((p) => {
                   const key = `cam:${p.identity}`;
@@ -699,10 +719,10 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
                     <div key={p.identity} className="um-person">
                       <div className="um-av">{initials(p.name || p.identity)}</div>
                       <div className="um-person-meta">
-                        <b>{(p.name || p.identity) + (p.identity === localParticipant?.identity ? ' (Siz)' : '')}</b>
+                        <b>{(p.name || p.identity) + (p.identity === localParticipant?.identity ? ' (You)' : '')}</b>
                         <span>
-                          {p.isMicrophoneEnabled ? 'Mikrofon yoniq' : 'Ovoz o‘chiq'}
-                          {p.isCameraEnabled ? ' · Kamera yoniq' : ''}
+                          {p.isMicrophoneEnabled ? 'Microphone on' : 'Muted'}
+                          {p.isCameraEnabled ? ' · Camera on' : ''}
                         </span>
                       </div>
                       <button
@@ -720,7 +740,7 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
 
                 {friends.length > 0 && (
                   <>
-                    <b style={{ fontSize: 13, color: '#F6DDB0', marginTop: 10 }}>Do‘stlarni chaqirish</b>
+                    <b style={{ fontSize: 13, color: '#F6DDB0', marginTop: 10 }}>Invite friends</b>
                     {friends.map((f) => {
                       const online = isFriendOnline(f);
                       return (
@@ -770,28 +790,28 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
         <div className="um-bar">
           <button
             type="button"
-            className={`um-ctrl${micOn ? '' : ' off'}`}
+            className={`um-ctrl${micOn ? '' : ' off'}${waiting === 'audio' ? ' um-waiting' : ''}`}
             onClick={() => toggleDevice('audio', !micOn)}
-            title="Mikrofon"
+            title="Microphone"
             aria-label="Toggle microphone"
           >
             {micOn ? <MicIcon /> : <MicOffIcon />}
           </button>
           <button
             type="button"
-            className={`um-ctrl${camOn ? '' : ' off'}`}
+            className={`um-ctrl${camOn ? '' : ' off'}${waiting === 'video' ? ' um-waiting' : ''}`}
             onClick={() => toggleDevice('video', !camOn)}
-            title="Kamera"
+            title="Camera"
             aria-label="Toggle camera"
           >
             {camOn ? <CamIcon /> : <CamOffIcon />}
           </button>
           <button
             type="button"
-            className="um-ctrl"
+            className={`um-ctrl${waiting === 'screen' ? ' um-waiting' : ''}`}
             aria-pressed={scrOn ? 'true' : 'false'}
             onClick={() => toggleDevice('screen', !scrOn)}
-            title="Ekran ulashish"
+            title="Share screen"
             aria-label="Toggle screen share"
           >
             <ScreenShareIcon />
@@ -801,7 +821,7 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
             className="um-ctrl"
             aria-pressed={trayOpen ? 'true' : 'false'}
             onClick={() => setTrayOpen((v) => !v)}
-            title="Reaksiya yuborish"
+            title="Send a reaction"
             aria-label="Send emoji reaction"
           >
             <SmileIcon />
@@ -825,7 +845,7 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
             className="um-ctrl"
             aria-pressed={panel === 'chat' ? 'true' : 'false'}
             onClick={() => setPanel(panel === 'chat' ? '' : 'chat')}
-            title="Jonli chat"
+            title="Live chat"
             aria-label="Toggle chat"
           >
             <ChatIcon />
@@ -836,7 +856,7 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
             className="um-ctrl"
             aria-pressed={panel === 'people' ? 'true' : 'false'}
             onClick={() => setPanel(panel === 'people' ? '' : 'people')}
-            title="Ishtirokchilar"
+            title="Participants"
             aria-label="Toggle participants"
           >
             <UsersIcon />
@@ -845,14 +865,14 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
             type="button"
             className="um-ctrl"
             onClick={copyLink}
-            title="Linkni nusxalash"
+            title="Copy link"
             aria-label="Copy invite link"
           >
             {copied ? <CheckIcon /> : <LinkIcon />}
           </button>
           <button type="button" className="um-ctrl hang" onClick={onLeave} aria-label="Leave call">
             <PhoneOffIcon size={18} />
-            <span>Chiqish</span>
+            <span>Leave</span>
           </button>
         </div>
       </div>
@@ -861,6 +881,9 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
     </div>
   );
 }
+
+/* LiveKit would hang up already when the browser only asks "leave this page?"; ActiveStage hangs up once it is really left */
+const ROOM_OPTIONS = { disconnectOnPageLeave: false };
 
 export default function MeetingRoom({
   roomId,
@@ -880,6 +903,7 @@ export default function MeetingRoom({
   const [deviceFailure, setDeviceFailure] = useState('');
   return (
     <LiveKitRoom
+      options={ROOM_OPTIONS}
       onMediaDeviceFailure={(failure, kind) => {
         const name = failure === 'PermissionDenied' ? 'NotAllowedError' : failure === 'NotFound' ? 'NotFoundError' : failure === 'DeviceInUse' ? 'NotReadableError' : '';
         setDeviceFailure(explainDeviceError({ name }, kind === 'videoinput' ? 'video' : 'audio'));

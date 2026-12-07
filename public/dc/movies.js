@@ -89,7 +89,7 @@
     if (!moreBox) return;
     moreBox.textContent = '';
     if (!loadingGrid && hasMore) {
-      var b = btn(loadingMore ? 'Yuklanmoqda…' : 'Ko‘proq yuklash', 'mbtn dark', function () {
+      var b = btn(loadingMore ? 'Loading…' : 'Load more', 'mbtn dark', function () {
         if (loadingMore) return;
         if (query) searchTmdb(query, curPage + 1); else loadTrending(curPage + 1);
       });
@@ -133,8 +133,8 @@
       var sb = el('div', 'tsoonbox');
       sb.appendChild(el('span', 'mcap', 'Coming soon'));
       sb.appendChild(el('h3', 'srf', item.title));
-      sb.appendChild(el('p', '', 'Premyera sanasi: ' + item.releaseDate + '. Bu film hali rasman chiqmagan, shu sababli hozircha stream mavjud emas.'));
-      sb.appendChild(btn('Baribir serverlarni sinab ko‘rish', 'mbtn glass', function () { item._forcePlay = true; renderPlayer(); }));
+      sb.appendChild(el('p', '', 'Release date: ' + item.releaseDate + '. Bu film hali rasman chiqmagan, shu sababli hozircha stream mavjud emas.'));
+      sb.appendChild(btn('Try the servers anyway', 'mbtn glass', function () { item._forcePlay = true; renderPlayer(); }));
       frame.appendChild(sb);
     } else {
       var ifr = document.createElement('iframe');
@@ -170,7 +170,7 @@
       srvBar.appendChild(sels);
     }
     wrap.appendChild(srvBar);
-    wrap.appendChild(el('p', 'thint', 'Agar video yuklanmasa yoki sekin ishlasa, boshqa serverni tanlang.'));
+    wrap.appendChild(el('p', 'thint', 'If the video does not load or is slow, choose another server.'));
 
     var det = el('div', 'tdetails');
     var left = el('div'); left.style.flex = '1'; left.style.minWidth = '220px';
@@ -218,7 +218,7 @@
     var list = query ? (found || []) : (trending || []);
     if (tab === 'movie' || tab === 'tv') list = list.filter(function (x) { return x.type === tab; });
     list.forEach(function (item) { grid.appendChild(mediaCard(item)); });
-    if (!list.length) grid.appendChild(el('p', 'mnote', query ? 'Hech narsa topilmadi: “' + query + '”. Boshqa nom bilan qidirib ko‘ring.' : 'Yuklanmoqda…'));
+    if (!list.length) grid.appendChild(el('p', 'mnote', query ? 'Nothing found: “' + query + '”. Try another title.' : 'Loading…'));
     renderMore();
   }
 
@@ -251,7 +251,7 @@
     };
 
     chips = el('div', 'mchips');
-    [['all', 'Hammasi'], ['movie', 'Filmlar'], ['tv', 'Seriallar'], ['anime', 'Anime']].forEach(function (t) {
+    [['all', 'All'], ['movie', 'Movies'], ['tv', 'Series'], ['anime', 'Anime']].forEach(function (t) {
       var c = btn(t[1], 'mchip', function () {
         closePlayer();
         tab = t[0];

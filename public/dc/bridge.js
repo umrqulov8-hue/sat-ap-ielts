@@ -25,8 +25,9 @@
   var cfg = window.UFQ_CONFIG || { url: '', key: '' };
 
   /* the design runtime re-fetches the current page to refresh its template; on a normal page load
-     the HTML is already complete, so skip that extra full-page download */
-  if (!window.__resources) window.__resources = {};
+     the HTML is already complete, so skip that extra full-page download. Admin is the exception: the
+     browser's parser moves <sc-for> rows out of its tables, so it needs the page text as written */
+  if (page !== 'Admin' && !window.__resources) window.__resources = {};
 
   /* every design page forgot rel=icon, so the browser asked for /favicon.ico and logged a 404 */
   try {
@@ -219,12 +220,13 @@
     /* force: skip the in-app browser warning */
     google: function (force) {
       if (force !== true && inAppBrowser()) { openOutside(); return Promise.resolve(); }
-      return fetch(cfg.url + '/auth/v1/settings', { headers: { apikey: cfg.key } }).then(function (r) { return r.ok ? r.json() : null; })
-        .catch(function () { return null; }).then(function (set) {
-          if (set && set.external && set.external.google === false) throw new Error(friendly('provider is not enabled'));
-          /* select_account: Google always shows its account list, so people can pick another one */
-          window.top.location.assign(cfg.url + '/auth/v1/authorize?provider=google&prompt=select_account&redirect_to=' + encodeURIComponent(location.origin + '/auth'));
-        });
+      /* the panel starts at once, so the button never feels dead while the browser leaves */
+      var lift = curtain();
+      return authSettings().then(function (set) {
+        if (set && set.external && set.external.google === false) { lift(); throw new Error(friendly('provider is not enabled')); }
+        /* select_account: Google always shows its account list, so people can pick another one */
+        window.top.location.assign(cfg.url + '/auth/v1/authorize?provider=google&prompt=select_account&redirect_to=' + encodeURIComponent(location.origin + '/auth'));
+      });
     },
     signOut: function (to) {
       var s = read();
@@ -288,6 +290,29 @@
     return Promise.resolve(old.v);
   };
   window.Ufq = Ufq;
+
+  /* ---------------- site language ----------------
+     English unless the person chose otherwise in Settings; only then are the dictionary and the
+     translator loaded at all. */
+  Ufq.lang = function () { var l = null; try { l = localStorage.getItem('ufq_lang'); } catch (e) { /* storage blocked */ } return l === 'uz' || l === 'ru' ? l : 'en'; };
+  Ufq.setLang = function (code) {
+    if (code === Ufq.lang()) return;
+    try { if (code === 'en') localStorage.removeItem('ufq_lang'); else localStorage.setItem('ufq_lang', code); } catch (e) { Ufq.toast('This browser does not allow saving the choice.'); return; }
+    try { window.top.location.reload(); } catch (e) { location.reload(); }
+  };
+  Ufq.t = function (text) { return text; };
+  if (Ufq.lang() !== 'en') {
+    /* held back for a moment so English does not flash first; never longer than this */
+    var wait = document.createElement('style');
+    wait.textContent = 'html.ufq-i18n-wait body{visibility:hidden}';
+    document.documentElement.appendChild(wait);
+    document.documentElement.classList.add('ufq-i18n-wait');
+    setTimeout(function () { document.documentElement.classList.remove('ufq-i18n-wait'); }, 1800);
+    ['/dc/i18n-dict.js', '/dc/i18n.js'].forEach(function (src) {
+      var js = document.createElement('script'); js.src = src; js.async = false;
+      (document.head || document.documentElement).appendChild(js);
+    });
+  }
 
   /* ---------------- LaTeX -> readable text (the design renders plain text, simple fractions included) ---------------- */
   var SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '+': '⁺', '-': '⁻', 'n': 'ⁿ', 'x': 'ˣ', 'y': 'ʸ', 'k': 'ᵏ', 't': 'ᵗ' };
@@ -1397,6 +1422,39 @@
   };
 
   /* ---------------- OAuth / recovery return (#access_token=...) ---------------- */
+  /* asked once, ahead of the press, so "Continue with Google" leaves without waiting */
+  var settingsAsked = null;
+  function authSettings() {
+    if (!settingsAsked) {
+      settingsAsked = fetch(cfg.url + '/auth/v1/settings', { headers: { apikey: cfg.key } }).then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; }).then(function (set) { if (!set) settingsAsked = null; return set; });
+    }
+    return settingsAsked;
+  }
+  if (page === 'Auth' && cfg.url && !Ufq.isSignedIn()) {
+    authSettings();
+    var warm = document.createElement('link'); warm.rel = 'preconnect'; warm.href = 'https://accounts.google.com';
+    document.documentElement.appendChild(warm);
+  }
+
+  /* the navy panel that slides across, left to right, around a Google sign-in; returns a way to take it down */
+  function curtain() {
+    var el = document.createElement('div');
+    el.id = 'ufq-curtain';
+    el.setAttribute('aria-hidden', 'true');
+    el.style.cssText = 'position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;color:#fff;font:italic 500 54px/1 Newsreader,Georgia,serif;'
+      + 'background:linear-gradient(180deg,rgba(0,48,73,.55),rgba(0,48,73,.92)),url(/dc/assets/d30958deea0f2c30d185036d50b38dc8.webp) 25% 50%/cover,#003049';
+    el.textContent = 'Ufq.';
+    document.documentElement.appendChild(el);
+    if (el.animate && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      el.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 620, easing: 'cubic-bezier(.76,0,.24,1)', fill: 'backwards' });
+    }
+    var lift = function () { el.remove(); };
+    /* Back from Google restores this page from memory: it must not stay covered */
+    window.addEventListener('pageshow', function (e) { if (e.persisted) lift(); });
+    return lift;
+  }
+
   var hash = location.hash && location.hash.indexOf('access_token=') > -1 ? new URLSearchParams(location.hash.slice(1)) : null;
   if (hash && hash.get('access_token')) {
     var type = hash.get('type');
@@ -1406,13 +1464,21 @@
     };
     sess.expires_at = hash.get('expires_at') ? Number(hash.get('expires_at')) : undefined;
     save(sess);
+    var covered = Date.now();
+    if (type !== 'recovery') curtain();
     // fetch the user object, then continue to the right page
     fetch(cfg.url + '/auth/v1/user', { headers: authHeaders(sess.access_token) }).then(function (r) { return r.ok ? r.json() : null; })
       .catch(function () { return null; }).then(function (u) {
         if (u) { sess.user = u; save(sess); }
         history.replaceState(null, '', location.pathname);
         if (type === 'recovery') { if (page !== 'ResetPassword') location.replace('/reset-password'); else location.reload(); }
-        else location.replace('/dashboard');
+        else {
+          /* let the panel finish crossing; Today then opens from under it */
+          setTimeout(function () {
+            try { sessionStorage.setItem('ufqWipe', 'wipeA'); } catch (e) { /* storage blocked */ }
+            location.replace('/dashboard');
+          }, Math.max(0, 640 - (Date.now() - covered)));
+        }
       });
     window.__ufqHold = true;
     return;
@@ -1421,6 +1487,8 @@
   /* while music plays, pages open in a frame over the player; sign-in and landing pages leave it */
   try {
     if (window.parent !== window && window.parent.UfqMusicCore && (page === 'Main' || page === 'Auth' || page === 'ResetPassword' || page === 'Welcome')) {
+      var onCall = window.parent.__ufqCall && window.parent.__ufqCall.active();
+      if (onCall && page === 'Main' && Ufq.isSignedIn()) { location.replace('/dashboard'); return; }
       window.parent.location.replace(location.href); return;
     }
   } catch (e) { /* framed by another site */ }
@@ -1526,7 +1594,50 @@
     } catch (e) { /* ignore */ }
   }
 
-  // any "Sign out" / "Log out" control signs the user out of the real session
+  // fetch the next page as soon as a link is hovered or touched, so the press itself waits for little
+  if (page && Ufq.isSignedIn()) (function () {
+    if (window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
+      var rules = document.createElement('script'); rules.type = 'speculationrules';
+      rules.textContent = JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: ['/', '/auth*', '/api/*', '/dc/*', '/assets/*'] } }] }, eagerness: 'moderate' }] });
+      (document.head || document.documentElement).appendChild(rules);
+      return;
+    }
+    var seen = {};
+    var warm = function (e) {
+      var a = e.target && e.target.closest && e.target.closest('a[href]');
+      if (!a || a.origin !== location.origin || a.pathname === location.pathname || a.pathname === '/' || /^\/(api|auth|dc|assets)(\/|$)/.test(a.pathname)) return;
+      var url = a.pathname + a.search;
+      if (seen[url] && Date.now() - seen[url] < 60000) return;
+      seen[url] = Date.now();
+      fetch(url, { credentials: 'same-origin' }).catch(function () {});
+    };
+    document.addEventListener('pointerover', warm, { passive: true });
+    document.addEventListener('touchstart', warm, { passive: true });
+  })();
+
+  /* a thin red line along the top while the next page is on its way */
+  Ufq.progress = function () {
+    var bar = document.createElement('div');
+    bar.setAttribute('aria-hidden', 'true');
+    bar.style.cssText = 'position:fixed;left:0;top:0;height:3px;width:100%;z-index:2147483600;background:#C1121F;pointer-events:none;transform-origin:left;transform:scaleX(.85)';
+    document.documentElement.appendChild(bar);
+    if (bar.animate) bar.animate([{ transform: 'scaleX(0)', opacity: 0 }, { transform: 'scaleX(.08)', opacity: 0, offset: .04 }, { transform: 'scaleX(.85)', opacity: 1 }], { duration: 4000, easing: 'cubic-bezier(.1,.7,.2,1)', fill: 'backwards' });
+    return function () { bar.remove(); };
+  };
+  (function () {
+    var lift = null;
+    var drop = function () { if (lift) lift(); lift = null; };
+    window.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest && e.target.closest('a[href]');
+      if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || (a.target && a.target !== '_self') || a.hasAttribute('download') || a.origin !== location.origin || (a.pathname === location.pathname && a.search === location.search)) return;
+      drop(); lift = Ufq.progress();
+      /* a press that turns out not to leave the page must not leave the line behind */
+      setTimeout(drop, 8000);
+    });
+    window.addEventListener('pageshow', drop);
+    window.addEventListener('ufq-hosted', drop);
+  })();
+
   document.addEventListener('click', function (e) {
     var el = e.target && e.target.closest && e.target.closest('a,button');
     if (!el || !/^(sign out|log out)$/i.test((el.textContent || '').replace(/\s+/g, ' ').trim())) return;

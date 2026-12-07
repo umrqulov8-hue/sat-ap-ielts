@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <link rel="stylesheet" href="/dc/fonts.css"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/Newsreader-normal-latin.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/Newsreader-italic-latin.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/InterTight-normal-latin.woff2"><script src="/dc/config.js"></script><script src="/dc/bridge.js"></script>
-<style>@view-transition{navigation:none}::view-transition-old(root){animation:none}::view-transition-new(root){animation:.22s ease-out both vtIn}@keyframes vtIn{from{opacity:0}}.side{view-transition-name:ufqside}::view-transition-group(ufqside){animation:none}::view-transition-old(ufqside){display:none}::view-transition-new(ufqside){animation:none}@media (prefers-reduced-motion: reduce){@view-transition{navigation:none}}</style>
+<style>@view-transition{navigation:auto}::view-transition-old(root){animation:none}::view-transition-new(root){animation:.22s ease-out both vtIn}@keyframes vtIn{from{opacity:0}}.side{view-transition-name:ufqside}::view-transition-group(ufqside){animation:none}::view-transition-old(ufqside){display:none}::view-transition-new(ufqside){animation:none}@media (prefers-reduced-motion: reduce){@view-transition{navigation:none}}</style><script>if(window.parent!==window){var vt=document.currentScript.previousElementSibling;vt.textContent=vt.textContent.replace(/navigation:auto/g,'navigation:none')}</script>
 <style>html{scroll-behavior:smooth}html,body{margin:0;background:#FFFFFF}</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -213,7 +213,7 @@ textarea.inp{height:auto;min-height:120px;padding:14px 16px;resize:vertical;font
 <button type="button" class="btn" onClick="{{send}}" style="opacity: {{sendOp}}; pointer-events: {{sendPe}}">Send <span class="ar" aria-hidden="true"><span>→</span><span>→</span></span></button>
 </sc-if>
 <sc-if value="{{sent}}" hint-placeholder-val="{{ false }}">
-<div class="swap" style="display: flex; flex-direction: column; gap: 8px"><span class="srf" style="font-size: 30px; line-height: 1.1">Got it. <em style="color: #C1121F">Thank you.</em></span><span style="font-size: 15px; color: rgba(0,48,73,.75)">We usually answer within a day.</span><button type="button" class="lnk" onClick="{{reset}}" style="align-self: flex-start">Send another</button></div>
+<div class="swap" style="display: flex; flex-direction: column; gap: 10px"><span class="srf" style="font-size: 30px; line-height: 1.1">Almost <em style="color: #C1121F">there.</em></span><span style="font-size: 15px; color: rgba(0,48,73,.75)">Press send in the email that opened. Nothing opened? Use Gmail, or copy the message and send it to {{to}}.</span><div style="display: flex; gap: 8px; flex-wrap: wrap"><a href="{{gmail}}" target="_blank" rel="noopener" class="ghost">Open in Gmail</a><button type="button" class="ghost" onClick="{{copy}}">Copy message</button></div><button type="button" class="lnk" onClick="{{reset}}" style="align-self: flex-start">Write another</button></div>
 </sc-if>
 </section>
 </div>
@@ -232,7 +232,7 @@ renderVals() {
 const s = this.state;
 const F = [
 ['How is my plan made?', 'From your target score and test date. Ufq counts the weeks you have, puts your weakest domains first and schedules a mock test every few weeks. After each mock, the next weeks adjust.'],
-['Why are questions in English but explanations in Uzbek?', 'The real SAT is in English, so you practise in English. Explanations come in Uzbek so the idea lands the first time. You can switch explanations to English in Settings.'],
+['Which languages can I use?', 'The site works in English, Uzbek and Russian — choose in Settings → Language. SAT questions stay in English, like the real test.'],
 ['How is the mock test score estimated?', 'We map your correct answers on a full-length mock to the 200–800 Math scale. It is an estimate, not an official College Board score, but it moves the same way the real one does.'],
 ['When does a mistake leave the log?', 'When you answer that question — or one just like it — correctly twice in a row. Until then it comes back in your daily sessions.'],
 ['What is a streak freeze?', 'If you miss a day, one freeze keeps your streak alive. You get one each week.'],
@@ -244,8 +244,13 @@ const faqs = F.map(([q, a], i) => ({ q, a, open: s.open === i ? 'true' : 'false'
 const K = [['Next question', ['→']], ['Previous question', ['←']], ['Choose an answer', ['A', 'B', 'C', 'D']], ['Mark for review', ['M']], ['Calculator', ['Ctrl', 'K']]];
 const keys = K.map(([t, ks]) => ({ t, ks: ks.map(k => ({ k })) }));
 const ok = s.msg.trim().length > 3;
+const TO = 'umrqulov8@gmail.com', who = window.Ufq ? window.Ufq.email() : '';
+const body = s.msg + (who ? '\n\n— ' + who : '');
 return { faqs, keys, msg: s.msg, sent: s.sent, notSent: !s.sent, sendOp: ok ? '1' : '.4', sendPe: ok ? 'auto' : 'none',
-setMsg: (e) => this.setState({ msg: e.target.value }), send: () => { const who = window.Ufq ? window.Ufq.email() : ''; window.location.href = 'mailto:umrqulov8@gmail.com?subject=' + encodeURIComponent('Ufq support') + '&body=' + encodeURIComponent(s.msg + (who ? '\n\n— ' + who : '')); this.setState({ sent: true }); }, reset: () => this.setState({ sent: false, msg: '' }) };
+setMsg: (e) => this.setState({ msg: e.target.value }), send: () => { const href = 'mailto:' + TO + '?subject=' + encodeURIComponent('Ufq support') + '&body=' + encodeURIComponent(body); window.location.href = href; this.setState({ sent: true }); },
+gmail: 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(TO) + '&su=' + encodeURIComponent('Ufq support') + '&body=' + encodeURIComponent(body),
+to: TO, copy: () => { const text = 'To: ' + TO + '\n\n' + body; (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => window.Ufq.toast('Copied.', 'ok'), () => window.Ufq.toast(TO)); },
+reset: () => this.setState({ sent: false, msg: '' }) };
 }
 }
 </script>

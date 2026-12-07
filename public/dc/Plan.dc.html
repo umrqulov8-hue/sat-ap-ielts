@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <link rel="stylesheet" href="/dc/fonts.css"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/Newsreader-normal-latin.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/Newsreader-italic-latin.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/InterTight-normal-latin.woff2"><script src="/dc/config.js"></script><script src="/dc/bridge.js"></script>
-<style>@view-transition{navigation:none}::view-transition-old(root){animation:none}::view-transition-new(root){animation:.22s ease-out both vtIn}@keyframes vtIn{from{opacity:0}}.side{view-transition-name:ufqside}::view-transition-group(ufqside){animation:none}::view-transition-old(ufqside){display:none}::view-transition-new(ufqside){animation:none}@media (prefers-reduced-motion: reduce){@view-transition{navigation:none}}</style>
+<style>@view-transition{navigation:auto}::view-transition-old(root){animation:none}::view-transition-new(root){animation:.22s ease-out both vtIn}@keyframes vtIn{from{opacity:0}}.side{view-transition-name:ufqside}::view-transition-group(ufqside){animation:none}::view-transition-old(ufqside){display:none}::view-transition-new(ufqside){animation:none}@media (prefers-reduced-motion: reduce){@view-transition{navigation:none}}</style><script>if(window.parent!==window){var vt=document.currentScript.previousElementSibling;vt.textContent=vt.textContent.replace(/navigation:auto/g,'navigation:none')}</script>
 <style>html{scroll-behavior:smooth}html,body{margin:0;background:#FFFFFF}</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -185,12 +185,12 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 </header>
 <div class="tile ti" style="background: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(0,48,73,.1); gap: 18px">
 <div style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap"><span class="cap" style="color: #669BBC">Phases</span><span class="cap" style="color: rgba(0,48,73,.55)">You are in week {{weekNo}}</span></div>
-<div style="position: relative; display: grid; grid-template-columns: 4fr 5fr 4fr 1fr; gap: 6px">
+<div style="position: relative; display: grid; grid-template-columns: {{cols}}; gap: 6px">
 <sc-for list="{{phases}}" as="p" hint-placeholder-count="4">
 <button type="button" onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="min-width: 0; overflow: hidden; border: 0; text-align: left; cursor: pointer; font: inherit; color: {{p.fg}}; background: {{p.bg}}; border-radius: 14px; padding: clamp(10px, 2vw, 14px) clamp(10px, 2vw, 16px); min-height: 92px; display: flex; flex-direction: column; justify-content: space-between; transition: background .35s, color .35s">
 <span class="cap" style="opacity: .75; overflow-wrap: anywhere">{{p.weeks}}</span><span style="font-weight: 600; font-size: clamp(13px, 2.2vw, 16px); overflow-wrap: anywhere">{{p.name}}</span></button>
 </sc-for>
-<span aria-hidden="true" style="position: absolute; left: calc(2.5 / 14 * 100%); top: -10px; bottom: -10px; width: 2px; background: #C1121F"></span>
+<span aria-hidden="true" style="position: absolute; left: {{mark}}; top: -10px; bottom: -10px; width: 2px; background: #C1121F"></span>
 </div>
 <p class="swap" style="margin: 0; max-width: 720px; color: rgba(0,48,73,.75)">{{phaseNote}}</p>
 </div>
@@ -226,35 +226,56 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
 class Component extends DCLogic {
-constructor(props) { super(props); this.state = { open: 0, phase: 0, R: null };
+constructor(props) { super(props); this.state = { open: 0, phase: null, R: null };
 const off = window.Ufq.cover('Building your plan…');
 window.Ufq.dashboard(false, (R) => this.setState({ R })).then((R) => { const pl = window.Ufq.plan(R); off(); this.setState({ R, open: pl.week - 1 }); }).catch(() => { window.Ufq?.toast?.('Could not load study plan.'); off(); }); }
 renderVals() {
 const s = this.state;
 const PH = [['Foundation', 'Weeks 1–4', 'Close the widest gaps first: Geometry, Problem-Solving and systems of equations. One mock early to set your baseline.'], ['Build', 'Weeks 5–9', 'Mixed practice across all four domains, harder second-module questions, a mock every other week.'], ['Sharpen', 'Weeks 10–13', 'Timed modules, pace work and the mistake log. Two full mocks under test conditions.'], ['Taper', 'Week 14', 'Light review only. Sleep, logistics, a calm final day.']];
-const phases = PH.map(([name, weeks], i) => ({ name, weeks, on: s.phase === i ? 'true' : 'false', bg: s.phase === i ? '#003049' : '#F4F6F8', fg: s.phase === i ? '#FFFFFF' : '#003049', pick: () => this.setState({ phase: i }) }));
 const F = ['Algebra review', 'Linear equations & systems', 'Geometry & Trigonometry', 'Problem-Solving & Data', 'Advanced Math', 'Nonlinear functions', 'Mixed · module 2 level', 'Statistics & probability', 'Mixed · timed sets', 'Pace · Math', 'Pace · Hard questions', 'Mistake log sweep', 'Final mock week', 'Taper'];
 const R = s.R || { domains: [], weakest: null, join: window.Ufq.today(), history: [] };
 const plan = window.Ufq.plan(R); const cur = plan.week - 1;
-const phaseOf = (i) => i < 4 ? 0 : i < 9 ? 1 : i < 13 ? 2 : 3;
-const mocks = { 1: 'Mock 1', 2: 'Mock 2', 6: 'Mock 3', 10: 'Mock 4' };
-const DAYS = (i) => [['Mon', F[i] + ' · lesson', '35 min'], ['Tue', '12 questions', '25 min'], ['Wed', 'Mixed review', '30 min'], ['Thu', F[i] + ' · harder set', '35 min'], ['Sat', mocks[i] ? mocks[i] + ' · full length' : 'Mistake log', mocks[i] ? '1 h 10 min' : '20 min']];
+/* as many weeks as there are until the test; the four phases keep their share of that time */
+const total = plan.total;
+const taper = 1, rest = total - taper;
+const ends = [Math.max(1, Math.round(rest * 4 / 13)), Math.max(2, Math.round(rest * 9 / 13)), rest, total];
+const starts = [0, ends[0], ends[1], ends[2]];
+const phaseOf = (i) => ends.findIndex((e) => i < e);
+/* the design's 14 topics, stretched or squeezed over the real number of weeks */
+const topic = (i) => (i === total - 1 ? 13 : Math.min(12, Math.floor(i * 13 / Math.max(1, rest))));
+const mocks = {}; [1, 2, Math.round(total * 0.45), Math.round(total * 0.72)].filter((w, k, all) => w < total - 1 && all.indexOf(w) === k).forEach((w, k) => { mocks[w] = 'Mock ' + (k + 1); });
+const shown = s.phase === null ? phaseOf(cur) : s.phase;
+const phases = PH.map(([name], i) => ({ name, weeks: ends[i] - starts[i] > 1 ? 'Weeks ' + (starts[i] + 1) + '–' + ends[i] : 'Week ' + ends[i], on: shown === i ? 'true' : 'false', bg: shown === i ? '#003049' : '#F4F6F8', fg: shown === i ? '#FFFFFF' : '#003049',
+pick: () => { const first = phaseOf(cur) === i ? cur : starts[i]; this.setState({ phase: i, open: first }); setTimeout(() => { const el = document.querySelectorAll('button.wk')[first]; if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 80); } }));
+const cols = starts.map((from, i) => Math.max(1, ends[i] - from) + 'fr').join(' ');
+/* the study days chosen in Settings (Monday first) */
+let chosen = { 0: true, 1: true, 2: true, 3: true, 5: true };
+try { const sv = JSON.parse(localStorage.getItem('ufq_settings') || 'null'); if (sv && sv.days) chosen = sv.days; } catch (e) {}
+const WEEK = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+let mine = WEEK.filter((_, i) => chosen[i]); if (!mine.length) mine = ['Sat'];
 const ORDER = R.domains.length ? R.domains.slice().sort((a, b) => a.score - b.score) : [];
-const DOMQ = F.map((_, i) => (ORDER.length && i < 12 ? ORDER[i % ORDER.length].q : ''));
-const weeks = F.map((focus0, i) => {
-const focus = ORDER.length && i < 12 ? ORDER[i % ORDER.length].name + ' · ' + ['review', 'practice', 'harder set'][Math.floor(i / ORDER.length) % 3] : focus0;
+const weeks = Array.from({ length: total }, (_, i) => {
+const t = topic(i);
+const dom = ORDER.length && t < 12 ? ORDER[i % ORDER.length] : null;
+const focus = dom ? dom.name + ' · ' + ['review', 'practice', 'harder set'][Math.floor(i / ORDER.length) % 3] : F[t];
 const st = i < cur ? 'done' : i === cur ? 'now' : 'next';
+const practice = '/practice/session?n=10' + (dom ? '&d=' + dom.q : '');
+const last = [mocks[i] ? mocks[i] + ' · full length' : 'Mistake log', mocks[i] ? '1 h 10 min' : '20 min', mocks[i] ? '/mock-tests' : '/mistakes'];
+const JOBS = [[F[t] + ' · lesson', '35 min', '/lesson'], ['12 questions', '25 min', practice], ['Mixed review', '30 min', practice], [F[t] + ' · harder set', '35 min', practice]];
+/* the last study day of the week is for the mock or the mistake log, the others take the jobs in turn */
+const days = mine.map((d, j) => { const job = j === mine.length - 1 ? last : JOBS[j % JOBS.length]; return { d, t: job[0], m: job[1], href: job[2], go: st === 'done' ? '✓' : '→' }; });
 return {
 label: 'Week ' + (i + 1), focus, phase: PH[phaseOf(i)][0] + (mocks[i] ? ' · ' + mocks[i] : ''),
 dot: st === 'done' ? '#003049' : st === 'now' ? '#C1121F' : 'transparent', dotRing: st === 'next' ? 'inset 0 0 0 1.5px rgba(0,48,73,.35)' : 'none',
 tag: st === 'done' ? 'Done' : st === 'now' ? 'This week' : mocks[i] ? 'Mock' : 'Planned',
 tagBg: st === 'now' ? '#C1121F' : st === 'done' ? '#F4F6F8' : 'transparent', tagFg: st === 'now' ? '#FFFFFF' : '#003049',
 open: s.open === i ? 'true' : 'false', isOpen: s.open === i,
-days: DAYS(i).map(([d, t, m], j) => ({ d, t, m, go: st === 'done' ? '✓' : '→', href: j === 0 ? '/lesson' : j === 4 ? (mocks[i] ? '/mock-tests' : '/mistakes') : '/practice/session?n=10' + (DOMQ[i] ? '&d=' + DOMQ[i] : '') })),
+days,
 toggle: () => this.setState({ open: this.state.open === i ? -1 : i })
 };
 });
-return { phases, weeks, phaseNote: PH[s.phase][2], totalWeeks: String(plan.total), weekNo: String(plan.week) };
+const mark = ((cur + 0.5) / total * 100).toFixed(2) + '%';
+return { phases, weeks, cols, mark, phaseNote: PH[shown][2], totalWeeks: String(plan.total), weekNo: String(plan.week) };
 }
 }
 </script>
