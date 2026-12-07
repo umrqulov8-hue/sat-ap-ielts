@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { DisconnectReason } from 'livekit-client';
 import PreJoinLobby from './PreJoinLobby';
 import MeetingRoom from './MeetingRoom';
 
@@ -62,6 +63,67 @@ export default function MeetPage({ miniOnly = false }) {
   const [session, setSession] = useState(() => readStoredSession());
   const [minimized, setMinimized] = useState(() => (miniOnly ? true : !!readStoredSession()?.minimized));
 
+  /* every move between site pages is a full page load: the call drops for a moment and joins again */
+  const [epoch, setEpoch] = useState(0);
+  const unloading = useRef(false);
+  const retries = useRef(0);
+  const retryTimer = useRef(0);
+
+  useEffect(() => {
+    const onUnload = () => { unloading.current = true; };
+    const onShow = (e) => {
+      unloading.current = false;
+      if (!e.persisted) return;
+      /* back from the browser's page cache: the old connection is dead, and the call may have ended elsewhere */
+      const stored = readStoredSession();
+      setSession(stored);
+      setEpoch((n) => n + 1);
+    };
+    window.addEventListener('beforeunload', onUnload);
+    window.addEventListener('pagehide', onUnload);
+    window.addEventListener('pageshow', onShow);
+    return () => {
+      clearTimeout(retryTimer.current);
+      window.removeEventListener('beforeunload', onUnload);
+      window.removeEventListener('pagehide', onUnload);
+      window.removeEventListener('pageshow', onShow);
+    };
+  }, []);
+
+  /* only the red button ends a meeting; a dropped connection must not */
+  function handleDisconnected(reason) {
+    if (unloading.current || reason === DisconnectReason.CLIENT_INITIATED) return;
+    const final = reason === DisconnectReason.DUPLICATE_IDENTITY
+      || reason === DisconnectReason.PARTICIPANT_REMOVED
+      || reason === DisconnectReason.ROOM_DELETED;
+    if (!final && retries.current < 3) {
+      retries.current += 1;
+      clearTimeout(retryTimer.current);
+      retryTimer.current = setTimeout(() => setEpoch((n) => n + 1), 1500 * retries.current);
+      return;
+    }
+    endLocally();
+    window.Ufq?.toast?.(final ? 'Uchrashuv yakunlandi.' : 'Uchrashuv bilan aloqa uzildi. Xonaga qayta kiring.');
+  }
+
+  function endLocally() {
+    clearTimeout(retryTimer.current);
+    saveStoredSession(null);
+    setSession(null);
+    setMinimized(false);
+    if (!miniOnly) navigateToRoom('');
+  }
+
+  /* remember a muted mic or camera, so the next page does not switch it back on */
+  function handleDevice(kind, on) {
+    setSession((s) => {
+      if (!s) return s;
+      const next = { ...s, [kind]: on };
+      saveStoredSession({ ...next, minimized: readStoredSession()?.minimized ?? next.minimized });
+      return next;
+    });
+  }
+
   function loadPublicRooms() {
     const U = window.Ufq;
     if (!U || !U.rest) return;
@@ -85,14 +147,7 @@ export default function MeetPage({ miniOnly = false }) {
     const U = window.Ufq;
     if (U && U.user) {
       const u = U.user();
-      const meta = (u && u.user_metadata) || {};
-      const fallback = meta.full_name || meta.name || (u && u.email ? u.email.split('@')[0] : 'Student');
-      setInitialName(fallback);
-    }
-    if (U && U.friends && U.friends.onUpdate) {
-      return U.friends.onUpdate((d) => {
-        if (d && d.nick) setInitialName(d.nick);
-      });
+      setInitialName((u && U.displayName?.()) || 'Student');
     }
   }, []);
 
@@ -109,7 +164,7 @@ export default function MeetPage({ miniOnly = false }) {
     };
     window.addEventListener('popstate', onPop);
     const onHide = () => {
-      if (session) saveStoredSession({ ...session, minimized: true });
+      if (session && readStoredSession()) saveStoredSession({ ...session, minimized: true });
     };
     window.addEventListener('pagehide', onHide);
     return () => {
@@ -143,10 +198,7 @@ export default function MeetPage({ miniOnly = false }) {
     if (leftRoom && window.Ufq?.rest) {
       window.Ufq.rest('/rest/v1/rpc/livechat_close', { method: 'POST', body: JSON.stringify({ p_code: leftRoom }) }).catch(() => {});
     }
-    saveStoredSession(null);
-    setSession(null);
-    setMinimized(false);
-    if (!miniOnly) navigateToRoom('');
+    endLocally();
   }
 
   function handleCreate() {
@@ -199,6 +251,7 @@ export default function MeetPage({ miniOnly = false }) {
         video,
         minimized: false,
       };
+      retries.current = 0;
       saveStoredSession(nextSession);
       setSession(nextSession);
       setMinimized(false);
@@ -211,6 +264,10 @@ export default function MeetPage({ miniOnly = false }) {
 
   const activeMeeting = session ? (
     <MeetingRoom
+      key={epoch}
+      onConnected={() => { retries.current = 0; }}
+      onDisconnected={handleDisconnected}
+      onDeviceChange={handleDevice}
       roomId={session.roomId}
       roomTitle={session.title}
       visibility={session.visibility}

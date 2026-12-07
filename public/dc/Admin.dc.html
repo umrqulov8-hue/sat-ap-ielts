@@ -280,6 +280,17 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 @media (max-width: 1180px){.kgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.g2,.edg,.edg.tb{grid-template-columns:1fr}.tgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.prev{position:static}}
 @media (max-width: 720px){.kgrid,.tgrid,.rgrid{grid-template-columns:1fr}.qrow{flex-wrap:wrap}.crbox{width:100%}.srch{min-width:0;flex:1 1 100%}.dstats{grid-template-columns:repeat(2,minmax(0,1fr))}.pvside,.g2b{grid-template-columns:1fr}.tbar .btn{margin-left:0!important}}
 </style>
+<style>.cov{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.covc{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;min-height:112px;padding:14px;border:0;border-radius:16px;background:#F4F6F8;color:#003049;font:600 13px 'Inter Tight',sans-serif;cursor:pointer;transition:box-shadow .3s,background .3s}
+.covc:hover{box-shadow:inset 0 0 0 1px #003049}
+.covc[aria-pressed="true"]{background:#003049;color:#FFFFFF}
+.covc .n{margin-top:auto;font:400 32px/1 'Newsreader',serif}
+.covc.pr{background:#F6DDB0}.covc.pr[aria-pressed="true"]{background:#780000;color:#FFFFFF}
+.ib.on{background:#F6DDB0;color:#780000}
+.setup{display:flex;flex-direction:column;gap:6px;padding:16px 18px;border-radius:16px;background:#FCE9E6;color:#780000}
+.imperr{max-height:140px;overflow:auto;margin:0;padding-left:18px;font-size:13px;color:#780000}
+@media (max-width:1100px){.cov{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:620px){.cov{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
 </helmet>
 <div class="shell" style="background: #FFFFFF; color: #003049; font-family: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif; font-size: 16px; line-height: 1.5; min-height: 100vh; display: grid; grid-template-columns: 248px minmax(0, 1fr)">
 <aside class="side dk" style="position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 6px; padding: 22px 16px; border-right: 1px solid rgba(0,48,73,.1)">
@@ -399,11 +410,20 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <!-- ================= QUESTIONS ================= -->
 <sc-if value="{{pQuestions}}" hint-placeholder-val="{{ false }}">
 <div class="pane" style="display: flex; flex-direction: column; gap: 14px">
+<sc-if value="{{needsSql}}" hint-placeholder-val="{{ false }}"><div class="setup" role="alert"><b>One setup step is left before English and prediction tests work.</b><span style="font-size: 14px">Open Supabase → SQL Editor, paste the file supabase/migrations/20261209_english_prediction.sql and press Run. Math keeps working meanwhile.</span></div></sc-if>
+<div class="tbar">
+<div class="segs" role="group" aria-label="Section"><sc-for list="{{secSegs}}" as="r" hint-placeholder-count="2"><button type="button" class="sg" aria-pressed="{{r.on}}" onClick="{{r.pick}}">{{r.l}}</button></sc-for></div>
+<span style="font-size: 13px; color: rgba(0,48,73,.65)">The same domains students see on the Practice page.</span>
+<button type="button" class="ghost" onClick="{{openImport}}" style="margin-left: auto">Bulk import</button>
+<button type="button" class="btn" onClick="{{newQ}}" style="min-height: 44px">New question</button>
+</div>
+<div class="cov">
+<sc-for list="{{cover}}" as="c" hint-placeholder-count="5"><button type="button" class="covc {{c.cls}}" aria-pressed="{{c.on}}" onClick="{{c.pick}}"><span>{{c.name}}</span><span class="n">{{c.n}}</span><span style="font-weight: 500; opacity: .75">{{c.sub}}</span></button></sc-for>
+</div>
 <div class="tbar">
 <div class="srch"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg><input type="search" placeholder="Search question text or ID" value="{{qq}}" onInput="{{setQQ}}" aria-label="Search questions"></div>
 <div class="segs"><sc-for list="{{domSegs}}" as="r" hint-placeholder-count="5"><button type="button" class="sg" aria-pressed="{{r.on}}" onClick="{{r.pick}}">{{r.l}}</button></sc-for></div>
 <div class="segs"><sc-for list="{{difSegs}}" as="r" hint-placeholder-count="4"><button type="button" class="sg" aria-pressed="{{r.on}}" onClick="{{r.pick}}">{{r.l}}</button></sc-for></div>
-<button type="button" class="btn" onClick="{{newQ}}" style="min-height: 44px; margin-left: auto">New question</button>
 </div>
 <div style="display: flex; flex-direction: column; gap: 10px">
 <sc-for list="{{qRows}}" as="x" hint-placeholder-count="8"><div class="qrow ti" style="animation-delay: {{x.dl}}">
@@ -412,7 +432,7 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1"><span class="qstem"><ufq-math text="{{x.raw}}"></ufq-math></span><span style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 12px; color: rgba(0,48,73,.65)"><span class="ktag">{{x.dom}}</span><span>{{x.sk}}</span><span>·</span><span>{{x.t}}</span><span>·</span><span class="dots" aria-label="{{x.dl2}}"><i style="opacity: 1"></i><i style="opacity: {{x.o2}}"></i><i style="opacity: {{x.o3}}"></i></span><span>{{x.dl2}}</span><sc-if value="{{x.hasImg}}" hint-placeholder-val="{{ false }}"><span class="ktag fig">{{x.figL}}</span></sc-if></span></div>
 <div class="crbox"><span class="num" style="font-weight: 600; color: {{x.crc}}">{{x.cr}}</span><span class="crbar"><span style="width: {{x.crw}}; background: {{x.crc}}"></span></span><span style="font-size: 11px; color: rgba(0,48,73,.55)">answer correctly</span></div>
 <span class="pill p-{{x.stk}}">{{x.st}}</span>
-<div style="display: flex; gap: 6px"><button type="button" class="ib" onClick="{{x.edit}}" aria-label="Edit {{x.id}}">Edit</button><button type="button" class="ib" onClick="{{x.toggle}}">{{x.tl}}</button></div>
+<div style="display: flex; gap: 6px"><button type="button" class="ib" onClick="{{x.edit}}" aria-label="Edit {{x.id}}">Edit</button><button type="button" class="ib {{x.prCls}}" onClick="{{x.togglePred}}" aria-pressed="{{x.prOn}}">{{x.prL}}</button><button type="button" class="ib" onClick="{{x.toggle}}">{{x.tl}}</button></div>
 </div></sc-for>
 <sc-if value="{{qMore}}" hint-placeholder-val="{{ false }}"><button type="button" class="ghost" onClick="{{showMore}}" style="align-self: center">{{qMoreL}}</button></sc-if>
 <sc-if value="{{noQs}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 28px; text-align: center; color: rgba(0,48,73,.6)">No questions match these filters.</p></sc-if>
@@ -537,6 +557,18 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 </sc-if>
 
 <!-- ================= DIALOGS ================= -->
+<sc-if value="{{dImport}}" hint-placeholder-val="{{ false }}">
+<div class="ovl" onClick="{{closeDlg}}"><div class="dlg" role="dialog" aria-modal="true" aria-label="Bulk import" onClick="{{stop}}">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><h2 class="srf" style="margin: 0; font-size: 38px; line-height: 1">Bulk <em style="color: #C1121F">import.</em></h2><button type="button" class="ib" onClick="{{closeDlg}}" aria-label="Close">✕</button></div>
+<p style="margin: 0; font-size: 14px; color: rgba(0,48,73,.75)">A JSON list of questions. Each needs question_text, 4 options and a correct letter. Optional: passage, explanation, difficulty, domain, skill, prediction.</p>
+<button type="button" class="ghost" onClick="{{impTemplate}}" style="align-self: flex-start">Download an example file</button>
+<div style="display: flex; flex-direction: column; gap: 8px"><span class="flab">Domain for items without one</span><div class="segs wrap"><sc-for list="{{impDoms}}" as="r" hint-placeholder-count="8"><button type="button" class="sg" aria-pressed="{{r.on}}" onClick="{{r.pick}}">{{r.l}}</button></sc-for></div></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><span class="flab">Prediction test</span><div class="segs"><sc-for list="{{impPreds}}" as="r" hint-placeholder-count="2"><button type="button" class="sg" aria-pressed="{{r.on}}" onClick="{{r.pick}}">{{r.l}}</button></sc-for></div></div>
+<label class="drop" style="min-height: 100px"><input type="file" accept=".json,application/json" onChange="{{onImportFile}}" style="position: absolute; inset: 0; opacity: 0; cursor: pointer" aria-label="Choose a JSON file"><span style="font-weight: 600">{{impName}}</span><span style="font-size: 13px; opacity: .7">{{impSummary}}</span></label>
+<sc-if value="{{impHasErr}}" hint-placeholder-val="{{ false }}"><ul class="imperr"><sc-for list="{{impErrors}}" as="x" hint-placeholder-count="2"><li>{{x.t}}</li></sc-for></ul></sc-if>
+<div style="display: flex; gap: 10px; justify-content: flex-end; align-items: center; flex-wrap: wrap"><span style="font-size: 13px; color: rgba(0,48,73,.6); margin-right: auto">Importing the same file twice adds the questions twice.</span><button type="button" class="btn" onClick="{{runImport}}" style="min-height: 48px; opacity: {{impOp}}; pointer-events: {{impPe}}">{{impBtn}}</button></div>
+</div></div>
+</sc-if>
 <sc-if value="{{dConfirm}}" hint-placeholder-val="{{ false }}">
 <div class="ovl" onClick="{{closeDlg}}"><div class="dlg" role="dialog" aria-modal="true" aria-label="{{cfT}}" onClick="{{stop}}" style="width: min(520px, 100%)">
 <h2 class="srf" style="margin: 0; font-size: 38px; line-height: 1">{{cfT}}</h2>
@@ -564,18 +596,21 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <div class="flab">Figure <span style="font-weight: 500; color: rgba(0,48,73,.55)">· optional — a triangle, graph, table or a photo of the question</span></div>
 <sc-if value="{{edNoImg}}" hint-placeholder-val="{{ true }}"><label class="drop"><input type="file" accept="image/*" onChange="{{onFile}}" style="position: absolute; inset: 0; opacity: 0; cursor: pointer" aria-label="Upload a figure"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg><span style="font-weight: 600">Upload an image</span><span style="font-size: 13px; opacity: .7">PNG, JPG or SVG · up to 4 MB · the layout is picked from its shape</span></label></sc-if>
 <sc-if value="{{edHasImg}}" hint-placeholder-val="{{ false }}"><div class="imgcard"><img src="{{edImg}}" alt="Uploaded figure"><div style="display: flex; flex-direction: column; gap: 8px; min-width: 0; flex: 1"><span style="font-size: 13px; color: rgba(0,48,73,.6)">{{edImgInfo}}</span><div class="segs"><sc-for list="{{edLays}}" as="r" hint-placeholder-count="3"><button type="button" class="sg" aria-pressed="{{r.on}}" onClick="{{r.pick}}">{{r.l}}</button></sc-for></div><div style="display: flex; gap: 6px"><label class="ib" style="position: relative; display: inline-flex; align-items: center; overflow: hidden">Replace<input type="file" accept="image/*" onChange="{{onFile}}" style="position: absolute; inset: 0; opacity: 0; cursor: pointer" aria-label="Replace figure"></label><button type="button" class="ib" onClick="{{rmImg}}">Remove</button></div></div></div></sc-if>
+<div style="display: flex; flex-direction: column; gap: 8px"><span class="flab">Section</span><div class="segs"><sc-for list="{{edSecs}}" as="r" hint-placeholder-count="2"><button type="button" class="sg" aria-pressed="{{r.on}}" onClick="{{r.pick}}">{{r.l}}</button></sc-for></div></div>
+<sc-if value="{{edEng}}" hint-placeholder-val="{{ false }}"><label class="flab">Reading text<textarea class="ainp ta" value="{{ed.passage}}" onInput="{{edPassage}}" placeholder="The passage students read before the question. Leave an empty line between paragraphs." aria-label="Reading text" style="min-height: 150px"></textarea></label></sc-if>
 <label class="flab">Question<textarea class="ainp ta" value="{{ed.stem}}" onInput="{{edStem}}" placeholder="Write the question as students will see it" aria-label="Question text"></textarea></label>
-<div style="display: flex; flex-direction: column; gap: 8px"><span class="flab">Answer type</span><div class="segs"><sc-for list="{{edTypes}}" as="r" hint-placeholder-count="2"><button type="button" class="sg" aria-pressed="{{r.on}}" onClick="{{r.pick}}">{{r.l}}</button></sc-for></div></div>
+<sc-if value="{{edMath}}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-direction: column; gap: 8px"><span class="flab">Answer type</span><div class="segs"><sc-for list="{{edTypes}}" as="r" hint-placeholder-count="2"><button type="button" class="sg" aria-pressed="{{r.on}}" onClick="{{r.pick}}">{{r.l}}</button></sc-for></div></div></sc-if>
 <sc-if value="{{edMC}}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-direction: column; gap: 8px"><span class="flab">Choices · tap the letter of the correct one</span><sc-for list="{{edChoices}}" as="c" hint-placeholder-count="4"><div class="chrow"><button type="button" class="chl" aria-pressed="{{c.on}}" onClick="{{c.pick}}" aria-label="Mark {{c.L}} correct">{{c.L}}</button><input class="ainp" type="text" value="{{c.v}}" onInput="{{c.set}}" placeholder="Choice {{c.L}}" aria-label="Choice {{c.L}}"></div></sc-for></div></sc-if>
 <sc-if value="{{edGrid}}" hint-placeholder-val="{{ false }}"><label class="flab">Correct answer<input class="ainp" type="text" value="{{ed.ans}}" onInput="{{edAns}}" placeholder="e.g. 3/4 or 0.75" maxlength="6"></label></sc-if>
 <label class="flab">Explanation (Uzbek)<textarea class="ainp ta" value="{{ed.ex}}" onInput="{{edEx}}" placeholder="Qadamma-qadam tushuntirish" aria-label="Explanation"></textarea></label>
-<div style="display: flex; flex-direction: column; gap: 8px"><span class="flab">Domain</span><div class="segs wrap"><sc-for list="{{edDoms}}" as="r" hint-placeholder-count="4"><button type="button" class="sg" aria-pressed="{{r.on}}" onClick="{{r.pick}}">{{r.l}}</button></sc-for><sc-if value="{{notAddingDom}}" hint-placeholder-val="{{ true }}"><button type="button" class="sg addsg" onClick="{{openAddDom}}">+ New domain</button></sc-if></div>
-<sc-if value="{{addingDom}}" hint-placeholder-val="{{ false }}"><div class="chrow addrow"><input class="ainp" type="text" value="{{addDomV}}" onInput="{{setAddDom}}" placeholder="e.g. Statistics or Word problems" aria-label="New domain name" autocomplete="off"><button type="button" class="ib strong" onClick="{{addDomain}}" style="min-height: 44px; opacity: {{domOp}}; pointer-events: {{domPe}}">Add</button><button type="button" class="ib" onClick="{{cancelAddDom}}" style="min-height: 44px">Cancel</button></div></sc-if></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><span class="flab">Domain</span><div class="segs wrap"><sc-for list="{{edDoms}}" as="r" hint-placeholder-count="4"><button type="button" class="sg" aria-pressed="{{r.on}}" onClick="{{r.pick}}">{{r.l}}</button></sc-for></div></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><span class="flab">Prediction test</span><div class="segs"><sc-for list="{{edPreds}}" as="r" hint-placeholder-count="2"><button type="button" class="sg" aria-pressed="{{r.on}}" onClick="{{r.pick}}">{{r.l}}</button></sc-for></div></div>
 <div class="g2b"><label class="flab">Skill<input class="ainp" type="text" value="{{ed.sk}}" onInput="{{edSk}}" placeholder="e.g. Right-triangle ratios"></label><div style="display: flex; flex-direction: column; gap: 8px"><span class="flab">Difficulty</span><div class="segs"><sc-for list="{{edDifs}}" as="r" hint-placeholder-count="3"><button type="button" class="sg" aria-pressed="{{r.on}}" onClick="{{r.pick}}">{{r.l}}</button></sc-for></div></div></div>
 </div>
 <div class="prev">
 <span class="cap" style="color: #669BBC">Student preview</span>
 <div class="pq"><span class="pnum">1</span><span style="flex: 1; height: 1px; background: repeating-linear-gradient(90deg, rgba(0,48,73,.35) 0 4px, transparent 4px 8px)"></span></div>
+<sc-if value="{{pvText}}" hint-placeholder-val="{{ false }}"><div style="max-height: 220px; overflow: auto; font-size: 14px; line-height: 1.6"><ufq-math text="{{edPrevPassage}}" style="display: block"></ufq-math></div></sc-if>
 <sc-if value="{{pvSide}}" hint-placeholder-val="{{ false }}"><div class="pvside"><div class="pvfig"><img src="{{edImg}}" alt="Figure"></div><div class="pvq"><div class="pvstem"><ufq-math text="{{edPrevStem}}"></ufq-math></div><sc-if value="{{edMC}}" hint-placeholder-val="{{ true }}"><sc-for list="{{edChoices}}" as="c" hint-placeholder-count="4"><div class="pch" aria-current="{{c.on}}"><span class="pcl">{{c.L}}</span><span><ufq-math text="{{c.pv}}"></ufq-math></span></div></sc-for></sc-if><sc-if value="{{edGrid}}" hint-placeholder-val="{{ false }}"><div class="pch" style="justify-content: space-between"><span>Answer box</span><b><ufq-math text="{{edPrevAns}}"></ufq-math></b></div></sc-if></div></div></sc-if>
 <sc-if value="{{pvStack}}" hint-placeholder-val="{{ false }}"><div class="pvfig wide"><img src="{{edImg}}" alt="Figure"></div></sc-if>
 <sc-if value="{{pvPlainOrStack}}" hint-placeholder-val="{{ true }}"><div class="pvq"><div class="pvstem"><ufq-math text="{{edPrevStem}}"></ufq-math></div><sc-if value="{{edMC}}" hint-placeholder-val="{{ true }}"><sc-for list="{{edChoices}}" as="c" hint-placeholder-count="4"><div class="pch" aria-current="{{c.on}}"><span class="pcl">{{c.L}}</span><span><ufq-math text="{{c.pv}}"></ufq-math></span></div></sc-for></sc-if><sc-if value="{{edGrid}}" hint-placeholder-val="{{ false }}"><div class="pch" style="justify-content: space-between"><span>Answer box</span><b><ufq-math text="{{edPrevAns}}"></ufq-math></b></div></sc-if></div></sc-if>
@@ -636,20 +671,27 @@ const errText = (err) => { const m = String((err && err.message) || err || ''); 
 class Component extends DCLogic {
 constructor(props) {
 super(props);
-this.state = { tab: 'overview', q: '', rf: 'All', sf: 'All', sel: 0, users: [{ id: 1, rid: null, n: 'You', e: window.Ufq.email(), r: 'Admin', s: 'Active', j: '—', la: 'Now', m: '—', k: '—', qd: '—', ac: '—' }], qs: [], ts: [], total: 0, idBySlug: {}, slugById: {}, kpi: { students: 0, active: 0, tests7: 0, avgScore: 0 }, sig: new Array(30).fill(0), wauS: new Array(8).fill(0), histS: [], domS: [], hardQ: [], doms: DOMS.slice(), addDom: null, qlim: 20, aud: [], dlg: '', conf: '', toast: '', qq: '', df: 'All', dif: 'All', af: 'All', invE: '', invR: 'Student', ed: null, tb: null, delq: null, delt: null, qBusy: false, bank: null, used: {}, stats: {}, vids: null, vT: '', vU: '', vD: '', vTag: '', vS: 'Algebra' };
+this.state = { tab: 'overview', q: '', rf: 'All', sf: 'All', sel: 0, users: [{ id: 1, rid: null, n: 'You', e: window.Ufq.email(), r: 'Admin', s: 'Active', j: '—', la: 'Now', m: '—', k: '—', qd: '—', ac: '—' }], qs: [], ts: [], total: 0, idBySlug: {}, slugById: {}, kpi: { students: 0, active: 0, tests7: 0, avgScore: 0 }, sig: new Array(30).fill(0), wauS: new Array(8).fill(0), histS: [], domS: [], hardQ: [], sec: 'math', po: false, bankBySlug: {}, predBySlug: {}, schema: true, imp: null, qlim: 20, aud: [], dlg: '', conf: '', toast: '', qq: '', df: 'All', dif: 'All', af: 'All', invE: '', invR: 'Student', ed: null, tb: null, delq: null, delt: null, qBusy: false, bank: null, used: {}, stats: {}, vids: null, vT: '', vU: '', vD: '', vTag: '', vS: 'Algebra' };
 window.Ufq.videos().then((vids) => this.setState({ vids })).catch(() => this.setState({ vids: [] }));
 const off = window.Ufq.cover('Loading the admin data…');
-window.Ufq.adminLoad().then((D) => { off(); this.setState({ users: D.users, qs: D.questions, ts: D.tests, total: D.total, idBySlug: D.idBySlug, slugById: D.slugById, aud: D.aud, kpi: D.kpi, used: D.used || {}, stats: D.stats || {}, sig: D.sig, wauS: D.wau, histS: D.hist, domS: D.domAcc, hardQ: D.hardest }); }).catch((err) => { off(); window.Ufq.toast(errText(err)); });
+window.Ufq.adminLoad().then((D) => { off(); this.setState({ bankBySlug: D.bankBySlug, predBySlug: D.predBySlug, schema: D.schema, users: D.users, qs: D.questions, ts: D.tests, total: D.total, idBySlug: D.idBySlug, slugById: D.slugById, aud: D.aud, kpi: D.kpi, used: D.used || {}, stats: D.stats || {}, sig: D.sig, wauS: D.wau, histS: D.hist, domS: D.domAcc, hardQ: D.hardest }); }).catch((err) => { off(); window.Ufq.toast(errText(err)); });
 }
 reloadQs(over) {
 const f = Object.assign({}, this.state, over || {});
 this.setState({ qBusy: true });
-window.Ufq.adminQuestions({ term: f.qq, dom: f.df, diff: f.dif }, f.slugById, null).then((qs) => { this.setState({ qs, qBusy: false }); }).catch((err) => { this.setState({ qBusy: false }); this.say(errText(err)); });
+window.Ufq.adminQuestions({ term: f.qq, sec: f.sec, dom: f.df, diff: f.dif, pred: f.po }, f.slugById, f.stats).then((qs) => { this.setState({ qs, qBusy: false }); }).catch((err) => { this.setState({ qBusy: false }); this.say(errText(err)); });
+}
+refreshCounts() {
+Promise.all([window.Ufq.bankCounts(), window.Ufq.predictionCounts()]).then(([bankBySlug, predBySlug]) => this.setState({ bankBySlug, predBySlug, total: Object.keys(bankBySlug).reduce((t, k) => t + bankBySlug[k], 0) })).catch(() => {});
 }
 log(a, k) { window.Ufq.adminLog(a, k); return [{ who: 'You', a, k, t: 'Just now' }].concat(this.state.aud); }
 say(msg, extra) { clearTimeout(this._tt); this.setState(Object.assign({ toast: msg }, extra || {})); this._tt = setTimeout(() => this.setState({ toast: '' }), 2800); }
 setU(id, patch) { return this.state.users.map(u => u.id === id ? Object.assign({}, u, patch) : u); }
-openEd(x) { this.setState({ dlg: 'q', addDom: null, ed: x ? { id: x.id, stem: x.stem, t: x.t, ch: x.ch.slice(), c: x.c, ans: x.ans, ex: x.ex, dom: x.dom, d: x.d, sk: x.sk, img: x.img || '', lay: x.lay || 'auto', iw: x.iw || 0, ih: x.ih || 0 } : { id: '', stem: '', t: 'MC', ch: ['', '', '', ''], c: 0, ans: '', ex: '', dom: this.state.doms[0], d: 2, sk: '', img: '', lay: 'auto', iw: 0, ih: 0 } }); }
+openEd(x) {
+const sec = x ? x.sec : this.state.sec;
+const dom = x ? x.dom : (this.state.df !== 'All' ? this.state.df : window.Ufq.CATALOG[sec].domains[0].name);
+this.setState({ dlg: 'q', ed: x ? { id: x.id, sec, slug: x.slug, passage: x.passage || '', pred: !!x.pred, stem: x.stem, t: x.t, ch: x.ch.slice(), c: x.c, ans: x.ans, ex: x.ex, dom, d: x.d, sk: x.sk === x.dom ? '' : x.sk, img: x.img || '', lay: x.lay || 'auto', iw: x.iw || 0, ih: x.ih || 0 } : { id: '', sec, slug: '', passage: '', pred: this.state.po, stem: '', t: 'MC', ch: ['', '', '', ''], c: 0, ans: '', ex: '', dom, d: 2, sk: '', img: '', lay: 'auto', iw: 0, ih: 0 } });
+}
 openTb(t) {
 const s = this.state; const off = window.Ufq.cover('Loading the question bank…');
 const bankP = s.bank ? Promise.resolve(s.bank) : window.Ufq.adminBank(s.slugById, s.stats);
@@ -678,10 +720,10 @@ saveQ() {
 const s = this.state, e = s.ed;
 if (!e.stem.trim()) { this.say('Write the question first.'); return; }
 window.Ufq.adminSaveQuestion(e, s.idBySlug).then((row) => {
-const rec = Object.assign({}, e, { id: row.id, sk: (e.sk || '').trim() || e.dom });
 const isNew = !e.id;
-const qs = isNew ? [Object.assign({}, rec, { st: 'Live', cr: 0 })].concat(s.qs) : s.qs.map(x => x.id === e.id ? Object.assign({}, x, rec) : x);
-this.say(id0(row.id) + ' saved to the question bank.', { qs, total: isNew ? s.total + 1 : s.total, dlg: '', ed: null, aud: this.log((isNew ? 'added question ' : 'edited question ') + id0(row.id), 'Content'), tab: 'questions' });
+const next = { sec: e.sec, df: 'All', po: false, dif: 'All', qq: '' };
+this.say(id0(row.id) + ' saved to the question bank.', Object.assign({ dlg: '', ed: null, bank: null, aud: this.log((isNew ? 'added question ' : 'edited question ') + id0(row.id), 'Content'), tab: 'questions' }, isNew || e.sec !== s.sec ? next : {}));
+this.refreshCounts(); this.reloadQs(isNew || e.sec !== s.sec ? next : {});
 }).catch((err) => this.say(errText(err)));
 }
 renderVals() {
@@ -776,21 +818,30 @@ const invRoles = (isOwner ? ['Student', 'Teacher', 'Admin'] : ['Student', 'Teach
 const sendInvite = () => { if (!invOk) return; const e = s.invE.trim().toLowerCase(); const n = e.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 window.Ufq.adminInvite(e, s.invR).then(() => this.say('Invite saved. Your mail app opens so you can send it to ' + e + '.', { users: s.users.concat([{ id: 'inv:' + e, rid: null, n, e, r: s.invR, s: 'Invited', j: 'Nov 2026', la: 'Not yet', m: '—', k: '—', qd: '—', ac: '—' }]), aud: this.log('invited ' + e + ' as ' + s.invR, 'Users'), dlg: '', invE: '', tab: 'users', sf: 'All', rf: 'All' })).catch((err) => this.say(errText(err))); };
 /* questions */
-const short = (d) => d === 'Problem-Solving & Data' ? 'Data' : d === 'Geometry & Trig' ? 'Geometry' : d;
+const short = (d) => ({ 'Problem-Solving & Data': 'Data', 'Geometry & Trig': 'Geometry', 'Information and Ideas': 'Info & Ideas', 'Craft and Structure': 'Craft', 'Expression of Ideas': 'Expression', 'Standard English Conventions': 'Conventions' })[d] || d;
+const CAT = window.Ufq.CATALOG;
+const names = (sec) => CAT[sec].domains.map((d) => d.name);
+const filt = (over) => { this.setState(Object.assign({ qlim: 20 }, over)); this.reloadQs(over); };
+const sumOf = (map, slugs) => slugs.reduce((t, sl) => t + (map[sl] || 0), 0);
+const secSegs = ['math', 'english'].map((k) => ({ l: CAT[k].name, on: s.sec === k ? 'true' : 'false', pick: () => filt({ sec: k, df: 'All', po: false }) }));
+const nPredSec = sumOf(s.predBySlug, window.Ufq.slugsOf(s.sec));
+const cover = CAT[s.sec].domains.map((d) => { const n = sumOf(s.bankBySlug, d.slugs), p = sumOf(s.predBySlug, d.slugs); const on = !s.po && s.df === d.name; return { name: d.name, n: n.toLocaleString('en-US'), sub: !n ? 'Empty — students see “Coming soon”' : p ? p + ' in prediction test' : 'questions', cls: '', on: on ? 'true' : 'false', pick: () => filt({ df: on ? 'All' : d.name, po: false }) }; })
+.concat([{ name: 'Prediction test', n: nPredSec.toLocaleString('en-US'), sub: nPredSec ? 'published to students' : 'Not published yet', cls: 'pr', on: s.po ? 'true' : 'false', pick: () => filt({ po: !s.po, df: 'All' }) }]);
 const qq = s.qq.trim().toLowerCase();
-const domSegs = ['All'].concat(s.doms).map(d => ({ l: short(d), on: s.df === d ? 'true' : 'false', pick: () => { this.setState({ df: d, qlim: 20 }); this.reloadQs({ df: d }); } }));
+const domSegs = ['All'].concat(names(s.sec)).map(d => ({ l: short(d), on: s.df === d ? 'true' : 'false', pick: () => filt({ df: d }) }));
 const DL = ['', 'Easy', 'Medium', 'Hard'];
 const difSegs = ['All', 'Easy', 'Medium', 'Hard'].map(d => ({ l: d, on: s.dif === d ? 'true' : 'false', pick: () => { this.setState({ dif: d, qlim: 20 }); this.reloadQs({ dif: d }); } }));
-const qf = s.qs.filter(x => (s.df === 'All' || x.dom === s.df) && (s.dif === 'All' || DL[x.d] === s.dif) && (!qq || (x.id + ' ' + x.stem).toLowerCase().indexOf(qq) >= 0));
+const qf = s.qs.filter(x => x.sec === s.sec && (!s.po || x.pred) && (s.df === 'All' || x.dom === s.df) && (s.dif === 'All' || DL[x.d] === s.dif) && (!qq || (x.id + ' ' + x.stem).toLowerCase().indexOf(qq) >= 0));
 const crC = (v) => v < 35 ? RED : v < 55 ? '#E0A458' : BLUE;
 const layOf = (x) => !x.img ? '' : x.lay === 'auto' ? ((x.iw && x.ih && x.iw / x.ih >= 1.4) ? 'stack' : 'side') : x.lay;
 const qRows = qf.slice(0, s.qlim).map((x, i) => ({ id: id0(x.id), rid: x.id, stem: window.Ufq.tex(x.stem || '') || 'Figure question', raw: x.stem || 'Figure question', dom: x.dom, sk: x.sk, t: x.t === 'MC' ? 'Multiple choice' : 'Grid-in', dl2: DL[x.d], o2: x.d >= 2 ? '1' : '.2', o3: x.d >= 3 ? '1' : '.2', cr: x.cr ? x.cr + '%' : 'New', crw: (x.cr || 0) + '%', crc: x.cr ? crC(x.cr) : 'rgba(0,48,73,.3)', st: x.st, stk: rk(x.st), dl: Math.min(i * 0.03, 0.36) + 's',
 hasImg: !!x.img, img: x.img, figL: layOf(x) === 'stack' ? 'Figure · above' : 'Figure · left',
-edit: () => this.openEd(x), tl: 'Delete',
+edit: () => this.openEd(x), tl: 'Delete', prCls: x.pred ? 'on' : '', prOn: x.pred ? 'true' : 'false', prL: x.pred ? '✓ Prediction' : '+ Prediction',
+togglePred: () => window.Ufq.adminSetPrediction(x.rid || x.id, !x.pred).then(() => { this.say(id0(x.id) + (x.pred ? ' removed from' : ' added to') + ' the prediction test.', { qs: this.state.qs.map((y) => y.id === x.id ? Object.assign({}, y, { pred: !x.pred }) : y), aud: this.log((x.pred ? 'removed ' + id0(x.id) + ' from' : 'added ' + id0(x.id) + ' to') + ' the prediction test', 'Content') }); this.refreshCounts(); }).catch((err) => this.say(errText(err))),
 toggle: () => this.setState({ dlg: 'delq', delq: x, conf: '' }) }));
 const qMore = qf.length > s.qlim;
 /* editor */
-const e = s.ed || { stem: '', t: 'MC', ch: ['', '', '', ''], c: 0, ans: '', ex: '', dom: 'Algebra', d: 2, sk: '', img: '', lay: 'auto', iw: 0, ih: 0 };
+const e = s.ed || { sec: 'math', passage: '', pred: false, stem: '', t: 'MC', ch: ['', '', '', ''], c: 0, ans: '', ex: '', dom: 'Algebra', d: 2, sk: '', img: '', lay: 'auto', iw: 0, ih: 0 };
 const upEd = (p) => this.setState({ ed: Object.assign({}, this.state.ed, p) });
 const L = ['A', 'B', 'C', 'D'];
 const edChoices = e.ch.map((v, i) => ({ L: L[i], v, pv: v || '—', on: e.c === i ? 'true' : 'false', pick: () => upEd({ c: i }), set: (ev) => { const ch = this.state.ed.ch.slice(); ch[i] = ev.target.value; upEd({ ch }); } }));
@@ -801,8 +852,19 @@ const effLay = layOf(e);
 const onFile = (ev) => { const f = ev && ev.target && ev.target.files && ev.target.files[0]; if (!f) return; if (!/^image\//.test(f.type)) return this.say('Please choose an image file (PNG, JPG, SVG).'); if (f.size > 4 * 1024 * 1024) return this.say('That image is over 4 MB — please use a smaller one.');
 const rd = new FileReader(); rd.onload = () => { const url = rd.result; const im = new Image(); im.onload = () => { upEd({ img: url, iw: im.naturalWidth, ih: im.naturalHeight, lay: 'auto' }); this.say('Figure added · layout set to ' + (im.naturalWidth / im.naturalHeight >= 1.4 ? 'figure above' : 'figure on the left') + '.'); }; im.onerror = () => upEd({ img: url, iw: 0, ih: 0 }); im.src = url; }; rd.readAsDataURL(f); ev.target.value = ''; };
 const LAYS = [['auto', 'Auto'], ['side', 'Figure left'], ['stack', 'Figure above']];
-const domOk = s.addDom !== null && s.addDom.trim().length > 1 && !s.doms.some(d => d.toLowerCase() === s.addDom.trim().toLowerCase());
-const addDomain = () => { if (!domOk) return; const d = s.addDom.trim(); this.say('Domain “' + d + '” added.', { doms: s.doms.concat([d]), addDom: null, ed: s.ed ? Object.assign({}, s.ed, { dom: d }) : s.ed, aud: this.log('added the domain ' + d, 'Content') }); };
+/* bulk import */
+const imp = s.imp || { dom: 'Algebra', pred: false, list: null, name: '', bad: '', busy: false };
+const upImp = (p) => this.setState({ imp: Object.assign({}, this.state.imp, p) });
+const parsed = imp.list ? window.Ufq.adminParseImport(imp.list, { dom: imp.dom, pred: imp.pred }, s.idBySlug, s.schema) : { rows: [], errors: [] };
+const onImportFile = (ev) => { const f = ev && ev.target && ev.target.files && ev.target.files[0]; if (!f) return; ev.target.value = '';
+if (f.size > 8 * 1024 * 1024) return this.say('That file is over 8 MB — split it into smaller files.');
+const rd = new FileReader(); rd.onload = () => { try { const list = JSON.parse(rd.result); if (!Array.isArray(list)) throw new Error('shape'); upImp({ list, name: f.name, bad: '' }); } catch (err) { upImp({ list: null, name: f.name, bad: 'This file is not a JSON list of questions.' }); } }; rd.readAsText(f); };
+const runImport = () => { if (!parsed.rows.length || imp.busy) return; upImp({ busy: true });
+const sec = names('english').indexOf(imp.dom) >= 0 ? 'english' : 'math';
+window.Ufq.adminImport(parsed.rows).then((n) => { this.say(n + ' question' + (n === 1 ? '' : 's') + ' imported.', { dlg: '', imp: null, bank: null, sec, df: 'All', po: false, dif: 'All', qq: '', aud: this.log('imported ' + n + ' questions from ' + imp.name, 'Content') }); this.refreshCounts(); this.reloadQs({ sec, df: 'All', po: false, dif: 'All', qq: '' }); })
+.catch((err) => { upImp({ busy: false, list: null, bad: (err.done || 0) + ' imported, then it stopped: ' + errText(err) }); this.refreshCounts(); }); };
+const impTemplate = () => { const sample = [{ domain: 'Craft and Structure', difficulty: 'medium', passage: 'EXAMPLE — paste the reading text here.', question_text: 'EXAMPLE — which choice completes the text with the most logical word?', options: ['Choice A', 'Choice B', 'Choice C', 'Choice D'], correct: 'A', explanation: 'EXAMPLE — why A is right.', skill: 'Words in context', prediction: false }];
+const url = URL.createObjectURL(new Blob([JSON.stringify(sample, null, 2)], { type: 'application/json' })); const a = document.createElement('a'); a.href = url; a.download = 'ufq-import-example.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000); };
 /* tests */
 const bank = s.bank || [];
 const testName = (id) => { const t = s.ts.find((x) => x.id === id); return t ? t.n : 'another test'; };
@@ -933,18 +995,26 @@ qq: s.qq, setQQ: (ev) => { const v = ev.target.value; this.setState({ qq: v, qli
 dQ: s.dlg === 'q' && !!s.ed, ed: e, edTitle: e.id ? 'Edit ' + id0(e.id) : 'New question',
 edStem: (ev) => upEd({ stem: ev.target.value }), edAns: (ev) => upEd({ ans: ev.target.value }), edEx: (ev) => upEd({ ex: ev.target.value }), edSk: (ev) => upEd({ sk: ev.target.value }),
 edTypes: [['MC', 'Multiple choice'], ['Grid', 'Grid-in']].map(([k, l]) => ({ l, on: e.t === k ? 'true' : 'false', pick: () => upEd({ t: k }) })),
+needsSql: !s.schema, secSegs, cover,
+edSecs: ['math', 'english'].map((k) => ({ l: CAT[k].name, on: e.sec === k ? 'true' : 'false', pick: () => { if (e.sec === k) return; upEd({ sec: k, dom: names(k)[0], t: k === 'english' ? 'MC' : e.t }); } })),
+edEng: e.sec === 'english', edMath: e.sec !== 'english', edPassage: (ev) => upEd({ passage: ev.target.value }), pvText: e.sec === 'english' && !!(e.passage || '').trim(), edPrevPassage: window.Ufq.paragraphs(String(e.passage || '').replace(/(^|[^\\])\$/g, '$1\\$')),
+edPreds: [[false, 'Not included'], [true, 'Include']].map(([v, l]) => ({ l, on: !!e.pred === v ? 'true' : 'false', pick: () => upEd({ pred: v }) })),
+dImport: s.dlg === 'imp' && !!s.imp, openImport: () => this.setState({ dlg: 'imp', imp: { dom: s.df !== 'All' ? s.df : names(s.sec)[0], pred: s.po, list: null, name: '', bad: '', busy: false } }),
+impDoms: names('math').concat(names('english')).map((d) => ({ l: short(d), on: imp.dom === d ? 'true' : 'false', pick: () => upImp({ dom: d }) })),
+impPreds: [[false, 'Not included'], [true, 'Include']].map(([v, l]) => ({ l, on: imp.pred === v ? 'true' : 'false', pick: () => upImp({ pred: v }) })),
+onImportFile, impTemplate, runImport, impName: imp.name || 'Choose a .json file', impSummary: imp.bad || (!imp.list ? 'Nothing is saved until you press Import.' : parsed.rows.length + ' ready to import · ' + parsed.errors.length + ' skipped'),
+impHasErr: parsed.errors.length > 0, impErrors: parsed.errors.slice(0, 50).map((t) => ({ t })), impBtn: imp.busy ? 'Importing…' : parsed.rows.length ? 'Import ' + parsed.rows.length : 'Import', impOp: parsed.rows.length && !imp.busy ? '1' : '.35', impPe: parsed.rows.length && !imp.busy ? 'auto' : 'none',
 edMC: e.t === 'MC', edGrid: e.t === 'Grid', edChoices,
 edHasImg: !!e.img, edNoImg: !e.img, edImg: e.img, onFile, rmImg: () => upEd({ img: '', iw: 0, ih: 0, lay: 'auto' }), edImgInfo: e.iw ? e.iw + ' × ' + e.ih + ' px' : 'Image',
 edLays: LAYS.map(([k, l]) => ({ l: k === 'auto' ? 'Auto · ' + (effLay === 'stack' ? 'above' : 'left') : l, on: e.lay === k ? 'true' : 'false', pick: () => upEd({ lay: k }) })),
 pvSide: effLay === 'side', pvStack: effLay === 'stack', pvPlainOrStack: !e.img || effLay === 'stack',
-edDoms: s.doms.map(d => ({ l: d, on: e.dom === d ? 'true' : 'false', pick: () => upEd({ dom: d }) })),
-addingDom: s.addDom !== null, notAddingDom: s.addDom === null, addDomV: s.addDom || '', openAddDom: () => this.setState({ addDom: '' }), cancelAddDom: () => this.setState({ addDom: null }), setAddDom: (ev) => this.setState({ addDom: ev.target.value }), addDomain, domOp: domOk ? '1' : '.4', domPe: domOk ? 'auto' : 'none',
+edDoms: names(e.sec).map(d => ({ l: d, on: e.dom === d ? 'true' : 'false', pick: () => upEd({ dom: d }) })),
 edDifs: [1, 2, 3].map(d => ({ l: DL[d], on: e.d === d ? 'true' : 'false', pick: () => upEd({ d }) })),
 edPrevStem: e.stem || (e.img ? 'Question text under the figure.' : 'Your question appears here as students will see it.'), edPrevAns: e.ans || '—', edPrevEx: e.ex || 'Tushuntirish shu yerda ko‘rinadi.',
 edMsg, edMsgC: edOk ? BLUE : 'rgba(0,48,73,.6)', edOp: edOk ? '1' : '.4', edPe: edOk ? 'auto' : 'none',
 saveLive: () => edOk && this.saveQ(),
 tCards, noTests: tCards.length === 0, dT: s.dlg === 't' && !!s.tb, tb: b, tbTitle: b.id ? 'Edit mock test' : 'New mock test', tbName: (ev) => upTb({ n: ev.target.value }), tbTypes, tbMods,
-tbDomSegs: ['All'].concat(s.doms).map((d) => ({ l: short(d), on: b.dom === d ? 'true' : 'false', pick: () => upTb({ dom: d, lim: 30 }) })),
+tbDomSegs: ['All'].concat(DOMS).map((d) => ({ l: short(d), on: b.dom === d ? 'true' : 'false', pick: () => upTb({ dom: d, lim: 30 }) })),
 tbDifSegs: ['Mixed', 'Easy', 'Medium', 'Hard'].map((d) => ({ l: d, on: b.dif === d ? 'true' : 'false', pick: () => upTb({ dif: d, lim: 30 }) })),
 tbQ: b.q, setTbQ: (ev) => upTb({ q: ev.target.value, lim: 30 }), tbPick, tbMore: plist.length > b.lim, tbShowMore: () => upTb({ lim: b.lim + 30 }),
 tbPool: plist.length + ' questions match · ' + freeCount + ' of ' + bank.length + ' in the bank are still unused · picking into ' + b.mods[am].n, autoAll,

@@ -5,6 +5,8 @@
   var SPEED_MODES = [60, 120, 180];
   var DOM = { 'algebra': 'Algebra', 'advanced-math': 'Advanced Math', 'problem-solving': 'Problem-Solving & Data', 'data-analysis': 'Problem-Solving & Data', 'geometry': 'Geometry & Trig' };
   var COLS = 'id,subject_id,difficulty,question_text,options,correct_index,image_url,explanation';
+  /* games are Math: never draw Reading & Writing questions */
+  function mathOnly() { return Ufq().subjectIds('math').then(function (ids) { return '&subject_id=in.(' + ids.join(',') + ')'; }); }
   function Ufq() { return window.Ufq; }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function rpc(name, args) { return Ufq().rest('/rest/v1/rpc/' + name, { method: 'POST', body: JSON.stringify(args || {}) }).catch(friendly); }
@@ -51,17 +53,18 @@
   var counts = {};
   function countDiff(d) {
     if (counts[d]) return counts[d];
-    counts[d] = Ufq().restCount('/rest/v1/questions?select=id&difficulty=eq.' + d + '&question_type=eq.multiple_choice');
+    counts[d] = mathOnly().then(function (f) { return Ufq().restCount('/rest/v1/questions?select=id&difficulty=eq.' + d + '&question_type=eq.multiple_choice' + f); });
     return counts[d];
   }
   /* n random multiple-choice questions of one difficulty, from a few random places in the bank */
   function sample(d, n, slugs, exclude) {
     if (n <= 0) return Promise.resolve([]);
-    return countDiff(d).then(function (total) {
+    return Promise.all([countDiff(d), mathOnly()]).then(function (c) {
+      var total = c[0], math = c[1];
       var windows = Math.min(4, Math.max(1, Math.ceil(n / 5))), size = Math.ceil(n * 1.6 / windows) + 1, jobs = [];
       for (var i = 0; i < windows; i++) {
         var off = Math.floor(Math.random() * Math.max(1, total - size));
-        jobs.push(Ufq().rest('/rest/v1/questions?select=' + COLS + '&difficulty=eq.' + d + '&question_type=eq.multiple_choice&order=id&limit=' + size + '&offset=' + off));
+        jobs.push(Ufq().rest('/rest/v1/questions?select=' + COLS + '&difficulty=eq.' + d + '&question_type=eq.multiple_choice' + math + '&order=id&limit=' + size + '&offset=' + off));
       }
       return Promise.all(jobs).then(function (parts) {
         var got = {}, out = [];

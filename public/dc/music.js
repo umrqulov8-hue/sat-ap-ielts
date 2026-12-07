@@ -610,9 +610,8 @@
   /* ---------------- wire up ---------------- */
   function ready() {
     document.body.appendChild(rootHost);
-    if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) {
-      var ys = document.createElement('script'); ys.src = 'https://www.youtube.com/iframe_api'; ys.async = true; document.head.appendChild(ys);
-    }
+    /* the YouTube iframe API is loaded lazily by ensureYT() the first time a YouTube track is
+       actually played — injecting it on every page cost a third-party script for nothing */
     var off = core.on(refresh);
     /* the chat drawer is added to and removed from <body>: move the player even while the music is paused */
     new MutationObserver(refresh).observe(document.body, { childList: true });
@@ -622,9 +621,18 @@
     /* the page content is drawn after this script runs, and may be drawn again: keep the Music page filled */
     function find() {
       var box = document.getElementById('ufq-music');
-      if (box && !box.shadowRoot && !box.closest('x-dc')) { mountPage(box); refresh(); }
+      if (box && !box.shadowRoot && !box.closest('x-dc')) { mountPage(box); refresh(); return true; }
+      return false;
     }
-    if (/\/music$|Music\.dc/.test(location.pathname)) { find(); setInterval(find, 200); }
+    if (/\/music$|Music\.dc/.test(location.pathname)) {
+      /* mount as soon as the page is drawn (watcher) instead of polling the DOM five times a second */
+      if (!find()) {
+        var mo = new MutationObserver(function () { if (find()) mo.disconnect(); });
+        mo.observe(document.body, { childList: true, subtree: true });
+        var tries = 0;
+        var iv = setInterval(function () { if (find() || ++tries > 40) { clearInterval(iv); mo.disconnect(); } }, 250);
+      }
+    }
     refresh();
   }
   document.addEventListener('click', function (e) {

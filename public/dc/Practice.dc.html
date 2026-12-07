@@ -16,6 +16,7 @@
 <script src="/dc/math.js" defer></script>
 <link rel="stylesheet" href="/dc/draw.css">
 <script src="/dc/draw.js" defer></script>
+<script src="/dc/calc-panel.js" defer></script>
 </head>
 <body>
 <x-dc>
@@ -94,7 +95,7 @@ footer{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;z-i
 @media (min-width: 861px){.app-shell:has(.split){position:fixed!important;inset:0!important;width:100%;height:100%!important;min-height:0!important;overflow:hidden}.split{overflow:hidden;min-height:0}.split>section{height:100%;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;align-items:flex-start}}
 @media (min-width: 861px) and (max-width: 1080px){.split>section{padding:24px 20px!important}}
 @media (min-width: 861px) and (max-width: 1140px){header{grid-template-columns:minmax(0,1fr) auto minmax(0,1.4fr)!important;gap:8px!important;padding:10px 16px!important}header .tool{padding:0 9px;font-size:13px;gap:5px}}
-@media (max-height: 700px){header{padding-top:6px!important;padding-bottom:6px!important}header .tool{min-height:34px}footer{padding-top:8px!important;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))!important}footer>button{min-height:38px!important}footer .btn,footer .ghost{min-height:40px!important}.split>section{padding-top:16px!important;padding-bottom:18px!important}.split>section .qIn{gap:14px!important}.opt{min-height:50px;padding:9px 16px}.popIn{bottom:66px!important;max-height:calc(100% - 130px)!important}.calcp{top:58px;height:min(460px,calc(100% - 124px))}}
+@media (max-height: 700px){header{padding-top:6px!important;padding-bottom:6px!important}header .tool{min-height:34px}footer{padding-top:8px!important;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))!important}footer>button{min-height:38px!important}footer .btn,footer .ghost{min-height:40px!important}.split>section{padding-top:16px!important;padding-bottom:18px!important}.split>section .qIn{gap:14px!important}.opt{min-height:50px;padding:9px 16px}.popIn{bottom:66px!important;max-height:calc(100% - 130px)!important}}
 .qbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px;border-radius:10px;background:#EEF2F5}
 .qnum{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:8px;background:#003049;color:#FFFFFF;font:700 17px 'Inter Tight',sans-serif}
 .qbar .tool{min-height:40px;padding:0 14px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(0,48,73,.18)}
@@ -114,8 +115,32 @@ footer{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;z-i
 .dlg{width:min(680px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#FFFFFF;border-radius:20px;box-shadow:0 40px 80px -30px rgba(0,48,73,.6);padding:clamp(22px,3vw,34px);display:flex;flex-direction:column;gap:16px}
 @keyframes dlgIn{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
 .dlg,.calcp{animation:dlgIn .45s cubic-bezier(.16,1,.3,1) both}
-.calcp{position:fixed;z-index:30;right:clamp(12px,2vw,24px);top:76px;width:min(560px,calc(100vw - 24px));height:min(640px,calc(100vh - 100px));height:min(640px,calc(100dvh - 100px));min-width:300px;min-height:360px;resize:both;overflow:hidden;background:#FFFFFF;border-radius:18px;box-shadow:0 0 0 1px rgba(0,48,73,.14),0 30px 60px -24px rgba(0,48,73,.5);padding:10px;flex-direction:column;gap:8px}
-@media (max-width: 640px){.calcp{left:10px;right:10px;width:auto;min-width:0;min-height:0;resize:none;top:auto;bottom:68px;height:min(430px,calc(100dvh - 136px))}}
+.calcp{position:fixed;z-index:30;right:12px;top:76px;width:480px;height:calc(100% - 150px);box-sizing:border-box;overflow:hidden;background:#FFFFFF;border-radius:12px;box-shadow:0 0 0 1px rgba(0,48,73,.2),0 24px 50px -22px rgba(0,48,73,.5);padding:0 4px 4px;flex-direction:column}
+.calch{flex:none;display:flex;align-items:center;gap:2px;height:34px;cursor:move;touch-action:none;user-select:none;-webkit-user-select:none}
+.calch .tool{min-height:28px;height:28px;padding:0 10px;font-size:13px}
+.calcgrip{flex:1;align-self:stretch;display:grid;place-items:center;min-width:24px;border-radius:8px;outline-offset:-3px}
+.calcgrip::before{content:"";width:34px;height:4px;border-radius:4px;background:rgba(0,48,73,.25)}
+.calcb{flex:1;min-height:0;position:relative;overflow:hidden;border-radius:8px}
+.calcb iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;background:#FFFFFF}
+.calcb iframe.graph{top:-46px;height:calc(100% + 46px)}
+.calcp.busy iframe{pointer-events:none}
+.rz{position:absolute;z-index:2;touch-action:none}
+.rz[data-rz="n"]{top:0;left:14px;right:14px;height:5px;cursor:ns-resize}.rz[data-rz="s"]{bottom:0;left:14px;right:14px;height:7px;cursor:ns-resize}
+.rz[data-rz="w"]{left:0;top:14px;bottom:14px;width:7px;cursor:ew-resize}.rz[data-rz="e"]{right:0;top:14px;bottom:14px;width:7px;cursor:ew-resize}
+.rz[data-rz="nw"]{left:0;top:0;width:10px;height:10px;cursor:nwse-resize}.rz[data-rz="ne"]{right:0;top:0;width:10px;height:10px;cursor:nesw-resize}
+.rz[data-rz="sw"]{left:0;bottom:0;width:16px;height:16px;cursor:nesw-resize}.rz[data-rz="se"]{right:0;bottom:0;width:16px;height:16px;cursor:nwse-resize}
+.rz[data-rz="se"]::after{content:"";position:absolute;right:3px;bottom:3px;width:7px;height:7px;border-right:2px solid rgba(0,48,73,.55);border-bottom:2px solid rgba(0,48,73,.55)}
+.app-shell main{transition:padding .25s cubic-bezier(.16,1,.3,1)}
+html[data-calc-side="right"] .app-shell main{padding-left:var(--calc-pad)!important}
+html[data-calc-side="left"] .app-shell main{padding-right:var(--calc-pad)!important}
+html[data-calc-side="bottom"] .app-shell main{padding-bottom:var(--calc-pad)!important}
+html[data-calc-narrow] .split{grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:max-content;align-content:start;overflow-y:auto!important}
+html[data-calc-narrow] .split>section{height:auto!important;min-height:auto!important;overflow:visible!important;padding:20px 18px!important}
+html[data-calc-narrow] .figbox img{width:auto;max-width:100%;max-height:34vh;margin:0 auto}
+html[data-calc-side="bottom"] .figbox img{width:auto;max-width:100%;max-height:20vh;margin:0 auto}
+html[data-calc-side="bottom"] .split>section{padding-top:10px!important;padding-bottom:10px!important}
+html[data-calc-side] .split .divider{display:none!important}
+@media (max-width: 640px){.calcp{border-radius:14px 14px 0 0}.calcgrip{cursor:ns-resize}.rz:not([data-rz="n"]){display:none}.rz[data-rz="n"]{height:10px;left:0;right:0}}
 .ck{min-height:46px;border-radius:10px;border:0;background:#F4F6F8;color:#003049;font:600 17px 'Inter Tight',sans-serif;cursor:pointer;transition:background .2s,transform .15s}
 .ck:hover{background:#E6ECF0}.ck:active{transform:scale(.96)}
 .ck.op{background:#EEF2F5;color:#003049}.ck.eq{background:#003049;color:#FFFFFF}.ck.clr{color:#C1121F}
@@ -142,8 +167,8 @@ footer{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;z-i
 <sc-if value="{{showTools}}" hint-placeholder-val="{{ true }}">
 <button type="button" class="tool hide-sm" onClick="{{openDir}}">Directions</button>
 <button type="button" class="tool" onClick="{{toggleDraw}}" aria-pressed="{{drawOn}}">Draw</button>
-<button type="button" class="tool" onClick="{{openCalc}}" aria-pressed="{{calcOn}}">Calculator</button>
-<button type="button" class="tool hide-sm" onClick="{{openRef}}" aria-pressed="{{refOn}}">Reference</button>
+<sc-if value="{{mathTools}}" hint-placeholder-val="{{ true }}"><button type="button" class="tool" onClick="{{openCalc}}" aria-pressed="{{calcOn}}">Calculator</button>
+<button type="button" class="tool hide-sm" onClick="{{openRef}}" aria-pressed="{{refOn}}">Reference</button></sc-if>
 <sc-if value="{{showFsBtn}}" hint-placeholder-val="{{ false }}"><button type="button" class="tool" onClick="{{enterFs}}">Fullscreen</button></sc-if>
 <sc-if value="{{canSave}}" hint-placeholder-val="{{ true }}"><button type="button" class="tool" onClick="{{saveExit}}">Save &amp; archive</button></sc-if>
 </sc-if>
@@ -157,7 +182,7 @@ footer{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;z-i
 
 <sc-if value="{{hasPassage}}" hint-placeholder-val="{{ true }}">
 <section style="padding: clamp(28px, 4vw, 56px) clamp(20px, 4vw, 56px); display: flex; justify-content: center">
-<div class="qIn figbox"><img src="{{fig}}" alt="Figure for question {{num}}"><sc-if value="{{figNote}}" hint-placeholder-val="{{ false }}"><p class="fignote">{{figNote}}</p></sc-if></div>
+<div class="qIn figbox"><sc-if value="{{hasText}}" hint-placeholder-val="{{ false }}"><div style="width: min(560px, 100%); margin: 0 auto 18px; font-size: 18px; line-height: 1.65; text-align: left"><ufq-math text="{{passage}}" style="display: block"></ufq-math></div></sc-if><sc-if value="{{hasFig}}" hint-placeholder-val="{{ true }}"><img src="{{fig}}" alt="Figure for question {{num}}"></sc-if><sc-if value="{{figNote}}" hint-placeholder-val="{{ false }}"><p class="fignote">{{figNote}}</p></sc-if></div>
 </section>
 <div class="divider" aria-hidden="true" style="position: absolute; left: 50%; top: 64px; bottom: 64px; width: 1px; background: rgba(0,48,73,.22)"></div>
 </sc-if>
@@ -279,6 +304,7 @@ footer{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;z-i
 <span class="qnum">{{rvNum}}</span>
 <span class="verd" style="color: {{rvColor}}"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: {{rvColor}}"></span>{{rvVerdict}}</span>
 </div></div>
+<sc-if value="{{rvHasText}}" hint-placeholder-val="{{ false }}"><div style="border-left: 3px solid #669BBC; padding-left: 16px; font-size: 16px; line-height: 1.6"><ufq-math text="{{rvPassage}}" style="display: block"></ufq-math></div></sc-if>
 <p style="margin: 0; font-size: 18px; line-height: 1.55; font-weight: 500"><sc-if value="{{rvHasFig}}" hint-placeholder-val="{{ false }}"><span class="figbox" style="display: block; margin: 0 auto 14px"><img src="{{rvFig}}" alt="Figure"><sc-if value="{{rvNote}}" hint-placeholder-val="{{ false }}"><span class="fignote" style="display: block">{{rvNote}}</span></sc-if></span></sc-if><ufq-math text="{{rvStemRaw}}"></ufq-math></p>
 <div style="display: flex; flex-direction: column; gap: 12px">
 <sc-for list="{{rvOpts}}" as="o" hint-placeholder-count="4">
@@ -333,9 +359,12 @@ footer{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;z-i
 
 <!-- TOOLS: Desmos calculator (stays mounted so your graph survives closing the panel) -->
 <div class="calcp" role="dialog" aria-label="Calculator" style="display: {{calcDisp}}">
-<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><span style="display: flex; gap: 4px"><button type="button" class="tool" aria-pressed="{{cmG}}" onClick="{{setCmG}}" style="min-height: 34px">Graphing</button><button type="button" class="tool" aria-pressed="{{cmS}}" onClick="{{setCmS}}" style="min-height: 34px">Scientific</button></span><button type="button" class="tool" onClick="{{closeTool}}" aria-label="Close calculator" style="min-height: 34px">✕</button></div>
-<iframe title="Desmos graphing calculator" src="{{calcSrcG}}" style="display: {{cmGD}}; flex: 1; min-height: 0; width: 100%; border: 0; border-radius: 12px; background: #FFFFFF"></iframe>
-<iframe title="Desmos scientific calculator" src="{{calcSrcS}}" style="display: {{cmSD}}; flex: 1; min-height: 0; width: 100%; border: 0; border-radius: 12px; background: #FFFFFF"></iframe>
+<div class="calch"><button type="button" class="tool" aria-pressed="{{cmG}}" onClick="{{setCmG}}">Graphing</button><button type="button" class="tool" aria-pressed="{{cmS}}" onClick="{{setCmS}}">Scientific</button><span class="calcgrip" tabindex="0" role="button" aria-label="Move calculator: drag, or use the arrow keys; hold Shift to resize"></span><button type="button" class="tool" onClick="{{closeTool}}" aria-label="Close calculator">✕</button></div>
+<div class="calcb">
+<iframe class="graph" title="Desmos graphing calculator" src="{{calcSrcG}}" style="display: {{cmGD}}"></iframe>
+<iframe title="Desmos scientific calculator" src="{{calcSrcS}}" style="display: {{cmSD}}"></iframe>
+</div>
+<span class="rz" data-rz="n"></span><span class="rz" data-rz="s"></span><span class="rz" data-rz="e"></span><span class="rz" data-rz="w"></span><span class="rz" data-rz="nw"></span><span class="rz" data-rz="ne"></span><span class="rz" data-rz="sw"></span><span class="rz" data-rz="se"></span>
 </div>
 
 <!-- TOOLS: reference sheet -->
@@ -369,13 +398,17 @@ footer{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;z-i
 <sc-if value="{{toolDir}}" hint-placeholder-val="{{ false }}">
 <div class="ovl" onClick="{{closeTool}}">
 <div class="dlg" role="dialog" aria-modal="true" aria-label="Directions" onClick="{{stop}}">
-<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><h2 class="srf" style="margin: 0; font-size: 38px; line-height: 1">Math <em style="color: #C1121F">directions.</em></h2><button type="button" class="tool" onClick="{{closeTool}}" aria-label="Close directions">✕</button></div>
-<p style="margin: 0; font-size: 16px; color: rgba(0,48,73,.85)">These questions test a range of math skills. The built-in calculator and the reference sheet are open to you on every question.</p>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><h2 class="srf" style="margin: 0; font-size: 38px; line-height: 1">{{dirName}} <em style="color: #C1121F">directions.</em></h2><button type="button" class="tool" onClick="{{closeTool}}" aria-label="Close directions">✕</button></div>
+<sc-if value="{{mathTools}}" hint-placeholder-val="{{ true }}"><p style="margin: 0; font-size: 16px; color: rgba(0,48,73,.85)">These questions test a range of math skills. The built-in calculator and the reference sheet are open to you on every question.</p>
 <div style="display: flex; flex-direction: column; gap: 10px; font-size: 15px; color: rgba(0,48,73,.85)">
 <span><b>Unless a question says otherwise:</b> all variables stand for real numbers, figures are drawn to scale and lie in a plane, and a function’s domain is every real x for which f(x) is real.</span>
 <span><b>Multiple choice:</b> pick the one best answer.</span>
 <span><b>Your own answer (grid-in):</b> type one answer. If several are correct, enter just one. Up to 5 characters for a positive answer, 6 for a negative one (the minus sign counts). Fractions and decimals both work — no mixed numbers, and no $, % or commas.</span>
-</div>
+</div></sc-if>
+<sc-if value="{{engTools}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 16px; color: rgba(0,48,73,.85)">These questions test reading and writing skills. Each question comes with a short text.</p>
+<div style="display: flex; flex-direction: column; gap: 10px; font-size: 15px; color: rgba(0,48,73,.85)">
+<span>Read the text and the question, then pick the <b>one best answer</b> based on what the text says or implies.</span>
+</div></sc-if>
 <button type="button" class="btn navy" onClick="{{closeTool}}" style="align-self: flex-start">Close</button>
 </div>
 </div>
@@ -393,19 +426,20 @@ super(props);
 this.state = { q: 0, ans: {}, marked: {}, crossed: {}, crossMode: false, nav: false, review: false, done: false, rev: null, hideTimer: (() => { try { const sv = JSON.parse(localStorage.getItem('ufq_settings') || 'null'); return !!sv && sv.timer === false; } catch (e) { return false; } })(), Q: null, title: '', tick: 0 };
 this._t0 = Date.now(); this.tm = {}; this._q = 0; this._qt = Date.now(); this.saved = false;
 const params = new URLSearchParams(location.search);
-this._resume = params.get('resume') || ''; this._pid = this._resume; this._mock = params.get('mock') || ''; this._slugs = (params.get('d') || '').split(',').filter(Boolean); this._n = params.get('n') === 'all' ? 'all' : (Number(params.get('n')) || 10); this._hard = params.get('h') === '1'; this._qkw = params.get('q') || '';
+this._resume = params.get('resume') || ''; this._pid = this._resume; this._mock = params.get('mock') || ''; this._slugs = (params.get('d') || '').split(',').filter(Boolean); this._n = params.get('n') === 'all' ? 'all' : (Number(params.get('n')) || 10); this._hard = params.get('h') === '1'; this._pred = params.get('pred') === '1'; this._qkw = params.get('q') || ''; this._ids = (params.get('ids') || '').split(',').filter((x) => /^[\w-]+$/.test(x)).slice(0, 200);
 const cover = { remove: window.Ufq.loader() };
 const done = () => { cover.remove(); };
-const first = this._resume ? window.Ufq.loadProgress(this._resume).then((st) => { if (!st || !st.qids) throw new Error('This saved set could not be found.'); this._saved = st; return window.Ufq.questionsByIds(st.qids); }) : this._mock ? window.Ufq.mockInfo(this._mock).then((info) => { if (!info) throw new Error('This mock test no longer exists.'); this._info = info; return window.Ufq.mockModule(this._mock, 'm1'); }) : window.Ufq.loadQuestions({ slugs: this._slugs, count: this._n, hard: this._hard, q: this._qkw });
+const first = this._resume ? window.Ufq.loadProgress(this._resume).then((st) => { if (!st || !st.qids) throw new Error('This saved set could not be found.'); this._saved = st; return window.Ufq.questionsByIds(st.qids); }) : this._mock ? window.Ufq.mockInfo(this._mock).then((info) => { if (!info) throw new Error('This mock test no longer exists.'); this._info = info; return window.Ufq.mockModule(this._mock, 'm1'); }) : this._ids.length ? window.Ufq.questionsByIds(this._ids) : window.Ufq.loadQuestions({ slugs: this._slugs, count: this._n, hard: this._hard, q: this._qkw, pred: this._pred });
 first.then((qs) => {
-if (!qs.length) { window.Ufq.toast('No questions are available for this set yet.'); done(); setTimeout(() => location.assign(this._mock ? '/mock-tests' : '/practice'), 1600); return; }
+if (!qs.length) { window.Ufq.toast(this._ids.length ? 'These questions are no longer in the question bank.' : 'No questions are available for this set yet.'); done(); setTimeout(() => location.assign(this._mock ? '/mock-tests' : this._ids.length ? '/mistakes' : '/practice'), 1600); return; }
+if (this._ids.length && qs.length < this._ids.length) window.Ufq.toast((this._ids.length - qs.length) + ' of these questions are no longer in the question bank.');
 const names = [...new Set(qs.map((q) => q.subject))];
 this._t0 = Date.now(); this._modStart = Date.now(); this._qt = Date.now(); this.tm = {};
 if (this._saved) { const st = this._saved; const idx = {}; qs.forEach((x, i) => { idx[x.id] = i; }); const ans = {}, marked = {}, tm = {}; Object.keys(st.ansById || {}).forEach((id) => { if (idx[id] !== undefined) ans[idx[id]] = st.ansById[id]; }); Object.keys(st.markedById || {}).forEach((id) => { if (idx[id] !== undefined) marked[idx[id]] = true; }); Object.keys(st.tmById || {}).forEach((id) => { if (idx[id] !== undefined) tm[idx[id]] = st.tmById[id]; });
 let q0 = idx[st.curId] !== undefined ? idx[st.curId] : 0; if (ans[q0] !== undefined && q0 < qs.length - 1) q0++;
 this._t0 = Date.now() - (st.elapsed || 0) * 1000; this.tm = tm; this._q = q0; this._qt = Date.now();
 this.setState({ Q: qs, ans, marked, q: q0, mockStage: 0, title: st.title || 'Practice' }); done(); window.Ufq.toast('Continuing from question ' + (q0 + 1) + ' of ' + qs.length, 'ok'); return; }
-this.setState({ Q: qs, mockStage: this._mock ? 1 : 0, fsGate: !!this._mock && !(document.fullscreenElement || document.webkitFullscreenElement), title: this._mock ? this._info.title : (this._slugs.length === 1 || names.length === 1 ? names[0] : 'Mixed practice') }); done();
+this.setState({ Q: qs, mockStage: this._mock ? 1 : 0, fsGate: !!this._mock && !(document.fullscreenElement || document.webkitFullscreenElement), title: this._mock ? this._info.title : this._pred ? (qs[0].english ? 'English' : 'Math') + ' prediction test' : (names.length === 1 ? names[0] : qs.every((q) => q.english) ? 'English' : 'Mixed practice') }); done();
 if (this._mock && !this._fsl) { this._fsl = true; document.addEventListener('fullscreenchange', () => this.setState({ tick: Date.now() })); const el = document.documentElement; const fn = el.requestFullscreen || el.webkitRequestFullscreen; if (fn) { try { const p = fn.call(el); if (p && p.then) p.then(() => this.setState({ fsGate: false })).catch(() => {}); } catch (e) {} } }
 }).catch((err) => { window.Ufq.toast(err && err.message ? err.message : 'Could not load questions.'); done(); setTimeout(() => location.assign(this._mock ? '/mock-tests' : '/practice'), 1800); });
 this._iv = setInterval(() => { const t = this.state; if (!t.Q || t.done) return; if (this._mock) { if (t.fsGate) return; if (this._left() <= 0 && !this._loadingM2) { window.Ufq.toast('Time is up for this module.'); if (this._submit) this._submit(); return; } this.setState({ tick: Date.now() }); return; } if (!t.hideTimer && !t.review && t.rev === null && !document.hidden) this.setState({ tick: Date.now() }); }, 1000);
@@ -567,8 +601,10 @@ toggleTimer: () => this.setState({ hideTimer: !this.state.hideTimer }),
 showQ: testing, showReview: mode === 'review', showDone: mode === 'done', showRev: mode === 'rev',
 isMc: !cur.written, isWritten: !!cur.written, wAnswer: s.ans[s.q] === undefined ? '' : String(s.ans[s.q]),
 setW: (e) => { const v = e.target.value; const ans = Object.assign({}, this.state.ans); if (v.trim() === '') delete ans[this.state.q]; else ans[this.state.q] = v; this.setState({ ans }); },
-hasPassage: !!cur.fig, fig: cur.fig || '', figNote: cur.note || '', cols: cur.fig ? 'minmax(0, 1fr) minmax(0, 1fr)' : '1fr',
-passage: '', stem: cur.stem, stemRaw: cur.stemRaw || cur.stem, stemP: fr(cur.stem), num: String(s.q + 1), opts: opts.map((o, i) => Object.assign({}, o, { p: fr(o.v), raw: cur.optsRaw ? String(cur.optsRaw[i]) : o.v })),
+hasPassage: !!(cur.fig || cur.passage), hasText: !!cur.passage, hasFig: !!cur.fig, fig: cur.fig || '', figNote: cur.note || '', cols: cur.fig || cur.passage ? 'minmax(0, 1fr) minmax(0, 1fr)' : '1fr',
+mathTools: !cur.english, engTools: !!cur.english, dirName: cur.english ? 'Reading & Writing' : 'Math',
+rvHasText: !!(R && R.passage), rvPassage: (R && R.passage) || '',
+passage: cur.passage || '', stem: cur.stem, stemRaw: cur.stemRaw || cur.stem, stemP: fr(cur.stem), num: String(s.q + 1), opts: opts.map((o, i) => Object.assign({}, o, { p: fr(o.v), raw: cur.optsRaw ? String(cur.optsRaw[i]) : o.v })),
 markedNow: s.marked[s.q] ? 'true' : 'false', markFill: s.marked[s.q] ? '#C1121F' : 'none',
 toggleMark: () => this.setState({ marked: Object.assign({}, this.state.marked, { [this.state.q]: !this.state.marked[this.state.q] }) }),
 crossMode: s.crossMode ? 'true' : 'false', toggleCross: () => this.setState({ crossMode: !this.state.crossMode }),

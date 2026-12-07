@@ -538,10 +538,10 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 </div>
 </header>
 
-<sc-if value="{{needName}}" hint-placeholder-val="{{ false }}"><section style="border-radius: 24px; background: #FBF3E3; padding: 22px; display: flex; flex-direction: column; gap: 12px">
-<b style="font-size: 18px">Choose your username</b>
-<span style="font-size: 14px; color: rgba(0,48,73,.7)">Friends find you by this name. 3–20 letters, numbers, dots or underscores. Your real name and email stay private.</span>
-<div style="display: flex; gap: 10px; flex-wrap: wrap"><input class="finp" type="text" value="{{name}}" onInput="{{setName}}" placeholder="e.g. sardor_07" aria-label="Username" maxlength="20" style="flex: 1; min-width: 200px"><button type="button" class="fbtn red" onClick="{{saveName}}" style="min-height: 46px">Save username</button></div>
+<sc-if value="{{needName}}" hint-placeholder-val="{{ false }}"><section style="border-radius: 24px; background: #FBF3E3; padding: 22px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start">
+<b style="font-size: 18px">Add your name</b>
+<span style="font-size: 14px; color: rgba(0,48,73,.7)">Friends and games use your profile name. Set it once in Settings.</span>
+<a class="fbtn red" href="/settings#nickname" style="min-height: 46px; display: inline-flex; align-items: center; text-decoration: none">Open Settings</a>
 </section></sc-if>
 
 <sc-if value="{{hasName}}" hint-placeholder-val="{{ true }}">
@@ -549,13 +549,13 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap">
 <span class="fav" style="width: 66px; height: 66px; font-size: 22px; background: #F6DDB0; color: #780000">{{myIni}}</span>
 <div style="flex: 1; min-width: 180px; display: flex; flex-direction: column; gap: 2px"><span class="srf" style="font-size: 34px; line-height: 1.05; overflow-wrap: anywhere">{{username}}</span><span style="font-size: 13px; color: rgba(255,255,255,.65)">{{summary}}</span></div>
-<span style="display: flex; gap: 8px; flex-wrap: wrap"><button type="button" class="fbtn" onClick="{{copyName}}">{{copyNameLabel}}</button><button type="button" class="fbtn red" onClick="{{shareLink}}">{{shareLabel}}</button></span>
+<span style="display: flex; gap: 8px; flex-wrap: wrap"><button type="button" class="fbtn" onClick="{{copyName}}">{{copyNameLabel}}</button><a class="fbtn" href="/settings#nickname" style="display: inline-flex; align-items: center; text-decoration: none">Change name</a><button type="button" class="fbtn red" onClick="{{shareLink}}">{{shareLabel}}</button></span>
 </div>
 <div style="display: flex; gap: 10px; flex-wrap: wrap">
 <sc-for list="{{myStats}}" as="m" hint-placeholder-count="4"><div class="fstat" style="background: rgba(255,255,255,.08); min-width: 110px"><b style="color: #F6DDB0">{{m.v}}</b><span style="color: rgba(255,255,255,.6)">{{m.l}}</span></div></sc-for>
 </div>
 <div style="display: flex; gap: 10px; flex-wrap: wrap; border-top: 1px solid rgba(255,255,255,.15); padding-top: 16px">
-<input class="finp" type="text" value="{{add}}" onInput="{{setAdd}}" onKeyDown="{{addKey}}" placeholder="Add a friend by username" aria-label="Friend’s username" maxlength="20" style="flex: 1; min-width: 200px; box-shadow: none">
+<input class="finp" type="text" value="{{add}}" onInput="{{setAdd}}" onKeyDown="{{addKey}}" placeholder="Add a friend by name" aria-label="Friend’s name" maxlength="40" style="flex: 1; min-width: 200px; box-shadow: none">
 <button type="button" class="fbtn red" onClick="{{sendReq}}" style="min-height: 46px">Send request</button>
 </div>
 <sc-if value="{{msg}}" hint-placeholder-val="{{ false }}"><span role="status" style="font-size: 14px; color: #F6DDB0">{{msg}}</span></sc-if>
@@ -598,7 +598,7 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <sc-if value="{{isPeople}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 10px">
 <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center">
-<input class="finp" type="search" value="{{pq}}" onInput="{{setPq}}" placeholder="Search everyone by username" aria-label="Search everyone by username" maxlength="20" style="flex: 1; min-width: 180px; max-width: 340px">
+<input class="finp" type="search" value="{{pq}}" onInput="{{setPq}}" placeholder="Search everyone by name" aria-label="Search everyone by name" maxlength="40" style="flex: 1; min-width: 180px; max-width: 340px">
 <span class="cap" style="margin-left: auto; color: rgba(0,48,73,.55)">{{peopleTxt}}</span>
 </div>
 <sc-for list="{{people}}" as="u" hint-placeholder-count="5"><div class="frow"><span class="fav" style="width: 40px; height: 40px; font-size: 14px; background: {{u.bg}}; color: {{u.fg}}">{{u.ini}}</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><b style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{u.nick}}</b><span style="font-size: 12px; color: rgba(0,48,73,.55)">{{u.sub}}</span></span><button type="button" class="fbtn {{u.cls}}" onClick="{{u.act}}" disabled="{{u.off}}">{{u.label}}</button></div></sc-for>
@@ -688,7 +688,7 @@ if (u.state === 'friend') { this.openDm(u.nick); return; }
 if (u.state === 'sent') { f.remove(u.nick).then(() => set('none')); return; }
 if (u.state === 'incoming') { f.respond(u.nick, true).then(() => { set('friend'); this.loadHub(); window.Ufq.toast('You and ' + u.nick + ' are friends.', 'ok'); }); return; }
 f.send(u.nick).then((r) => {
-if (r.error === 'nick') window.Ufq.toast('Choose your username first (top of this page).');
+if (r.error === 'nick') window.Ufq.toast('Add your name in Settings first.');
 else if (r.error === 'limit') window.Ufq.toast('You have too many unanswered requests.');
 else if (r.error && r.error !== 'sent' && r.error !== 'already') window.Ufq.toast('Could not send the request.');
 else { set(r.ok === 'accepted' || r.error === 'already' ? 'friend' : 'sent'); this.refresh(); }
@@ -698,16 +698,11 @@ componentWillUnmount() { if (this._off) this._off(); clearInterval(this._iv); cl
 loadHub() { window.Ufq.friends.hub().then((hub) => this.setState({ hub, noHub: false })).catch(() => this.setState({ noHub: true })); }
 refresh() { window.Ufq.friends.ping(); this.loadHub(); }
 copy(text, which) { const done = () => { this.setState({ copied: which }); clearTimeout(this._ct); this._ct = setTimeout(() => this.setState({ copied: '' }), 1800); }; try { navigator.clipboard.writeText(text).then(done, () => window.prompt('Copy:', text)); } catch (e) { window.prompt('Copy:', text); } }
-saveName() {
-const n = this.state.name.trim();
-if (!/^[A-Za-z0-9._]{3,20}$/.test(n)) { window.Ufq.toast('3–20 letters, numbers, dots or underscores.'); return; }
-window.Ufq.friends.setUsername(n).then(() => window.Ufq.toast('Username saved.', 'ok')).catch((e) => window.Ufq.toast(/duplicate|unique/i.test(String(e.message)) ? 'That username is taken — try another.' : 'Could not save the username.'));
-}
 sendReq(who) {
 const n = (who || this.state.add).trim(); if (!n || this.state.busy) return;
 this.setState({ busy: 'add', msg: '' });
 window.Ufq.friends.send(n).then((r) => {
-const m = { notfound: 'Nobody uses the username “' + n + '”.', self: 'That is your own username.', already: 'You are already friends.', sent: 'You already sent them a request.', nick: 'Choose your username first.', limit: 'You have too many unanswered requests.' };
+const m = { notfound: 'Nobody on Ufq is called “' + n + '”.', self: 'That is your own name.', already: 'You are already friends.', sent: 'You already sent them a request.', nick: 'Add your name in Settings first.', limit: 'You have too many unanswered requests.' };
 this.setState({ busy: '', msg: r.error ? (m[r.error] || 'Could not send the request.') : r.ok === 'accepted' ? 'You are now friends with ' + n + '.' : 'Request sent to ' + n + '.', add: r.error ? n : '' });
 this.refresh();
 }).catch(() => this.setState({ busy: '', msg: 'Could not send the request. Try again.' }));
@@ -734,7 +729,7 @@ const statusOf = (f) => f.online ? 'Online · ' + (f.activity || 'On the site') 
 const unread = {}; s.dms.forEach((x) => { unread[x.nick] = x.unread; });
 const unreadAll = s.dms.reduce((n, x) => n + (x.silenced ? 0 : x.unread), 0);
 const ACT = { none: ['Add friend', 'nv'], sent: ['Cancel request', ''], incoming: ['Accept', 'red'], friend: ['Chat', ''] };
-const people = (s.people || []).map((u) => Object.assign(av(u.nick), { nick: u.nick, sub: u.state === 'friend' ? 'Your friend' : u.state === 'sent' ? 'Request sent' : u.state === 'incoming' ? 'Wants to be your friend' : u.named ? 'On Ufq' : 'On Ufq · no username yet', label: ACT[u.state][0], cls: ACT[u.state][1], off: false, act: () => this.personAct(u) }));
+const people = (s.people || []).map((u) => Object.assign(av(u.nick), { nick: u.nick, sub: u.state === 'friend' ? 'Your friend' : u.state === 'sent' ? 'Request sent' : u.state === 'incoming' ? 'Wants to be your friend' : u.named ? 'On Ufq' : 'On Ufq', label: ACT[u.state][0], cls: ACT[u.state][1], off: false, act: () => this.personAct(u) }));
 const cards = shown.map((f, i) => Object.assign(av(f.nick), { unread: unread[f.nick] ? String(unread[f.nick]) : '', chat: () => this.openDm(f.nick), nick: f.nick, delay: Math.min(i * 0.05, 0.4) + 's', online: f.online, dot: f.online ? '#1F9D55' : '#C5CDD3', status: statusOf(f), statusC: f.online ? '#1F7A45' : 'rgba(0,48,73,.55)', week: num(f.week), wins: num(f.duelWins), vs: f.h2h.wins + '–' + f.h2h.losses, inviteLabel: s.busy === f.nick ? 'Inviting…' : 'Invite to duel', invite: () => this.invite(f.nick), play: () => this.nudge(f.nick, 'play'), study: () => this.nudge(f.nick, 'study'), gg: () => this.nudge(f.nick, 'gg'), open: () => this.setState({ open: f.nick }) }));
 const me = hub.me || {};
 const rows = all.map((f) => ({ nick: f.nick, pts: f.week || 0, me: false })).concat(d.username ? [{ nick: d.username, pts: me.week || 0, me: true }] : []).sort((a, b) => b.pts - a.pts);
@@ -757,10 +752,10 @@ const tabs = [['friends', 'Friends', unreadAll], ['people', 'People', 0], ['boar
 return {
 needName: !!s.d && !d.username, hasName: !!d.username, username: d.username, myIni: av(d.username || '?').ini,
 summary: all.length + (all.length === 1 ? ' friend' : ' friends') + ' · ' + online + ' online' + (myRank && all.length ? ' · you are #' + myRank + ' this week' : ''),
-copyName: () => this.copy(d.username, 'name'), copyNameLabel: s.copied === 'name' ? 'Copied ✓' : 'Copy username',
+copyName: () => this.copy(d.username, 'name'), copyNameLabel: s.copied === 'name' ? 'Copied ✓' : 'Copy name',
 shareLink: () => { if (navigator.share) navigator.share({ title: 'Play SAT Math with me on Ufq', url: link }).catch(() => {}); else this.copy(link, 'link'); }, shareLabel: s.copied === 'link' ? 'Link copied ✓' : 'Share my link',
 myStats: [{ v: num(me.week), l: 'points this week' }, { v: num(me.speed), l: 'best speed round' }, { v: num(me.survival), l: 'best survival' }, { v: num(me.duelWins), l: 'duels won' }],
-name: s.name, setName: (e) => this.setState({ name: e.target.value }), saveName: () => this.saveName(),
+name: '', 
 add: s.add, setAdd: (e) => this.setState({ add: e.target.value, msg: '' }), addKey: (e) => { if (e.key === 'Enter') this.sendReq(); }, sendReq: () => this.sendReq(), msg: s.msg,
 isPeople: s.tab === 'people', pq: s.pq, setPq: (e) => this.searchPeople(e.target.value), people,
 peopleTxt: s.people === null ? 'Loading…' : s.total + (s.total === 1 ? ' person' : ' people'), noPeople: s.people !== null && !people.length, noPeopleTxt: s.peopleErr ? 'The People list needs the new setup step (run the SQL in Supabase).' : 'Nobody found.',

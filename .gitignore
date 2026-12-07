@@ -13,3 +13,4 @@ sql-*.sql
 public/companion/orbi-*.png
 public/bg/*.png
 .env.local
+.env*

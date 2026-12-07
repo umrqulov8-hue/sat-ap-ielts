@@ -526,21 +526,14 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <div style="display: flex; flex-direction: column; gap: 6px; max-width: 52ch">
 <span class="cap" style="color: #780000">You’re not on the board</span>
 <h2 id="oi" class="srf" style="margin: 0; font-size: 30px; line-height: 1.05">Show me on the <em style="color: #C1121F">leaderboard.</em></h2>
-<p style="margin: 0; font-size: 15px; color: rgba(0,48,73,.75)">Only your nickname and your points are shown. Never your email or your full name. You can switch it off any time.</p>
+<p style="margin: 0; font-size: 15px; color: rgba(0,48,73,.75)">Only your profile name and your points are shown. You can switch it off any time.</p>
 </div>
 <button type="button" role="switch" class="swi" aria-checked="{{swOn}}" aria-label="Show me on the leaderboard" onClick="{{toggleSw}}"><span></span></button>
 </div>
-<sc-if value="{{swIs}}" hint-placeholder-val="{{ false }}">
-<form class="rg" onSubmit="{{saveNick}}" style="display: flex; flex-direction: column; gap: 8px">
-<label for="nick" style="font-weight: 600; font-size: 14px">Choose a nickname</label>
-<div style="display: flex; gap: 8px; flex-wrap: wrap"><input id="nick" class="codein" style="letter-spacing: 0; text-transform: none; font-size: 18px" type="text" maxLength="16" autoComplete="off" placeholder="e.g. tiger_750" value="{{nick}}" onChange="{{onNick}}" aria-invalid="{{nickBad}}" aria-describedby="nickhelp"><button type="submit" class="gbtn nv" aria-disabled="{{savingS}}" style="min-height: 56px">{{saveLabel}}</button></div>
-<span id="nickhelp" style="font-size: 13px; color: {{nickC}}">{{nickHelp}}</span>
-</form>
-</sc-if>
 </section>
 </sc-if>
 <sc-if value="{{showMeRow}}" hint-placeholder-val="{{ false }}">
-<div class="drow fu" style="animation-delay: .1s"><span style="font-size: 15px">You appear as <b>{{myNick}}</b></span><span style="flex: 1"></span><button type="button" class="lnk" onClick="{{editNick}}">Change nickname</button><button type="button" role="switch" class="swi" aria-checked="true" aria-label="Show me on the leaderboard" onClick="{{hideMe}}"><span></span></button></div>
+<div class="drow fu" style="animation-delay: .1s"><span style="font-size: 15px">You appear as <b>{{myNick}}</b></span><span style="flex: 1"></span><a class="lnk" href="/settings#nickname">Change name</a><button type="button" role="switch" class="swi" aria-checked="true" aria-label="Show me on the leaderboard" onClick="{{hideMe}}"><span></span></button></div>
 </sc-if>
 
 <div class="fu" role="tablist" aria-label="Leaderboard" style="animation-delay: .14s; display: flex; gap: 6px; flex-wrap: wrap">
@@ -840,19 +833,14 @@ load(tab, mode) {
   GameData.getLeaderboard(tab, tab === 'speed' ? mode : undefined).then(lb => { this.setState({ st: lb.empty ? 'empty' : 'ready', lb, nick: this.state.nick || lb.profile.nick || '', k: this.state.k + 1, cu: 0 }); countUp(this, 'cu', 1000, 1300); })
     .catch(e => this.setState({ st: 'error', err: e.message }));
 }
-validNick(n) {
-  if (n.length < 3) return 'At least 3 characters.';
-  if (/@/.test(n)) return 'Please don’t use an email address.';
-  if (!/^[A-Za-z0-9._]+$/.test(n)) return 'Letters, numbers, dots and underscores only.';
-  return '';
-}
-saveNick(e) {
-  if (e && e.preventDefault) e.preventDefault();
-  const n = this.state.nick.trim(); const bad = this.validNick(n);
-  if (bad) { this.setState({ nickErr: bad }); return; }
-  this.setState({ saving: true, nickErr: '' });
-  GameData.setLeaderboardOptIn(true, n).then(() => { this.setState({ saving: false, sw: false, editing: false }); this.load(this.state.tab, this.state.mode); })
-    .catch(e => this.setState({ saving: false, nickErr: e.message === 'offline' ? 'You’re offline. Try again when connected.' : 'Couldn’t save. Please try again.' }));
+join() {
+  if (this.state.saving) return;
+  this.setState({ saving: true, sw: true });
+  window.Ufq.syncNick().then((n) => {
+    if (!n) { window.Ufq.toast('Add your name in Settings first.'); throw new Error('noname'); }
+    return GameData.setLeaderboardOptIn(true, n);
+  }).then(() => { this.setState({ saving: false, sw: false }); this.load(this.state.tab, this.state.mode); })
+    .catch((e) => { this.setState({ saving: false, sw: false }); if (e && e.message !== 'noname') window.Ufq.toast(e.message === 'offline' ? 'You’re offline. Try again when connected.' : 'Couldn’t save. Please try again.'); });
 }
 _rv() {
   const s = this.state, lb = s.lb, w = GameData.week();
@@ -866,7 +854,7 @@ _rv() {
   const d0 = new Date(w.start + 5 * 3600e3), d1 = new Date(w.resetsAt - 1 + 5 * 3600e3);
   const md = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
   const RULE = { overall: 'Weekly points = best 1-minute Speed Round + best Survival + 150 for every match you win.', speed: 'Best Speed Round score this week in the ' + s.mode / 60 + '-minute round.', survival: 'Best Survival score this week.' };
-  const showOptIn = (!opted || s.editing) && s.st !== 'loading';
+  const showOptIn = !opted && s.st !== 'loading';
   const lead = rows[0] ? (() => { const v = view(rows[0], 0); if (v.dTxt === '—') v.dC = '#F6DDB0'; if (v.dC === '#003049') v.dC = '#F6DDB0'; return v; })() : { nick: '', ini: '', ptsC: '', dTxt: '', dC: '', meS: 'false' };
   const movers = rows.filter(r => typeof r.delta === 'number' && r.delta > 0).sort((a, b) => b.delta - a.delta).slice(0, 3).map((r, i) => ({ nick: r.nick, n: String(r.delta), d: (0.9 + i * 0.12) + 's' }));
   /* rank history sparkline (lower rank = higher on chart) */
@@ -890,12 +878,8 @@ _rv() {
     histLine: h.length > 1 ? (h[0] > h[n - 1] ? 'Up ' + (h[0] - h[n - 1]) + ' places since Monday' : 'Holding steady since Monday') : '',
     rewards, rewardLine: me ? (me.rank <= 10 ? 'You’re in the top 10 — keep it to Sunday.' : toTen + ' places to the Climber Badge.') : 'Turn on the leaderboard to compete for rewards.',
     rule: RULE[s.tab],
-    showOptIn, showMeRow: opted && !s.editing && s.st !== 'loading', myNick: lb && lb.profile ? lb.profile.nick : '',
-    swOn: s.sw || s.editing ? 'true' : 'false', swIs: s.sw || s.editing, toggleSw: () => this.setState({ sw: !(s.sw || s.editing), editing: false, nickErr: '' }),
-    nick: s.nick, onNick: (e) => this.setState({ nick: String(e.target.value || '').slice(0, 16), nickErr: '' }), nickBad: s.nickErr ? 'true' : 'false',
-    nickHelp: s.nickErr || '3–16 characters: letters, numbers, dots or underscores.', nickC: s.nickErr ? '#C1121F' : 'rgba(0,48,73,.62)',
-    saveNick: (e) => this.saveNick(e), saveLabel: s.saving ? 'Saving…' : 'Save', savingS: s.saving ? 'true' : 'false',
-    editNick: () => this.setState({ editing: true, sw: true }),
+    showOptIn, showMeRow: opted && s.st !== 'loading', myNick: lb && lb.profile ? lb.profile.nick : '',
+    swOn: s.sw ? 'true' : 'false', toggleSw: () => this.join(),
     hideMe: () => { GameData.setLeaderboardOptIn(false).then(() => this.load(s.tab, s.mode)).catch(() => {}); },
     tgE: tong('sleep')
   };

@@ -79,7 +79,7 @@ function isFriendOnline(f) {
   return f && f.lastSeen !== null && f.lastSeen !== undefined && Number(f.lastSeen) <= 90;
 }
 
-function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChange, onLeave }) {
+function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChange, onLeave, onDeviceChange }) {
   const connectionState = useConnectionState();
   const participants = useParticipants();
   const { localParticipant } = useLocalParticipant();
@@ -432,7 +432,7 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
           <button
             type="button"
             className={`um-mini-btn${micOn ? '' : ' off'}`}
-            onClick={() => localParticipant?.setMicrophoneEnabled(!micOn)}
+            onClick={() => { onDeviceChange?.('audio', !micOn); localParticipant?.setMicrophoneEnabled(!micOn); }}
             aria-label="Toggle microphone"
             title="Mikrofon"
           >
@@ -718,7 +718,7 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
           <button
             type="button"
             className={`um-ctrl${micOn ? '' : ' off'}`}
-            onClick={() => localParticipant?.setMicrophoneEnabled(!micOn)}
+            onClick={() => { onDeviceChange?.('audio', !micOn); localParticipant?.setMicrophoneEnabled(!micOn); }}
             title="Mikrofon"
             aria-label="Toggle microphone"
           >
@@ -727,7 +727,7 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
           <button
             type="button"
             className={`um-ctrl${camOn ? '' : ' off'}`}
-            onClick={() => localParticipant?.setCameraEnabled(!camOn)}
+            onClick={() => { onDeviceChange?.('video', !camOn); localParticipant?.setCameraEnabled(!camOn); }}
             title="Kamera"
             aria-label="Toggle camera"
           >
@@ -820,6 +820,9 @@ export default function MeetingRoom({
   minimized = false,
   onMinimizeChange,
   onLeave,
+  onConnected,
+  onDisconnected,
+  onDeviceChange,
 }) {
   return (
     <LiveKitRoom
@@ -828,7 +831,8 @@ export default function MeetingRoom({
       connect={true}
       audio={initialAudio}
       video={initialVideo}
-      onDisconnected={onLeave}
+      onConnected={onConnected}
+      onDisconnected={onDisconnected}
     >
       <ActiveStage
         roomId={roomId}
@@ -837,6 +841,7 @@ export default function MeetingRoom({
         minimized={minimized}
         onMinimizeChange={onMinimizeChange}
         onLeave={onLeave}
+        onDeviceChange={onDeviceChange}
       />
     </LiveKitRoom>
   );

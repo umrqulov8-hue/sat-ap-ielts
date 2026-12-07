@@ -24,6 +24,19 @@
   var page = m ? m[1] : (BY_PATH[cleanPath] || (cleanPath.indexOf('/meet/') === 0 ? 'Meet' : null));
   var cfg = window.UFQ_CONFIG || { url: '', key: '' };
 
+  /* the design runtime re-fetches the current page to refresh its template; on a normal page load
+     the HTML is already complete, so skip that extra full-page download */
+  if (!window.__resources) window.__resources = {};
+
+  /* every design page forgot rel=icon, so the browser asked for /favicon.ico and logged a 404 */
+  try {
+    if (!document.querySelector('link[rel~="icon"]')) {
+      var ico = document.createElement('link');
+      ico.rel = 'icon'; ico.type = 'image/png'; ico.href = '/favicon-64.png';
+      (document.head || document.documentElement).appendChild(ico);
+    }
+  } catch (e) { /* ignore */ }
+
   /* ---------------- session ---------------- */
   /* short-lived read cache: a page opened again within 90 s paints with its real data at once instead of empty-then-filled.
      Any write (POST/PATCH/DELETE) empties it, so results you just saved always show. */
@@ -68,6 +81,7 @@
   }
 
   var refreshing = null;
+  var restPending = {};
   function ensureFresh() {
     var s = read();
     if (!s || !s.refresh_token) return Promise.resolve(s);
@@ -208,11 +222,23 @@
       var method = String(opts.method || 'GET').toUpperCase();
       var key = method === 'GET' && CACHEABLE.test(path) ? 'ufq_c:' + ((Ufq.user() || {}).id || '') + ':' + path : '';
       if (key) { var hit = cacheGet(key); if (hit !== undefined) return Promise.resolve(hit); }
-      return ensureFresh().then(function (s) {
+      /* several widgets ask for the same row at boot (the role check, the streak, subjects):
+         share one request instead of sending three identical ones */
+      if (method === 'GET' && restPending[path]) return restPending[path];
+      var p = ensureFresh().then(function (s) {
         var token = s && s.access_token;
         opts.headers = Object.assign(authHeaders(token), opts.headers || {});
         return api(path, opts);
-      }).then(function (res) { if (key) cachePut(key, res); else if (method !== 'GET' && !opts.keepCache) cacheClear(); return res; });
+      }).then(function (res) {
+        if (key) cachePut(key, res); else if (method !== 'GET' && !opts.keepCache) cacheClear();
+        return res;
+      });
+      if (method === 'GET') {
+        restPending[path] = p;
+        var clear = function () { if (restPending[path] === p) delete restPending[path]; };
+        p.then(clear, clear);
+      }
+      return p;
     },
     /* number of rows a filtered query matches, without downloading them */
     restCount: function (path) {
@@ -290,7 +316,31 @@
   };
 
   /* ---------------- questions + saving results ---------------- */
-  var SLUGS = { 'algebra': 1, 'geometry': 1, 'advanced-math': 1, 'data-analysis': 1, 'problem-solving': 1 };
+  /* the SAT in two sections; a domain may be stored under more than one subject slug */
+  Ufq.CATALOG = {
+    math: { name: 'Math', domains: [
+      { name: 'Algebra', slugs: ['algebra'], skills: ['Linear equations', 'Systems', 'Inequalities'] },
+      { name: 'Advanced Math', slugs: ['advanced-math'], skills: ['Quadratics', 'Exponentials', 'Functions'] },
+      { name: 'Problem-Solving & Data', slugs: ['problem-solving', 'data-analysis'], skills: ['Percentages', 'Units', 'Statistics'] },
+      { name: 'Geometry & Trig', slugs: ['geometry'], skills: ['Right triangles', 'Circles', 'Area & volume'] },
+    ] },
+    english: { name: 'English', domains: [
+      { name: 'Information and Ideas', slugs: ['information-ideas'], skills: ['Central ideas', 'Evidence', 'Inferences'] },
+      { name: 'Craft and Structure', slugs: ['craft-structure'], skills: ['Words in context', 'Text structure', 'Cross-text'] },
+      { name: 'Expression of Ideas', slugs: ['expression-ideas'], skills: ['Rhetorical synthesis', 'Transitions'] },
+      { name: 'Standard English Conventions', slugs: ['english-conventions'], skills: ['Boundaries', 'Form & sense'] },
+    ] },
+  };
+  var SLUGS = {}, ENGLISH = {}, SLUG_OF_NAME = {};
+  Object.keys(Ufq.CATALOG).forEach(function (k) {
+    Ufq.CATALOG[k].domains.forEach(function (d) {
+      SLUG_OF_NAME[d.name] = d.slugs;
+      d.slugs.forEach(function (sl) { SLUGS[sl] = k; if (k === 'english') ENGLISH[sl] = true; });
+    });
+  });
+  Ufq.slugsOf = function (section) { return [].concat.apply([], Ufq.CATALOG[section].domains.map(function (d) { return d.slugs; })); };
+  /* subject ids of one section; games and mock tests are Math only */
+  Ufq.subjectIds = function (section) { return Ufq.subjects().then(function (subs) { return subs.filter(function (x) { return SLUGS[x.slug] === section; }).map(function (x) { return x.id; }); }); };
   Ufq.subjects = function () {
     if (!Ufq._subjects) {
       Ufq._subjects = fetch(cfg.url + '/rest/v1/subjects?select=id,slug,title&order=order_index', { headers: { apikey: cfg.key } })
@@ -339,51 +389,63 @@
     s = s.replace(/<p[^>]*>\s*<\/p>/gi, '').replace(/^(\s|<br\s*\/?>)+|(\s|<br\s*\/?>)+$/gi, '').replace(/^(<p[^>]*>)\s+/i, '$1');
     return { stem: s, note: 'Note: Figure not drawn to scale.' };
   };
-  var QCOLS = 'id,subject_id,difficulty,question_text,options,correct_index,image_url,explanation,question_type';
-  function countOf(subjectId, hard) {
+  /* every column: passage, skill and is_prediction exist only once the 20261209 migration has run */
+  var QCOLS = '*';
+  function countOf(subjectId, hard, pred) {
     return ensureFresh().then(function (s) {
       var h = authHeaders(s && s.access_token); h.Prefer = 'count=exact'; h.Range = '0-0'; h['Range-Unit'] = 'items';
-      return fetch(cfg.url + '/rest/v1/questions?select=id&subject_id=eq.' + subjectId + (hard ? '&difficulty=in.(hard,elite)' : ''), { headers: h }).then(function (r) {
+      return fetch(cfg.url + '/rest/v1/questions?select=id&subject_id=eq.' + subjectId + (hard ? '&difficulty=in.(hard,elite)' : '') + (pred ? '&is_prediction=eq.true' : ''), { headers: h }).then(function (r) {
         var m = /\/(\d+)$/.exec(r.headers.get('content-range') || ''); return m ? Number(m[1]) : 0;
       });
     });
   }
+  /* plain-text passages keep their paragraphs; "$5" in an English text is money, not math */
+  function money(s) { return String(s == null ? '' : s).replace(/(^|[^\\])\$/g, '$1\\$'); }
+  Ufq.paragraphs = function (text) {
+    var s = String(text || '').trim();
+    if (!s || /<(p|div|table|ul|ol|br)\b/i.test(s)) return s;
+    return s.split(/\n\s*\n/).map(function (p) { return '<p>' + p.replace(/\n/g, '<br>') + '</p>'; }).join('');
+  };
   function toQuestion(q, sub) {
     var written = q.question_type === 'written';
+    var english = !!ENGLISH[sub.slug];
+    var show = english ? money : function (x) { return x; };
     var options = Array.isArray(q.options) ? q.options : [];
     if (!written && (options.length < 2 || options.length > 4)) return null;
     var key = written ? Ufq.tex(q.explanation || '') : '';
     var sp = q.image_url ? Ufq.figNote(q.question_text) : { stem: q.question_text, note: '' };
     return {
       id: q.id, subjectId: q.subject_id, subject: sub.title || 'Math', note: sp.note,
+      english: english, passage: Ufq.paragraphs(show(q.passage || '')),
       stem: Ufq.tex(sp.stem), written: written, key: key,
-      stemRaw: sp.stem || '', optsRaw: written ? null : options, explRaw: q.explanation || '',
+      stemRaw: show(sp.stem || ''), optsRaw: written ? null : options.map(show), explRaw: q.explanation || '',
       opts: written ? [] : options.map(function (x) { return Ufq.tex(x); }),
       c: written ? key : ('ABCD'[q.correct_index] || 'A'),
       fig: q.image_url || '', steps: written ? (key ? ['The correct answer is ' + key + '.'] : []) : steps(q.explanation), trap: '', skill: sub.title || 'Math',
-      raw: { id: q.id, question_text: q.question_text, options: q.options, correct_index: q.correct_index, explanation: q.explanation, question_type: q.question_type, image_url: q.image_url || undefined },
+      raw: { id: q.id, question_text: q.question_text, passage: q.passage || undefined, options: q.options, correct_index: q.correct_index, explanation: q.explanation, question_type: q.question_type, image_url: q.image_url || undefined },
     };
   }
-  /* options: { slugs: ['algebra', ...] (empty = all five), count: 10 }
+  /* options: { slugs: ['algebra', ...] (empty = all Math), count: 10, pred: only prediction-test questions }
      Draws random questions from the whole bank (multiple choice and written). */
   Ufq.loadQuestions = function (o) {
     o = o || {};
     var all = o.count === 'all';
     var want = all ? 100000 : Math.max(1, Math.min(Number(o.count) || 10, 120));
-    var slugs = (o.slugs || []).slice();
+    var slugs = [].concat.apply([], (o.slugs || []).map(function (x) { return SLUG_OF_NAME[x] || [x]; }));
     var isDesmos = slugs.indexOf('desmos') > -1;
-    var isPred = slugs.indexOf('prediction') > -1;
-    if (isDesmos || isPred) slugs = ['algebra', 'advanced-math', 'problem-solving', 'data-analysis', 'geometry'];
+    var isPred = slugs.indexOf('prediction') > -1; /* the Learning page's "Prediction" track: hard Math */
+    var pred = o.pred ? '&is_prediction=eq.true' : '';
+    if (isDesmos || isPred || !slugs.length) slugs = Ufq.slugsOf('math');
     var kw = String(o.q || '').trim().replace(/[*%(),]/g, ' ').trim();
     var kwFilter = kw ? '&question_text=ilike.*' + encodeURIComponent(kw) + '*' : '';
     return Ufq.subjects().then(function (subjects) {
-      var chosen = subjects.filter(function (x) { return !(slugs && slugs.length) || slugs.indexOf(x.slug) > -1; });
-      return Promise.all(chosen.map(function (x) { return countOf(x.id, o.hard || isPred).then(function (n) { return { sub: x, n: n }; }); })).then(function (pools) {
+      var chosen = subjects.filter(function (x) { return slugs.indexOf(x.slug) > -1; });
+      return Promise.all(chosen.map(function (x) { return countOf(x.id, o.hard || isPred, o.pred).then(function (n) { return { sub: x, n: n }; }); })).then(function (pools) {
         pools = pools.filter(function (p) { return p.n > 0; });
         var total = pools.reduce(function (t, p) { return t + p.n; }, 0);
         if (!total) return [];
         if (all) {
-          var hq = (o.hard || isPred) ? '&difficulty=in.(hard,elite)' : '';
+          var hq = ((o.hard || isPred) ? '&difficulty=in.(hard,elite)' : '') + pred;
           var pageOf = function (p, from) {
             return Ufq.rest('/rest/v1/questions?select=' + QCOLS + '&subject_id=eq.' + p.sub.id + hq + '&order=id&limit=1000&offset=' + from).then(function (rows) {
               rows = rows || [];
@@ -394,7 +456,7 @@
           return Promise.all(pools.map(function (p) { return pageOf(p, 0); })).then(function (lists) { return shuffle([].concat.apply([], lists)); });
         }
         var got = {}, out = [], rounds = 0;
-        var hardQ = (o.hard || isPred) ? '&difficulty=in.(hard,elite)' : '';
+        var hardQ = ((o.hard || isPred) ? '&difficulty=in.(hard,elite)' : '') + pred;
         function round(useKw) {
           rounds++;
           var need = want - out.length + 6, jobs = [];
@@ -425,17 +487,38 @@
   /* how many questions the bank holds per subject: { algebra: 724, ... } */
   Ufq.bankCounts = function () {
     if (!Ufq._bank) {
-      var ck = 'ufq_c:bank'; var cached; try { cached = JSON.parse(sessionStorage.getItem(ck) || 'null'); } catch (e) { cached = null; }
+      var ck = 'ufq_c:bank2'; var cached; try { cached = JSON.parse(sessionStorage.getItem(ck) || 'null'); } catch (e) { cached = null; }
       if (cached && Date.now() - cached.t < 300000) { Ufq._bank = Promise.resolve(cached.v); return Ufq._bank; }
       Ufq._bank = Ufq.subjects().then(function (subs) {
         return Promise.all(subs.map(function (x) { return countOf(x.id).then(function (n) { return [x.slug, n]; }); }));
-      }).then(function (pairs) { var o = {}; pairs.forEach(function (p) { o[p[0]] = p[1]; }); try { sessionStorage.setItem('ufq_c:bank', JSON.stringify({ t: Date.now(), v: o })); } catch (e) { /* ignore */ } return o; });
+      }).then(function (pairs) { var o = {}; pairs.forEach(function (p) { o[p[0]] = p[1]; }); try { sessionStorage.setItem('ufq_c:bank2', JSON.stringify({ t: Date.now(), v: o })); } catch (e) { /* ignore */ } return o; });
     }
     return Ufq._bank;
   };
+  /* prediction-test questions per subject slug (all zero before the 20261209 migration) */
+  Ufq.predictionCounts = function () {
+    return Ufq.subjects().then(function (subs) {
+      return Promise.all(subs.map(function (x) { return countOf(x.id, false, true).then(function (n) { return [x.slug, n]; }); }));
+    }).then(function (pairs) { var o = {}; pairs.forEach(function (p) { o[p[0]] = p[1]; }); return o; });
+  };
 
   /* no loading cover: pages paint at once with cached data, then update quietly */
-  Ufq.cover = function () { return function () { /* nothing to remove */ }; };
+  /* no cover screen: the page animates in at once. When the numbers arrive later, the charts and figures
+     play again, otherwise they would have finished while still empty. */
+  Ufq.cover = function () {
+    var t0 = Date.now();
+    return function () {
+      if (Date.now() - t0 < 250 || !document.getAnimations) return;
+      var sv = null; try { sv = JSON.parse(localStorage.getItem('ufq_settings') || 'null'); } catch (e) { /* ignore */ }
+      if ((sv && sv.motion) || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+      setTimeout(function () {
+        document.getAnimations().forEach(function (a) { if (/^(barUp|grow|ring|cnt)$/.test(a.animationName || '')) { a.currentTime = 0; a.play(); } });
+        Array.prototype.forEach.call(document.querySelectorAll('main .tile .srf, main .swap'), function (el, i) {
+          if (el.animate) el.animate([{ opacity: 0, translate: '0 10px' }, { opacity: 1, translate: '0 0' }], { duration: 520, delay: Math.min(i, 10) * 45, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
+        });
+      }, 40);
+    };
+  };
   /* the one loading screen: shown only while a question set is being prepared */
   Ufq.loader = function () {
     var id = 'ufq-loader';
@@ -473,13 +556,13 @@
   };
 
 
-  var GROUPS = { 'Algebra': 'Algebra', 'Geometry': 'Geometry & Trig', 'Advanced Math': 'Advanced Math', 'Problem Solving': 'Problem-Solving & Data', 'Data Analysis': 'Problem-Solving & Data' };
+  var GROUPS = { 'Algebra': 'Algebra', 'Geometry': 'Geometry & Trig', 'Advanced Math': 'Advanced Math', 'Problem Solving': 'Problem-Solving & Data', 'Data Analysis': 'Problem-Solving & Data', 'Information and Ideas': 'Information and Ideas', 'Craft and Structure': 'Craft and Structure', 'Expression of Ideas': 'Expression of Ideas', 'Standard English Conventions': 'Standard English Conventions', 'English': 'Information and Ideas' };
   function ago(ts) {
     var d = Math.floor((Date.now() - ts) / 86400000);
     return d <= 0 ? 'Today' : d === 1 ? 'Yesterday' : d < 7 ? d + ' days ago' : d < 14 ? '1 week ago' : Math.floor(d / 7) + ' weeks ago';
   }
   /* open mistakes from saved attempts, in the Mistakes page's row shape:
-     [type, domain, when, stem, 'B · yours', 'C · right', why, streak] */
+     [type, domain, when, stem, 'B · yours', 'C · right', why, streak, question id] */
   /* the saved answers are the heavy part of an attempt: only the latest 40 attempts are fetched, once per page */
   Ufq.recentAnswers = function (limit) {
     if (limit || !Ufq._ansP || Date.now() - Ufq._ansT > 20000) {
@@ -493,23 +576,41 @@
       var list = res[0]; list.forEach(function (t) { if (!t.answers && res[1][t.rid]) t.answers = res[1][t.rid]; });
       return list;
     }).then(function (list) {
-      var seen = {}, out = [];
+      /* newest first: count the right answers since the last miss; two in a row clears it */
+      var streak = {}, closed = {}, out = [], unknown = [];
       list.forEach(function (t) {
         (t.answers || []).forEach(function (a) {
-          var q = a && a.question; if (!q || a.correct || !q.id || seen[q.id]) return;
-          seen[q.id] = 1;
+          var q = a && a.question; if (!q || !q.id || closed[q.id]) return;
+          if (a.correct) { streak[q.id] = (streak[q.id] || 0) + 1; if (streak[q.id] >= 2) closed[q.id] = 1; return; }
+          closed[q.id] = 1;
           var opts = Array.isArray(q.options) ? q.options : [];
           var wr = q.question_type === 'written';
           var mine = (a.selected === null || a.selected === undefined || a.selected === '') ? '—' : wr ? String(a.selected) : 'ABCD'[a.selected] + ' · ' + opts[a.selected];
           var right = wr ? String(q.explanation || '') : 'ABCD'[q.correct_index] + ' · ' + opts[q.correct_index];
           var why = wr ? 'The correct answer is ' + (q.explanation || '') + '.' : (String(q.explanation || '').split(/(?<=[.!?])\s+(?=[A-Z])/)[0] || 'Open the review for this question to see the steps.');
-          var shown = String(q.question_text || ''); if (q.image_url) { var sp2 = Ufq.figNote(shown); shown = sp2.stem + '<div><img src="' + String(q.image_url).replace(/"/g, '') + '" alt="Figure"></div>' + (sp2.note ? '<p style="text-align:center">' + sp2.note + '</p>' : ''); }
-          out.push([mine === '—' ? 'time' : 'concept', GROUPS[t.subject] || 'Algebra', ago(t.ts), shown, mine, right, why, 0]);
+          var shown = (q.passage ? Ufq.paragraphs(q.passage) : '') + String(q.question_text || ''); if (q.image_url) { var sp2 = Ufq.figNote(shown); shown = sp2.stem + '<div><img src="' + String(q.image_url).replace(/"/g, '') + '" alt="Figure"></div>' + (sp2.note ? '<p style="text-align:center">' + sp2.note + '</p>' : ''); }
+          var group = t.subject === 'English' ? null : GROUPS[t.subject];
+          var row = [mine === '—' ? 'time' : 'concept', group || 'Algebra', ago(t.ts), shown, mine, right, why, streak[q.id] || 0, q.id];
+          if (!group) unknown.push(row);
+          out.push(row);
         });
       });
-      return out;
+      /* mixed sets and mock tests do not say which domain a question is from: ask the bank */
+      return domainsOf(unknown).then(function () { return out; });
     });
   };
+  function domainsOf(rows) {
+    if (!rows.length) return Promise.resolve();
+    var ids = rows.map(function (r) { return r[8]; }), chunks = [];
+    for (var i = 0; i < ids.length; i += 60) chunks.push(ids.slice(i, i + 60));
+    return Ufq.subjects().then(function (subjects) {
+      var title = {}; subjects.forEach(function (x) { title[x.id] = x.title; });
+      return Promise.all(chunks.map(function (c) { return Ufq.rest('/rest/v1/questions?select=id,subject_id&id=in.(' + c.join(',') + ')&limit=100'); })).then(function (parts) {
+        var of = {}; parts.forEach(function (list) { (list || []).forEach(function (q) { of[q.id] = GROUPS[title[q.subject_id]]; }); });
+        rows.forEach(function (r) { if (of[r[8]]) r[1] = of[r[8]]; });
+      });
+    }).catch(function () { /* keep the default group */ });
+  }
 
 
   /* ---------------- login streak + dashboard numbers ---------------- */
@@ -901,6 +1002,30 @@
       return Ufq.rest('/rest/v1/game_profiles?on_conflict=user_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ user_id: (Ufq.user() || {}).id, nick: name }) }).then(fPing);
     },
   };
+  /* one name everywhere: the games nickname follows the profile name */
+  function syncNickByHand(uid, name) {
+    /* before 20261210_profile_names.sql is run the database only takes simple handles */
+    var base = name.normalize('NFKD').replace(/\s+/g, '.').replace(/[^A-Za-z0-9._]/g, '').slice(0, 20);
+    if (base.length < 3) return Promise.resolve('');
+    return Ufq.rest('/rest/v1/game_profiles?select=nick&user_id=eq.' + uid).then(function (rows) {
+      var cur = (rows && rows[0] && rows[0].nick) || '';
+      if (cur === base || (cur.slice(0, 17) === base.slice(0, 17) && /\d\d$/.test(cur))) return cur;
+      var put = function (nick) { return Ufq.rest('/rest/v1/game_profiles?on_conflict=user_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ user_id: uid, nick: nick }) }).then(function () { return nick; }); };
+      return put(base).catch(function (e) { if (!/duplicate|unique/i.test(String(e && e.message))) throw e; return put(base.slice(0, 17) + (10 + Math.floor(Math.random() * 90))); });
+    });
+  }
+  Ufq.syncNick = function () {
+    var u = Ufq.user(); if (!u) return Promise.resolve('');
+    return frpc('sync_my_nick').catch(function (e) {
+      if (!/sync_my_nick|schema cache|PGRST202/i.test(String(e && e.message))) throw e;
+      return syncNickByHand(u.id, Ufq.displayName() || '');
+    });
+  };
+  if (Ufq.isSignedIn() && page && !PUBLIC[page]) {
+    var nickKey = 'ufq_nick_' + (Ufq.user() || {}).id + '_' + Ufq.displayName(), nickDone = false;
+    try { nickDone = !!sessionStorage.getItem(nickKey); } catch (e) { /* ignore */ }
+    if (!nickDone) Ufq.syncNick().then(function () { try { sessionStorage.setItem(nickKey, '1'); } catch (e) { /* ignore */ } if (!fOff) fPing(); }).catch(function () { /* games are not set up yet: try again next page */ });
+  }
   /* unread messages from friends are mentioned inside Games only */
   if (Ufq.isSignedIn() && page === 'Games') {
     setTimeout(function () {
@@ -948,16 +1073,17 @@
 
 
   /* ---------------- admin: everything the Admin page shows comes from the database ---------------- */
-  var DOM_BY_SLUG = { 'algebra': 'Algebra', 'advanced-math': 'Advanced Math', 'problem-solving': 'Problem-Solving & Data', 'data-analysis': 'Problem-Solving & Data', 'geometry': 'Geometry & Trig' };
-  var DOM_BY_TITLE = { 'Algebra': 'Algebra', 'Advanced Math': 'Advanced Math', 'Problem Solving': 'Problem-Solving & Data', 'Data Analysis': 'Problem-Solving & Data', 'Geometry': 'Geometry & Trig' };
-  var SLUG_BY_DOM = { 'Algebra': 'algebra', 'Advanced Math': 'advanced-math', 'Problem-Solving & Data': 'problem-solving', 'Geometry & Trig': 'geometry' };
+  var DOM_BY_SLUG = {}, SLUG_BY_DOM = {};
+  Object.keys(Ufq.CATALOG).forEach(function (k) { Ufq.CATALOG[k].domains.forEach(function (d) { SLUG_BY_DOM[d.name] = d.slugs[0]; d.slugs.forEach(function (sl) { DOM_BY_SLUG[sl] = d.name; }); }); });
+  var DOM_BY_TITLE = { 'Algebra': 'Algebra', 'Advanced Math': 'Advanced Math', 'Problem Solving': 'Problem-Solving & Data', 'Data Analysis': 'Problem-Solving & Data', 'Geometry': 'Geometry & Trig', 'Information and Ideas': 'Information and Ideas', 'Craft and Structure': 'Craft and Structure', 'Expression of Ideas': 'Expression of Ideas', 'Standard English Conventions': 'Standard English Conventions' };
   var DIFF_NUM = { easy: 1, medium: 2, hard: 3, elite: 3, mixing: 2 };
-  var QSEL = 'id,subject_id,difficulty,question_text,options,correct_index,image_url,explanation,question_type,created_at';
+  var QSEL = '*';
   function adminQ(row, slugById, stats) {
     var mc = row.question_type !== 'written';
     var opts = Array.isArray(row.options) ? row.options : [];
     var st = stats && stats[row.id];
-    return { id: row.id, stem: row.question_text, dom: DOM_BY_SLUG[slugById[row.subject_id]] || 'Algebra', sk: DOM_BY_SLUG[slugById[row.subject_id]] || 'General', d: DIFF_NUM[row.difficulty] || 2, t: mc ? 'MC' : 'Grid',
+    var dom = DOM_BY_SLUG[slugById[row.subject_id]] || 'Algebra';
+    return { id: row.id, stem: row.question_text, dom: dom, sec: ENGLISH[slugById[row.subject_id]] ? 'english' : 'math', sk: row.skill || dom, passage: row.passage || '', pred: !!row.is_prediction, slug: slugById[row.subject_id] || '', d: DIFF_NUM[row.difficulty] || 2, t: mc ? 'MC' : 'Grid',
       cr: st && st.attempts >= 3 ? Math.round(st.correct / st.attempts * 100) : 0, st: 'Live',
       ch: mc ? opts.concat(['', '', '', '']).slice(0, Math.max(4, opts.length)) : ['', '', '', ''], c: mc ? Math.max(0, row.correct_index) : 0, ans: mc ? '' : (row.explanation || ''), ex: mc ? (row.explanation || '') : '',
       img: row.image_url || '', lay: 'auto', iw: 0, ih: 0 };
@@ -966,16 +1092,17 @@
   function rpc(name, args) { return Ufq.rest('/rest/v1/rpc/' + name, { method: 'POST', body: JSON.stringify(args || {}) }); }
   Ufq.adminRpc = rpc;
 
-  /* o: { term, dom, diff ('Easy'|'Medium'|'Hard') } -> newest 400 matching questions */
+  /* o: { term, sec ('math'|'english'), dom, diff ('Easy'|'Medium'|'Hard'), pred } -> newest 400 matching questions */
   Ufq.adminQuestions = function (o, slugById, stats) {
     o = o || {};
     var q = '/rest/v1/questions?select=' + QSEL + '&order=created_at.desc&limit=400';
     if (o.term && o.term.trim().length >= 2) q += '&question_text=ilike.*' + encodeURIComponent(o.term.trim().replace(/[*%,()]/g, ' ')) + '*';
-    if (o.dom && o.dom !== 'All') {
-      var ids = Object.keys(slugById).filter(function (id) { return DOM_BY_SLUG[slugById[id]] === o.dom; });
+    if ((o.dom && o.dom !== 'All') || o.sec) {
+      var ids = Object.keys(slugById).filter(function (id) { var sl = slugById[id]; return o.dom && o.dom !== 'All' ? DOM_BY_SLUG[sl] === o.dom : SLUGS[sl] === o.sec; });
       if (!ids.length) return Promise.resolve([]);
       q += '&subject_id=in.(' + ids.join(',') + ')';
     }
+    if (o.pred) q += '&is_prediction=eq.true';
     if (o.diff && o.diff !== 'All') q += '&difficulty=in.(' + (o.diff === 'Easy' ? 'easy' : o.diff === 'Hard' ? 'hard,elite' : 'medium,mixing') + ')';
     return Ufq.rest(q).then(function (rows) { return rows.map(function (r) { return adminQ(r, slugById, stats); }); });
   };
@@ -1021,17 +1148,21 @@
         var wau = []; for (var w = 7; w >= 0; w--) { var from = daysBack(w * 7 + 6), to = daysBack(w * 7), set = {}; logins.forEach(function (l) { var t = new Date(l.login_date + 'T00:00:00'); if (t >= new Date(ymd(from) + 'T00:00:00') && t <= new Date(ymd(to) + 'T23:59:59')) set[l.user_id] = 1; }); wau.push(Object.keys(set).length); }
         var wkAgo = Date.now() - 7 * 86400000, moAgo = Date.now() - 30 * 86400000;
         var week = attempts.filter(function (a) { return new Date(a.taken_at).getTime() > wkAgo; });
-        var scaled = attempts.filter(function (a) { return a.total && new Date(a.taken_at).getTime() > moAgo; }).map(function (a) { return Math.round(a.score / a.total * 800); });
+        /* the 200-800 distribution is the Math one, so Reading & Writing sets stay out of it */
+        var engTitle = {}; Ufq.CATALOG.english.domains.forEach(function (d) { engTitle[d.name] = 1; }); engTitle.English = 1;
+        var mathAtt = attempts.filter(function (a) { return !engTitle[a.subject]; });
+        var scaled = mathAtt.filter(function (a) { return a.total && new Date(a.taken_at).getTime() > moAgo; }).map(function (a) { return Math.round(a.score / a.total * 800); });
         var avgScore = scaled.length ? Math.round(scaled.reduce(function (t, x) { return t + x; }, 0) / scaled.length) : 0;
         var activeWeek = {}; logins.forEach(function (l) { if (new Date(l.login_date + 'T00:00:00').getTime() > wkAgo) activeWeek[l.user_id] = 1; });
-        var hist = []; for (var b = 200; b <= 750; b += 50) hist.push([String(b), attempts.filter(function (a) { if (!a.total) return false; var sc = Math.round(a.score / a.total * 800); return sc >= b && sc < b + 50 + (b === 750 ? 51 : 0); }).length]);
-        var domAcc = ['Algebra', 'Advanced Math', 'Problem-Solving & Data', 'Geometry & Trig'].map(function (name) {
+        var hist = []; for (var b = 200; b <= 750; b += 50) hist.push([String(b), mathAtt.filter(function (a) { if (!a.total) return false; var sc = Math.round(a.score / a.total * 800); return sc >= b && sc < b + 50 + (b === 750 ? 51 : 0); }).length]);
+        var domAcc = Object.keys(SLUG_BY_DOM).map(function (name) {
           var A = attempts.filter(function (a) { return DOM_BY_TITLE[a.subject] === name; }), t = A.reduce(function (x, a) { return x + a.total; }, 0), c = A.reduce(function (x, a) { return x + a.score; }, 0);
           return [name, t ? Math.round(c / t * 100) : 0];
         });
         var hardIds = statRows.filter(function (x) { return Number(x.attempts) >= 3; }).sort(function (a, b2) { return a.correct / a.attempts - b2.correct / b2.attempts; }).slice(0, 5).map(function (x) { return x.question_id; });
         var hardP = hardIds.length ? soft(Ufq.rest('/rest/v1/questions?select=' + QSEL + '&id=in.(' + hardIds.join(',') + ')'), []) : Promise.resolve([]);
-        return Promise.all([Ufq.adminQuestions({}, slugById, stats), hardP]).then(function (qr) {
+        var predP = soft(Ufq.predictionCounts(), {}), schemaP = Ufq.hasEnglishSchema();
+        return Promise.all([Ufq.adminQuestions({ sec: 'math' }, slugById, stats), hardP, bank, predP, schemaP]).then(function (qr) {
           var questions = qr[0];
           var hardestQs = qr[1].map(function (r) { return adminQ(r, slugById, stats); }).sort(function (a, b2) { return a.cr - b2.cr; });
           var perTest = {}, used = {};
@@ -1043,7 +1174,7 @@
             return { id: t.id, n: t.title, ty: 'Adaptive mock', st: c.m1 && c.m2_hard && c.m2_easy ? 'Published' : 'Incomplete', at: A.length, avg: avg, q: c.m1 + c.m2_hard + c.m2_easy, size: t.module_size, counts: c, mods: [] };
           });
           var aud = audit.map(function (a) { return { who: a.who_name || 'Admin', a: a.action, k: a.kind || 'Content', t: agoMin(new Date(a.created_at).getTime()) }; });
-          return { questions: questions, total: total, users: users, tests: tests, used: used, slugByIdX: slugById, idBySlug: idBySlug, slugById: slugById, stats: stats, aud: aud,
+          return { questions: questions, bankBySlug: qr[2], predBySlug: qr[3], schema: qr[4], total: total, users: users, tests: tests, used: used, slugByIdX: slugById, idBySlug: idBySlug, slugById: slugById, stats: stats, aud: aud,
             kpi: { students: profiles.filter(function (p) { return p.role === 'user'; }).length, active: Object.keys(activeWeek).length, tests7: week.length, avgScore: avgScore },
             sig: signSeries, wau: wau, hist: hist, domAcc: domAcc, hardest: hardestQs };
         });
@@ -1054,14 +1185,73 @@
     var me = Ufq.user() || {};
     return Ufq.rest('/rest/v1/admin_audit', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ who: me.id, who_name: Ufq.displayName() || me.email || 'Admin', action: action, kind: kind || 'Content' }) }).catch(function () { /* log is best effort */ });
   };
-  Ufq.adminSaveQuestion = function (e, idBySlug) {
-    var mc = e.t === 'MC';
-    var body = { question_text: e.stem, options: mc ? e.ch.filter(function (x) { return String(x).trim() !== ''; }) : [], correct_index: mc ? e.c : -1, question_type: mc ? 'multiple_choice' : 'written', explanation: mc ? (e.ex || '') : (e.ans || ''), image_url: e.img || '', difficulty: e.d === 1 ? 'easy' : e.d === 3 ? 'hard' : 'medium', subject_id: idBySlug[SLUG_BY_DOM[e.dom] || 'algebra'] };
-    var isNew = !e.id || /^Q-/.test(String(e.id));
-    if (isNew) return Ufq.rest('/rest/v1/questions', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify(body) }).then(function (rows) { return rows[0]; });
-    return Ufq.rest('/rest/v1/questions?id=eq.' + e.id, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(body) }).then(function (rows) { return rows[0]; });
+  /* true once supabase/migrations/20261209_english_prediction.sql has run */
+  Ufq.hasEnglishSchema = function () {
+    return Ufq.rest('/rest/v1/questions?select=passage,skill,is_prediction&limit=1').then(function () { return true; }, function () { return false; });
   };
-  Ufq.adminDeleteQuestion = function (id) { return Ufq.rest('/rest/v1/questions?id=eq.' + id, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }); };
+  var NEEDS_SQL = 'Run supabase/migrations/20261209_english_prediction.sql in Supabase first.';
+  function questionBody(e, idBySlug, schema) {
+    var mc = e.t === 'MC';
+    /* keep "data-analysis" questions where they are when the domain did not change */
+    var slug = e.slug && DOM_BY_SLUG[e.slug] === e.dom ? e.slug : SLUG_BY_DOM[e.dom];
+    if (!slug || !idBySlug[slug] || (!schema && (ENGLISH[slug] || e.pred))) throw new Error(NEEDS_SQL);
+    var body = { question_text: e.stem, options: mc ? e.ch.filter(function (x) { return String(x).trim() !== ''; }) : [], correct_index: mc ? e.c : -1, question_type: mc ? 'multiple_choice' : 'written', explanation: mc ? (e.ex || '') : (e.ans || ''), image_url: e.img || '', difficulty: e.d === 1 ? 'easy' : e.d === 3 ? 'hard' : 'medium', subject_id: idBySlug[slug] };
+    if (schema) { body.passage = String(e.passage || '').trim() || null; var sk = String(e.sk || '').trim(); body.skill = sk && sk !== e.dom ? sk : null; body.is_prediction = !!e.pred; }
+    return body;
+  }
+  function clearBank() { Ufq._bank = null; try { sessionStorage.removeItem('ufq_c:bank2'); } catch (err) { /* ignore */ } }
+  Ufq.adminSaveQuestion = function (e, idBySlug) {
+    var isNew = !e.id;
+    return Ufq.hasEnglishSchema().then(function (schema) {
+      var body = questionBody(e, idBySlug, schema);
+      clearBank();
+    var isNew = !e.id || /^Q-/.test(String(e.id));
+      if (isNew) return Ufq.rest('/rest/v1/questions', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify(body) }).then(function (rows) { return rows[0]; });
+      return Ufq.rest('/rest/v1/questions?id=eq.' + e.id, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(body) }).then(function (rows) { if (!rows || !rows[0]) throw new Error('Nothing was saved — check that your account is still an admin.'); return rows[0]; });
+    });
+  };
+  Ufq.adminSetPrediction = function (id, on) {
+    return Ufq.rest('/rest/v1/questions?id=eq.' + id, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ is_prediction: !!on }) })
+      .then(function (rows) { if (!rows || !rows[0]) throw new Error('Nothing was saved — check that your account is still an admin.'); return rows[0]; }, function (err) { throw /is_prediction|PGRST20|schema cache|42703/i.test(err.message) ? new Error(NEEDS_SQL) : err; });
+  };
+  /* bulk import. Reads the format in content/ufq/*.json; extra fields: domain, passage, explanation, skill, prediction.
+     Returns { rows (ready to insert), errors (one line per rejected item) }; nothing is written here. */
+  Ufq.adminParseImport = function (list, defaults, idBySlug, schema) {
+    var rows = [], errors = [];
+    var domOf = function (v) { var k = String(v || '').trim().toLowerCase(); return Object.keys(SLUG_BY_DOM).filter(function (n) { return n.toLowerCase() === k || SLUG_BY_DOM[n] === k; })[0] || (DOM_BY_SLUG[k] || ''); };
+    (Array.isArray(list) ? list : []).forEach(function (x, i) {
+      var tag = 'Item ' + ((x && x.qno) || i + 1) + ': ';
+      if (!x || typeof x !== 'object') { errors.push(tag + 'not a question.'); return; }
+      var stem = String(x.question_text || '').trim();
+      var written = x.type === 'written' || x.question_type === 'written';
+      var opts = Array.isArray(x.options) ? x.options.map(function (o) { return String(o).trim(); }) : [];
+      var c = typeof x.correct === 'number' ? x.correct : 'ABCD'.indexOf(String(x.correct || '').trim().toUpperCase().charAt(0) || '?');
+      var ans = String(x.correct_answer || '').trim();
+      var dom = x.domain ? domOf(x.domain) : defaults.dom;
+      if (!stem) { errors.push(tag + 'question_text is empty.'); return; }
+      if (!dom) { errors.push(tag + 'unknown domain "' + x.domain + '".'); return; }
+      if (x.image_file || x.image) { errors.push(tag + 'needs a picture — add it by hand with “New question”.'); return; }
+      if (written && !ans) { errors.push(tag + 'written answer without correct_answer.'); return; }
+      if (!written && (opts.length !== 4 || opts.some(function (o) { return !o; }) || c < 0 || c > 3)) { errors.push(tag + 'needs 4 options and a correct letter A–D.'); return; }
+      var diff = String(x.difficulty || 'medium').toLowerCase();
+      try {
+        rows.push(questionBody({ stem: stem, t: written ? 'Grid' : 'MC', ch: opts, c: c, ans: ans, ex: String(x.explanation || ''), img: x.image_url || '', d: diff === 'easy' ? 1 : diff === 'hard' ? 3 : 2, dom: dom, passage: x.passage, sk: x.skill, pred: x.prediction === undefined ? defaults.pred : !!x.prediction }, idBySlug, schema));
+      } catch (err) { errors.push(tag + err.message); }
+    });
+    return { rows: rows, errors: errors };
+  };
+  Ufq.adminImport = function (rows) {
+    clearBank();
+    var done = 0;
+    var next = function (from) {
+      if (from >= rows.length) return Promise.resolve(done);
+      var part = rows.slice(from, from + 100);
+      return Ufq.rest('/rest/v1/questions', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(part) })
+        .then(function () { done += part.length; return next(from + 100); }, function (err) { err.done = done; throw err; });
+    };
+    return next(0);
+  };
+  Ufq.adminDeleteQuestion = function (id) { clearBank(); return Ufq.rest('/rest/v1/questions?id=eq.' + id, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }); };
   Ufq.setRole = function (profileId, role) { return rpc('set_user_role', { target_user_id: profileId, new_role: role === 'Admin' ? 'admin' : role === 'Owner' ? 'owner' : role === 'Teacher' ? 'teacher' : 'user' }); };
   Ufq.adminSuspend = function (profileId, flag) { return rpc('admin_set_suspended', { target: profileId, flag: flag }); };
   Ufq.adminRemove = function (profileId) { return rpc('admin_remove_user', { target: profileId }); };
@@ -1074,7 +1264,8 @@
     });
   };
   /* the whole bank, light, for the mock-test builder */
-  Ufq.adminBank = function (slugById, stats) { return Ufq.restAll('/rest/v1/questions?select=' + QSEL + '&order=id').then(function (rows) { return rows.map(function (r) { return adminQ(r, slugById, stats); }); }); };
+  /* the mock-test builder: mock tests are Math, so only Math questions can be picked */
+  Ufq.adminBank = function (slugById, stats) { return Ufq.restAll('/rest/v1/questions?select=' + QSEL + '&order=id').then(function (rows) { return rows.map(function (r) { return adminQ(r, slugById, stats); }).filter(function (q) { return q.sec === 'math'; }); }); };
   /* video lessons: shown on the Lesson page, managed in Admin */
   Ufq.videos = function () { return Ufq.rest('/rest/v1/videos?select=id,title,description,video_url,video_type,thumbnail_url,subject_id,track,topic_tag,order_index&order=order_index.asc,created_at.asc&limit=500'); };
   Ufq.addVideo = function (v) { return Ufq.rest('/rest/v1/videos', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify(v) }).then(function (rows) { return rows[0]; }); };
@@ -1120,7 +1311,7 @@
       return Promise.all([
         api('/auth/v1/user', { method: 'PUT', headers: authHeaders(s.access_token), body: JSON.stringify({ data: { display_name: name.trim(), full_name: name.trim() } }) }).then(function (nu) { s.user = nu; save(s); }),
         Ufq.rest('/rest/v1/profiles?id=eq.' + u.id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ display_name: name.trim() }) }),
-      ]);
+      ]).then(function () { return Ufq.syncNick().catch(function () { return ''; }); });
     });
   };
   /* email reminder choices live on the account, so the server that sends them can see them */
@@ -1252,13 +1443,22 @@
   // refresh an almost-expired token in the background
   ensureFresh();
 
+  // winter snowfall & frost decorations across all pages (see snow.js)
+  (function () {
+    var snow = document.createElement('script'); snow.src = '/dc/snow.js'; snow.defer = true;
+    (document.head || document.documentElement).appendChild(snow);
+  })();
+
   // the music player (see music.js)
   if (page && !PUBLIC[page] && Ufq.isSignedIn()) {
     var music = document.createElement('script'); music.src = '/dc/music.js';
     (document.head || document.documentElement).appendChild(music);
 
-    var snow = document.createElement('script'); snow.src = '/dc/snow.js'; snow.defer = true;
-    (document.head || document.documentElement).appendChild(snow);
+    // entrance motion for the script-drawn pages (see motion.js)
+    if (/^(Friends|Meet|LiveChat|Music|Community)$/.test(page)) {
+      var motion = document.createElement('script'); motion.src = '/dc/motion.js';
+      (document.head || document.documentElement).appendChild(motion);
+    }
 
     // persistent floating Mini-Meet card across all pages while in an active call
     try {

@@ -228,11 +228,14 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <div class="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Reduce motion</span><span style="font-size: 14px; color: rgba(0,48,73,.62)">Fewer animations and page transitions.</span></div><button type="button" role="switch" class="sw" aria-checked="{{motion}}" onClick="{{t_motion}}" aria-label="Reduce motion"></button></div>
 <div class="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Larger text in tests</span><span style="font-size: 14px; color: rgba(0,48,73,.62)">Bumps question text up one size.</span></div><button type="button" role="switch" class="sw" aria-checked="{{big}}" onClick="{{t_big}}" aria-label="Larger text in tests"></button></div>
 <div class="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">High-contrast answers</span><span style="font-size: 14px; color: rgba(0,48,73,.62)">Thicker borders on answer choices.</span></div><button type="button" role="switch" class="sw" aria-checked="{{contrast}}" onClick="{{t_contrast}}" aria-label="High-contrast answers"></button></div>
+<div class="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Winter snow</span><span style="font-size: 14px; color: rgba(0,48,73,.62)">Falling snowflakes and frost on cards (off during tests).</span></div><button type="button" role="switch" class="sw" aria-checked="{{snow}}" onClick="{{t_snow}}" aria-label="Winter snow"></button></div>
 </section>
 </sc-if>
 <sc-if value="{{tAccount}}" hint-placeholder-val="{{ false }}">
 <section class="card swap">
 <span class="cap" style="color: #669BBC">Account</span>
+<div class="row" style="flex-wrap: wrap"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Name</span><span style="font-size: 14px; color: rgba(0,48,73,.62)">Your profile, friends, games and meetings all show this name.</span></div>
+<form onSubmit="{{saveNm}}" style="display: flex; gap: 8px; flex-wrap: wrap; flex: 1; max-width: 420px"><input class="inp" type="text" value="{{nm}}" onInput="{{setNm}}" aria-label="Your name" maxlength="36" autocomplete="nickname" style="flex: 1; min-width: 180px; width: auto"><button type="submit" class="ghost">{{nmLabel}}</button></form></div>
 <div class="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Google account</span><span style="font-size: 14px; color: rgba(0,48,73,.62); overflow-wrap: anywhere">{{googleLine}}</span></div><button type="button" class="ghost" onClick="{{switchGoogle}}">{{switchLabel}}</button></div>
 <div class="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Download my data</span><span style="font-size: 14px; color: rgba(0,48,73,.62)">Every test, answer and plan as a file.</span></div><button type="button" class="ghost" onClick="{{reqData}}" style="opacity: {{reqOp}}">{{reqLabel}}</button></div>
 <div class="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Sign out</span><span style="font-size: 14px; color: rgba(0,48,73,.62)">You can sign back in any time with Google.</span></div><a href="/" class="btn navy" style="min-height: 44px">Sign out</a></div>
@@ -268,10 +271,12 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
 class Component extends DCLogic {
-constructor(props) { super(props); this.state = { del: false, delText: '', req: false, tab: 'study', min: 1, days: { 0: true, 1: true, 2: true, 3: true, 5: true }, lang: 0, time: 1, timer: true, hard: false, gloss: true, remind: true, weekly: true, mock: true, motion: false, big: false, contrast: false };
+constructor(props) { super(props); this.state = { del: false, delText: '', req: false, tab: 'study', min: 1, days: { 0: true, 1: true, 2: true, 3: true, 5: true }, lang: 0, time: 1, timer: true, hard: false, gloss: true, remind: true, weekly: true, mock: true, motion: false, big: false, contrast: false, snow: true };
 try { const sv = JSON.parse(localStorage.getItem('ufq_settings') || 'null'); if (sv) Object.assign(this.state, sv); } catch (e) {}
+try { this.state.snow = localStorage.getItem('ufq_snow_off') !== '1'; } catch (e) {}
+delete this.state.nm; delete this.state.nmBusy; if (location.hash === '#nickname') this.state.tab = 'account';
 const baseSet = this.setState.bind(this);
-this.setState = (p, cb) => { baseSet(p, cb); try { const st = Object.assign({}, this.state, typeof p === 'object' && p ? p : {}); delete st.del; delete st.delText; delete st.req; delete st.tab; localStorage.setItem('ufq_settings', JSON.stringify(st)); } catch (e) {} if (p && p.motion !== undefined && window.Ufq) window.Ufq.applyPrefs(); };
+this.setState = (p, cb) => { baseSet(p, cb); try { const st = Object.assign({}, this.state, typeof p === 'object' && p ? p : {}); delete st.del; delete st.delText; delete st.req; delete st.tab; delete st.nm; delete st.nmBusy; localStorage.setItem('ufq_settings', JSON.stringify(st)); } catch (e) {} if (p && p.motion !== undefined && window.Ufq) window.Ufq.applyPrefs(); };
 }
 setEmail(key) {
 const on = !((window.Ufq.user() || {}).user_metadata || {})[key];
@@ -293,7 +298,13 @@ needPerm: 'Notification' in window && Notification.permission !== 'granted', per
 days: ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((label, i) => ({ label, on: s.days[i] ? 'true' : 'false', pick: () => this.setState({ days: Object.assign({}, this.state.days, { [i]: !this.state.days[i] }) }) }))
 };
 ['timer', 'hard', 'gloss', 'remind', 'weekly', 'mock', 'motion', 'big', 'contrast'].forEach(k => { v[k] = s[k] ? 'true' : 'false'; v['t_' + k] = () => this.setState({ [k]: !this.state[k] }); });
+v.snow = s.snow ? 'true' : 'false';
+v.t_snow = () => { const next = !this.state.snow; try { localStorage.setItem('ufq_snow_off', next ? '0' : '1'); } catch (e) {} if (window.UfqSnow) window.UfqSnow.setOn(next); this.setState({ snow: next }); };
 const u = window.Ufq.user() || {}, am = u.app_metadata || {};
+v.nm = s.nm === undefined ? window.Ufq.displayName() : s.nm;
+v.setNm = (e) => this.setState({ nm: e.target.value });
+v.nmLabel = s.nmBusy ? 'Saving…' : 'Save';
+v.saveNm = (e) => { if (e && e.preventDefault) e.preventDefault(); const n = String(v.nm || '').replace(/\s+/g, ' ').trim(); if (n.length < 2) { window.Ufq.toast('Use at least 2 characters.'); return; } if (this.state.nmBusy) return; this.setState({ nmBusy: true }); window.Ufq.saveName(n).then(() => { this.setState({ nmBusy: false, nm: n }); window.Ufq.toast('Name saved.', 'ok'); }).catch((err) => { this.setState({ nmBusy: false }); window.Ufq.toast(err.message || 'Could not save your name.'); }); };
 const isG = am.provider === 'google' || (am.providers || []).indexOf('google') > -1;
 v.googleLine = (isG ? 'Connected' : 'Signed in') + (u.email ? ' · ' + u.email : '');
 v.switchLabel = isG ? 'Switch' : 'Use Google';

@@ -121,6 +121,53 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 </style>
 <style>.ownb{margin-left:auto;font:600 9px 'Inter Tight',sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:3px 7px;border-radius:999px;background:rgba(246,221,176,.22);color:#F6DDB0}.side.dk a.nv[aria-current="page"] .ownb{background:#F6DDB0;color:#780000}</style>
 <style>/*resp1*/@media (max-width:820px){.side a.nv{white-space:nowrap;flex:none;padding:0 11px!important;font-size:14px!important}.side{scrollbar-width:none}.side::-webkit-scrollbar{display:none}}@media (min-width:1900px){.shell>main{max-width:1560px;width:100%;margin-inline:auto}}</style>
+<style>/* practice sections: two subject cards that open in place */
+.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.quick .tile{min-height:188px}
+.subjects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.subj{height:340px;border:0;text-align:left;font:inherit;cursor:pointer;color:#FFFFFF;padding:clamp(24px,2.4vw,34px)!important}
+button.subj:hover{transform:translateY(-4px);box-shadow:0 28px 52px -28px rgba(0,48,73,.55)}
+.subj:hover .go{transform:rotate(-45deg);background:#FFFFFF;color:#003049}
+.subj.eng,.panel.eng{background:#780000}
+.subj.mat,.panel.mat{background:#003049}
+.glyph{position:absolute;right:-.04em;top:6px;font-size:clamp(150px,16vw,240px);line-height:1;font-style:italic;color:rgba(255,255,255,.09);pointer-events:none;transition:transform .8s cubic-bezier(.16,1,.3,1)}
+.subj:hover .glyph{transform:translateY(8px) rotate(-5deg)}
+.chip{font-size:12px;font-weight:600;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.13);color:#FFFFFF}
+.stage{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;scroll-margin-top:16px}
+.stage>*{grid-area:1/1;min-width:0}
+.stage .panels{display:none;position:relative;z-index:2}
+.stage[data-mode="open"] .panels,.stage[data-mode="closing"] .panels{display:grid}
+.stage[data-mode="open"] .subjects{display:none}
+.stage[data-mode="closing"]{overflow:hidden}
+.stage[data-mode="closing"] .panels{pointer-events:none}
+.panels>.panel{grid-area:1/1;visibility:hidden;min-width:0}
+.panels>.panel[data-on]{visibility:visible;z-index:2}
+.panel{position:relative;border-radius:28px;color:#FFFFFF;padding:clamp(20px,2.4vw,34px);display:flex;flex-direction:column;gap:18px;overflow:hidden}
+.pbtn{min-height:42px;padding:0 17px;border-radius:999px;border:0;background:rgba(255,255,255,.13);color:#FFFFFF;font:600 14px 'Inter Tight',sans-serif;cursor:pointer;transition:background .3s,color .3s}
+.pbtn:hover{background:#FFFFFF;color:#003049}
+.pbtn:focus-visible,.subj:focus-visible,.dom:focus-visible,.pred:focus-visible{outline:3px solid #F6DDB0;outline-offset:2px}
+.subj:focus-visible{outline-color:#669BBC}
+.pdoms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.panel .dom{min-height:236px;gap:14px;padding:20px}
+.panel .dom:not([href]){cursor:default}.panel .dom:not([href]):hover{transform:none;box-shadow:inset 0 0 0 1px rgba(0,48,73,.1)}
+.pred{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:clamp(22px,2.4vw,32px);border-radius:20px;background:#F6DDB0;color:#003049;text-decoration:none;transition:transform .5s cubic-bezier(.16,1,.3,1),box-shadow .5s}
+a.pred[href]:hover{transform:translateY(-3px);box-shadow:0 22px 40px -24px rgba(0,0,0,.6)}
+.pred .go2{min-height:48px;display:inline-flex;align-items:center;padding:0 24px;border-radius:999px;background:#003049;color:#FFFFFF;font-weight:600}
+.pred:not([href]) .go2{background:rgba(0,48,73,.1);color:rgba(0,48,73,.7)}
+/* recommendation widget: a stack that turns over in place */
+.rec{position:relative;border-radius:24px;overflow:hidden;min-height:188px;background:#003049;isolation:isolate}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;padding:24px 40px 24px 24px;color:#FFFFFF;text-decoration:none;visibility:hidden;background:#003049}
+.slide.eng{background:#780000}
+.slides:not([data-i])>.slide:first-child,.slide[data-on]{visibility:visible}
+.slide:focus-visible{outline:3px solid #F6DDB0;outline-offset:-5px}
+.dots{position:absolute;right:9px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;z-index:3}
+.dot{width:20px;height:20px;padding:0;border:0;background:transparent;display:grid;place-items:center;cursor:pointer}
+.dot::before{content:"";width:6px;height:6px;border-radius:6px;background:rgba(255,255,255,.4);transition:height .45s cubic-bezier(.32,.72,0,1),background .3s}
+.dot[aria-current="true"]::before{height:16px;background:#FFFFFF}
+.dot:focus-visible{outline:2px solid #F6DDB0;border-radius:8px}
+@media (max-width:1180px){.pdoms{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:820px){.quick,.subjects,.pdoms{grid-template-columns:minmax(0,1fr)}.pred{grid-template-columns:minmax(0,1fr)}.pred .go2{justify-self:start}}
+</style>
 </helmet>
 <div class="shell" style="background: #FFFFFF; color: #003049; font-family: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif; font-size: 16px; line-height: 1.5; min-height: 100vh; display: grid; grid-template-columns: 248px minmax(0, 1fr)">
 <aside class="side dk" style="position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 6px; padding: 22px 16px; border-right: 1px solid rgba(0,48,73,.1)">
@@ -169,46 +216,89 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 </div></sc-if>
 <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap"><span class="cap" style="color: #669BBC">Questions per set</span>
 <sc-for list="{{sizes}}" as="z" hint-placeholder-count="6"><button type="button" onClick="{{z.pick}}" aria-pressed="{{z.on}}" style="min-height: 40px; padding: 0 18px; border-radius: 999px; border: 0; cursor: pointer; font: 600 15px 'Inter Tight', sans-serif; background: {{z.bg}}; color: {{z.fg}}; box-shadow: {{z.ring}}">{{z.label}}</button></sc-for></div>
-<div class="bento" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
-<a href="{{recHref}}" class="tile ti" style="grid-column: span 2; background: #003049; color: #FFFFFF; min-height: 280px; padding: clamp(24px, 2.4vw, 34px)">
-<img class="kb" src="/dc/assets/c441794dc228eac1e17452a86de4e371.webp" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .25">
-<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(150deg, rgba(0,48,73,.25), rgba(0,48,73,.92) 65%)"></div>
-<span class="go" aria-hidden="true" style="box-shadow: inset 0 0 0 1px rgba(255,255,255,.5)">→</span>
-<span class="cap" style="position: relative; color: #F6DDB0">Recommended for you</span>
-<h2 class="srf" style="position: relative; margin: auto 0 0; font-size: clamp(36px, 3.2vw, 52px); line-height: 1">{{recA}} <em style="color: #F6DDB0">{{recB}}</em></h2>
-<span style="position: relative; color: rgba(255,255,255,.78)">{{recLine}}</span>
+<div class="quick">
+<div class="rec ti" data-snow-cap role="region" aria-roledescription="carousel" aria-label="Recommended for you" onMouseEnter="{{hold}}" onMouseLeave="{{release}}" onFocus="{{hold}}" onBlur="{{release}}">
+<div class="slides">
+<sc-for list="{{recs}}" as="r" hint-placeholder-count="2">
+<a href="{{r.href}}" class="slide {{r.tone}}" data-hold="{{r.ms}}">
+<span class="cap" style="color: #F6DDB0">{{r.kicker}}</span>
+<span class="srf" style="margin-top: auto; font-size: 30px; line-height: 1.05">{{r.title}}<br><em style="color: #F6DDB0">practice.</em></span>
+<span style="font-size: 14px; color: rgba(255,255,255,.8)">{{r.line}}</span>
 </a>
+</sc-for>
+</div>
+<div class="dots"><sc-for list="{{dots}}" as="d" hint-placeholder-count="2"><button type="button" class="dot" data-n="{{d.n}}" aria-label="{{d.label}}" onClick="{{d.go}}"></button></sc-for></div>
+</div>
 <a href="{{mixHref}}" class="tile ti" style="animation-delay: .06s">
 <span class="go" aria-hidden="true">→</span>
 <span class="cap" style="color: #669BBC">Mixed sprint</span>
 <span class="srf" style="font-size: 30px; line-height: 1.05; margin-top: auto">{{mixA}}<br>{{mixB}}</span>
-<span style="font-size: 14px; color: rgba(0,48,73,.7)">All four domains, real-test pace.</span>
+<span style="font-size: 14px; color: rgba(0,48,73,.7)">All four Math domains, real-test pace.</span>
 </a>
 <a href="{{hardHref}}" class="tile ti" style="animation-delay: .12s; background: #C1121F; color: #FFFFFF">
 <span class="go" aria-hidden="true" style="box-shadow: inset 0 0 0 1px rgba(255,255,255,.5)">→</span>
-<span class="cap" style="color: rgba(255,255,255,.8)">Hard mode</span>
+<span class="cap" style="color: rgba(255,255,255,.8)">Hard mode · Math</span>
 <span class="srf" style="font-size: 30px; line-height: 1.05; margin-top: auto">Module 2<br>difficulty.</span>
 <span style="font-size: 14px; color: rgba(255,255,255,.85)">For the last 100 points.</span>
 </a>
 </div>
 
-<section style="display: flex; flex-direction: column; gap: 16px">
+<section id="subjects" style="display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 16px">
 <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; border-top: 1px solid #003049; padding-top: 18px">
-<h2 class="srf" style="margin: 0; font-size: clamp(30px, 2.8vw, 44px); line-height: 1">All <em style="color: #C1121F">domains.</em></h2>
-<span class="cap" style="color: rgba(0,48,73,.55)">{{domCount}} domains · {{bankTotal}} questions · tap one to start</span>
+<h2 class="srf" style="margin: 0; font-size: clamp(30px, 2.8vw, 44px); line-height: 1">Choose your <em style="color: #C1121F">section.</em></h2>
+<span class="cap" style="color: rgba(0,48,73,.55)">{{bankTotal}} questions · tap a card to open it</span>
 </div>
-<div class="domg" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px">
-<sc-for list="{{doms}}" as="d" hint-placeholder-count="4">
-<a href="{{d.href}}" class="dom swap" style="animation-delay: {{d.delay}}; gap: 14px; padding: 20px; min-height: 250px">
-<div style="display: flex; justify-content: space-between; gap: 8px"><span class="cap" style="color: rgba(0,48,73,.55)">{{d.sec}}</span><span class="cap" style="color: {{d.c}}">{{d.stage}}</span></div>
+
+<div class="stage" id="stage">
+<div class="subjects">
+<sc-for list="{{cards}}" as="c" hint-placeholder-count="2">
+<button type="button" class="tile subj {{c.tone}}" id="{{c.id}}" onClick="{{c.open}}" aria-label="{{c.aria}}">
+<span class="srf glyph" aria-hidden="true">{{c.glyph}}</span>
+<span class="go" aria-hidden="true" style="box-shadow: inset 0 0 0 1px rgba(255,255,255,.5)">→</span>
+<span class="cap" style="position: relative; color: #F6DDB0">{{c.kicker}}</span>
+<span class="srf" style="position: relative; margin-top: auto; font-size: clamp(40px, 3.8vw, 60px); line-height: 1">{{c.title}} <em style="color: #F6DDB0">practice.</em></span>
+<span style="position: relative; display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{c.chips}}" as="k" hint-placeholder-count="5"><span class="chip">{{k.t}}</span></sc-for></span>
+<span style="position: relative; font-size: 14px; color: rgba(255,255,255,.8)">{{c.line}}</span>
+</button>
+</sc-for>
+</div>
+<div class="panels">
+<sc-for list="{{panels}}" as="p" hint-placeholder-count="2">
+<div class="panel {{p.tone}}" id="{{p.id}}" role="region" aria-label="{{p.title}} practice">
+<span class="srf glyph" aria-hidden="true">{{p.glyph}}</span>
+<div class="pin" style="position: relative; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap">
+<button type="button" class="pbtn pback" onClick="{{p.close}}">← Both sections</button>
+<button type="button" class="pbtn pswap" onClick="{{p.swap}}">{{p.swapLabel}} →</button>
+</div>
+<div class="pin" style="position: relative; display: flex; flex-direction: column; gap: 8px">
+<span class="cap" style="color: #F6DDB0">{{p.kicker}}</span>
+<h3 class="srf" style="margin: 0; font-size: clamp(40px, 4.6vw, 68px); line-height: 1">{{p.title}} <em style="color: #F6DDB0">practice.</em></h3>
+<span style="color: rgba(255,255,255,.8)">{{p.line}}</span>
+</div>
+<div class="pdoms" style="position: relative">
+<sc-for list="{{p.doms}}" as="d" hint-placeholder-count="4">
+<a href="{{d.href}}" class="dom pin" aria-disabled="{{d.off}}">
+<div style="display: flex; justify-content: space-between; gap: 8px"><span class="cap" style="color: rgba(0,48,73,.55)">{{d.no}}</span><span class="cap" style="color: {{d.c}}">{{d.stage}}</span></div>
 <span class="srf" style="font-size: 26px; line-height: 1.05">{{d.name}}</span>
 <div aria-hidden="true" style="display: flex; gap: 4px"><span class="pip" style="background: {{d.p1}}"></span><span class="pip" style="background: {{d.p2}}"></span><span class="pip" style="background: {{d.p3}}"></span><span class="pip" style="background: {{d.p4}}"></span></div>
 <div style="display: flex; flex-wrap: wrap; gap: 6px">
 <sc-for list="{{d.skills}}" as="k" hint-placeholder-count="3"><span style="font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; background: #F4F6F8">{{k.t}}</span></sc-for>
 </div>
-<div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: rgba(0,48,73,.65)"><span>{{d.q}} questions</span><span style="font-weight: 600; color: #003049">Practice →</span></div>
+<div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; color: rgba(0,48,73,.65)"><span>{{d.q}}</span><span style="font-weight: 600; color: #003049">{{d.cta}}</span></div>
 </a>
 </sc-for>
+</div>
+<a href="{{p.predHref}}" class="pred pin" aria-disabled="{{p.predOff}}" style="position: relative">
+<span style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<span class="cap" style="color: #780000">05 · Prediction test</span>
+<span class="srf" style="font-size: clamp(28px, 2.8vw, 40px); line-height: 1.05">Questions likely to <em style="color: #C1121F">show up.</em></span>
+<span style="font-size: 14px; color: rgba(0,48,73,.75)">{{p.predLine}}</span>
+</span>
+<span class="go2">{{p.predCta}}</span>
+</a>
+</div>
+</sc-for>
+</div>
 </div>
 </section>
 <footer style="display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 12px; font-size: 12px; color: rgba(0,48,73,.5)">
@@ -219,34 +309,193 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+const fromHash = () => { const h = location.hash.slice(1); return h === 'math' || h === 'english' ? h : null; };
+const EASE = 'cubic-bezier(.32,.72,0,1)';
 class Component extends DCLogic {
-constructor(props) { super(props); this.state = { seg: 'all', R: null, bank: null, saved: [], size: (() => { try { const v = localStorage.getItem('ufq_size'); return v === 'all' ? 'all' : (Number(v) || 40); } catch (e) { return 40; } })() };
+constructor(props) { super(props); this.state = { R: null, bank: null, pred: null, scores: null, saved: [], size: (() => { try { const v = localStorage.getItem('ufq_size'); return v === 'all' ? 'all' : (Number(v) || 40); } catch (e) { return 40; } })() };
+this.cur = null; this.anims = []; this.rec = 0; this.recAt = Date.now(); this.held = false;
 window.Ufq.progressList().then((saved) => this.setState({ saved })).catch(() => {});
-const off = window.Ufq.cover();
-Promise.all([window.Ufq.dashboard().catch(() => null), window.Ufq.bankCounts()]).then(([R, bank]) => { off(); this.setState({ R, bank }); }).catch((err) => { off(); window.Ufq.toast(err.message || 'Could not load the question bank.'); this.setState({ bank: {} }); });
+this.load();
+window.Ufq.bankCounts().then((bank) => this.setState({ bank })).catch((err) => { window.Ufq.toast(err.message || 'Could not load the question bank.'); this.setState({ bank: {} }); });
+window.Ufq.predictionCounts().then((pred) => this.setState({ pred })).catch(() => this.setState({ pred: {} }));
+this._esc = (e) => { if (e.key === 'Escape' && this.cur) this.closeSubject(); };
+window.addEventListener('keydown', this._esc);
+/* coming back with the Back button: today's counts may have changed */
+this._show = (e) => { if (e.persisted) this.load(true); };
+window.addEventListener('pageshow', this._show);
+this._tick = setInterval(() => this.turnRec(), 250);
+const first = fromHash();
+if (first) { let tries = 0; const go = () => { if (document.getElementById('panel-' + first)) this.openSubject(first, true); else if (tries++ < 100) setTimeout(go, 50); }; setTimeout(go, 0); }
+}
+load(fresh) {
+window.Ufq.dashboard(fresh).then((R) => this.setState({ R })).catch(() => {});
+Promise.all([window.Ufq.subjects(), window.Ufq.rest('/rest/v1/user_scores?select=subject_id,score')]).then(([subs, rows]) => { const slug = {}; subs.forEach((x) => { slug[x.id] = x.slug; }); const scores = {}; (rows || []).forEach((x) => { scores[slug[x.subject_id]] = x.score; }); this.setState({ scores }); }).catch(() => {});
+}
+componentWillUnmount() { window.removeEventListener('keydown', this._esc); window.removeEventListener('pageshow', this._show); clearInterval(this._tick); }
+reduced() { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+setHash(h) { try { history.replaceState(null, '', location.pathname + location.search + (h ? '#' + h : '')); } catch (e) {} }
+
+/* ---- the widget: the next slide pushes the current one up, inside the same frame */
+turnRec(to) {
+const box = document.querySelector('.slides'); if (!box) return;
+const slides = box.children, n = slides.length; if (!n) return;
+const dots = document.querySelectorAll('.dot');
+const mark = () => { box.setAttribute('data-i', this.rec); for (let i = 0; i < n; i++) { const on = i === this.rec; slides[i].toggleAttribute('data-on', on); slides[i].tabIndex = on ? 0 : -1; if (dots[i]) dots[i].setAttribute('aria-current', on ? 'true' : 'false'); } };
+if (this.rec >= n) this.rec = 0;
+if (to === undefined) {
+mark();
+if (this.held || document.hidden || this.reduced() || n < 2) { this.recAt = Date.now(); return; }
+if (Date.now() - this.recAt < (Number(slides[this.rec].getAttribute('data-hold')) || 5000)) return;
+to = (this.rec + 1) % n;
+}
+this.recAt = Date.now();
+if (to === this.rec || !slides[to]) return;
+const out = slides[this.rec], inn = slides[to], up = to > this.rec || (this.rec === n - 1 && to === 0);
+this.rec = to; mark();
+if (this.reduced() || !inn.animate) return;
+const opt = { duration: 750, easing: EASE };
+out.style.visibility = 'visible';
+inn.animate([{ transform: 'translateY(' + (up ? 100 : -100) + '%)' }, { transform: 'none' }], opt);
+const a = out.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(' + (up ? -100 : 100) + '%)', opacity: .35 }], opt);
+a.onfinish = a.oncancel = () => { out.style.visibility = ''; };
+}
+
+/* ---- sections: a card grows into its panel and shrinks back into the same card */
+els() { const stage = document.getElementById('stage'); return stage && { stage, panel: { english: document.getElementById('panel-english'), math: document.getElementById('panel-math') }, card: { english: document.getElementById('card-english'), math: document.getElementById('card-math') } }; }
+stop() { this.anims.forEach((a) => { a.onfinish = null; a.cancel(); }); this.anims = []; }
+play(el, frames, opt) { if (!el.animate) return null; const a = el.animate(frames, opt); this.anims.push(a); return a; }
+show(key) {
+const e = this.els(); this.cur = key;
+e.stage.setAttribute('data-mode', key ? 'open' : 'cards');
+e.card.english.style.visibility = ''; e.card.math.style.visibility = '';
+['english', 'math'].forEach((k) => { e.panel[k].toggleAttribute('data-on', k === key); e.panel[k].style.zIndex = ''; e.panel[k].style.visibility = ''; });
+}
+insetOf(card, panel) {
+const c = card.getBoundingClientRect(), p = panel.getBoundingClientRect();
+return 'inset(' + (c.top - p.top) + 'px ' + (p.right - c.right) + 'px ' + (p.bottom - c.bottom) + 'px ' + (c.left - p.left) + 'px round 24px)';
+}
+rise(panel, delay) { panel.querySelectorAll('.pin').forEach((el, i) => this.play(el, [{ opacity: 0, transform: 'translateY(22px)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: delay + i * 45, easing: EASE, fill: 'backwards' })); }
+openSubject(key, instant) {
+const e = this.els(); if (!e) return;
+this.stop(); this.show(null);
+const card = e.card[key], panel = e.panel[key];
+const c = card.getBoundingClientRect(), from = e.stage.offsetHeight;
+this.show(key); this.setHash(key);
+const b = panel.querySelector('.pback'); if (b) b.focus({ preventScroll: true });
+if (instant || this.reduced()) return;
+const p = panel.getBoundingClientRect();
+const start = 'inset(' + (c.top - p.top) + 'px ' + (p.right - c.right) + 'px ' + (p.bottom - c.bottom) + 'px ' + (c.left - p.left) + 'px round 24px)';
+const opt = { duration: 620, easing: EASE };
+this.play(panel, [{ clipPath: start }, { clipPath: 'inset(0px 0px 0px 0px round 28px)' }], opt);
+this.play(e.stage, [{ height: from + 'px' }, { height: e.stage.offsetHeight + 'px' }], opt);
+this.rise(panel, 170);
+const top = e.stage.getBoundingClientRect().top;
+if (top > innerHeight * .25) window.scrollBy({ top: top - 90, behavior: 'smooth' });
+}
+swapSubject(key) {
+const e = this.els(); if (!e || !this.cur || this.cur === key) return;
+this.stop(); this.show(this.cur);
+const old = e.panel[this.cur], next = e.panel[key];
+const from = old.offsetHeight;
+this.show(key); this.setHash(key);
+const b = next.querySelector('.pswap'); if (b) b.focus({ preventScroll: true });
+if (this.reduced()) return;
+/* same frame, same place: the new colour comes through the old one */
+old.style.visibility = 'visible'; old.style.zIndex = '1';
+/* old words leave first so the two sets of text never sit on top of each other */
+old.querySelectorAll('.pin, .glyph').forEach((el) => this.play(el, [{ opacity: getComputedStyle(el).opacity }, { opacity: 0 }], { duration: 130, fill: 'forwards' }));
+const a = this.play(next, [{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-in-out' });
+if (a) a.onfinish = () => { old.style.visibility = ''; old.style.zIndex = ''; };
+if (Math.abs(next.offsetHeight - from) > 1) this.play(e.stage, [{ height: from + 'px' }, { height: next.offsetHeight + 'px' }], { duration: 360, easing: EASE });
+next.querySelectorAll('.pin').forEach((el) => this.play(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 100, easing: 'ease-out', fill: 'backwards' }));
+}
+closeSubject() {
+const e = this.els(); const was = this.cur; if (!e || !was) return;
+this.stop(); this.show(was); this.cur = null; this.setHash('');
+const panel = e.panel[was], card = e.card[was];
+const done = () => { this.stop(); this.show(null); card.focus({ preventScroll: true }); };
+if (this.reduced() || !panel.animate) return done();
+const from = e.stage.offsetHeight;
+e.stage.setAttribute('data-mode', 'closing');
+card.style.visibility = 'hidden';
+const to = e.stage.querySelector('.subjects').offsetHeight;
+const end = this.insetOf(card, panel);
+const opt = { duration: 560, easing: EASE, fill: 'forwards' };
+panel.querySelectorAll('.pin').forEach((el) => this.play(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }));
+const a = this.play(panel, [{ clipPath: 'inset(0px 0px 0px 0px round 28px)' }, { clipPath: end }], opt);
+this.play(e.stage, [{ height: from + 'px' }, { height: to + 'px' }], opt);
+a.onfinish = () => {
+/* the panel is now exactly the card: fade it off to leave the card itself */
+card.style.visibility = '';
+const f = this.play(panel, [{ opacity: 1, clipPath: end }, { opacity: 0, clipPath: end }], { duration: 180, fill: 'forwards' });
+f.onfinish = done;
+};
 }
 renderVals() {
 const s = this.state;
+const CAT = window.Ufq.CATALOG;
 const STAGES = ['Needs practice', 'Familiar', 'Proficient', 'Mastered'];
-const bank = s.bank || {};
-const R = s.R;
-const SK = { 'Algebra': ['Linear equations', 'Systems', 'Inequalities'], 'Advanced Math': ['Quadratics', 'Exponentials', 'Functions'], 'Problem-Solving & Data': ['Percentages', 'Units', 'Statistics'], 'Geometry & Trig': ['Right triangles', 'Circles', 'Area & volume'] };
-const DM = [['Algebra', ['algebra']], ['Advanced Math', ['advanced-math']], ['Problem-Solving & Data', ['problem-solving', 'data-analysis']], ['Geometry & Trig', ['geometry']]];
-const D = DM.map(([name, slugs]) => { const dd = R && R.domains.find((x) => x.name === name); return [name, 'math', dd ? dd.stage : 0, slugs.reduce((t, sl) => t + (bank[sl] || 0), 0), SK[name]]; });
-const bankTotal = D.reduce((t, d) => t + d[3], 0);
-const wk = R && R.weakest;
-const colorOf = (st) => st === 0 ? '#C1121F' : st === 1 ? '#669BBC' : '#003049';
-const SLUG = { 'Algebra': 'algebra', 'Advanced Math': 'advanced-math', 'Problem-Solving & Data': 'problem-solving,data-analysis', 'Geometry & Trig': 'geometry' };
-const doms = D.map(([name, sec, st, q, sk], i) => {
-const c = colorOf(st); const p = (k) => k <= st ? c : '#E3E9EE';
-return { href: '/practice/session?d=' + SLUG[name] + '&n=' + s.size, slug: SLUG[name], name, sec: 'Math', stage: STAGES[st], c, p1: p(0), p2: p(1), p3: p(2), p4: p(3), q: q.toLocaleString('en-US'), skills: sk.map(t => ({ t })), delay: (i * 0.05).toFixed(2) + 's' };
+const bank = s.bank, pred = s.pred, scores = s.scores || {};
+const num = (n) => n.toLocaleString('en-US');
+const sum = (map, slugs) => slugs.reduce((t, sl) => t + ((map && map[sl]) || 0), 0);
+const size = s.size;
+const sizeText = size === 'all' ? 'every question' : size + ' questions per set';
+const cards = ['english', 'math'].map((key) => {
+const slugs = window.Ufq.slugsOf(key), n = sum(bank, slugs);
+const line = !bank ? 'Counting questions…' : n ? num(n) + ' questions · 4 domains + prediction test' : '4 domains + prediction test · questions coming soon';
+return { id: 'card-' + key, tone: key === 'math' ? 'mat' : 'eng', glyph: key === 'math' ? 'x²' : 'Aa', kicker: key === 'math' ? 'SAT Math' : 'SAT Reading & Writing', title: CAT[key].name, aria: 'Open ' + CAT[key].name + ' practice',
+chips: CAT[key].domains.map((d) => ({ t: d.name })).concat([{ t: 'Prediction test' }]), line, open: () => this.openSubject(key) };
 });
+const panels = ['english', 'math'].map((sec) => {
+const slugsAll = window.Ufq.slugsOf(sec);
+const doms = CAT[sec].domains.map((d, i) => {
+const q = sum(bank, d.slugs);
+const vals = d.slugs.map((sl) => scores[sl]).filter((v) => v !== undefined);
+const score = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+const st = score >= 700 ? 3 : score >= 550 ? 2 : score >= 400 ? 1 : 0;
+const c = st === 0 ? '#C1121F' : st === 1 ? '#669BBC' : '#003049';
+const p = (k) => q && k <= st ? c : '#E3E9EE';
+return { href: q ? '/practice/session?d=' + d.slugs.join(',') + '&n=' + size : undefined, off: q ? 'false' : 'true', no: '0' + (i + 1), name: d.name, stage: q ? STAGES[st] : '', c, p1: p(0), p2: p(1), p3: p(2), p4: p(3),
+q: !bank ? '…' : q ? num(q) + ' questions' : 'No questions yet', cta: q ? 'Practice →' : bank ? 'Coming soon' : '', skills: d.skills.map((t) => ({ t })) };
+});
+const nSec = sum(bank, slugsAll), nPred = sum(pred, slugsAll);
+return { id: 'panel-' + sec, tone: sec === 'math' ? 'mat' : 'eng', glyph: sec === 'math' ? 'x²' : 'Aa', kicker: sec === 'math' ? 'SAT Math' : 'SAT Reading & Writing', title: CAT[sec].name,
+line: !bank ? 'Counting questions…' : nSec ? num(nSec) + ' questions in the bank · ' + sizeText : 'No questions here yet. They appear as soon as they are added in Admin.',
+doms, close: () => this.closeSubject(), swap: () => this.swapSubject(sec === 'math' ? 'english' : 'math'), swapLabel: sec === 'math' ? 'English practice' : 'Math practice',
+predHref: nPred ? '/practice/session?d=' + slugsAll.join(',') + '&pred=1&n=' + size : undefined, predOff: nPred ? 'false' : 'true',
+predLine: !pred ? 'Checking…' : nPred ? num(nPred) + ' question' + (nPred === 1 ? '' : 's') + ' picked by your Ufq admins for the coming test.' : 'Not published yet. It opens when an admin adds questions to it.', predCta: nPred ? 'Start →' : 'Not yet' };
+});
+/* recommendation: whichever section got fewer questions today (then this week) leads and stays up longer */
+const ENG = CAT.english.domains.map((d) => d.name);
+const secOf = (h) => ENG.indexOf(h.subject) >= 0 || /^English/.test(h.subject || '') ? 'english' : 'math';
+const done = { math: [0, 0], english: [0, 0] };
+const day = new Date().toDateString();
+((s.R && s.R.history) || []).forEach((h) => { const k = secOf(h); if (new Date(h.ts).toDateString() === day) done[k][0] += h.max || 0; if (Date.now() - h.ts < 7 * 86400000) done[k][1] += h.max || 0; });
+const has = ['math', 'english'].filter((k) => sum(bank, window.Ufq.slugsOf(k)) > 0);
+const order = (has.length ? has : ['math']).slice().sort((a, b) => done[a][0] - done[b][0] || done[a][1] - done[b][1]);
+const weakestOf = (k) => CAT[k].domains.filter((d) => !bank || sum(bank, d.slugs) > 0).map((d, i) => { const v = d.slugs.map((sl) => scores[sl]).filter((x) => x !== undefined); return { d, i, score: v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0 }; }).sort((a, b) => a.score - b.score || a.i - b.i).map((x) => x.d);
+const even = order.length < 2 || (done[order[0]][0] === done[order[1]][0] && done[order[0]][1] === done[order[1]][1]);
+let picks = order.map((k) => ({ k, d: weakestOf(k)[0] }));
+if (order.length < 2) picks = weakestOf(order[0]).slice(0, 2).map((d) => ({ k: order[0], d }));
+const mins = size === 'all' ? 'every question, your own pace' : size + ' questions · about ' + Math.round(size * 1.5) + ' min';
+const recs = picks.filter((x) => x.d).map((x, i) => {
+const behind = !even && i === 0;
+const when = done.math[0] || done.english[0] ? 'today' : 'this week';
+const t = done[x.k][when === 'today' ? 0 : 1];
+return { tone: x.k === 'math' ? 'mat' : 'eng', href: '/practice/session?d=' + x.d.slugs.join(',') + '&n=' + size, title: x.d.name,
+kicker: behind ? 'Catch up on ' + CAT[x.k].name : 'Recommended · ' + CAT[x.k].name,
+line: behind ? t + ' ' + CAT[x.k].name + ' questions ' + when + ' · ' + (size === 'all' ? 'full set' : size + ' more') : mins,
+ms: even ? 5000 : i === 0 ? 8000 : 3500 };
+});
+const dots = recs.length > 1 ? recs.map((r, i) => ({ n: String(i), label: 'Show ' + r.title, go: () => this.turnRec(i) })) : [];
+const total = sum(bank, window.Ufq.slugsOf('math')) + sum(bank, window.Ufq.slugsOf('english'));
 const ago = (iso) => { const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' days ago'; };
 const saved = (s.saved || []).map((p) => ({ title: p.title, prog: p.answered + ' of ' + p.total + ' answered', when: ago(p.updated_at), href: '/practice/session?resume=' + p.id, drop: () => { window.Ufq.deleteProgress(p.id); this.setState({ saved: this.state.saved.filter((x) => x.id !== p.id) }); } }));
-return { saved, hasSaved: saved.length > 0, doms, domCount: String(doms.length), bankTotal: bankTotal.toLocaleString('en-US'),
-recHref: '/practice/session?n=' + s.size + (wk ? '&d=' + wk.q : ''), mixHref: '/practice/session?n=' + s.size, hardHref: '/practice/session?n=' + s.size + '&h=1', mixA: s.size === 'all' ? 'Every question,' : s.size + ' questions,', mixB: s.size === 'all' ? 'at your own pace.' : Math.round(s.size * 1.2) + ' minutes.',
-sizes: [10, 20, 40, 80, 120, 'all'].map((n) => ({ label: n === 'all' ? 'Full' : String(n), on: s.size === n ? 'true' : 'false', bg: s.size === n ? '#003049' : '#F4F6F8', fg: s.size === n ? '#FFFFFF' : '#003049', ring: s.size === n ? 'none' : 'inset 0 0 0 1px rgba(0,48,73,.15)', pick: () => { try { localStorage.setItem('ufq_size', String(n)); } catch (e) {} this.setState({ size: n }); } })), recA: wk ? wk.name : 'Mixed', recB: 'practice.',
-recLine: (wk ? wk.name : 'All domains') + ' · ' + (s.size === 'all' ? 'every question, your own pace' : s.size + ' questions · about ' + Math.round(s.size * 1.5) + ' min') };
+return { saved, hasSaved: saved.length > 0, bankTotal: bank ? num(total) : '…',
+cards, panels, recs, dots, hold: () => { this.held = true; }, release: () => { this.held = false; this.recAt = Date.now(); },
+mixHref: '/practice/session?n=' + size, hardHref: '/practice/session?n=' + size + '&h=1', mixA: size === 'all' ? 'Every question,' : size + ' questions,', mixB: size === 'all' ? 'at your own pace.' : Math.round(size * 1.2) + ' minutes.',
+sizes: [10, 20, 40, 80, 120, 'all'].map((n) => ({ label: n === 'all' ? 'Full' : String(n), on: size === n ? 'true' : 'false', bg: size === n ? '#003049' : '#F4F6F8', fg: size === n ? '#FFFFFF' : '#003049', ring: size === n ? 'none' : 'inset 0 0 0 1px rgba(0,48,73,.15)', pick: () => { try { localStorage.setItem('ufq_size', String(n)); } catch (e) {} this.setState({ size: n }); } })),
+};
 }
 }
 </script>
