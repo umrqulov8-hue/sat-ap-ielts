@@ -16,7 +16,7 @@
   function writeLocal(map) { try { localStorage.setItem(key(), JSON.stringify(map)); } catch (e) { /* storage full or blocked */ } }
   function norm(w) { return String(w || '').toLowerCase().replace(/^[^a-z]+|[^a-z]+$/g, '').replace(/\s+/g, ' '); }
 
-  /* [word, definition, example, uzbek] */
+  /* [word, definition, example, synonyms] */
   function words() {
     if (!listP) {
       listP = fetch('/dc/vocab.json').then(function (r) { if (!r.ok) throw new Error('Could not load the word list.'); return r.json(); });
@@ -31,6 +31,8 @@
       return out;
     });
   }
+  /* the one to three meanings shown for a word: "definition; synonym; synonym" */
+  function meaning(x) { return x ? x[1] + (x[3] ? '; ' + x[3] : '') : ''; }
   /* a word from the lists, also when it is met in another form (abates, abated, abating) */
   function find(word) {
     var w = norm(word);
@@ -47,7 +49,7 @@
   function mine() {
     if (!mineP) {
       var local = readLocal();
-      mineP = U().rest('/rest/v1/vocab_words?select=word,translation,definition,example,source,saved,box,due_at,updated_at&limit=5000', { keepCache: true }).then(function (rows) {
+      mineP = U().rest('/rest/v1/vocab_words?select=word,definition,example,source,saved,box,due_at,updated_at&limit=5000', { keepCache: true }).then(function (rows) {
         remote = true;
         var map = readLocal(), seen = {};
         (rows || []).forEach(function (r) {
@@ -62,13 +64,13 @@
     return mineP;
   }
   function push(row) {
-    var body = { user_id: uid(), word: row.word, translation: row.translation || '', definition: row.definition || '', example: row.example || '', source: row.source || '', saved: !!row.saved, box: row.box || 0, due_at: row.due_at || null, updated_at: row.updated_at };
+    var body = { user_id: uid(), word: row.word, definition: row.definition || '', example: row.example || '', source: row.source || '', saved: !!row.saved, box: row.box || 0, due_at: row.due_at || null, updated_at: row.updated_at };
     return U().rest('/rest/v1/vocab_words?on_conflict=user_id,word', { method: 'POST', keepCache: true, headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(body) })
       .then(function () { remote = true; }, function () { remote = false; });
   }
   function put(word, patch) {
     return mine().then(function (map) {
-      var row = Object.assign({ word: word, translation: '', definition: '', example: '', source: '', saved: false, box: 0, due_at: null }, map[word], patch, { updated_at: new Date().toISOString() });
+      var row = Object.assign({ word: word, definition: '', example: '', source: '', saved: false, box: 0, due_at: null }, map[word], patch, { updated_at: new Date().toISOString() });
       map[word] = row;
       writeLocal(map);
       push(row);
@@ -97,36 +99,34 @@
   }
 
   /* ---------------- Add to vocabulary ---------------- */
-  function translate(word, sentence) {
+  function explain(word, sentence) {
     return U().ai(
-      'You translate one English word for an Uzbek SAT student. Reply with JSON only: {"uz": "...", "definition": "..."}. "uz" is the Uzbek (Latin script) meaning of the word as it is used in the sentence, at most five words. "definition" is a plain English definition, at most twelve words.',
+      'You explain one English word to an SAT student, in English only. Reply with JSON only: {"meaning": "..."}. "meaning" is the meaning of the word as it is used in the sentence: a short plain definition, then one or two close synonyms, separated by semicolons.',
       'Word: ' + word + '\nSentence: ' + (sentence || '(none)'), 200
     ).then(function (text) {
       var m = /\{[\s\S]*\}/.exec(text || '');
       var j = m ? JSON.parse(m[0]) : {};
-      return { translation: String(j.uz || '').slice(0, 120), definition: String(j.definition || '').slice(0, 200) };
+      return String(j.meaning || '').slice(0, 300);
     });
   }
-  /* returns { row, translated } */
+  /* returns { row, explained } */
   function add(word, sentence, source) {
     var w = norm(word);
     if (!w || w.length < 2 || w.split(' ').length > 4) return Promise.reject(new Error('Select one word or a short phrase.'));
     var context = String(sentence || '').replace(/\s+/g, ' ').trim().slice(0, 300);
     return find(w).then(function (hit) {
-      var got = hit
-        ? Promise.resolve({ translation: hit[3], definition: hit[1] })
-        : translate(w, context).catch(function () { return { translation: '', definition: '' }; });
-      return got.then(function (t) {
+      var got = hit ? Promise.resolve(meaning(hit)) : explain(w, context).catch(function () { return ''; });
+      return got.then(function (text) {
         return mine().then(function (map) {
           var old = map[w] || {};
-          return put(w, { translation: t.translation || old.translation || '', definition: t.definition || old.definition || '', example: context || (hit ? hit[2] : ''), source: source || '', saved: true, box: old.box || 0, due_at: old.due_at || new Date().toISOString() })
-            .then(function (row) { return { row: row, translated: !!row.translation }; });
+          return put(w, { definition: text || old.definition || '', example: context || (hit ? hit[2] : ''), source: source || '', saved: true, box: old.box || 0, due_at: old.due_at || new Date().toISOString() })
+            .then(function (row) { return { row: row, explained: !!row.definition }; });
         });
       });
     });
   }
 
-  /* the card that confirms an added word and lets the translation be corrected */
+  /* the card that confirms an added word and lets the meaning be corrected */
   var card = null;
   function el(tag, text, css) { var e = document.createElement(tag); if (text) e.textContent = text; if (css) e.style.cssText = css; return e; }
   function showCard(word, sentence, source) {
@@ -144,21 +144,21 @@
     add(word, sentence, source).then(function (res) {
       if (card !== box) return;
       name.textContent = res.row.word;
-      note.textContent = res.translated ? 'Added to My words. You can fix the translation:' : 'Added to My words. Translation is not available, type it here:';
+      note.textContent = res.explained ? 'Added to My words. You can edit the meaning:' : 'Added to My words. No meaning found, type one here:';
       var row = el('form', '', 'display:flex;gap:8px;margin-top:8px');
       var input = el('input', '', 'flex:1;min-width:0;border:0;border-radius:10px;padding:9px 11px;font:inherit;color:#003049;background:#fff');
-      input.value = res.row.translation; input.setAttribute('aria-label', 'Uzbek translation'); input.placeholder = "O‘zbekcha tarjima";
+      input.value = res.row.definition; input.setAttribute('aria-label', 'Meaning'); input.placeholder = 'Meaning in English';
       var save = el('button', 'Save', 'border:0;border-radius:10px;padding:0 14px;font:600 13px "Inter Tight",system-ui,sans-serif;background:#F6DDB0;color:#003049;cursor:pointer');
       save.type = 'submit';
       row.appendChild(input); row.appendChild(save);
-      row.onsubmit = function (e) { e.preventDefault(); put(res.row.word, { translation: input.value.trim() }).then(function () { clearTimeout(timer); box.remove(); U().toast('Translation saved.'); }); };
+      row.onsubmit = function (e) { e.preventDefault(); put(res.row.word, { definition: input.value.trim() }).then(function () { clearTimeout(timer); box.remove(); U().toast('Meaning saved.'); }); };
       box.appendChild(row);
       var calm = function () { clearTimeout(timer); };
       input.addEventListener('focus', calm); input.addEventListener('input', calm);
-      if (res.translated) timer = setTimeout(function () { if (card === box && document.activeElement !== input) box.remove(); }, 9000);
+      if (res.explained) timer = setTimeout(function () { if (card === box && document.activeElement !== input) box.remove(); }, 9000);
     }).catch(function (e) { note.textContent = (e && e.message) || 'Could not add this word.'; setTimeout(function () { box.remove(); }, 4000); });
   }
-  /* the sentence around a selection, for the translation */
+  /* the sentence around a selection, for the meaning */
   function sentenceAround(range) {
     var node = range && range.commonAncestorContainer;
     var block = node && (node.nodeType === 1 ? node : node.parentElement);
@@ -172,7 +172,7 @@
   }
 
   window.UfqVocab = {
-    SIZE: SIZE, words: words, units: units, find: find, mine: mine, put: put, drop: drop, grade: grade, due: due,
+    SIZE: SIZE, words: words, units: units, find: find, meaning: meaning, mine: mine, put: put, drop: drop, grade: grade, due: due,
     add: add, showCard: showCard, sentenceAround: sentenceAround,
     synced: function () { return remote; }
   };
