@@ -113,8 +113,6 @@ html,body{margin:0;background:#003049}
 .ratio{border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:8px;min-height:200px}
 .side{transition:stroke .5s,stroke-width .5s}
 .lbl{transition:fill .5s}
-.uz{border-radius:14px;background:#F4F6F8;padding:16px 18px;font-size:15px;color:rgba(0,48,73,.85)}
-.uz b{color:#C1121F}
 .dotp{width:10px;height:10px;border-radius:50%;transition:background .4s,transform .4s}
 </style>
 <style>
@@ -187,7 +185,6 @@ html,body{margin:0;background:#003049}
 <span><b style="color: #669BBC">Adjacent</b> — touches angle {{ang}}, but isn’t the hypotenuse: side {{adjName}}.</span>
 <span><b>Hypotenuse</b> — across from the right angle: side AB.</span>
 </div>
-<div class="uz"><b>UZ ·</b> Qarama-qarshi katet — burchakning ro‘parasidagi tomon. Yondosh katet — burchakka tegib turgan, lekin gipotenuza bo‘lmagan tomon.</div>
 </sc-if>
 <sc-if value="{{s1}}" hint-placeholder-val="{{ false }}">
 <span style="font-size: 16px; color: rgba(0,48,73,.8)">Same triangle, angle {{ang}}. The ratios change when the angle changes — the triangle doesn’t.</span>
@@ -207,7 +204,6 @@ html,body{margin:0;background:#003049}
 </div>
 </sc-for>
 </div>
-<div class="uz"><b>UZ ·</b> SOH: sin = qarama-qarshi / gipotenuza. CAH: cos = yondosh / gipotenuza. TOA: tan = qarama-qarshi / yondosh.</div>
 </sc-if>
 
 <sc-if value="{{s2}}" hint-placeholder-val="{{ false }}">
@@ -215,7 +211,7 @@ html,body{margin:0;background:#003049}
 <span class="cap" style="color: #669BBC">SAT-style question</span>
 <p class="srf" style="margin: 0; font-size: 26px; line-height: 1.3">In right triangle ABC, angle C is 90°, AC = 5 and AB = 13. What is sin B ?</p>
 <div style="display: flex; flex-direction: column; gap: 12px">
-<sc-for list="{{wsteps}}" as="w" hint-placeholder-count="3"><div class="swap" style="display: flex; gap: 14px; align-items: flex-start"><span style="flex: none; width: 30px; height: 30px; border-radius: 50%; background: #003049; color: #FFFFFF; display: grid; place-items: center; font-weight: 700; font-size: 13px">{{w.n}}</span><div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 17px; font-weight: 500">{{w.en}}</span><span style="font-size: 14px; color: rgba(0,48,73,.65)">{{w.uz}}</span></div></div></sc-for>
+<sc-for list="{{wsteps}}" as="w" hint-placeholder-count="3"><div class="swap" style="display: flex; gap: 14px; align-items: flex-start"><span style="flex: none; width: 30px; height: 30px; border-radius: 50%; background: #003049; color: #FFFFFF; display: grid; place-items: center; font-weight: 700; font-size: 13px">{{w.n}}</span><div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 17px; font-weight: 500">{{w.en}}</span></div></div></sc-for>
 </div>
 <sc-if value="{{moreSteps}}" hint-placeholder-val="{{ true }}"><button type="button" class="ghost" onClick="{{nextStep}}" style="align-self: flex-start">Show next step</button></sc-if>
 <sc-if value="{{allSteps}}" hint-placeholder-val="{{ false }}"><div class="swap" style="padding: 14px 16px; border-radius: 12px; background: #FCE9E6; color: #780000; font-size: 15px"><b>The trap:</b> taking BC = 12 (next to B) gives 12/13 — that’s cos B, not sin B.</div></sc-if>
@@ -288,11 +284,11 @@ const ratios = [
 ['TOA', 'tan = opposite / adjacent', 'tan', A ? '3/4' : '4/3', '#C1121F', '#FFFFFF']
 ].map(([w, f, n, v, bg, fg], i) => ({ w, f, n, v, bg, fg, d: (i * 0.08).toFixed(2) + 's', key: s.ang + i }));
 const WS = [
-['Angle C is 90°, so AB = 13 is the hypotenuse.', 'C to‘g‘ri burchak — demak AB = 13 gipotenuza.'],
-['From angle B, the opposite side is AC = 5.', 'B burchakdan qaraganda qarama-qarshi tomon AC = 5.'],
-['sin B = opposite / hypotenuse = 5/13. Answer: 5/13.', 'sin B = 5/13.']
+'Angle C is 90°, so AB = 13 is the hypotenuse.',
+'From angle B, the opposite side is AC = 5.',
+'sin B = opposite / hypotenuse = 5/13. Answer: 5/13.'
 ];
-const wsteps = WS.slice(0, s.ws).map(([en, uz], i) => ({ n: String(i + 1), en, uz }));
+const wsteps = WS.slice(0, s.ws).map((en, i) => ({ n: String(i + 1), en }));
 const C = [
 { q: 'In a 3-4-5 right triangle, the side of length 4 is next to angle A. What is cos A ?', o: ['3/5', '4/5', '3/4', '5/4'], c: 1, why: 'cos = adjacent / hypotenuse = 4/5.' },
 { q: 'For an acute angle θ, the opposite side is 8 and the adjacent side is 15. What is tan θ ?', o: ['8/17', '15/17', '8/15', '15/8'], c: 2, why: 'tan = opposite / adjacent = 8/15.' }

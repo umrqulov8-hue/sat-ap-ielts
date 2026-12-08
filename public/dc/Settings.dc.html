@@ -201,13 +201,6 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <div class="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Include harder questions</span><span style="font-size: 14px; color: rgba(0,48,73,.62)">Mix in module 2 difficulty once you are Proficient.</span></div><button type="button" role="switch" class="sw" aria-checked="{{hard}}" onClick="{{t_hard}}" aria-label="Include harder questions"></button></div>
 </section>
 </sc-if>
-<sc-if value="{{tLang}}" hint-placeholder-val="{{ false }}">
-<section class="card swap">
-<span class="cap" style="color: #669BBC">Language</span>
-<div class="row" style="flex-wrap: wrap"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Site language</span><span style="font-size: 14px; color: rgba(0,48,73,.62)">Menus, buttons and messages. SAT questions stay in English, like the real test.</span></div>
-<div data-notranslate="1" style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{langs}}" as="l" hint-placeholder-count="3"><button type="button" class="chipb" aria-pressed="{{l.on}}" onClick="{{l.pick}}">{{l.label}}</button></sc-for></div></div>
-</section>
-</sc-if>
 <sc-if value="{{tNotif}}" hint-placeholder-val="{{ false }}">
 <section class="card swap">
 <span class="cap" style="color: #669BBC">Notifications</span>
@@ -283,13 +276,12 @@ window.Ufq.setEmailPrefs({ [key]: on }).then(() => { this.setState({ tick: Date.
 }
 renderVals() {
 const s = this.state;
-const TABS = [['study', 'Study'], ['lang', 'Language'], ['notif', 'Notifications'], ['access', 'Accessibility'], ['account', 'Account']];
+const TABS = [['study', 'Study'], ['notif', 'Notifications'], ['access', 'Accessibility'], ['account', 'Account']];
 const pickList = (arr, key) => arr.map((label, i) => ({ label, on: s[key] === i ? 'true' : 'false', pick: () => this.setState({ [key]: i }) }));
 const v = {
 tabs: TABS.map(([id, label]) => ({ label, on: s.tab === id ? 'true' : 'false', pick: () => this.setState({ tab: id }) })),
-tStudy: s.tab === 'study', tLang: s.tab === 'lang', tNotif: s.tab === 'notif', tAccess: s.tab === 'access', tAccount: s.tab === 'account',
+tStudy: s.tab === 'study', tNotif: s.tab === 'notif', tAccess: s.tab === 'access', tAccount: s.tab === 'account',
 mins: pickList(['20 min', '40 min', '60 min', '90 min'], 'min'),
-langs: [['en', 'English'], ['uz', 'O‘zbekcha'], ['ru', 'Русский']].map(([code, label]) => ({ label, on: window.Ufq.lang() === code ? 'true' : 'false', pick: () => window.Ufq.setLang(code) })),
 times: pickList(['07:00', '18:00', '21:00'], 'time'),
 emailRemind: (window.Ufq.user() || {}).user_metadata?.email_remind === true ? 'true' : 'false', emailWeekly: (window.Ufq.user() || {}).user_metadata?.email_weekly === true ? 'true' : 'false',
 t_emailRemind: () => this.setEmail('email_remind'), t_emailWeekly: () => this.setEmail('email_weekly'),

@@ -133,7 +133,7 @@
       var sb = el('div', 'tsoonbox');
       sb.appendChild(el('span', 'mcap', 'Coming soon'));
       sb.appendChild(el('h3', 'srf', item.title));
-      sb.appendChild(el('p', '', 'Release date: ' + item.releaseDate + '. Bu film hali rasman chiqmagan, shu sababli hozircha stream mavjud emas.'));
+      sb.appendChild(el('p', '', 'Release date: ' + item.releaseDate + '. This film has not been released yet, so there is nothing to stream.'));
       sb.appendChild(btn('Try the servers anyway', 'mbtn glass', function () { item._forcePlay = true; renderPlayer(); }));
       frame.appendChild(sb);
     } else {

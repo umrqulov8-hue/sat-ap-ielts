@@ -413,7 +413,7 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify({
-          systemPrompt: 'You are Orbi, a concise and helpful SAT & study assistant inside a live UFQ Meet call. Reply clearly in the user language (Uzbek or English).',
+          systemPrompt: 'You are Orbi, a concise and helpful SAT & study assistant inside a live UFQ Meet call. Reply clearly in English.',
           prompt: q,
           maxTokens: 600,
         }),

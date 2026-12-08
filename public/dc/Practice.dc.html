@@ -312,7 +312,7 @@ html[data-calc-side] .split .divider{display:none!important}
 </sc-for>
 </div>
 <section style="margin-top: 6px; border-radius: 14px; background: #F4F6F8; padding: 22px; display: flex; flex-direction: column; gap: 12px">
-<span class="cap" style="color: #669BBC">Explanation · o‘zbek tilida</span>
+<span class="cap" style="color: #669BBC">Explanation</span>
 <ol style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 16px; line-height: 1.55">
 <sc-for list="{{rvSteps}}" as="st" hint-placeholder-count="3"><li><ufq-math text="{{st.t}}"></ufq-math></li></sc-for>
 </ol>
@@ -474,11 +474,11 @@ window.scrollTo(0, 0);
 }
 renderVals() {
 const SAMPLE = [
-{ fig: FIG_TRI, stem: 'In right triangle ABC, angle C is 90°, AC = 5 and AB = 13. What is sin B ?', opts: ['5/13', '12/13', '5/12', '13/5'], c: 'A', steps: ['sin B = B ga qarama-qarshi katet / gipotenuza.', 'B ga qarama-qarshi katet — AC = 5, gipotenuza — AB = 13.', 'sin B = 5/13 — javob A.'], trap: 'B yonidagi katetni (BC = 12) olish — bu cos B beradi.' },
-{ stem: 'The legs of a right triangle are 6 and 8. What is the length of the hypotenuse?', opts: ['10', '12', '14', '48'], c: 'A', steps: ['Pifagor teoremasi: c² = a² + b².', 'c² = 36 + 64 = 100.', 'c = 10 — javob A.'], trap: '6 + 8 = 14 deb katetlarni shunchaki qo‘shish.' },
-{ fig: FIG_CIR, stem: 'A circle has a radius of 4. What is the area of the circle?', opts: ['8π', '16π', '4π', '64π'], c: 'B', steps: ['Doira yuzi: A = πr².', 'A = π · 4² = 16π.', 'Javob B.'], trap: '8π — bu aylana uzunligi (2πr), yuz emas.' },
-{ stem: 'Two angles of a triangle measure 35° and 65°. What is the measure of the third angle?', opts: ['70°', '80°', '90°', '100°'], c: 'B', steps: ['Uchburchak burchaklari yig‘indisi 180°.', '180 − 35 − 65 = 80.', 'Javob B — 80°.'], trap: 'Ichki burchak o‘rniga tashqi burchakni (100°) topib qo‘yish.' },
-{ stem: 'For an acute angle θ, cos θ = 3/5. What is sin θ ?', opts: ['3/4', '4/5', '5/3', '4/3'], c: 'B', steps: ['3-4-5 uchburchakni chizing: yondosh katet 3, gipotenuza 5.', 'Qarama-qarshi katet 4 bo‘ladi.', 'sin θ = 4/5 — javob B.'], trap: '4/3 — bu tan θ, sin emas.' }
+{ fig: FIG_TRI, stem: 'In right triangle ABC, angle C is 90°, AC = 5 and AB = 13. What is sin B ?', opts: ['5/13', '12/13', '5/12', '13/5'], c: 'A', steps: ['The sine of B is the side opposite B over the hypotenuse.', 'The side opposite B is AC = 5; the hypotenuse is AB = 13.', 'sin B = 5/13, so the answer is A.'], trap: 'Taking the side next to B (BC = 12), which gives cos B instead.' },
+{ stem: 'The legs of a right triangle are 6 and 8. What is the length of the hypotenuse?', opts: ['10', '12', '14', '48'], c: 'A', steps: ['Pythagorean theorem: c² = a² + b².', 'c² = 36 + 64 = 100.', 'c = 10, so the answer is A.'], trap: 'Simply adding the legs: 6 + 8 = 14.' },
+{ fig: FIG_CIR, stem: 'A circle has a radius of 4. What is the area of the circle?', opts: ['8π', '16π', '4π', '64π'], c: 'B', steps: ['Area of a circle: A = πr².', 'A = π · 4² = 16π.', 'The answer is B.'], trap: '8π is the circumference (2πr), not the area.' },
+{ stem: 'Two angles of a triangle measure 35° and 65°. What is the measure of the third angle?', opts: ['70°', '80°', '90°', '100°'], c: 'B', steps: ['The angles of a triangle add up to 180°.', '180 − 35 − 65 = 80.', 'The answer is B: 80°.'], trap: 'Finding the exterior angle (100°) instead of the interior one.' },
+{ stem: 'For an acute angle θ, cos θ = 3/5. What is sin θ ?', opts: ['3/4', '4/5', '5/3', '4/3'], c: 'B', steps: ['Draw a 3-4-5 triangle: adjacent side 3, hypotenuse 5.', 'The opposite side is then 4.', 'sin θ = 4/5, so the answer is B.'], trap: '4/3 is tan θ, not sin θ.' }
 ];
 const Q = this.state.Q || SAMPLE;
 const okQ = (x, y) => y === undefined ? false : (x.written ? window.Ufq.isWrittenCorrect(y, x.key) : y === x.c);

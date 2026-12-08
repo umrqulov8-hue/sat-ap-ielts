@@ -291,28 +291,8 @@
   };
   window.Ufq = Ufq;
 
-  /* ---------------- site language ----------------
-     English unless the person chose otherwise in Settings; only then are the dictionary and the
-     translator loaded at all. */
-  Ufq.lang = function () { var l = null; try { l = localStorage.getItem('ufq_lang'); } catch (e) { /* storage blocked */ } return l === 'uz' || l === 'ru' ? l : 'en'; };
-  Ufq.setLang = function (code) {
-    if (code === Ufq.lang()) return;
-    try { if (code === 'en') localStorage.removeItem('ufq_lang'); else localStorage.setItem('ufq_lang', code); } catch (e) { Ufq.toast('This browser does not allow saving the choice.'); return; }
-    try { window.top.location.reload(); } catch (e) { location.reload(); }
-  };
-  Ufq.t = function (text) { return text; };
-  if (Ufq.lang() !== 'en') {
-    /* held back for a moment so English does not flash first; never longer than this */
-    var wait = document.createElement('style');
-    wait.textContent = 'html.ufq-i18n-wait body{visibility:hidden}';
-    document.documentElement.appendChild(wait);
-    document.documentElement.classList.add('ufq-i18n-wait');
-    setTimeout(function () { document.documentElement.classList.remove('ufq-i18n-wait'); }, 1800);
-    ['/dc/i18n-dict.js', '/dc/i18n.js'].forEach(function (src) {
-      var js = document.createElement('script'); js.src = src; js.async = false;
-      (document.head || document.documentElement).appendChild(js);
-    });
-  }
+  /* the language choice that used to be in Settings is gone: forget what was saved */
+  try { localStorage.removeItem('ufq_lang'); } catch (e) { /* storage blocked */ }
 
   /* ---------------- LaTeX -> readable text (the design renders plain text, simple fractions included) ---------------- */
   var SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '+': '⁺', '-': '⁻', 'n': 'ⁿ', 'x': 'ˣ', 'y': 'ʸ', 'k': 'ᵏ', 't': 'ᵗ' };

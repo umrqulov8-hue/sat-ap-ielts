@@ -40,7 +40,7 @@ export default async function handler(req, res) {
 
   if (missing.length > 0) {
     return res.status(500).json({
-      error: `LiveKit sozlanmagan. Quyidagi environment o‘zgaruvchilarni kiriting: ${missing.join(', ')}`,
+      error: `LiveKit is not configured. Set these environment variables: ${missing.join(', ')}`,
       missing,
     });
   }

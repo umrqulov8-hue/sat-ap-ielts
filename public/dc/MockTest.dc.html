@@ -328,7 +328,7 @@ footer{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;z-i
 <div class="opt" style="cursor: default; box-shadow: {{o.ring}}; background: {{o.bg}}"><span class="let" style="background: {{o.lbg}}; color: {{o.lfg}}; box-shadow: inset 0 0 0 1.5px {{o.lring}}">{{o.k}}</span><span class="txt" style="flex: 1"><sc-for list="{{o.p}}" as="g" hint-placeholder-count="1"><sc-if value="{{g.tx}}" hint-placeholder-val="{{ true }}"><span>{{g.t}}</span></sc-if><sc-if value="{{g.fr}}" hint-placeholder-val="{{ false }}"><span class="fr"><span>{{g.n}}</span><span>{{g.d}}</span></span></sc-if></sc-for></span><span class="cap" style="color: {{o.tagc}}">{{o.tag}}</span></div>
 </sc-for>
 <div style="border-radius: 16px; background: #F4F6F8; padding: 20px 22px; display: flex; flex-direction: column; gap: 10px">
-<span class="cap" style="color: #669BBC">Yechim · o‘zbek tilida</span>
+<span class="cap" style="color: #669BBC">Solution</span>
 <sc-for list="{{rvSteps}}" as="t" hint-placeholder-count="3"><span style="font-size: 16px"><sc-for list="{{t.p}}" as="g" hint-placeholder-count="1"><sc-if value="{{g.tx}}" hint-placeholder-val="{{ true }}"><span>{{g.t}}</span></sc-if><sc-if value="{{g.fr}}" hint-placeholder-val="{{ false }}"><span class="fr"><span>{{g.n}}</span><span>{{g.d}}</span></span></sc-if></sc-for></span></sc-for>
 </div>
 </div>
@@ -427,26 +427,26 @@ if (t.sec <= 1) this.goM2(); else this.setState({ sec: t.sec - 1 });
 }
 const A = 'Algebra', M = 'Advanced Math', P = 'Problem-Solving & Data', G = 'Geometry & Trig';
 const Q = [[
-{ d: A, stem: 'If 3x − 7 = 11, what is the value of x ?', opts: ['4/3', '6', '12', '18'], c: 'B', ex: ['Ikkala tomonga 7 qo‘shing: 3x = 18.', 'Ikkala tomonni 3 ga bo‘ling: x = 6.'] },
-{ d: A, stem: 'What is the slope of the line y = 2x + 5 ?', opts: ['2', '5', '−2', '1/2'], c: 'A', ex: ['y = mx + b ko‘rinishida m — qiyalik.', 'Bu yerda m = 2.'] },
+{ d: A, stem: 'If 3x − 7 = 11, what is the value of x ?', opts: ['4/3', '6', '12', '18'], c: 'B', ex: ['Add 7 to both sides: 3x = 18.', 'Divide both sides by 3: x = 6.'] },
+{ d: A, stem: 'What is the slope of the line y = 2x + 5 ?', opts: ['2', '5', '−2', '1/2'], c: 'A', ex: ['In y = mx + b, m is the slope.', 'Here m = 2.'] },
 { d: P, stem: 'What is 30% of 250 ?', opts: ['25', '75', '80', '175'], c: 'B', ex: ['30% = 0.3.', '0.3 × 250 = 75.'] },
-{ d: G, stem: 'A rectangle is 8 units long and 5 units wide. What is its area, in square units?', opts: ['13', '26', '40', '80'], c: 'C', ex: ['To‘rtburchak yuzi: A = ℓw.', '8 × 5 = 40. 26 — bu perimetr.'] },
-{ d: M, stem: 'If f(x) = x² − 3, what is the value of f(4) ?', opts: ['5', '13', '16', '19'], c: 'B', ex: ['x o‘rniga 4 qo‘ying: 4² − 3.', '16 − 3 = 13.'] },
-{ d: P, stem: 'What is the mean of 4, 8, 10 and 14 ?', opts: ['8', '9', '10', '36'], c: 'B', ex: ['Yig‘indi: 4 + 8 + 10 + 14 = 36.', '36 / 4 = 9. 36 — bu yig‘indi, o‘rtacha emas.'] },
-{ d: A, stem: 'If x + y = 10 and x − y = 4, what is the value of x ?', opts: ['3', '6', '7', '14'], c: 'C', ex: ['Ikkala tenglamani qo‘shing: 2x = 14.', 'x = 7 (y = 3).'] },
-{ d: G, stem: 'Two angles form a straight line. One measures 115°. What is the other?', opts: ['55°', '65°', '75°', '245°'], c: 'B', ex: ['To‘g‘ri chiziqdagi burchaklar yig‘indisi 180°.', '180 − 115 = 65°.'] },
-{ d: A, stem: 'If 2(x + 3) = 20, what is the value of x ?', grid: '7', ex: ['Ikkala tomonni 2 ga bo‘ling: x + 3 = 10.', 'x = 7.'] },
+{ d: G, stem: 'A rectangle is 8 units long and 5 units wide. What is its area, in square units?', opts: ['13', '26', '40', '80'], c: 'C', ex: ['Area of a rectangle: A = ℓw.', '8 × 5 = 40. 26 is the perimeter.'] },
+{ d: M, stem: 'If f(x) = x² − 3, what is the value of f(4) ?', opts: ['5', '13', '16', '19'], c: 'B', ex: ['Put 4 in place of x: 4² − 3.', '16 − 3 = 13.'] },
+{ d: P, stem: 'What is the mean of 4, 8, 10 and 14 ?', opts: ['8', '9', '10', '36'], c: 'B', ex: ['Sum: 4 + 8 + 10 + 14 = 36.', '36 / 4 = 9. 36 is the sum, not the mean.'] },
+{ d: A, stem: 'If x + y = 10 and x − y = 4, what is the value of x ?', opts: ['3', '6', '7', '14'], c: 'C', ex: ['Add the two equations: 2x = 14.', 'x = 7 (y = 3).'] },
+{ d: G, stem: 'Two angles form a straight line. One measures 115°. What is the other?', opts: ['55°', '65°', '75°', '245°'], c: 'B', ex: ['Angles on a straight line add up to 180°.', '180 − 115 = 65°.'] },
+{ d: A, stem: 'If 2(x + 3) = 20, what is the value of x ?', grid: '7', ex: ['Divide both sides by 2: x + 3 = 10.', 'x = 7.'] },
 { d: P, stem: 'A car travels 150 miles in 3 hours at a constant speed. What is its speed, in miles per hour?', grid: '50', ex: ['Tezlik = masofa / vaqt.', '150 / 3 = 50.'] }
 ], [
-{ d: M, stem: 'What is the sum of the solutions of x² − 5x + 6 = 0 ?', opts: ['−5', '5', '6', '−6'], c: 'B', ex: ['Ko‘paytuvchilarga ajrating: (x − 2)(x − 3) = 0.', 'Yechimlar 2 va 3, yig‘indisi 5.'] },
-{ d: A, stem: 'Which expression is equivalent to 4(2x − 3) − 2x ?', opts: ['6x − 3', '6x − 12', '10x − 12', '8x − 14'], c: 'B', ex: ['Qavsni oching: 8x − 12 − 2x.', 'O‘xshash hadlar: 6x − 12.'] },
-{ d: P, stem: 'A price rises from $40 to $50. By what percent did it increase?', opts: ['10%', '20%', '25%', '50%'], c: 'C', ex: ['O‘zgarish: 50 − 40 = 10.', 'Boshlang‘ich qiymatga bo‘ling: 10 / 40 = 25%. 20% — yangi narxga bo‘lish xatosi.'] },
+{ d: M, stem: 'What is the sum of the solutions of x² − 5x + 6 = 0 ?', opts: ['−5', '5', '6', '−6'], c: 'B', ex: ['Factor: (x − 2)(x − 3) = 0.', 'The solutions are 2 and 3; their sum is 5.'] },
+{ d: A, stem: 'Which expression is equivalent to 4(2x − 3) − 2x ?', opts: ['6x − 3', '6x − 12', '10x − 12', '8x − 14'], c: 'B', ex: ['Expand the bracket: 8x − 12 − 2x.', 'Combine like terms: 6x − 12.'] },
+{ d: P, stem: 'A price rises from $40 to $50. By what percent did it increase?', opts: ['10%', '20%', '25%', '50%'], c: 'C', ex: ['Change: 50 − 40 = 10.', 'Divide by the starting value: 10 / 40 = 25%. 20% comes from dividing by the new price.'] },
 { d: G, stem: 'A circle has a circumference of 12π. What is its area?', opts: ['12π', '24π', '36π', '144π'], c: 'C', ex: ['C = 2πr, demak r = 6.', 'A = πr² = 36π.'] },
-{ d: M, stem: 'If f(x) = 3 · 2ˣ, what is f(3) ?', opts: ['18', '24', '27', '216'], c: 'B', ex: ['2³ = 8.', '3 · 8 = 24. 216 — bu 6³, noto‘g‘ri tartib.'] },
+{ d: M, stem: 'If f(x) = 3 · 2ˣ, what is f(3) ?', opts: ['18', '24', '27', '216'], c: 'B', ex: ['2³ = 8.', '3 · 8 = 24. 216 is 6³, the wrong order of operations.'] },
 { d: G, stem: 'In a right triangle, sin θ = 8/17 for an acute angle θ. What is cos θ ?', opts: ['8/15', '15/17', '17/15', '15/8'], c: 'B', ex: ['8-15-17 uchburchak: qarama-qarshi 8, gipotenuza 17, yondosh 15.', 'cos θ = yondosh / gipotenuza = 15/17.'] },
 { d: A, stem: 'A line passes through (1, 2) and (3, 8). What is its slope?', opts: ['2', '3', '4', '6'], c: 'B', ex: ['Qiyalik = (8 − 2) / (3 − 1).', '6 / 2 = 3.'] },
-{ d: P, stem: 'A bag holds 3 red and 5 blue marbles. One is picked at random. What is the probability it is red?', opts: ['3/8', '3/5', '5/8', '1/3'], c: 'A', ex: ['Jami: 3 + 5 = 8 ta.', 'Qizil: 3/8. 3/5 — qizilni ko‘kka bo‘lish xatosi.'] },
-{ d: M, stem: 'If (x − 2)(x + 4) = 0, what is the positive solution?', grid: '2', ex: ['Ko‘paytma nol — biror ko‘paytuvchi nol.', 'x = 2 yoki x = −4. Musbati: 2.'] },
+{ d: P, stem: 'A bag holds 3 red and 5 blue marbles. One is picked at random. What is the probability it is red?', opts: ['3/8', '3/5', '5/8', '1/3'], c: 'A', ex: ['Total: 3 + 5 = 8 marbles.', 'Red: 3/8. 3/5 comes from dividing red by blue.'] },
+{ d: M, stem: 'If (x − 2)(x + 4) = 0, what is the positive solution?', grid: '2', ex: ['A product is zero only when one of its factors is zero.', 'x = 2 or x = −4. The positive one is 2.'] },
 { d: G, stem: 'The legs of a right triangle are 9 and 12. What is the length of the hypotenuse?', grid: '15', ex: ['c² = 9² + 12² = 81 + 144 = 225.', 'c = 15.'] }
 ]];
 const s = this.state;
