@@ -146,7 +146,7 @@ html[data-calc-side] .split .divider{display:none!important}
 .ck.op{background:#EEF2F5;color:#003049}.ck.eq{background:#003049;color:#FFFFFF}.ck.clr{color:#C1121F}
 .refc{padding:14px 16px;border-radius:14px;background:#F4F6F8;display:flex;flex-direction:column;gap:4px}
 </style>
-<style>.figbox{width:min(480px,100%);align-self:flex-start;border-radius:16px;padding:14px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(0,48,73,.12)}.figbox img{display:block;width:100%;height:auto}.fignote{margin:10px 0 0;text-align:center;font-size:13.5px;color:rgba(0,48,73,.75)}@media (max-width: 860px){.split .divider{display:none}.figbox{max-height:46vh;max-height:46dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}}</style>
+<style>.figbox{width:min(480px,100%);align-self:flex-start;border-radius:16px;padding:14px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(0,48,73,.12)}.figbox img{display:block;width:100%;height:auto}.passagebox{width:min(560px,100%);align-self:flex-start;padding:0;background:transparent;box-shadow:none;text-align:left}.passagebox img{display:block;max-width:100%;height:auto;margin:0 0 18px}.fignote{margin:10px 0 0;text-align:center;font-size:13.5px;color:rgba(0,48,73,.75)}@media (max-width: 860px){.split .divider{display:none}.figbox,.passagebox{max-height:46vh;max-height:46dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}}</style>
 <style>/*resp2*/header>:first-child{min-width:0}header>:first-child>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (max-width:520px){header{gap:8px!important}}</style>
 </helmet>
 
@@ -182,7 +182,7 @@ html[data-calc-side] .split .divider{display:none!important}
 
 <sc-if value="{{hasPassage}}" hint-placeholder-val="{{ true }}">
 <section style="padding: clamp(28px, 4vw, 56px) clamp(20px, 4vw, 56px); display: flex; justify-content: center">
-<div class="qIn figbox"><sc-if value="{{hasText}}" hint-placeholder-val="{{ false }}"><div style="width: min(560px, 100%); margin: 0 auto 18px; font-size: 18px; line-height: 1.65; text-align: left"><ufq-math text="{{passage}}" style="display: block"></ufq-math></div></sc-if><sc-if value="{{hasFig}}" hint-placeholder-val="{{ true }}"><img src="{{fig}}" alt="Figure for question {{num}}"></sc-if><sc-if value="{{figNote}}" hint-placeholder-val="{{ false }}"><p class="fignote">{{figNote}}</p></sc-if></div>
+<div class="qIn {{figBoxCls}}"><sc-if value="{{hasFig}}" hint-placeholder-val="{{ true }}"><img src="{{fig}}" alt="Figure for question {{num}}"></sc-if><sc-if value="{{figNote}}" hint-placeholder-val="{{ false }}"><p class="fignote">{{figNote}}</p></sc-if><sc-if value="{{hasText}}" hint-placeholder-val="{{ false }}"><div style="width: 100%; font-size: 17px; line-height: 1.7; text-align: left; color: #003049"><ufq-math text="{{passage}}" style="display: block"></ufq-math></div></sc-if></div>
 </section>
 <div class="divider" aria-hidden="true" style="position: absolute; left: 50%; top: 64px; bottom: 64px; width: 1px; background: rgba(0,48,73,.22)"></div>
 </sc-if>
@@ -240,7 +240,7 @@ html[data-calc-side] .split .divider{display:none!important}
 <section class="rcard rgrid" style="display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(20px, 4vw, 48px); align-items: center; padding: clamp(22px, 3vw, 36px)">
 <div style="position: relative; width: 170px; height: 170px; margin: 0 auto">
 <svg viewBox="0 0 120 120" width="170" height="170" aria-hidden="true" style="transform: rotate(-90deg)"><circle cx="60" cy="60" r="50" fill="none" stroke="#EEF2F5" stroke-width="10"></circle><circle cx="60" cy="60" r="50" fill="none" stroke="{{ringC}}" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="{{ringOff}}"></circle></svg>
-<div style="position: absolute; inset: 0; display: grid; place-items: center; text-align: center"><div style="display: flex; flex-direction: column; line-height: 1"><span class="srf" style="font-size: 54px">{{satScore}}</span><span class="cap" style="color: #669BBC; margin-top: 6px; font-size: 11px">out of 800</span></div></div>
+<div style="position: absolute; inset: 0; display: grid; place-items: center; text-align: center"><div style="display: flex; flex-direction: column; line-height: 1"><span class="srf" style="font-size: 54px">{{satScore}}</span><span class="cap" style="color: #669BBC; margin-top: 6px; font-size: 11px">out of {{satScaleMax}}</span></div></div>
 </div>
 <div style="display: flex; flex-direction: column; gap: 14px">
 <span class="cap" style="color: #669BBC">{{subName}}</span>
@@ -426,10 +426,10 @@ super(props);
 this.state = { q: 0, ans: {}, marked: {}, crossed: {}, crossMode: false, nav: false, review: false, done: false, rev: null, hideTimer: (() => { try { const sv = JSON.parse(localStorage.getItem('ufq_settings') || 'null'); return !!sv && sv.timer === false; } catch (e) { return false; } })(), Q: null, title: '', tick: 0 };
 this._t0 = Date.now(); this.tm = {}; this._q = 0; this._qt = Date.now(); this.saved = false;
 const params = new URLSearchParams(location.search);
-this._resume = params.get('resume') || ''; this._pid = this._resume; this._mock = params.get('mock') || ''; this._slugs = (params.get('d') || '').split(',').filter(Boolean); this._n = params.get('n') === 'all' ? 'all' : (Number(params.get('n')) || 10); this._hard = params.get('h') === '1'; this._pred = params.get('pred') === '1'; this._qkw = params.get('q') || ''; this._ids = (params.get('ids') || '').split(',').filter((x) => /^[\w-]+$/.test(x)).slice(0, 200);
+this._resume = params.get('resume') || ''; this._pid = this._resume; this._mock = params.get('mock') || ''; this._mockSec = (params.get('sec') || 'both').toLowerCase(); if (!['both', 'english', 'math'].includes(this._mockSec)) this._mockSec = 'both'; this._modLogs = []; this._slugs = (params.get('d') || '').split(',').filter(Boolean); this._n = params.get('n') === 'all' ? 'all' : (Number(params.get('n')) || 10); this._hard = params.get('h') === '1'; this._pred = params.get('pred') === '1'; this._qkw = params.get('q') || ''; this._ids = (params.get('ids') || '').split(',').filter((x) => /^[\w-]+$/.test(x)).slice(0, 200);
 const cover = { remove: window.Ufq.loader() };
 const done = () => { cover.remove(); };
-const first = this._resume ? window.Ufq.loadProgress(this._resume).then((st) => { if (!st || !st.qids) throw new Error('This saved set could not be found.'); this._saved = st; return window.Ufq.questionsByIds(st.qids); }) : this._mock ? window.Ufq.mockInfo(this._mock).then((info) => { if (!info) throw new Error('This mock test no longer exists.'); this._info = info; return window.Ufq.mockModule(this._mock, 'm1'); }) : this._ids.length ? window.Ufq.questionsByIds(this._ids) : window.Ufq.loadQuestions({ slugs: this._slugs, count: this._n, hard: this._hard, q: this._qkw, pred: this._pred });
+const first = this._resume ? window.Ufq.loadProgress(this._resume).then((st) => { if (!st || !st.qids) throw new Error('This saved set could not be found.'); this._saved = st; return window.Ufq.questionsByIds(st.qids); }) : this._mock ? window.Ufq.mockInfo(this._mock).then((info) => { if (!info) throw new Error('This mock test no longer exists.'); this._info = info; this._curModSec = this._mockSec === 'math' ? 'math' : 'english'; return this._curModSec === 'english' ? window.Ufq.mockEnglishModule(this._mock, 'rw_m1') : window.Ufq.mockModule(this._mock, 'm1'); }) : this._ids.length ? window.Ufq.questionsByIds(this._ids) : window.Ufq.loadQuestions({ slugs: this._slugs, count: this._n, hard: this._hard, q: this._qkw, pred: this._pred });
 first.then((qs) => {
 if (!qs.length) { window.Ufq.toast(this._ids.length ? 'These questions are no longer in the question bank.' : 'No questions are available for this set yet.'); done(); setTimeout(() => location.assign(this._mock ? '/mock-tests' : this._ids.length ? '/mistakes' : '/practice'), 1600); return; }
 if (this._ids.length && qs.length < this._ids.length) window.Ufq.toast((this._ids.length - qs.length) + ' of these questions are no longer in the question bank.');
@@ -453,24 +453,55 @@ if (!this._pid) this._pid = window.Ufq.newId();
 const state = { qids, ansById, markedById, tmById, curId: t.Q[t.q] ? t.Q[t.q].id : qids[0], elapsed: Math.floor((Date.now() - this._t0) / 1000), title: t.title };
 window.Ufq.saveProgress({ id: this._pid, title: (t.title || 'Practice') + ' · ' + qids.length + ' questions', total: qids.length, answered: Object.keys(ansById).length, state }).then(() => { window.Ufq.toast('Progress saved — continue from Practice.', 'ok'); setTimeout(() => location.assign('/practice'), 600); }).catch((err) => window.Ufq.toast('Could not save: ' + (err && err.message || 'error')));
 }
-/* seconds left in the current mock module: 35 minutes for 22 questions, in proportion for other sizes */
-_left() { const size = (this._info && this._info.module_size) || 22; return Math.round(size * 35 * 60 / 22) - Math.floor((Date.now() - (this._modStart || Date.now())) / 1000); }
+/* seconds left in the current mock module: 32 min for 27 R&W questions, 35 min for 22 Math questions */
+_left() {
+  if (this._curModSec === 'english') return 32 * 60 - Math.floor((Date.now() - (this._modStart || Date.now())) / 1000);
+  const size = (this._info && this._info.module_size) || 22;
+  return Math.round(size * 35 * 60 / 22) - Math.floor((Date.now() - (this._modStart || Date.now())) / 1000);
+}
+_mockStageCount() { return this._mockSec === 'both' ? 4 : 2; }
 nextModule() {
-const t = this.state; if (this._loadingM2) return; this._loadingM2 = true;
-const okq = (x, y) => y === undefined ? false : (x.written ? window.Ufq.isWrittenCorrect(y, x.key) : y === x.c);
-this.tm[this._q] = (this.tm[this._q] || 0) + Math.round((Date.now() - this._qt) / 1000);
-const wrong = t.Q.filter((x, i) => !okq(x, t.ans[i])).length;
-const size = this._info ? this._info.module_size : t.Q.length;
-const hard = wrong <= Math.max(2, Math.round(size / 11));
-const off = window.Ufq.loader();
-window.Ufq.mockModule(this._mock, hard ? 'm2_hard' : 'm2_easy').then((q2) => {
-off(); this._loadingM2 = false;
-if (!q2.length) { window.Ufq.toast('Module 2 has no questions yet.'); return; }
-this._m1 = { Q: t.Q, ans: t.ans, tm: Object.assign({}, this.tm), variant: hard ? 'hard' : 'easy', wrong };
-this.tm = {}; this._q = 0; this._qt = Date.now(); this._modStart = Date.now();
-this.setState({ Q: q2, q: 0, ans: {}, marked: {}, crossed: {}, review: false, nav: false, done: false, rev: null, mockStage: 2 });
-window.scrollTo(0, 0);
-}).catch((err) => { off(); this._loadingM2 = false; window.Ufq.toast(err && err.message ? err.message : 'Could not load Module 2.'); });
+  const t = this.state; if (this._loadingM2) return; this._loadingM2 = true;
+  const okq = (x, y) => y === undefined ? false : (x.written ? window.Ufq.isWrittenCorrect(y, x.key) : y === x.c);
+  this.tm[this._q] = (this.tm[this._q] || 0) + Math.round((Date.now() - this._qt) / 1000);
+  const wrong = t.Q.filter((x, i) => !okq(x, t.ans[i])).length;
+  const okN = t.Q.length - wrong;
+  const stage = t.mockStage || 1;
+  const curSec = this._curModSec || 'math';
+  const curVar = (stage === 1 || stage === 3) ? 'm1' : (this._lastVariant || 'hard');
+  this._modLogs.push({ label: (curSec === 'english' ? 'R&W ' : 'Math ') + ((stage === 1 || stage === 3) ? 'M1' : 'M2'), section: curSec, variant: curVar, Q: t.Q, ans: t.ans, tm: Object.assign({}, this.tm), ok: okN, len: t.Q.length, wrong });
+
+  // Adaptive rule: <= 2 mistakes -> hard Module 2; >= 3 mistakes -> easy Module 2
+  let nextSec = curSec;
+  let loaderP;
+  if (stage === 1) {
+    const hard = wrong <= 2;
+    this._lastVariant = hard ? 'hard' : 'easy';
+    if (curSec === 'english') { this._rwVariant = this._lastVariant; loaderP = window.Ufq.mockEnglishModule(this._mock, hard ? 'rw_m2_hard' : 'rw_m2_easy'); }
+    else { this._mathVariant = this._lastVariant; loaderP = window.Ufq.mockModule(this._mock, hard ? 'm2_hard' : 'm2_easy'); }
+  } else if (stage === 2 && this._mockSec === 'both') {
+    nextSec = 'math';
+    this._lastVariant = 'm1';
+    loaderP = window.Ufq.mockModule(this._mock, 'm1');
+  } else if (stage === 3 && this._mockSec === 'both') {
+    const hard = wrong <= 2;
+    this._lastVariant = hard ? 'hard' : 'easy';
+    this._mathVariant = this._lastVariant;
+    loaderP = window.Ufq.mockModule(this._mock, hard ? 'm2_hard' : 'm2_easy');
+  } else {
+    this._loadingM2 = false;
+    return;
+  }
+
+  const off = window.Ufq.loader();
+  loaderP.then((qNext) => {
+    off(); this._loadingM2 = false;
+    if (!qNext.length) { window.Ufq.toast('Next module has no questions yet.'); return; }
+    this._curModSec = nextSec;
+    this.tm = {}; this._q = 0; this._qt = Date.now(); this._modStart = Date.now();
+    this.setState({ Q: qNext, q: 0, ans: {}, marked: {}, crossed: {}, review: false, nav: false, done: false, rev: null, mockStage: stage + 1 });
+    window.scrollTo(0, 0);
+  }).catch((err) => { off(); this._loadingM2 = false; window.Ufq.toast(err && err.message ? err.message : 'Could not load next module.'); });
 }
 renderVals() {
 const SAMPLE = [
@@ -522,26 +553,59 @@ return { n: String(i + 1), stem: x.stem, raw: x.stemRaw || x.stem, skill: SK[i],
 });
 const accN = Math.round(correctN / total * 100);
 const totalT = TM.reduce((a, b) => a + b, 0);
-const m1Len = this._m1 ? this._m1.Q.length : 0;
-const m1Ok = this._m1 ? this._m1.Q.filter((x, i) => okQ(x, this._m1.ans[i])).length : 0;
-const m2Len = this._m1 ? Math.max(0, total - m1Len) : 0;
-const m2Ok = this._m1 ? Math.max(0, correctN - m1Ok) : 0;
-const routedEasy = !!(this._mock && this._m1 && this._m1.variant === 'easy');
-const satRaw = routedEasy
-  ? 200 + Math.round((correctN / Math.max(1, total)) * 42) * 10
-  : 200 + Math.round(Math.pow(correctN / Math.max(1, total), 0.92) * 60) * 10;
-const satScore = Math.max(200, Math.min(routedEasy ? 620 : 800, satRaw));
-const satPct = Math.round(((satScore - 200) / 600) * 100);
+const calcSecScore = (ok, len, variant) => {
+  const r = ok / Math.max(1, len);
+  if (variant === 'easy') return Math.max(200, Math.min(630, 200 + Math.round(r * 43) * 10));
+  return Math.max(200, Math.min(800, 200 + Math.round(Math.pow(r, 0.90) * 60) * 10));
+};
+const logs = this._modLogs || [];
+const isFullMock = !!(this._mock && this._mockSec === 'both' && logs.length >= 4);
+let satScore, satScaleMax = 800, satPct, statTiles, mockSubNote = '';
+if (this._mock && logs.length >= 2) {
+  const rwLogs = logs.filter(l => l.section === 'english');
+  const mathLogs = logs.filter(l => l.section === 'math');
+  const rwOk = rwLogs.reduce((a, l) => a + l.ok, 0), rwTot = rwLogs.reduce((a, l) => a + l.len, 0);
+  const mathOk = mathLogs.reduce((a, l) => a + l.ok, 0), mathTot = mathLogs.reduce((a, l) => a + l.len, 0);
+  const rwVar = this._rwVariant || 'hard', mathVar = this._mathVariant || 'hard';
+  const rwScore = rwTot ? calcSecScore(rwOk, rwTot, rwVar) : 0;
+  const mathScore = mathTot ? calcSecScore(mathOk, mathTot, mathVar) : 0;
+  if (isFullMock) {
+    satScore = rwScore + mathScore;
+    satScaleMax = 1600;
+    satPct = Math.round(((satScore - 400) / 1200) * 100);
+    statTiles = [
+      { v: rwScore + '/800', l: 'R&W (' + rwOk + '/' + rwTot + ' · M2 ' + rwVar + ')' },
+      { v: mathScore + '/800', l: 'Math (' + mathOk + '/' + mathTot + ' · M2 ' + mathVar + ')' },
+      { v: correctN + '/' + total, l: 'raw score (' + accN + '%)' },
+      { v: fmt(totalT), l: 'total time' }
+    ];
+    mockSubNote = 'Full SAT · R&W ' + rwScore + ' + Math ' + mathScore + ' = ' + satScore + '/1600';
+  } else {
+    const secLogs = rwTot ? rwLogs : mathLogs;
+    const secVar = rwTot ? rwVar : mathVar;
+    satScore = rwTot ? rwScore : mathScore;
+    satPct = Math.round(((satScore - 200) / 600) * 100);
+    const m1 = secLogs[0] || { ok: 0, len: 0 }, m2 = secLogs[1] || { ok: 0, len: 0 };
+    statTiles = [
+      { v: correctN + '/' + total, l: 'raw score (' + accN + '%)' },
+      { v: m1.ok + '/' + m1.len, l: 'Module 1' },
+      { v: m2.ok + '/' + m2.len, l: 'Module 2 (' + secVar + ')' },
+      { v: fmt(totalT), l: 'total time' }
+    ];
+    mockSubNote = (rwTot ? 'Reading & Writing' : 'Math') + ' · Module 2 was ' + (secVar === 'hard' ? 'harder' : 'easier') + ' (' + m1.wrong + ' missed in M1)';
+  }
+} else {
+  satScore = Math.max(200, Math.min(800, 200 + Math.round(Math.pow(correctN / Math.max(1, total), 0.92) * 60) * 10));
+  satPct = Math.round(((satScore - 200) / 600) * 100);
+  statTiles = [{ v: correctN + '/' + total, l: 'raw score (' + accN + '%)' }, { v: fmt(totalT), l: 'total time' }, { v: Math.round(totalT / total) + ' s', l: 'per question · target 95' }, { v: String(TM.filter(t => t > 95).length), l: 'over the pace target' }];
+}
 const skillNames = [...new Set(SK)];
 const skills = skillNames.map(n => { const idx = SK.map((x, i) => x === n ? i : -1).filter(i => i >= 0); const got = idx.filter(i => rows[i].kind === 'ok').length; const f = got / idx.length; return { name: n, score: got + ' of ' + idx.length, w: Math.round(f * 100) + '%', c: f === 1 ? '#003049' : f >= .5 ? '#669BBC' : '#C1121F', f }; });
 const missed = rows.filter(r => r.kind !== 'ok');
 const why = missed.length === 0 ? [{ tag: 'Clean', bg: '#E6EEF3', fg: '#003049', text: 'No points lost. Try a harder set next.' }] : missed.map(r => ({ tag: r.tag, bg: r.tagBg, fg: r.tagFg, text: 'Q' + r.n + ' · ' + ({ skip: 'Left blank. If time is short, guess — there is no penalty.', trap: 'You picked the answer built to look right (' + TL[+r.n - 1] + '). Check what the question actually asks for.', concept: 'The method was off. Re-read the steps in the review, then redo it.' })[r.kind] }));
 const weak = skills.filter(k => k.f < 1).map(k => k.name);
 const best = skills.filter(k => k.f === 1).map(k => k.name);
-const insight = missed.length === 0 ? 'Every question right — ' + satScore + '/800 at about ' + Math.round(totalT / total) + ' seconds each.' : (best.length ? 'Solid on ' + best.join(' and ').toLowerCase() + '. ' : '') + 'Points left on ' + (weak.join(' and ').toLowerCase() || 'a few questions') + '. Open each miss below to review.';
-const statTiles = this._mock && this._m1
-  ? [{ v: correctN + '/' + total, l: 'raw score (' + accN + '%)' }, { v: m1Ok + '/' + m1Len, l: 'Module 1' }, { v: m2Ok + '/' + m2Len, l: 'Module 2 (' + (routedEasy ? 'easy' : 'hard') + ')' }, { v: fmt(totalT), l: 'total time' }]
-  : [{ v: correctN + '/' + total, l: 'raw score (' + accN + '%)' }, { v: fmt(totalT), l: 'total time' }, { v: Math.round(totalT / total) + ' s', l: 'per question · target 95' }, { v: String(TM.filter(t => t > 95).length), l: 'over the pace target' }];
+const insight = missed.length === 0 ? 'Every question right — ' + satScore + '/' + satScaleMax + ' at about ' + Math.round(totalT / total) + ' seconds each.' : (best.length ? 'Solid on ' + best.join(' and ').toLowerCase() + '. ' : '') + 'Points left on ' + (weak.join(' and ').toLowerCase() || 'a few questions') + '. Open each miss below to review.';
 const R = s.rev !== null ? Q[s.rev] : Q[0];
 const ry = s.rev !== null ? s.ans[s.rev] : undefined;
 const rvOpts = R.opts.map((v, i) => {
@@ -591,17 +655,19 @@ closeTool: () => this.setState({ tool: '' }), stop: (e) => { if (e && e.stopProp
 };
 const last = s.q === total - 1;
 const revOk = okQ(R, ry);
+const stMax = this._mock ? this._mockStageCount() : 0;
+const curModLabel = (this._curModSec === 'english' ? 'R&W ' : 'Math ') + 'Module ' + ((s.mockStage === 1 || s.mockStage === 3) ? 1 : 2);
 const V = {
 ...toolVals,
-partName: this._mock && mode === 'q' ? 'Module ' + (s.mockStage >= 2 ? 2 : 1) : mode === 'rev' ? 'Answer review' : mode === 'done' ? 'Results' : mode === 'review' ? 'Review' : (s.title || 'Practice'),
-subName: this._mock ? (s.mockStage === 3 && this._m1 ? 'Mock test · Module 2 was the ' + (this._m1.variant === 'hard' ? 'harder' : 'easier') + ' one (' + this._m1.wrong + ' missed in Module 1)' : 'Mock test · Module ' + (s.mockStage >= 2 ? 2 : 1) + ' · ' + total + ' questions') : 'Practice set · ' + total + ' questions',
+partName: this._mock && mode === 'q' ? curModLabel : mode === 'rev' ? 'Answer review' : mode === 'done' ? 'Results' : mode === 'review' ? 'Review' : (s.title || 'Practice'),
+subName: this._mock ? (mode === 'done' && mockSubNote ? mockSubNote : 'Mock test · ' + curModLabel + ' · ' + total + ' questions') : 'Practice set · ' + total + ' questions',
 isMath: testing,
 timer: s.hideTimer ? '' : (() => { const e = this._mock ? Math.max(0, this._left()) : Math.floor((nowT - this._t0) / 1000); return String(Math.floor(e / 60)).padStart(2, '0') + ':' + String(e % 60).padStart(2, '0'); })(), timerOp: s.hideTimer || !testing ? '0' : '1', timerBtn: s.hideTimer ? 'Show' : 'Hide',
 toggleTimer: () => this.setState({ hideTimer: !this.state.hideTimer }),
 showQ: testing, showReview: mode === 'review', showDone: mode === 'done', showRev: mode === 'rev',
 isMc: !cur.written, isWritten: !!cur.written, wAnswer: s.ans[s.q] === undefined ? '' : String(s.ans[s.q]),
 setW: (e) => { const v = e.target.value; const ans = Object.assign({}, this.state.ans); if (v.trim() === '') delete ans[this.state.q]; else ans[this.state.q] = v; this.setState({ ans }); },
-hasPassage: !!(cur.fig || cur.passage), hasText: !!cur.passage, hasFig: !!cur.fig, fig: cur.fig || '', figNote: cur.note || '', cols: cur.fig || cur.passage ? 'minmax(0, 1fr) minmax(0, 1fr)' : '1fr',
+hasPassage: !!(cur.fig || cur.passage), figBoxCls: cur.passage ? 'passagebox' : 'figbox', hasText: !!cur.passage, hasFig: !!cur.fig, fig: cur.fig || '', figNote: cur.note || '', cols: cur.fig || cur.passage ? 'minmax(0, 1fr) minmax(0, 1fr)' : '1fr',
 mathTools: !cur.english, engTools: !!cur.english, dirName: cur.english ? 'Reading & Writing' : 'Math',
 rvHasText: !!(R && R.passage), rvPassage: (R && R.passage) || '',
 passage: cur.passage || '', stem: cur.stem, stemRaw: cur.stemRaw || cur.stem, stemP: fr(cur.stem), num: String(s.q + 1), opts: opts.map((o, i) => Object.assign({}, o, { p: fr(o.v), raw: cur.optsRaw ? String(cur.optsRaw[i]) : o.v })),
@@ -620,29 +686,38 @@ nextLabel: mode === 'rev' ? (s.rev === total - 1 ? 'Results' : 'Next') : last ? 
 next: () => { const t = this.state; if (t.rev !== null) { this.setState({ rev: t.rev === total - 1 ? null : t.rev + 1 }); return; } if (t.q === total - 1) this.setState({ review: true, nav: false }); else this.setState({ q: t.q + 1, nav: false }); },
 submit: () => {
 const t = this.state;
-if (this._mock && t.mockStage === 1) { this.nextModule(); return; }
-let qs = t.Q, ansAll = t.ans, n1 = 0;
-if (this._mock && t.mockStage === 2 && this._m1) {
+if (this._mock && t.mockStage < stMax) { this.nextModule(); return; }
+let qs = t.Q, ansAll = t.ans;
+if (this._mock && t.mockStage === stMax) {
 this.tm[this._q] = (this.tm[this._q] || 0) + Math.round((Date.now() - this._qt) / 1000);
-n1 = this._m1.Q.length; qs = this._m1.Q.concat(t.Q); ansAll = Object.assign({}, this._m1.ans);
-Object.keys(t.ans).forEach((k) => { ansAll[Number(k) + n1] = t.ans[k]; });
-const tm = Object.assign({}, this._m1.tm); Object.keys(this.tm).forEach((k) => { tm[Number(k) + n1] = this.tm[k]; }); this.tm = tm;
+const wrongLast = t.Q.filter((x, i) => !okQ(x, t.ans[i])).length;
+const curSec = this._curModSec || 'math';
+this._modLogs.push({ label: (curSec === 'english' ? 'R&W ' : 'Math ') + 'M2', section: curSec, variant: this._lastVariant || 'hard', Q: t.Q, ans: t.ans, tm: Object.assign({}, this.tm), ok: t.Q.length - wrongLast, len: t.Q.length, wrong: wrongLast });
+qs = []; ansAll = {};
+const combinedTm = {};
+this._modLogs.forEach((lg) => {
+  const base = qs.length;
+  qs = qs.concat(lg.Q);
+  Object.keys(lg.ans).forEach((k) => { ansAll[Number(k) + base] = lg.ans[k]; });
+  Object.keys(lg.tm).forEach((k) => { combinedTm[Number(k) + base] = lg.tm[k]; });
+});
+this.tm = combinedTm;
 this._q = 0; this._qt = Date.now();
-this.setState({ Q: qs, ans: ansAll, q: 0, mockStage: 3 });
+this.setState({ Q: qs, ans: ansAll, q: 0, mockStage: stMax + 1 });
 }
 if (!this.saved && qs) {
 this.saved = true; if (!this._mock) this.tm[this._q] = (this.tm[this._q] || 0) + Math.round((Date.now() - this._qt) / 1000);
 const big = qs.length > 150;
-const answers = qs.map((x, i) => { const y = ansAll[i]; const ok = okQ(x, y); return { qIdx: i, module: this._mock ? (i < n1 ? 1 : 2) : undefined, selected: y === undefined ? null : (x.written ? y : 'ABCD'.indexOf(y)), correct: ok, question: big && ok ? { id: x.id } : x.raw }; });
+const answers = qs.map((x, i) => { const y = ansAll[i]; const ok = okQ(x, y); return { qIdx: i, module: this._mock ? (x.english ? 1 : 2) : undefined, selected: y === undefined ? null : (x.written ? y : 'ABCD'.indexOf(y)), correct: ok, question: big && ok ? { id: x.id } : x.raw }; });
 const subjectIds = [...new Set(qs.map((x) => x.subjectId))];
-window.Ufq.savePractice({ title: this._mock ? this._info.title : (t.title || 'Practice') + ' · ' + qs.length + ' questions', subjectId: !this._mock && subjectIds.length === 1 ? subjectIds[0] : null, subjectTitle: this._mock ? 'SAT' : (t.title || 'Mixed'), score: answers.filter((a) => a.correct).length, total: qs.length, minutes: Math.max(1, Math.round((Date.now() - this._t0) / 60000)), answers })
+window.Ufq.savePractice({ title: this._mock ? this._info.title + (this._mockSec === 'english' ? ' (English)' : this._mockSec === 'math' ? ' (Math)' : '') : (t.title || 'Practice') + ' · ' + qs.length + ' questions', subjectId: !this._mock && subjectIds.length === 1 ? subjectIds[0] : null, subjectTitle: this._mock ? 'SAT' : (t.title || 'Mixed'), score: answers.filter((a) => a.correct).length, total: qs.length, minutes: Math.max(1, Math.round((Date.now() - this._t0) / 60000)), answers })
 .then(() => { if (this._pid) window.Ufq.deleteProgress(this._pid); window.Ufq.toast('Result saved', 'ok'); }).catch((err) => { this.saved = false; window.Ufq.toast('Could not save the result: ' + (err && err.message || 'error')); });
 }
 if (this._mock && t.fsGate) { this._modStart = Date.now(); this._qt = Date.now(); }
 this.setState({ done: true, review: false, fsGate: false });
 if (document.fullscreenElement && document.exitFullscreen) { try { document.exitFullscreen(); } catch (e) {} }
 },
-correctCount: String(correctN), rows, shownRows: s.rf === 'miss' ? missed : rows, rfAll: s.rf !== 'miss' ? 'true' : 'false', rfMiss: s.rf === 'miss' ? 'true' : 'false', setRfAll: () => this.setState({ rf: 'all' }), setRfMiss: () => this.setState({ rf: 'miss' }), skills, why, insight, statTiles, satScore: String(satScore), accPct: accN + '%', ringOff: String(100 - satPct), ringC: satScore >= 700 ? '#003049' : satScore >= 520 ? '#669BBC' : '#C1121F', headA: satScore === 800 ? 'Perfect' : satScore >= 700 ? 'Strong' : satScore >= 520 ? 'Getting' : 'Keep', headB: satScore === 800 ? '800.' : satScore >= 700 ? 'score.' : satScore >= 520 ? 'there.' : 'building.', missN: String(missed.length), nextTopic: weak.length ? weak[0] + ' · set 2' : 'Circles · set 2',
+correctCount: String(correctN), rows, shownRows: s.rf === 'miss' ? missed : rows, rfAll: s.rf !== 'miss' ? 'true' : 'false', rfMiss: s.rf === 'miss' ? 'true' : 'false', setRfAll: () => this.setState({ rf: 'all' }), setRfMiss: () => this.setState({ rf: 'miss' }), skills, why, insight, statTiles, satScore: String(satScore), satScaleMax: String(satScaleMax), accPct: accN + '%', ringOff: String(100 - satPct), ringC: (satScaleMax === 1600 ? satScore >= 1400 : satScore >= 700) ? '#003049' : (satScaleMax === 1600 ? satScore >= 1050 : satScore >= 520) ? '#669BBC' : '#C1121F', headA: satScore === satScaleMax ? 'Perfect' : (satScaleMax === 1600 ? satScore >= 1400 : satScore >= 700) ? 'Strong' : (satScaleMax === 1600 ? satScore >= 1050 : satScore >= 520) ? 'Getting' : 'Keep', headB: satScore === satScaleMax ? satScaleMax + '.' : (satScaleMax === 1600 ? satScore >= 1400 : satScore >= 700) ? 'score.' : (satScaleMax === 1600 ? satScore >= 1050 : satScore >= 520) ? 'there.' : 'building.', missN: String(missed.length), nextTopic: weak.length ? weak[0] + ' · set 2' : 'Circles · set 2',
 showTools: mode !== 'done' && mode !== 'rev',
 showFsGate: !!(this._mock && s.fsGate && testing),
 showFsBtn: !!(this._mock && testing && !s.fsGate && !(document.fullscreenElement || document.webkitFullscreenElement)),
@@ -653,7 +728,7 @@ exitLabel: this._mock ? 'Back to Mock tests' : 'Back to Practice',
 exitTest: () => { location.assign(this._mock ? '/mock-tests' : '/practice'); },
 canSave: !this._mock && testing && !s.done, saveExit: () => this.saveExit(),
 drawOn: window.UfqDraw && window.UfqDraw.isOpen() ? 'true' : 'false', toggleDraw: () => { if (!window.UfqDraw) return; if (!this._dl) { this._dl = true; window.addEventListener('ufq-draw', () => this.setState({ tick: Date.now() })); } window.UfqDraw.toggle(cur.id || s.q); },
-submitLabel: this._mock && s.mockStage === 1 ? 'Finish Module 1' : this._mock ? 'Submit test' : 'Submit set',
+submitLabel: this._mock && s.mockStage < stMax ? 'Finish ' + curModLabel : this._mock ? 'Submit test' : 'Submit set',
 retry: () => { if (this._mock) { location.assign('/mock-tests'); return; } this.setState({ q: 0, ans: {}, marked: {}, crossed: {}, review: false, done: false, rev: null }); },
 rvNum: String((s.rev || 0) + 1), rvStem: R.stem, rvStemRaw: R.stemRaw || R.stem, rvHasFig: !!R.fig, rvFig: R.fig || '', rvNote: R.note || '', rvStemP: fr(R.stem), rvOpts: (R.written ? rvOptsW : rvOpts).map((o, i) => Object.assign({}, o, { p: fr(o.v), raw: !R.written && R.optsRaw ? String(R.optsRaw[i]) : o.v })),
 rvVerdict: ry ? (revOk ? 'Correct' : 'Incorrect — you chose ' + ry) : 'Omitted', rvColor: revOk ? '#003049' : '#C1121F',

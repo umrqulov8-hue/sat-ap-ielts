@@ -859,6 +859,60 @@
       });
     });
   };
+  var _engBankP = null;
+  function loadEnglishBank() {
+    if (_engBankP) return _engBankP;
+    _engBankP = Ufq.subjects().then(function (subs) {
+      var engSubs = subs.filter(function (x) { return !!ENGLISH[x.slug]; });
+      var pageOf = function (sub, from) {
+        return Ufq.rest('/rest/v1/questions?select=' + QCOLS + '&subject_id=eq.' + sub.id + '&order=id&limit=1000&offset=' + from).then(function (rows) {
+          rows = rows || [];
+          var mapped = rows.map(function (q) { var tq = toQuestion(q, sub); if (tq) tq._diff = q.difficulty || 'medium'; if (tq) tq._slug = sub.slug; return tq; }).filter(Boolean);
+          return rows.length === 1000 ? pageOf(sub, from + 1000).then(function (rest) { return mapped.concat(rest); }) : mapped;
+        });
+      };
+      return Promise.all(engSubs.map(function (s) { return pageOf(s, 0); })).then(function (lists) {
+        var bySlug = {}; engSubs.forEach(function (s, i) { bySlug[s.slug] = lists[i] || []; });
+        return bySlug;
+      });
+    }).catch(function (err) { _engBankP = null; throw err; });
+    return _engBankP;
+  }
+  function seededRng(seedStr) {
+    var h = 2166136261;
+    for (var i = 0; i < seedStr.length; i++) { h ^= seedStr.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return function () { h += 0x6D2B79F5; var t = Math.imul(h ^ (h >>> 15), 1 | h); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+  /* mod: 'rw_m1' | 'rw_m2_hard' | 'rw_m2_easy' -> deterministic 27-question SAT R&W module for any mock test */
+  Ufq.mockEnglishModule = function (testId, mod) {
+    return loadEnglishBank().then(function (bySlug) {
+      var rng = seededRng(String(testId || 'mock'));
+      var pick = function (arr, n, used, prefDiffs) {
+        var cands = arr.filter(function (q) { return !used[q.id]; });
+        var ordered = [];
+        prefDiffs.forEach(function (df) {
+          var sub = cands.filter(function (q) { return q._diff === df; }).slice();
+          for (var i = sub.length - 1; i > 0; i--) { var j = Math.floor(rng() * (i + 1)); var tmp = sub[i]; sub[i] = sub[j]; sub[j] = tmp; }
+          ordered = ordered.concat(sub);
+        });
+        var out = [];
+        for (var k = 0; k < ordered.length && out.length < n; k++) { used[ordered[k].id] = 1; out.push(ordered[k]); }
+        return out;
+      };
+      var buildMod = function (used, counts, prefDiffs) {
+        // Real SAT R&W domain order: Craft & Structure -> Information & Ideas -> Standard English Conventions -> Expression of Ideas
+        var order = ['craft-structure', 'information-ideas', 'english-conventions', 'expression-ideas'];
+        var out = [];
+        order.forEach(function (sl) { out = out.concat(pick(bySlug[sl] || [], counts[sl], used, prefDiffs)); });
+        return out;
+      };
+      var used = {};
+      var m1 = buildMod(used, { 'craft-structure': 7, 'information-ideas': 7, 'english-conventions': 7, 'expression-ideas': 6 }, ['medium', 'easy', 'hard']);
+      if (mod === 'rw_m1') return m1;
+      if (mod === 'rw_m2_hard') return buildMod(used, { 'craft-structure': 7, 'information-ideas': 7, 'english-conventions': 7, 'expression-ideas': 6 }, ['hard', 'medium', 'easy']);
+      return buildMod(used, { 'craft-structure': 7, 'information-ideas': 7, 'english-conventions': 7, 'expression-ideas': 6 }, ['easy', 'medium', 'hard']);
+    });
+  };
   function agoMin(ts) {
     var m = Math.round((Date.now() - ts) / 60000);
     return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : m < 2880 ? 'Yesterday' : Math.round(m / 1440) + ' days ago';
@@ -1626,7 +1680,7 @@
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest && e.target.closest('a[href]');
     if (!a || !/^(\/mock-test|[^?#]*MockTest\.dc\.html)(\?|#|$)/.test(a.getAttribute('href') || '')) return;
-    e.preventDefault(); e.stopPropagation(); if (window.__ufqMock) location.assign('/practice/session?mock=' + window.__ufqMock); else Ufq.toast('No mock test has been published yet.');
+    e.preventDefault(); e.stopPropagation(); if (window.__ufqMock) location.assign('/practice/session?mock=' + window.__ufqMock + (window.__ufqMockSec ? '&sec=' + encodeURIComponent(window.__ufqMockSec) : '')); else Ufq.toast('No mock test has been published yet.');
   }, true);
 
   // keep the browser's relative links working when the page is shown at a clean URL
