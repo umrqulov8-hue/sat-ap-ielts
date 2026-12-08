@@ -294,6 +294,21 @@
   /* the language choice that used to be in Settings is gone: forget what was saved */
   try { localStorage.removeItem('ufq_lang'); } catch (e) { /* storage blocked */ }
 
+  /* Moving between pages of the site, the next page is shown complete at once. Entrance effects there
+     read as the page loading a second time. They still play on a first visit and after signing in,
+     and everything that animates after a press is untouched. */
+  var arrived = false;
+  try { arrived = !!document.referrer && new URL(document.referrer).origin === location.origin && !sessionStorage.getItem('ufqWipe') && !/^(Main|Auth|Welcome|ResetPassword|SpeedRound|Survival|Duel)$/.test(page); } catch (e) { /* keep the effects */ }
+  if (arrived) {
+    var still = document.createElement('style');
+    /* a delay far in the past: one-off effects are already finished when they start, loops keep looping */
+    still.textContent = '*,*::before,*::after{animation-delay:-30s!important}';
+    document.documentElement.appendChild(still);
+    var wake = function () { still.remove(); };
+    ['pointerdown', 'keydown'].forEach(function (n) { window.addEventListener(n, wake, { capture: true, once: true }); });
+    setTimeout(wake, 4000);
+  }
+
   /* ---------------- LaTeX -> readable text (the design renders plain text, simple fractions included) ---------------- */
   var SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '+': '⁺', '-': '⁻', 'n': 'ⁿ', 'x': 'ˣ', 'y': 'ʸ', 'k': 'ᵏ', 't': 'ᵗ' };
   var SUB = { '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉', 'n': 'ₙ', 'x': 'ₓ' };
@@ -546,23 +561,9 @@
   /* prediction-test questions per subject slug (all zero before the 20261209 migration) */
   Ufq.predictionCounts = function (onFresh) { return counts('prediction', true, onFresh); };
 
-  /* no loading cover: pages paint at once with cached data, then update quietly */
-  /* no cover screen: the page animates in at once. When the numbers arrive later, the charts and figures
-     play again, otherwise they would have finished while still empty. */
-  Ufq.cover = function () {
-    var t0 = Date.now();
-    return function () {
-      if (Date.now() - t0 < 250 || !document.getAnimations) return;
-      var sv = null; try { sv = JSON.parse(localStorage.getItem('ufq_settings') || 'null'); } catch (e) { /* ignore */ }
-      if ((sv && sv.motion) || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
-      setTimeout(function () {
-        document.getAnimations().forEach(function (a) { if (/^(barUp|grow|ring|cnt)$/.test(a.animationName || '')) { a.currentTime = 0; a.play(); } });
-        Array.prototype.forEach.call(document.querySelectorAll('main .tile .srf, main .swap'), function (el, i) {
-          if (el.animate) el.animate([{ opacity: 0, translate: '0 10px' }, { opacity: 1, translate: '0 0' }], { duration: 520, delay: Math.min(i, 10) * 45, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
-        });
-      }, 40);
-    };
-  };
+  /* No cover screen and no replay: when the numbers arrive they simply appear in place. Fading the
+     headings and figures out and in again looked like the page loading twice. */
+  Ufq.cover = function () { return function () {}; };
   /* the one loading screen: shown only while a question set is being prepared */
   Ufq.loader = function () {
     var id = 'ufq-loader';
@@ -1558,7 +1559,7 @@
     (document.head || document.documentElement).appendChild(music);
 
     // entrance motion for the script-drawn pages (see motion.js)
-    if (/^(Friends|Meet|LiveChat|Music|Community)$/.test(page)) {
+    if (!arrived && /^(Friends|Meet|LiveChat|Music|Community)$/.test(page)) {
       var motion = document.createElement('script'); motion.src = '/dc/motion.js';
       (document.head || document.documentElement).appendChild(motion);
     }
