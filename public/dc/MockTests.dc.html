@@ -202,6 +202,11 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <button type="button" onClick="{{m.pick}}" aria-pressed="{{m.on}}" style="padding: 10px 10px; border-radius: 12px; border: 0; background: {{m.bg}}; color: {{m.fg}}; box-shadow: {{m.ring}}; font: 600 13px 'Inter Tight', sans-serif; cursor: pointer; text-align: center; display: flex; flex-direction: column; gap: 2px; align-items: center"><span>{{m.label}}</span><span style="font-size: 11px; font-weight: 500; opacity: .75">{{m.sub}}</span></button>
 </sc-for>
 </div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px" role="group" aria-label="Choose timing">
+<sc-for list="{{timeModes}}" as="tm" hint-placeholder-count="2">
+<button type="button" onClick="{{tm.pick}}" aria-pressed="{{tm.on}}" style="padding: 9px 12px; border-radius: 12px; border: 0; background: {{tm.bg}}; color: {{tm.fg}}; box-shadow: {{tm.ring}}; font: 600 13px 'Inter Tight', sans-serif; cursor: pointer; text-align: center; display: flex; align-items: center; justify-content: center; gap: 6px"><span>{{tm.label}}</span><span style="font-size: 11px; font-weight: 500; opacity: .75">{{tm.sub}}</span></button>
+</sc-for>
+</div>
 <div style="display: flex; flex-direction: column; border-top: 1px solid rgba(0,48,73,.12)">
 <sc-for list="{{checks}}" as="c" hint-placeholder-count="3">
 <button type="button" onClick="{{c.toggle}}" aria-pressed="{{c.on}}" style="display: flex; align-items: center; gap: 14px; padding: 14px 0; border: 0; border-bottom: 1px solid rgba(0,48,73,.12); background: transparent; text-align: left; font: 500 16px 'Inter Tight', sans-serif; color: #003049; cursor: pointer">
@@ -224,7 +229,7 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
 class Component extends DCLogic {
-constructor(props) { super(props); this.state = { open: null, checks: {}, M: null, tier: 'All', secMode: 'both' }; window.__ufqMockSec = 'both';
+constructor(props) { super(props); this.state = { open: null, checks: {}, M: null, tier: 'All', secMode: 'both', timed: true }; window.__ufqMockSec = 'both'; window.__ufqMockTimed = true;
 const off = window.Ufq.cover('Loading your mock tests…');
 window.Ufq.satTests().then((M) => { off(); window.__ufqMock = (M.find((t) => !t.attempt) || M[0] || {}).id; this.setState({ M }); }).catch((err) => { off(); window.Ufq.toast(err.message || 'Could not load mock tests.'); this.setState({ M: [] }); }); }
 renderVals() {
@@ -275,11 +280,20 @@ const secModes = [
   const on = secMode === id;
   return { label, sub, on: on ? 'true' : 'false', bg: on ? '#003049' : '#F4F6F8', fg: on ? '#FFFFFF' : '#003049', ring: on ? 'none' : 'inset 0 0 0 1px rgba(0,48,73,.14)', pick: () => { window.__ufqMockSec = id; this.setState({ secMode: id }); } };
 });
-const secDesc = secMode === 'english' ? 'Reading & Writing (27 + 27 adaptive, 32 min each).' : secMode === 'math' ? 'Math (22 + 22 adaptive, 35 min each).' : 'Full SAT: Reading & Writing first (27 + 27), then Math (22 + 22).';
+const timed = s.timed !== false;
+window.__ufqMockTimed = timed;
+const timeModes = [
+  [true, 'Timed', 'Official SAT pace'],
+  [false, 'Untimed', 'No time limit']
+].map(([val, label, sub]) => {
+  const on = timed === val;
+  return { label, sub, on: on ? 'true' : 'false', bg: on ? '#003049' : '#F4F6F8', fg: on ? '#FFFFFF' : '#003049', ring: on ? 'none' : 'inset 0 0 0 1px rgba(0,48,73,.14)', pick: () => { window.__ufqMockTimed = val; this.setState({ timed: val }); } };
+});
+const secDesc = (secMode === 'english' ? 'Reading & Writing (27 + 27 adaptive).' : secMode === 'math' ? 'Math (22 + 22 adaptive).' : 'Full SAT: Reading & Writing (27 + 27), then Math (22 + 22).') + (timed ? ' Timed mode.' : ' Untimed practice mode.');
 const open = !!s.open;
 const ready = n === C.length;
 return {
-tests, tiers, checks, secModes,
+tests, tiers, checks, secModes, timeModes,
 openM1: openT('Module 1', '22 questions, 35 minutes.'),
 openM2: openT('Module 2', '22 questions, 35 minutes.'),
 sheetHidden: open ? 'false' : 'true', pe: open ? 'auto' : 'none',

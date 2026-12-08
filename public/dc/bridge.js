@@ -794,12 +794,14 @@
     ]).then(function (r) {
       var rows = r[0] || [], atts = r[1] || [];
       return rows.map(function (t) {
-        var att = atts.filter(function (a) { return a.title === t.title; })[0] || null;
+        var att = atts.filter(function (a) { return a.title === t.title || (a.title && a.title.indexOf(t.title + ' (') === 0); })[0] || null;
+        var mathQ = Number(t.m1_count || 22) + Math.max(Number(t.m2_hard_count || 22), Number(t.m2_easy_count || 22));
         return {
           id: t.id,
           title: t.title,
           tier: t.difficulty_tier || 'Medium',
-          questions: Number(t.m1_count || 22) + Math.max(Number(t.m2_hard_count || 22), Number(t.m2_easy_count || 22)),
+          questions: 54 + mathQ,
+          mathQuestions: mathQ,
           size: t.module_size || 22,
           attempt: att
         };
@@ -1680,7 +1682,7 @@
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest && e.target.closest('a[href]');
     if (!a || !/^(\/mock-test|[^?#]*MockTest\.dc\.html)(\?|#|$)/.test(a.getAttribute('href') || '')) return;
-    e.preventDefault(); e.stopPropagation(); if (window.__ufqMock) location.assign('/practice/session?mock=' + window.__ufqMock + (window.__ufqMockSec ? '&sec=' + encodeURIComponent(window.__ufqMockSec) : '')); else Ufq.toast('No mock test has been published yet.');
+    e.preventDefault(); e.stopPropagation(); if (window.__ufqMock) location.assign('/practice/session?mock=' + window.__ufqMock + (window.__ufqMockSec ? '&sec=' + encodeURIComponent(window.__ufqMockSec) : '') + (window.__ufqMockTimed === false ? '&timed=0' : '&timed=1')); else Ufq.toast('No mock test has been published yet.');
   }, true);
 
   // keep the browser's relative links working when the page is shown at a clean URL

@@ -146,7 +146,7 @@ html[data-calc-side] .split .divider{display:none!important}
 .ck.op{background:#EEF2F5;color:#003049}.ck.eq{background:#003049;color:#FFFFFF}.ck.clr{color:#C1121F}
 .refc{padding:14px 16px;border-radius:14px;background:#F4F6F8;display:flex;flex-direction:column;gap:4px}
 </style>
-<style>.figbox{width:min(480px,100%);align-self:flex-start;border-radius:16px;padding:14px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(0,48,73,.12)}.figbox img{display:block;width:100%;height:auto}.passagebox{width:min(560px,100%);align-self:flex-start;padding:0;background:transparent;box-shadow:none;text-align:left}.passagebox img{display:block;max-width:100%;height:auto;margin:0 0 18px}.fignote{margin:10px 0 0;text-align:center;font-size:13.5px;color:rgba(0,48,73,.75)}@media (max-width: 860px){.split .divider{display:none}.figbox,.passagebox{max-height:46vh;max-height:46dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}}</style>
+<style>.figbox{width:min(480px,100%);align-self:flex-start;border-radius:16px;padding:14px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(0,48,73,.12)}.figbox img{display:block;width:100%;height:auto}.passagebox{width:min(560px,100%);align-self:flex-start;padding:0;background:transparent;box-shadow:none;text-align:left}.passagebox img{display:block;max-width:100%;height:auto;margin:0 0 18px}.fignote{margin:10px 0 0;text-align:center;font-size:13.5px;color:rgba(0,48,73,.75)}mark.ufq-hl{background:#FFF3A8;color:inherit;border-radius:3px;padding:0 2px;cursor:pointer}mark.ufq-hl[data-c="pink"]{background:#FFD6E0}mark.ufq-hl[data-c="blue"]{background:#D4ECFF}.hlsw{width:22px;height:22px;border-radius:999px;border:2px solid rgba(0,48,73,.2);cursor:pointer;padding:0}.hlsw[aria-pressed="true"]{border-color:#003049;transform:scale(1.15)}@media (max-width: 860px){.split .divider{display:none}.figbox,.passagebox{max-height:46vh;max-height:46dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}}</style>
 <style>/*resp2*/header>:first-child{min-width:0}header>:first-child>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (max-width:520px){header{gap:8px!important}}</style>
 </helmet>
 
@@ -166,6 +166,8 @@ html[data-calc-side] .split .divider{display:none!important}
 <div style="display: flex; justify-content: flex-end; gap: 4px; align-items: center">
 <sc-if value="{{showTools}}" hint-placeholder-val="{{ true }}">
 <button type="button" class="tool hide-sm" onClick="{{openDir}}">Directions</button>
+<button type="button" class="tool" onClick="{{toggleHl}}" aria-pressed="{{hlOn}}">Highlight</button>
+<button type="button" class="tool" onClick="{{toggleNote}}" aria-pressed="{{noteOn}}">{{noteBtnLabel}}</button>
 <button type="button" class="tool" onClick="{{toggleDraw}}" aria-pressed="{{drawOn}}">Draw</button>
 <sc-if value="{{mathTools}}" hint-placeholder-val="{{ true }}"><button type="button" class="tool" onClick="{{openCalc}}" aria-pressed="{{calcOn}}">Calculator</button>
 <button type="button" class="tool hide-sm" onClick="{{openRef}}" aria-pressed="{{refOn}}">Reference</button></sc-if>
@@ -357,6 +359,23 @@ html[data-calc-side] .split .divider{display:none!important}
 </div>
 </footer>
 
+<!-- TOOLS: highlight & note -->
+<sc-if value="{{hlOn}}" hint-placeholder-val="{{ false }}">
+<div role="toolbar" aria-label="Highlight colors" style="position: fixed; right: 20px; top: 72px; z-index: 7; background: #FFFFFF; border-radius: 999px; box-shadow: 0 0 0 1px rgba(0,48,73,.16), 0 14px 32px -12px rgba(0,48,73,.35); padding: 8px 14px; display: flex; align-items: center; gap: 10px">
+<span style="font-size: 12.5px; font-weight: 600; color: #003049">Select text to highlight</span>
+<button type="button" class="hlsw" onClick="{{hlY}}" aria-pressed="{{hlIsY}}" aria-label="Yellow highlight" style="background: #FFF3A8"></button>
+<button type="button" class="hlsw" onClick="{{hlP}}" aria-pressed="{{hlIsP}}" aria-label="Pink highlight" style="background: #FFD6E0"></button>
+<button type="button" class="hlsw" onClick="{{hlB}}" aria-pressed="{{hlIsB}}" aria-label="Blue highlight" style="background: #D4ECFF"></button>
+<button type="button" class="tool" onClick="{{clearHl}}" style="min-height: 28px; font-size: 12px; padding: 0 10px">Clear</button>
+</div>
+</sc-if>
+<sc-if value="{{noteOn}}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-label="Question notes" style="position: fixed; right: 20px; bottom: 84px; z-index: 7; width: min(340px, calc(100vw - 32px)); background: #FFFFFF; border-radius: 16px; box-shadow: 0 0 0 1px rgba(0,48,73,.16), 0 24px 48px -16px rgba(0,48,73,.4); padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="font-weight: 600; font-size: 14px">Notes · Question {{num}}</span><button type="button" class="tool" onClick="{{toggleNote}}" aria-label="Close notes" style="min-height: 30px">✕</button></div>
+<textarea value="{{noteText}}" onInput="{{setNote}}" placeholder="Write notes for this question..." rows="4" style="width: 100%; resize: vertical; border: 0; border-radius: 10px; box-shadow: inset 0 0 0 1px rgba(0,48,73,.22); padding: 10px 12px; font: 400 14px/1.5 'Inter Tight', sans-serif; color: #003049; outline: none"></textarea>
+</div>
+</sc-if>
+
 <!-- TOOLS: Desmos calculator (stays mounted so your graph survives closing the panel) -->
 <div class="calcp" role="dialog" aria-label="Calculator" style="display: {{calcDisp}}">
 <div class="calch"><button type="button" class="tool" aria-pressed="{{cmG}}" onClick="{{setCmG}}">Graphing</button><button type="button" class="tool" aria-pressed="{{cmS}}" onClick="{{setCmS}}">Scientific</button><span class="calcgrip" tabindex="0" role="button" aria-label="Move calculator: drag, or use the arrow keys; hold Shift to resize"></span><button type="button" class="tool" onClick="{{closeTool}}" aria-label="Close calculator">✕</button></div>
@@ -423,10 +442,10 @@ const FIG_CIR = svgUri(320, 300, '<circle cx="160" cy="150" r="110" fill="none" 
 class Component extends DCLogic {
 constructor(props) {
 super(props);
-this.state = { q: 0, ans: {}, marked: {}, crossed: {}, crossMode: false, nav: false, review: false, done: false, rev: null, hideTimer: (() => { try { const sv = JSON.parse(localStorage.getItem('ufq_settings') || 'null'); return !!sv && sv.timer === false; } catch (e) { return false; } })(), Q: null, title: '', tick: 0 };
-this._t0 = Date.now(); this.tm = {}; this._q = 0; this._qt = Date.now(); this.saved = false;
+this.state = { q: 0, ans: {}, marked: {}, crossed: {}, crossMode: false, hlMode: false, hlColor: 'yellow', noteOpen: false, notes: {}, nav: false, review: false, done: false, rev: null, hideTimer: (() => { try { const sv = JSON.parse(localStorage.getItem('ufq_settings') || 'null'); return !!sv && sv.timer === false; } catch (e) { return false; } })(), Q: null, title: '', tick: 0 };
+this._t0 = Date.now(); this.tm = {}; this._q = 0; this._qt = Date.now(); this.saved = false; this._hlByQ = {};
 const params = new URLSearchParams(location.search);
-this._resume = params.get('resume') || ''; this._pid = this._resume; this._mock = params.get('mock') || ''; this._mockSec = (params.get('sec') || 'both').toLowerCase(); if (!['both', 'english', 'math'].includes(this._mockSec)) this._mockSec = 'both'; this._modLogs = []; this._slugs = (params.get('d') || '').split(',').filter(Boolean); this._n = params.get('n') === 'all' ? 'all' : (Number(params.get('n')) || 10); this._hard = params.get('h') === '1'; this._pred = params.get('pred') === '1'; this._qkw = params.get('q') || ''; this._ids = (params.get('ids') || '').split(',').filter((x) => /^[\w-]+$/.test(x)).slice(0, 200);
+this._resume = params.get('resume') || ''; this._pid = this._resume; this._mock = params.get('mock') || ''; this._mockSec = (params.get('sec') || 'both').toLowerCase(); if (!['both', 'english', 'math'].includes(this._mockSec)) this._mockSec = 'both'; this._mockUntimed = params.get('timed') === '0'; this._modLogs = []; this._slugs = (params.get('d') || '').split(',').filter(Boolean); this._n = params.get('n') === 'all' ? 'all' : (Number(params.get('n')) || 10); this._hard = params.get('h') === '1'; this._pred = params.get('pred') === '1'; this._qkw = params.get('q') || ''; this._ids = (params.get('ids') || '').split(',').filter((x) => /^[\w-]+$/.test(x)).slice(0, 200);
 const cover = { remove: window.Ufq.loader() };
 const done = () => { cover.remove(); };
 const first = this._resume ? window.Ufq.loadProgress(this._resume).then((st) => { if (!st || !st.qids) throw new Error('This saved set could not be found.'); this._saved = st; return window.Ufq.questionsByIds(st.qids); }) : this._mock ? window.Ufq.mockInfo(this._mock).then((info) => { if (!info) throw new Error('This mock test no longer exists.'); this._info = info; this._curModSec = this._mockSec === 'math' ? 'math' : 'english'; return this._curModSec === 'english' ? window.Ufq.mockEnglishModule(this._mock, 'rw_m1') : window.Ufq.mockModule(this._mock, 'm1'); }) : this._ids.length ? window.Ufq.questionsByIds(this._ids) : window.Ufq.loadQuestions({ slugs: this._slugs, count: this._n, hard: this._hard, q: this._qkw, pred: this._pred });
@@ -442,7 +461,7 @@ this.setState({ Q: qs, ans, marked, q: q0, mockStage: 0, title: st.title || 'Pra
 this.setState({ Q: qs, mockStage: this._mock ? 1 : 0, fsGate: !!this._mock && !(document.fullscreenElement || document.webkitFullscreenElement), title: this._mock ? this._info.title : this._pred ? (qs[0].english ? 'English' : 'Math') + ' prediction test' : (names.length === 1 ? names[0] : qs.every((q) => q.english) ? 'English' : 'Mixed practice') }); done();
 if (this._mock && !this._fsl) { this._fsl = true; document.addEventListener('fullscreenchange', () => this.setState({ tick: Date.now() })); const el = document.documentElement; const fn = el.requestFullscreen || el.webkitRequestFullscreen; if (fn) { try { const p = fn.call(el); if (p && p.then) p.then(() => this.setState({ fsGate: false })).catch(() => {}); } catch (e) {} } }
 }).catch((err) => { window.Ufq.toast(err && err.message ? err.message : 'Could not load questions.'); done(); setTimeout(() => location.assign(this._mock ? '/mock-tests' : '/practice'), 1800); });
-this._iv = setInterval(() => { const t = this.state; if (!t.Q || t.done) return; if (this._mock) { if (t.fsGate) return; if (this._left() <= 0 && !this._loadingM2) { window.Ufq.toast('Time is up for this module.'); if (this._submit) this._submit(); return; } this.setState({ tick: Date.now() }); return; } if (!t.hideTimer && !t.review && t.rev === null && !document.hidden) this.setState({ tick: Date.now() }); }, 1000);
+this._iv = setInterval(() => { const t = this.state; if (!t.Q || t.done) return; if (this._mock) { if (t.fsGate) return; if (!this._mockUntimed && this._left() <= 0 && !this._loadingM2) { window.Ufq.toast('Time is up for this module.'); if (this._submit) this._submit(); return; } this.setState({ tick: Date.now() }); return; } if (!t.hideTimer && !t.review && t.rev === null && !document.hidden) this.setState({ tick: Date.now() }); }, 1000);
 }
 saveExit() {
 const t = this.state; if (!t.Q || t.done || this._mock) return;
@@ -662,7 +681,7 @@ const V = {
 partName: this._mock && mode === 'q' ? curModLabel : mode === 'rev' ? 'Answer review' : mode === 'done' ? 'Results' : mode === 'review' ? 'Review' : (s.title || 'Practice'),
 subName: this._mock ? (mode === 'done' && mockSubNote ? mockSubNote : 'Mock test · ' + curModLabel + ' · ' + total + ' questions') : 'Practice set · ' + total + ' questions',
 isMath: testing,
-timer: s.hideTimer ? '' : (() => { const e = this._mock ? Math.max(0, this._left()) : Math.floor((nowT - this._t0) / 1000); return String(Math.floor(e / 60)).padStart(2, '0') + ':' + String(e % 60).padStart(2, '0'); })(), timerOp: s.hideTimer || !testing ? '0' : '1', timerBtn: s.hideTimer ? 'Show' : 'Hide',
+timer: s.hideTimer ? '' : (this._mock && this._mockUntimed ? 'Untimed' : (() => { const e = this._mock ? Math.max(0, this._left()) : Math.floor((nowT - this._t0) / 1000); return String(Math.floor(e / 60)).padStart(2, '0') + ':' + String(e % 60).padStart(2, '0'); })()), timerOp: s.hideTimer || !testing ? '0' : '1', timerBtn: s.hideTimer ? 'Show' : 'Hide',
 toggleTimer: () => this.setState({ hideTimer: !this.state.hideTimer }),
 showQ: testing, showReview: mode === 'review', showDone: mode === 'done', showRev: mode === 'rev',
 isMc: !cur.written, isWritten: !!cur.written, wAnswer: s.ans[s.q] === undefined ? '' : String(s.ans[s.q]),
@@ -728,6 +747,36 @@ exitLabel: this._mock ? 'Back to Mock tests' : 'Back to Practice',
 exitTest: () => { location.assign(this._mock ? '/mock-tests' : '/practice'); },
 canSave: !this._mock && testing && !s.done, saveExit: () => this.saveExit(),
 drawOn: window.UfqDraw && window.UfqDraw.isOpen() ? 'true' : 'false', toggleDraw: () => { if (!window.UfqDraw) return; if (!this._dl) { this._dl = true; window.addEventListener('ufq-draw', () => this.setState({ tick: Date.now() })); } window.UfqDraw.toggle(cur.id || s.q); },
+hlOn: s.hlMode ? 'true' : 'false',
+hlIsY: (s.hlColor || 'yellow') === 'yellow' ? 'true' : 'false',
+hlIsP: s.hlColor === 'pink' ? 'true' : 'false',
+hlIsB: s.hlColor === 'blue' ? 'true' : 'false',
+hlY: () => this.setState({ hlColor: 'yellow' }),
+hlP: () => this.setState({ hlColor: 'pink' }),
+hlB: () => this.setState({ hlColor: 'blue' }),
+toggleHl: () => {
+  const applySel = this._applyHighlightSel && this._applyHighlightSel();
+  if (!applySel) this.setState({ hlMode: !this.state.hlMode });
+},
+clearHl: () => {
+  const qk = String(cur.id || s.q);
+  if (this._hlByQ) delete this._hlByQ[qk];
+  document.querySelectorAll('mark.ufq-hl').forEach((m) => {
+    const p = m.parentNode;
+    while (m.firstChild) p.insertBefore(m.firstChild, m);
+    p.removeChild(m);
+    p.normalize();
+  });
+},
+noteOn: !!s.noteOpen,
+noteBtnLabel: (s.notes && s.notes[String(cur.id || s.q)]) ? 'Note •' : 'Note',
+noteText: (s.notes && s.notes[String(cur.id || s.q)]) || '',
+toggleNote: () => this.setState({ noteOpen: !this.state.noteOpen }),
+setNote: (e) => {
+  const qk = String(cur.id || s.q);
+  const notes = Object.assign({}, this.state.notes || {}, { [qk]: e.target.value });
+  this.setState({ notes });
+},
 submitLabel: this._mock && s.mockStage < stMax ? 'Finish ' + curModLabel : this._mock ? 'Submit test' : 'Submit set',
 retry: () => { if (this._mock) { location.assign('/mock-tests'); return; } this.setState({ q: 0, ans: {}, marked: {}, crossed: {}, review: false, done: false, rev: null }); },
 rvNum: String((s.rev || 0) + 1), rvStem: R.stem, rvStemRaw: R.stemRaw || R.stem, rvHasFig: !!R.fig, rvFig: R.fig || '', rvNote: R.note || '', rvStemP: fr(R.stem), rvOpts: (R.written ? rvOptsW : rvOpts).map((o, i) => Object.assign({}, o, { p: fr(o.v), raw: !R.written && R.optsRaw ? String(R.optsRaw[i]) : o.v })),
@@ -737,6 +786,92 @@ rvSteps: (R.explRaw && !R.written ? [R.explRaw] : R.steps).map(t => ({ t, p: [] 
 this._submit = V.submit;
 this.keyAct = { next: V.showNext ? V.next : null, back: V.canBack ? V.back : null, pick: (L) => { if (!testing) return; const o = opts.find(x => x.k === L); if (o) o.pick(); }, mark: testing ? V.toggleMark : null, calc: V.openCalc };
 if (typeof window !== 'undefined' && !this._kh) { this._kh = (e) => { const tg = e.target && e.target.tagName; if (tg === 'INPUT' || tg === 'TEXTAREA') return; const a = this.keyAct || {}; const k = e.key; if ((e.ctrlKey || e.metaKey) && (k === 'k' || k === 'K')) { e.preventDefault(); if (a.calc) a.calc(); return; } if (e.ctrlKey || e.metaKey || e.altKey) return; if (k === 'ArrowRight' && a.next) a.next(); else if (k === 'ArrowLeft' && a.back) a.back(); else if (/^[abcd]$/i.test(k) && a.pick) a.pick(k.toUpperCase()); else if ((k === 'm' || k === 'M') && a.mark) a.mark(); }; window.addEventListener('keydown', this._kh); }
+this._curQk = String(cur.id || s.q);
+this._applyHighlightSel = () => {
+  if (typeof window === 'undefined') return false;
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed || !sel.rangeCount) return false;
+  const range = sel.getRangeAt(0);
+  const splitEl = document.querySelector('main.split');
+  if (!splitEl || !splitEl.contains(range.commonAncestorContainer)) return false;
+  const txt = sel.toString().trim();
+  if (!txt) return false;
+  const color = (this.state && this.state.hlColor) || 'yellow';
+  const wrapRange = (r) => {
+    try {
+      const mk = document.createElement('mark');
+      mk.className = 'ufq-hl';
+      mk.setAttribute('data-c', color);
+      r.surroundContents(mk);
+    } catch (e) {
+      const walker = document.createTreeWalker(r.commonAncestorContainer, NodeFilter.SHOW_TEXT, null);
+      const nodes = [];
+      let n;
+      while ((n = walker.nextNode())) {
+        if (r.intersectsNode(n) && n.nodeValue && n.nodeValue.trim()) nodes.push(n);
+      }
+      nodes.forEach((tn) => {
+        const sub = document.createRange();
+        const sOff = tn === r.startContainer ? r.startOffset : 0;
+        const eOff = tn === r.endContainer ? r.endOffset : tn.nodeValue.length;
+        if (eOff > sOff) {
+          sub.setStart(tn, sOff); sub.setEnd(tn, eOff);
+          const mk = document.createElement('mark');
+          mk.className = 'ufq-hl';
+          mk.setAttribute('data-c', color);
+          try { sub.surroundContents(mk); } catch (e2) {}
+        }
+      });
+    }
+  };
+  wrapRange(range);
+  sel.removeAllRanges();
+  const qk = this._curQk;
+  this._hlByQ[qk] = this._hlByQ[qk] || [];
+  this._hlByQ[qk].push({ text: txt, color });
+  return true;
+};
+if (typeof window !== 'undefined' && !this._hlInit) {
+  this._hlInit = true;
+  const onSel = () => { if (this.state && this.state.hlMode) setTimeout(() => { this._applyHighlightSel && this._applyHighlightSel(); }, 10); };
+  document.addEventListener('mouseup', onSel);
+  document.addEventListener('touchend', onSel);
+  document.addEventListener('click', (e) => {
+    const mk = e.target && e.target.closest && e.target.closest('mark.ufq-hl');
+    if (!mk || !(this.state && this.state.hlMode)) return;
+    const t = mk.textContent;
+    const p = mk.parentNode;
+    while (mk.firstChild) p.insertBefore(mk.firstChild, mk);
+    p.removeChild(mk);
+    p.normalize();
+    const list = this._hlByQ && this._hlByQ[this._curQk];
+    if (list) this._hlByQ[this._curQk] = list.filter((x) => x.text !== t);
+  });
+}
+if (typeof window !== 'undefined' && this._lastHlQk !== this._curQk) {
+  this._lastHlQk = this._curQk;
+  setTimeout(() => {
+    document.querySelectorAll('mark.ufq-hl').forEach((m) => { const p = m.parentNode; while (m.firstChild) p.insertBefore(m.firstChild, m); p.removeChild(m); p.normalize(); });
+    const saved = (this._hlByQ && this._hlByQ[this._curQk]) || [];
+    const splitEl = document.querySelector('main.split');
+    if (!splitEl || !saved.length) return;
+    saved.forEach((item) => {
+      const walker = document.createTreeWalker(splitEl, NodeFilter.SHOW_TEXT, null);
+      let n;
+      while ((n = walker.nextNode())) {
+        const idx = n.nodeValue ? n.nodeValue.indexOf(item.text) : -1;
+        if (idx >= 0) {
+          const r = document.createRange();
+          r.setStart(n, idx); r.setEnd(n, idx + item.text.length);
+          const mk = document.createElement('mark');
+          mk.className = 'ufq-hl'; mk.setAttribute('data-c', item.color || 'yellow');
+          try { r.surroundContents(mk); } catch (e) {}
+          break;
+        }
+      }
+    });
+  }, 40);
+}
 return V;
 
 }
