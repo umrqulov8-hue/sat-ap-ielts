@@ -146,7 +146,7 @@ html[data-calc-side] .split .divider{display:none!important}
 .ck.op{background:#EEF2F5;color:#003049}.ck.eq{background:#003049;color:#FFFFFF}.ck.clr{color:#C1121F}
 .refc{padding:14px 16px;border-radius:14px;background:#F4F6F8;display:flex;flex-direction:column;gap:4px}
 </style>
-<style>.figbox{width:min(480px,100%);align-self:flex-start;border-radius:16px;padding:14px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(0,48,73,.12)}.figbox img{display:block;width:100%;height:auto}.passagebox{width:min(560px,100%);align-self:flex-start;padding:0;background:transparent;box-shadow:none;text-align:left}.passagebox img{display:block;max-width:100%;height:auto;margin:0 0 18px}.fignote{margin:10px 0 0;text-align:center;font-size:13.5px;color:rgba(0,48,73,.75)}mark.ufq-hl{background:#FFF3A8;color:inherit;border-radius:3px;padding:0 2px;cursor:pointer}mark.ufq-hl[data-c="pink"]{background:#FFD6E0}mark.ufq-hl[data-c="blue"]{background:#D4ECFF}.hlsw{width:22px;height:22px;border-radius:999px;border:2px solid rgba(0,48,73,.2);cursor:pointer;padding:0}.hlsw[aria-pressed="true"]{border-color:#003049;transform:scale(1.15)}@media (max-width: 860px){.split .divider{display:none}.figbox,.passagebox{max-height:46vh;max-height:46dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}}</style>
+<style>.figbox{width:min(480px,100%);align-self:flex-start;border-radius:16px;padding:14px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(0,48,73,.12)}.figbox img{display:block;width:100%;height:auto}.passagebox{width:min(560px,100%);align-self:flex-start;padding:0;background:transparent;box-shadow:none;text-align:left}.passagebox img{display:block;max-width:100%;height:auto;margin:0 0 18px}.fignote{margin:10px 0 0;text-align:center;font-size:13.5px;color:rgba(0,48,73,.75)}mark.ufq-hl{background:#FFF3A8;color:inherit;border-radius:3px;padding:0 2px;cursor:pointer}mark.ufq-hl[data-c="pink"]{background:#FFD6E0}mark.ufq-hl[data-c="blue"]{background:#D4ECFF}mark.ufq-hl[data-c="green"]{background:#D1FAE5}.hlsw{width:22px;height:22px;border-radius:999px;border:2px solid rgba(0,48,73,.22);cursor:pointer;padding:0;flex:none;transition:transform .12s}.hlsw:hover{transform:scale(1.15)}#ufq-hl-pop{position:fixed;z-index:9999;background:#FFFFFF;border-radius:999px;box-shadow:0 0 0 1px rgba(0,48,73,.16),0 14px 32px -10px rgba(0,48,73,.38);padding:6px 10px;display:none;align-items:center;gap:8px;transform:translate(-50%,-100%);margin-top:-8px}@media (max-width: 860px){.split .divider{display:none}.figbox,.passagebox{max-height:46vh;max-height:46dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}}</style>
 <style>/*resp2*/header>:first-child{min-width:0}header>:first-child>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (max-width:520px){header{gap:8px!important}}</style>
 </helmet>
 
@@ -359,16 +359,7 @@ html[data-calc-side] .split .divider{display:none!important}
 </div>
 </footer>
 
-<!-- TOOLS: highlight & note -->
-<sc-if value="{{hlOn}}" hint-placeholder-val="{{ false }}">
-<div role="toolbar" aria-label="Highlight colors" style="position: fixed; right: 20px; top: 72px; z-index: 7; background: #FFFFFF; border-radius: 999px; box-shadow: 0 0 0 1px rgba(0,48,73,.16), 0 14px 32px -12px rgba(0,48,73,.35); padding: 8px 14px; display: flex; align-items: center; gap: 10px">
-<span style="font-size: 12.5px; font-weight: 600; color: #003049">Select text to highlight</span>
-<button type="button" class="hlsw" onClick="{{hlY}}" aria-pressed="{{hlIsY}}" aria-label="Yellow highlight" style="background: #FFF3A8"></button>
-<button type="button" class="hlsw" onClick="{{hlP}}" aria-pressed="{{hlIsP}}" aria-label="Pink highlight" style="background: #FFD6E0"></button>
-<button type="button" class="hlsw" onClick="{{hlB}}" aria-pressed="{{hlIsB}}" aria-label="Blue highlight" style="background: #D4ECFF"></button>
-<button type="button" class="tool" onClick="{{clearHl}}" style="min-height: 28px; font-size: 12px; padding: 0 10px">Clear</button>
-</div>
-</sc-if>
+<!-- TOOLS: note -->
 <sc-if value="{{noteOn}}" hint-placeholder-val="{{ false }}">
 <div role="dialog" aria-label="Question notes" style="position: fixed; right: 20px; bottom: 84px; z-index: 7; width: min(340px, calc(100vw - 32px)); background: #FFFFFF; border-radius: 16px; box-shadow: 0 0 0 1px rgba(0,48,73,.16), 0 24px 48px -16px rgba(0,48,73,.4); padding: 16px; display: flex; flex-direction: column; gap: 10px">
 <div style="display: flex; justify-content: space-between; align-items: center"><span style="font-weight: 600; font-size: 14px">Notes · Question {{num}}</span><button type="button" class="tool" onClick="{{toggleNote}}" aria-label="Close notes" style="min-height: 30px">✕</button></div>
@@ -748,15 +739,11 @@ exitTest: () => { location.assign(this._mock ? '/mock-tests' : '/practice'); },
 canSave: !this._mock && testing && !s.done, saveExit: () => this.saveExit(),
 drawOn: window.UfqDraw && window.UfqDraw.isOpen() ? 'true' : 'false', toggleDraw: () => { if (!window.UfqDraw) return; if (!this._dl) { this._dl = true; window.addEventListener('ufq-draw', () => this.setState({ tick: Date.now() })); } window.UfqDraw.toggle(cur.id || s.q); },
 hlOn: s.hlMode ? 'true' : 'false',
-hlIsY: (s.hlColor || 'yellow') === 'yellow' ? 'true' : 'false',
-hlIsP: s.hlColor === 'pink' ? 'true' : 'false',
-hlIsB: s.hlColor === 'blue' ? 'true' : 'false',
-hlY: () => this.setState({ hlColor: 'yellow' }),
-hlP: () => this.setState({ hlColor: 'pink' }),
-hlB: () => this.setState({ hlColor: 'blue' }),
 toggleHl: () => {
-  const applySel = this._applyHighlightSel && this._applyHighlightSel();
-  if (!applySel) this.setState({ hlMode: !this.state.hlMode });
+  if (this._applyHighlightSel && this._applyHighlightSel(this.state.hlColor || 'yellow')) return;
+  const next = !this.state.hlMode;
+  this.setState({ hlMode: next });
+  if (next) window.Ufq.toast('Select any text to highlight with colors.');
 },
 clearHl: () => {
   const qk = String(cur.id || s.q);
@@ -787,69 +774,164 @@ this._submit = V.submit;
 this.keyAct = { next: V.showNext ? V.next : null, back: V.canBack ? V.back : null, pick: (L) => { if (!testing) return; const o = opts.find(x => x.k === L); if (o) o.pick(); }, mark: testing ? V.toggleMark : null, calc: V.openCalc };
 if (typeof window !== 'undefined' && !this._kh) { this._kh = (e) => { const tg = e.target && e.target.tagName; if (tg === 'INPUT' || tg === 'TEXTAREA') return; const a = this.keyAct || {}; const k = e.key; if ((e.ctrlKey || e.metaKey) && (k === 'k' || k === 'K')) { e.preventDefault(); if (a.calc) a.calc(); return; } if (e.ctrlKey || e.metaKey || e.altKey) return; if (k === 'ArrowRight' && a.next) a.next(); else if (k === 'ArrowLeft' && a.back) a.back(); else if (/^[abcd]$/i.test(k) && a.pick) a.pick(k.toUpperCase()); else if ((k === 'm' || k === 'M') && a.mark) a.mark(); }; window.addEventListener('keydown', this._kh); }
 this._curQk = String(cur.id || s.q);
-this._applyHighlightSel = () => {
-  if (typeof window === 'undefined') return false;
-  const sel = window.getSelection();
-  if (!sel || sel.isCollapsed || !sel.rangeCount) return false;
-  const range = sel.getRangeAt(0);
+this._wrapRangeHl = (range, color) => {
+  if (!range || range.collapsed) return false;
   const splitEl = document.querySelector('main.split');
   if (!splitEl || !splitEl.contains(range.commonAncestorContainer)) return false;
-  const txt = sel.toString().trim();
+  const txt = range.toString().trim();
   if (!txt) return false;
-  const color = (this.state && this.state.hlColor) || 'yellow';
-  const wrapRange = (r) => {
-    try {
-      const mk = document.createElement('mark');
-      mk.className = 'ufq-hl';
-      mk.setAttribute('data-c', color);
-      r.surroundContents(mk);
-    } catch (e) {
-      const walker = document.createTreeWalker(r.commonAncestorContainer, NodeFilter.SHOW_TEXT, null);
-      const nodes = [];
-      let n;
-      while ((n = walker.nextNode())) {
-        if (r.intersectsNode(n) && n.nodeValue && n.nodeValue.trim()) nodes.push(n);
-      }
-      nodes.forEach((tn) => {
-        const sub = document.createRange();
-        const sOff = tn === r.startContainer ? r.startOffset : 0;
-        const eOff = tn === r.endContainer ? r.endOffset : tn.nodeValue.length;
-        if (eOff > sOff) {
-          sub.setStart(tn, sOff); sub.setEnd(tn, eOff);
-          const mk = document.createElement('mark');
-          mk.className = 'ufq-hl';
-          mk.setAttribute('data-c', color);
-          try { sub.surroundContents(mk); } catch (e2) {}
-        }
-      });
-    }
+  const c = color || 'yellow';
+  const wrapTextNode = (tn, startOff, endOff) => {
+    if (!tn || tn.nodeType !== 3 || endOff <= startOff) return;
+    if (!tn.nodeValue.slice(startOff, endOff).trim()) return;
+    const target = tn.splitText(startOff);
+    target.splitText(endOff - startOff);
+    const mk = document.createElement('mark');
+    mk.className = 'ufq-hl';
+    mk.setAttribute('data-c', c);
+    target.parentNode.insertBefore(mk, target);
+    mk.appendChild(target);
   };
-  wrapRange(range);
-  sel.removeAllRanges();
+  if (range.startContainer === range.endContainer && range.startContainer.nodeType === 3) {
+    wrapTextNode(range.startContainer, range.startOffset, range.endOffset);
+  } else {
+    const walker = document.createTreeWalker(range.commonAncestorContainer, NodeFilter.SHOW_TEXT, null);
+    const slices = [];
+    let n;
+    while ((n = walker.nextNode())) {
+      if (range.intersectsNode(n)) {
+        const sOff = n === range.startContainer ? range.startOffset : 0;
+        const eOff = n === range.endContainer ? range.endOffset : n.nodeValue.length;
+        if (eOff > sOff) slices.push([n, sOff, eOff]);
+      }
+    }
+    slices.forEach(([tn, sOff, eOff]) => wrapTextNode(tn, sOff, eOff));
+  }
   const qk = this._curQk;
   this._hlByQ[qk] = this._hlByQ[qk] || [];
-  this._hlByQ[qk].push({ text: txt, color });
+  this._hlByQ[qk].push({ text: txt, color: c });
   return true;
+};
+this._applyHighlightSel = (color) => {
+  if (typeof window === 'undefined') return false;
+  const sel = window.getSelection();
+  const r = (sel && !sel.isCollapsed && sel.rangeCount) ? sel.getRangeAt(0) : this._savedHlRange;
+  if (!r) return false;
+  const ok = this._wrapRangeHl(r, color);
+  if (ok) {
+    if (sel) sel.removeAllRanges();
+    this._savedHlRange = null;
+    if (this._hlPop) this._hlPop.style.display = 'none';
+  }
+  return ok;
 };
 if (typeof window !== 'undefined' && !this._hlInit) {
   this._hlInit = true;
-  const onSel = () => { if (this.state && this.state.hlMode) setTimeout(() => { this._applyHighlightSel && this._applyHighlightSel(); }, 10); };
-  document.addEventListener('mouseup', onSel);
-  document.addEventListener('touchend', onSel);
-  document.addEventListener('click', (e) => {
+  const pop = document.createElement('div');
+  pop.id = 'ufq-hl-pop';
+  pop.setAttribute('role', 'toolbar');
+  pop.setAttribute('aria-label', 'Highlight color');
+  const COLORS = [['yellow', '#FFF3A8', 'Yellow'], ['pink', '#FFD6E0', 'Pink'], ['blue', '#D4ECFF', 'Blue'], ['green', '#D1FAE5', 'Green']];
+  COLORS.forEach(([id, hex, lbl]) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'hlsw';
+    btn.title = lbl;
+    btn.setAttribute('aria-label', lbl + ' highlight');
+    btn.style.background = hex;
+    btn.addEventListener('mousedown', (e) => e.preventDefault());
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (this._activeMark) {
+        this._activeMark.setAttribute('data-c', id);
+        this._activeMark = null;
+        pop.style.display = 'none';
+        return;
+      }
+      this._applyHighlightSel(id);
+      this.setState({ hlColor: id });
+    });
+    pop.appendChild(btn);
+  });
+  const rmBtn = document.createElement('button');
+  rmBtn.type = 'button';
+  rmBtn.className = 'tool';
+  rmBtn.textContent = 'Remove';
+  rmBtn.style.cssText = 'min-height:26px;font-size:12px;padding:0 8px;display:none';
+  rmBtn.addEventListener('mousedown', (e) => e.preventDefault());
+  rmBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const mk = this._activeMark;
+    if (mk) {
+      const t = mk.textContent;
+      const p = mk.parentNode;
+      while (mk.firstChild) p.insertBefore(mk.firstChild, mk);
+      p.removeChild(mk);
+      p.normalize();
+      const list = this._hlByQ && this._hlByQ[this._curQk];
+      if (list) this._hlByQ[this._curQk] = list.filter((x) => x.text !== t);
+    }
+    this._activeMark = null;
+    pop.style.display = 'none';
+  });
+  pop.appendChild(rmBtn);
+  const clrBtn = document.createElement('button');
+  clrBtn.type = 'button';
+  clrBtn.className = 'tool';
+  clrBtn.textContent = 'Clear all';
+  clrBtn.style.cssText = 'min-height:26px;font-size:12px;padding:0 8px';
+  clrBtn.addEventListener('mousedown', (e) => e.preventDefault());
+  clrBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const qk = this._curQk;
+    if (this._hlByQ) delete this._hlByQ[qk];
+    document.querySelectorAll('mark.ufq-hl').forEach((m) => { const p = m.parentNode; while (m.firstChild) p.insertBefore(m.firstChild, m); p.removeChild(m); p.normalize(); });
+    this._activeMark = null;
+    pop.style.display = 'none';
+  });
+  pop.appendChild(clrBtn);
+  document.body.appendChild(pop);
+  this._hlPop = pop;
+
+  const showPopAt = (rect, isMark) => {
+    rmBtn.style.display = isMark ? 'inline-flex' : 'none';
+    const cx = Math.max(110, Math.min(window.innerWidth - 110, rect.left + rect.width / 2));
+    const top = rect.top > 70 ? rect.top : (rect.bottom + 48);
+    pop.style.left = cx + 'px';
+    pop.style.top = top + 'px';
+    pop.style.display = 'flex';
+  };
+  const onSelEnd = (e) => {
+    if (pop.contains(e.target)) return;
+    setTimeout(() => {
+      const sel = window.getSelection();
+      if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+      const range = sel.getRangeAt(0);
+      const splitEl = document.querySelector('main.split');
+      if (!splitEl || !splitEl.contains(range.commonAncestorContainer) || !sel.toString().trim()) return;
+      this._activeMark = null;
+      this._savedHlRange = range.cloneRange();
+      showPopAt(range.getBoundingClientRect(), false);
+    }, 15);
+  };
+  document.addEventListener('mouseup', onSelEnd);
+  document.addEventListener('touchend', onSelEnd);
+  document.addEventListener('mousedown', (e) => {
+    if (pop.contains(e.target)) return;
     const mk = e.target && e.target.closest && e.target.closest('mark.ufq-hl');
-    if (!mk || !(this.state && this.state.hlMode)) return;
-    const t = mk.textContent;
-    const p = mk.parentNode;
-    while (mk.firstChild) p.insertBefore(mk.firstChild, mk);
-    p.removeChild(mk);
-    p.normalize();
-    const list = this._hlByQ && this._hlByQ[this._curQk];
-    if (list) this._hlByQ[this._curQk] = list.filter((x) => x.text !== t);
+    if (mk) {
+      this._activeMark = mk;
+      this._savedHlRange = null;
+      showPopAt(mk.getBoundingClientRect(), true);
+      return;
+    }
+    this._activeMark = null;
+    pop.style.display = 'none';
   });
 }
 if (typeof window !== 'undefined' && this._lastHlQk !== this._curQk) {
   this._lastHlQk = this._curQk;
+  if (this._hlPop) this._hlPop.style.display = 'none';
   setTimeout(() => {
     document.querySelectorAll('mark.ufq-hl').forEach((m) => { const p = m.parentNode; while (m.firstChild) p.insertBefore(m.firstChild, m); p.removeChild(m); p.normalize(); });
     const saved = (this._hlByQ && this._hlByQ[this._curQk]) || [];
