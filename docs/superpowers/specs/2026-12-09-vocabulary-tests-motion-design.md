@@ -40,9 +40,9 @@ O'quvchi so'zni faqat ko'rib chiqmasin, o'zini tekshirib mustahkamlasin. Learnin
 
 ## 7. Animatsiya
 - Hammasi sidebar yonidagi joyda. To'liq ekran pardasi olib tashlanadi.
-- Karta o'z joyidan kattalashadi. Tepadagi eslatmalar yuqoriga, boshqa kartalar chetga yoki pastga chiqib ketadi.
+- Keyingi sahifaning o'zi karta joyidan kattalashib ochiladi. Tepadagi eslatmalar yuqoriga, boshqa kartalar chetga yoki pastga chiqib ketadi.
 - Mavzuga kirishda ham shunday: bosilgan element kengayib keyingi mazmunga aylanadi.
-- Orqaga qaytishda teskari harakat: panel o'z rangida to'ladi va avvalgi joyiga qisqaradi. Brauzerning "orqaga" tugmasida ham.
+- Orqaga qaytishda teskari harakat: ochiq sahifaning o'zi ichidagi bilan kichrayib, avvalgi kartasiga qaytadi. Ustidan rangli parda tushmaydi. Brauzerning "orqaga" tugmasida ham.
 - Scroll qilinganda unitlar va ro'yxatlar birin-ketin ko'tarilib chiqadi.
 - "Reduce motion" yoqilgan bo'lsa, animatsiyasiz.
 

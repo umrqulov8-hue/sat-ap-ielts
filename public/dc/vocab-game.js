@@ -65,7 +65,6 @@
       var sources = el('div', 'vt-chips'), units = el('div', 'vt-units'), counts = el('div', 'vt-chips');
       var note = el('p', 'vt-note'), go = btn('btn vt-start', 'Start →', function () { writeSetup(setup); start(); });
       go.setAttribute('data-go', 'vocab/play');
-      go.setAttribute('data-title', 'Ready.');
       var tools = el('div', 'vt-chips');
       add(tools, btn('vt-link', 'Select all units', function () { setup.units = data.units.map(function (u) { return u.n; }); draw(); }),
         btn('vt-link', 'Clear', function () { setup.units = []; draw(); }));

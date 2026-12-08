@@ -6,7 +6,6 @@
   var U, V, root, stage = null, current = null, yt = null, first = true;
   var data = { videos: null, subs: {} };
   var EASE = 'cubic-bezier(.16,1,.3,1)';
-  var TONE = { english: ['#780000', '#FFFFFF'], math: ['#003049', '#FFFFFF'], vocab: ['#F6DDB0', '#003049'], articles: ['#DCEAF3', '#003049'], play: ['#0B2135', '#FFFFFF'] };
 
   var SECTIONS = {
     english: { name: 'English', glyph: 'Aa', kicker: 'SAT Reading & Writing', line: 'Video lessons for all four domains', tail: 'lessons.' },
@@ -76,10 +75,9 @@
 
   /* ---------------- frame ---------------- */
   /* a button that opens another view: the view grows out of it, and shrinks back into it */
-  function nav(cls, label, hash, title) {
+  function nav(cls, label, hash) {
     var b = btn(cls, label, function () { go(hash); });
     b.setAttribute('data-go', hash);
-    if (title) b.setAttribute('data-title', title);
     return b;
   }
   function head(eyebrow, title, em) {
@@ -93,7 +91,7 @@
     var p = el('section', 'lh-panel lh-' + sec);
     var bar = el('div', 'lh-bar');
     add(bar, o.onBack ? btn('lh-pill', o.backLabel, o.onBack) : nav('lh-pill', o.backLabel, o.back), el('span', 'lh-sp'));
-    (o.links || []).forEach(function (k) { add(bar, nav('lh-pill', SECTIONS[k].name + ' →', k, SECTIONS[k].name)); });
+    (o.links || []).forEach(function (k) { add(bar, nav('lh-pill', SECTIONS[k].name + ' →', k)); });
     var title = el('div', 'sr');
     var h2 = el('h2', 'srf', o.title + ' '); add(h2, el('em', '', o.em || ''));
     add(title, el('span', 'cap', o.kicker), h2);
@@ -109,7 +107,7 @@
     var grid = el('div', 'lh-cards');
     ORDER.forEach(function (k, i) {
       var s = SECTIONS[k];
-      var c = nav('lh-card fly lh-' + k + (first ? ' ti' : ''), null, k, s.name);
+      var c = nav('lh-card fly lh-' + k + (first ? ' ti' : ''), null, k);
       c.style.animationDelay = (i * 0.06) + 's';
       var t = el('span', 'lh-t srf', s.name + ' '); add(t, el('em', '', s.tail));
       add(c, el('span', 'lh-glyph srf', s.glyph), el('span', 'cap', s.kicker), t, el('small', '', s.line));
@@ -120,7 +118,7 @@
     /* where you stopped */
     var last = readState().last;
     if (last && last.hash) {
-      var back = nav('lh-note fly', null, last.hash, last.label);
+      var back = nav('lh-note fly', null, last.hash);
       add(back, el('span', 'cap', 'Continue where you left off'), el('b', 'srf', last.label));
       add(notes, back);
     }
@@ -133,13 +131,13 @@
       var weak = slug[rows[0].subject_id] === 'data-analysis' ? 'problem-solving' : slug[rows[0].subject_id];
       var d = domainBySlug(weak), m = MATH.filter(function (x) { return x.slug === weak; })[0];
       if (!d && !m) return;
-      var rec = nav('lh-note warm fly', null, d ? 'english/' + weak : 'math/' + weak, (d || m).name);
+      var rec = nav('lh-note warm fly', null, d ? 'english/' + weak : 'math/' + weak);
       add(rec, el('span', 'cap', 'Recommended · your weakest domain'), el('b', 'srf', (d || m).name + ': open the lesson →'));
       add(notes, rec);
     }).catch(function () { /* no scores yet */ });
     V.due().then(function (list) {
       if (current !== '' || !notes.isConnected || !list.length) return;
-      var r = nav('lh-note fly', null, 'vocab/review', 'Review today');
+      var r = nav('lh-note fly', null, 'vocab/review');
       add(r, el('span', 'cap', 'Review today'), el('b', 'srf', count(list.length, 'word') + ' waiting →'));
       add(notes, r);
     }).catch(function () { /* nothing saved yet */ });
@@ -158,9 +156,9 @@
     domains().forEach(function (d) {
       var slug = d.slugs[0];
       var box = el('div', 'lh-box sr fly');
-      add(box, nav('lh-boxh srf', d.name, 'english/' + slug, d.name));
+      add(box, nav('lh-boxh srf', d.name, 'english/' + slug));
       d.skills.forEach(function (skill) {
-        var row = nav('lh-row', null, 'english/' + slug + '/' + slugOf(skill), skill);
+        var row = nav('lh-row', null, 'english/' + slug + '/' + slugOf(skill));
         add(row, el('span', '', skill), el('small', '', watchedLine(videosFor(slug, skill))));
         add(box, row);
       });
@@ -171,7 +169,7 @@
   function math(p) {
     var grid = el('div', 'lh-grid');
     MATH.forEach(function (t) {
-      var b = nav('lh-box lh-tap sr fly', null, 'math/' + t.slug, t.name);
+      var b = nav('lh-box lh-tap sr fly', null, 'math/' + t.slug);
       add(b, el('span', 'lh-name srf', t.name), el('span', 'lh-desc', t.desc), el('small', 'lh-meta', watchedLine(videosFor(t.slug))));
       add(grid, b);
     });
@@ -210,7 +208,7 @@
     } else {
       var grid = el('div', 'lh-vids');
       list.forEach(function (v) {
-        var card = nav('vcard sr fly', null, 'video/' + v.id, v.title);
+        var card = nav('vcard sr fly', null, 'video/' + v.id);
         var shot = el('div', 'lh-shot');
         var thumb = v.thumbnail_url || U.ytThumb(v.video_url) || '';
         if (thumb) { var img = el('img'); img.src = thumb; img.alt = ''; img.loading = 'lazy'; add(shot, img); } else add(shot, el('span', 'srf', 'Ufq.'));
@@ -282,7 +280,7 @@
     add(hero, words, meter);
     var tools = el('div', 'vh-actions');
     function action(hash, name, line, icon) {
-      var b = nav('vh-action sr fly', null, hash, name);
+      var b = nav('vh-action sr fly', null, hash);
       var small = el('small', '', line);
       add(b, el('i', 'srf', icon), el('b', 'srf', name), small);
       add(tools, b);
@@ -304,7 +302,7 @@
       res[0].forEach(function (u) {
         var known = u.words.filter(function (w) { return map[w[0]] && map[w[0]].box > 0; }).length;
         all += u.words.length; learned += known;
-        var b = nav('lh-unit sr fly' + (known === u.words.length ? ' full' : ''), null, 'vocab/' + u.n, 'Unit ' + u.n);
+        var b = nav('lh-unit sr fly' + (known === u.words.length ? ' full' : ''), null, 'vocab/' + u.n);
         var bar = el('span', 'lh-meter'), fill = el('i'); fill.style.width = Math.round(known / u.words.length * 100) + '%'; add(bar, fill);
         add(b, el('b', 'srf', String(u.n)), el('small', '', known ? known + ' of ' + u.words.length + ' learned' : u.words.slice(0, 2).map(function (w) { return w[0]; }).join(', ') + '…'), bar);
         add(units, b);
@@ -422,7 +420,7 @@
         row.hidden = true; listBox.hidden = true; study(cards, list, function () { render(); });
       });
       add(row, start);
-      if (isUnit) add(row, nav('btn', 'Test this unit →', 'vocab/test/' + which, 'Test yourself.'));
+      if (isUnit) add(row, nav('btn', 'Test this unit →', 'vocab/test/' + which));
       add(body, row, cards, listBox);
       wordList(listBox, list, which === 'my');
       reveal(body);
@@ -439,7 +437,7 @@
       box.textContent = '';
       if (!rows.length) { add(box, el('p', 'lh-quiet', 'No articles yet. New reading will appear here.')); return; }
       rows.forEach(function (a) {
-        var b = nav('lh-box lh-tap sr fly', null, 'articles/' + a.id, a.title);
+        var b = nav('lh-box lh-tap sr fly', null, 'articles/' + a.id);
         add(b, el('span', 'cap', (done['article:' + a.id] ? '✓ Read · ' : '') + minutes(a.body)), el('span', 'lh-name srf', a.title), el('span', 'lh-desc', String(a.body || '').slice(0, 140) + '…'), a.source_name ? el('small', 'lh-meta', a.source_name) : null);
         add(box, b);
       });
@@ -531,15 +529,10 @@
     if (/^video\/|^vocab\/play$/.test(hash)) return 4;
     return Math.min(hash.split('/').length, 3);
   }
-  function toneOf(hash) {
-    if (hash === 'vocab/play') return TONE.play;
-    var k = hash.split('/')[0];
-    return TONE[k] || TONE.math;
-  }
   function stopPlayer() { if (yt && yt.destroy) { try { yt.destroy(); } catch (e) { /* gone */ } } yt = null; }
 
   /* list items rise as they scroll into sight */
-  var seer = null;
+  var seer = null, landing = true;
   function reveal(box) {
     if (calm() || !window.IntersectionObserver || !box.querySelectorAll) return;
     if (!seer) seer = new IntersectionObserver(function (entries) {
@@ -554,7 +547,9 @@
     }, { rootMargin: '0px 0px -4% 0px' });
     Array.prototype.forEach.call(box.querySelectorAll('.sr'), function (e) {
       if (e.getAttribute('data-seen')) return;
-      e.setAttribute('data-seen', '1'); e.style.opacity = '0'; seer.observe(e);
+      e.setAttribute('data-seen', '1');
+      if (!landing && e.getBoundingClientRect().top < window.innerHeight) return;
+      e.style.opacity = '0'; seer.observe(e);
     });
   }
 
@@ -563,14 +558,6 @@
     for (var i = 0; i < all.length; i++) if (all[i].getAttribute('data-go') === hash) return all[i];
     return null;
   }
-  function boxOf(r) { return { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' }; }
-  /* the part of the page the panels live in: never over the sidebar or the top menu */
-  function area() {
-    var r = root.getBoundingClientRect();
-    var top = Math.max(0, r.top + window.scrollY);
-    return { left: r.left, top: top, width: r.width, height: Math.max(260, window.innerHeight - top - 14) };
-  }
-  function middle(a) { return { left: a.left + a.width * .3, top: a.top + a.height * .3, width: a.width * .4, height: a.height * .3 }; }
   /* everything else leaves upwards or downwards, away from the pressed card */
   function scatter(box, origin, y, out) {
     Array.prototype.forEach.call(box.querySelectorAll('.fly'), function (e) {
@@ -581,90 +568,122 @@
       e.animate(out ? [here, away] : [away, here], { duration: out ? 300 : 520, easing: EASE, fill: out ? 'forwards' : 'backwards' });
     });
   }
-  var veil = null, turn = 0, spots = {};
-  function sheet(rect, color, ink, title) {
-    var v = el('div', 'lh-veil');
-    Object.assign(v.style, boxOf(rect), { background: color, color: ink });
-    if (title) add(v, el('span', 'srf', title));
-    document.body.appendChild(v);
-    return v;
+  var turn = 0, spots = {}, lifted = [], MOVE = 580;
+  /* the part of a page that is on screen, held in a window of its own: window > scaler > page */
+  function lift(node, source) {
+    var r = (source || node).getBoundingClientRect();
+    var top = Math.max(0, r.top), height = Math.max(1, Math.min(window.innerHeight, r.bottom) - top);
+    var box = el('div', 'lh-lift'), inner = el('div');
+    box.setAttribute('aria-hidden', 'true');
+    box.style.background = getComputedStyle(source || node).backgroundColor;
+    node.classList.remove('ti');
+    Array.prototype.forEach.call(node.querySelectorAll('.ti'), function (e) { e.classList.remove('ti'); });
+    Object.assign(node.style, { position: 'relative', top: (r.top - top) + 'px', width: r.width + 'px', visibility: '' });
+    add(inner, node); add(box, inner);
+    return { box: box, inner: inner, left: r.left, top: top, width: r.width, height: height };
   }
-  function clearVeil() { if (veil) veil.remove(); veil = null; }
+  function place(r) {
+    var o = root.getBoundingClientRect();
+    return { left: (r.left - o.left) + 'px', top: (r.top - o.top) + 'px', width: r.width + 'px', height: r.height + 'px' };
+  }
+  /* puts it on the same spot of the screen, over or under the other page */
+  function pin(win, z) {
+    Object.assign(win.box.style, place(win), { zIndex: z });
+    add(root, win.box);
+    if (lifted.indexOf(win.box) < 0) lifted.push(win.box);
+  }
+  /* the window travels between full size and the card, and the page inside scales evenly with its width.
+     Both are set in the same frame: separate CSS animations drift apart and trim the page's edge. */
+  function ease(t) { return t < .5 ? 8 * t * t * t * t : 1 - Math.pow(2 - 2 * t, 4) / 2; }
+  function morph(win, card, opening) {
+    var o = root.getBoundingClientRect(), start = null;
+    function draw(t) {
+      var p = opening ? ease(t) : 1 - ease(t);            /* 0 = the card, 1 = the whole page */
+      var mix = function (small, full) { return small + (full - small) * p; };
+      var width = mix(card.width, win.width);
+      Object.assign(win.box.style, {
+        left: (mix(card.left, win.left) - o.left) + 'px', top: (mix(card.top, win.top) - o.top) + 'px',
+        width: width + 'px', height: mix(card.height, win.height) + 'px', borderRadius: mix(20, 28) + 'px',
+        opacity: Math.min(1, (opening ? t : 1 - t) * MOVE / 150)
+      });
+      win.inner.style.transform = 'scale(' + (width / win.width) + ')';
+    }
+    function tick(now) {
+      if (lifted.indexOf(win.box) < 0) return;
+      if (start === null) start = now;
+      var t = Math.min(1, (now - start) / MOVE);
+      draw(t);
+      if (t < 1) requestAnimationFrame(tick);
+    }
+    draw(0);
+    requestAnimationFrame(tick);
+  }
+  function middle(w) { return { left: w.left + w.width * .3, top: w.top + w.height * .3, width: w.width * .4, height: w.height * .3 }; }
+  function settle() {
+    lifted.forEach(function (e) { e.remove(); });
+    lifted = [];
+    if (stage) stage.style.visibility = '';
+  }
+  function tidy(mine) { setTimeout(function () { if (turn === mine) settle(); }, MOVE + 30); }
 
   function render(animate) {
     var hash = decodeURIComponent(location.hash.slice(1));
+    settle();
     var from = stage, fromHash = current, mine = ++turn;
-    if (fromHash !== null && fromHash !== hash) spots[fromHash] = window.scrollY;
-    stopPlayer(); hidePop(); clearVeil();
+    if (fromHash !== null && fromHash !== hash) { spots[fromHash] = window.scrollY; landing = false; }
+    stopPlayer(); hidePop();
     current = hash;
-    var place = function (scroll) {
-      var next = view(hash);
-      root.textContent = '';
-      add(root, next);
-      stage = next;
-      first = false;
+    var moving = animate && from && fromHash !== hash;
+    var backwards = moving && depth(hash) < depth(fromHash);
+    var smooth = moving && !calm() && !!root.animate;
+    var origin = smooth && !backwards ? find(from, hash) : null;
+    var card = origin ? origin.getBoundingClientRect() : null;
+    var old = smooth ? lift(from) : null;
+
+    var next = view(hash);
+    root.textContent = '';
+    add(root, next);
+    stage = next;
+    first = false;
+    var scroll = !moving ? window.scrollY : backwards ? spots[hash] || 0 : 0;
+    window.scrollTo({ top: scroll, behavior: 'instant' });
+    if (!smooth) { reveal(next); return; }
+
+    next.style.visibility = 'hidden';
+    pin(old, backwards ? 3 : 1);
+    var soon = new Promise(function (ok) { setTimeout(ok, 400); });
+    Promise.race([next.ready || Promise.resolve(), soon]).then(function () {
+      if (turn !== mine) return;
       window.scrollTo({ top: scroll, behavior: 'instant' });
-      return next;
-    };
-    if (!animate || !from || fromHash === hash) { reveal(place(window.scrollY)); return; }
-    var backwards = depth(hash) < depth(fromHash);
-    if (calm() || !root.animate) { place(backwards ? spots[hash] || 0 : 0); return; }
-    return backwards ? close(hash, fromHash, from, place, mine) : open(hash, from, place, mine);
+      pin(old, backwards ? 3 : 1);
+      reveal(next);
+      if (backwards) close(next, old, fromHash); else open(next, old, origin, card);
+      tidy(mine);
+    });
   }
 
-  /* going in: the pressed card grows until it is the next panel */
-  function open(hash, from, place, mine) {
-    var origin = find(from, hash), a = area(), tone = toneOf(hash);
-    var rect = origin ? origin.getBoundingClientRect() : middle(a);
-    var start = origin ? getComputedStyle(origin).backgroundColor : tone[0];
-    if (!start || /rgba\(0, 0, 0, 0\)|transparent/.test(start) || /0?\.\d+\)$/.test(start)) start = tone[0];
-    scatter(from, origin, rect.top + rect.height / 2, true);
-    if (origin) origin.style.visibility = 'hidden';
-    var v = veil = sheet(rect, start, tone[1], origin && origin.getAttribute('data-title'));
-    v.animate([Object.assign(boxOf(rect), { background: start, borderRadius: '22px' }), Object.assign(boxOf(a), { background: tone[0], borderRadius: '28px' })], { duration: 520, easing: EASE, fill: 'forwards' });
-    if (v.firstChild) v.firstChild.animate([{ opacity: 0, transform: 'scale(.55)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 480, easing: EASE, fill: 'backwards' });
-    setTimeout(function () {
-      if (turn !== mine) return;
-      var next = place(0);
-      reveal(next);
-      var fade = v.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'ease-out', fill: 'forwards' });
-      fade.onfinish = function () { v.remove(); if (veil === v) veil = null; };
-    }, 540);
+  /* going in: a copy of the next page grows out of the pressed card, then the real one takes its place */
+  function open(next, old, origin, card) {
+    var copy = next.cloneNode(true);
+    Array.prototype.forEach.call(copy.querySelectorAll('iframe'), function (f) { f.remove(); });
+    var win = lift(copy, next);
+    pin(win, 2);
+    var from = card || middle(win);
+    scatter(old.box, origin, from.top + from.height / 2, true);
+    morph(win, from, true);
   }
-  /* going back: the panel fills with its colour and shrinks into the card it came from */
-  function close(hash, fromHash, from, place, mine) {
-    var tone = toneOf(fromHash);
-    var r = from.getBoundingClientRect(), a = area();
-    var top = Math.max(r.top, 0);
-    var full = { left: a.left, top: top, width: a.width, height: Math.max(200, Math.min(r.bottom, window.innerHeight - 8) - top) };
-    var v = veil = sheet(full, tone[0], tone[1], null);
-    v.style.borderRadius = '28px';
-    v.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out', fill: 'forwards' });
-    setTimeout(function () {
-      if (turn !== mine) return;
-      var next = place(spots[hash] || 0);
-      var wait = new Promise(function (ok) { setTimeout(ok, 500); });
-      Promise.race([next.ready || Promise.resolve(), wait]).then(function () {
-        if (turn !== mine) return;
-        window.scrollTo({ top: spots[hash] || 0, behavior: 'instant' });
-        var target = find(next, fromHash);
-        if (target) {
-          var t = target.getBoundingClientRect();
-          if (t.top < 0 || t.bottom > window.innerHeight) target.scrollIntoView({ block: 'center', behavior: 'instant' });
-        }
-        var end = target ? target.getBoundingClientRect() : middle(area());
-        var color = target ? getComputedStyle(target).backgroundColor : tone[0];
-        if (!color || /rgba\(0, 0, 0, 0\)|transparent/.test(color) || /0?\.\d+\)$/.test(color)) color = tone[0];
-        scatter(next, target, end.top + end.height / 2, false);
-        reveal(next);
-        var shrink = v.animate([Object.assign(boxOf(full), { background: tone[0], borderRadius: '28px', opacity: 1 }),
-          Object.assign(boxOf(end), { background: color, borderRadius: '18px', opacity: target ? 1 : 0 })], { duration: 520, easing: EASE, fill: 'forwards' });
-        shrink.onfinish = function () {
-          var fade = v.animate([{ opacity: target ? 1 : 0 }, { opacity: 0 }], { duration: 200, fill: 'forwards' });
-          fade.onfinish = function () { v.remove(); if (veil === v) veil = null; };
-        };
-      });
-    }, 230);
+  /* going back: the page you are leaving shrinks, with everything on it, into the card it came from */
+  function close(next, old, fromHash) {
+    next.style.visibility = '';
+    var target = find(next, fromHash);
+    if (target) {
+      var t = target.getBoundingClientRect();
+      if (t.top < 0 || t.bottom > window.innerHeight) { target.scrollIntoView({ block: 'center', behavior: 'instant' }); pin(old, 3); }
+      target.style.opacity = '';
+    }
+    var end = target ? target.getBoundingClientRect() : middle(old);
+    scatter(next, target, end.top + end.height / 2, false);
+    morph(old, end, false);
   }
 
   function boot() {
