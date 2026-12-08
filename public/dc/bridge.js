@@ -885,34 +885,46 @@
     for (var i = 0; i < seedStr.length; i++) { h ^= seedStr.charCodeAt(i); h = Math.imul(h, 16777619); }
     return function () { h += 0x6D2B79F5; var t = Math.imul(h ^ (h >>> 15), 1 | h); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   }
-  /* mod: 'rw_m1' | 'rw_m2_hard' | 'rw_m2_easy' -> deterministic 27-question SAT R&W module for any mock test */
-  Ufq.mockEnglishModule = function (testId, mod) {
-    return loadEnglishBank().then(function (bySlug) {
-      var rng = seededRng(String(testId || 'mock'));
-      var pick = function (arr, n, used, prefDiffs) {
-        var cands = arr.filter(function (q) { return !used[q.id]; });
+  /* mod: 'rw_m1' | 'rw_m2_hard' | 'rw_m2_easy' -> deterministic non-repeating 27-question SAT R&W module for any mock test */
+  Ufq.mockEnglishModule = function (testId, mod, testTitle) {
+    return Promise.all([
+      loadEnglishBank(),
+      testTitle ? Promise.resolve(testTitle) : Ufq.mockInfo(testId).then(function (inf) { return (inf && inf.title) || ''; }).catch(function () { return ''; })
+    ]).then(function (res) {
+      var bySlug = res[0];
+      var mNum = /(\d+)/.exec(String(res[1] || ''));
+      var testIdx = mNum ? Math.max(0, Number(mNum[1]) - 1) : Math.floor(seededRng(String(testId || 'mock'))() * 100);
+      var pickWindow = function (arr, n, used, offsetSteps, prefDiffs) {
+        if (!arr || !arr.length) return [];
         var ordered = [];
         prefDiffs.forEach(function (df) {
-          var sub = cands.filter(function (q) { return q._diff === df; }).slice();
+          var sub = arr.filter(function (q) { return q._diff === df; }).slice();
+          var rng = seededRng('pool:' + df);
           for (var i = sub.length - 1; i > 0; i--) { var j = Math.floor(rng() * (i + 1)); var tmp = sub[i]; sub[i] = sub[j]; sub[j] = tmp; }
           ordered = ordered.concat(sub);
         });
+        var len = ordered.length;
+        if (!len) return [];
+        var start = (offsetSteps * n) % len;
         var out = [];
-        for (var k = 0; k < ordered.length && out.length < n; k++) { used[ordered[k].id] = 1; out.push(ordered[k]); }
+        for (var k = 0; k < len && out.length < n; k++) {
+          var q = ordered[(start + k) % len];
+          if (!used[q.id]) { used[q.id] = 1; out.push(q); }
+        }
         return out;
       };
-      var buildMod = function (used, counts, prefDiffs) {
-        // Real SAT R&W domain order: Craft & Structure -> Information & Ideas -> Standard English Conventions -> Expression of Ideas
+      var buildMod = function (used, counts, step, prefDiffs) {
         var order = ['craft-structure', 'information-ideas', 'english-conventions', 'expression-ideas'];
         var out = [];
-        order.forEach(function (sl) { out = out.concat(pick(bySlug[sl] || [], counts[sl], used, prefDiffs)); });
+        order.forEach(function (sl) { out = out.concat(pickWindow(bySlug[sl] || [], counts[sl], used, step, prefDiffs)); });
         return out;
       };
+      var counts = { 'craft-structure': 7, 'information-ideas': 7, 'english-conventions': 7, 'expression-ideas': 6 };
       var used = {};
-      var m1 = buildMod(used, { 'craft-structure': 7, 'information-ideas': 7, 'english-conventions': 7, 'expression-ideas': 6 }, ['medium', 'easy', 'hard']);
+      var m1 = buildMod(used, counts, testIdx, ['medium', 'easy', 'hard']);
       if (mod === 'rw_m1') return m1;
-      if (mod === 'rw_m2_hard') return buildMod(used, { 'craft-structure': 7, 'information-ideas': 7, 'english-conventions': 7, 'expression-ideas': 6 }, ['hard', 'medium', 'easy']);
-      return buildMod(used, { 'craft-structure': 7, 'information-ideas': 7, 'english-conventions': 7, 'expression-ideas': 6 }, ['easy', 'medium', 'hard']);
+      if (mod === 'rw_m2_hard') return buildMod(used, counts, testIdx + 100, ['hard', 'medium', 'easy']);
+      return buildMod(used, counts, testIdx + 200, ['easy', 'medium', 'hard']);
     });
   };
   function agoMin(ts) {

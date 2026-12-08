@@ -10674,5 +10674,430 @@
     "correct": "A",
     "explanation": "\"To date,\" connects earlier historical discoveries of Jupiter's moons to the cumulative total discovered so far.",
     "prediction": false
+  },
+  {
+    "qno": 629,
+    "domain": "Expression of Ideas",
+    "skill": "Transitions",
+    "difficulty": "hard",
+    "passage": "Srivijaya, a Buddhist sea power based in Sumatra in Indonesia that reached the height of its influence around 800 CE, is classified as a thalassocracy. Thalassocracies are generally considered distinct from tellurocracies, or land-based powers. ______ the British Empire (1600s–1900s CE) notably extended its hegemony across both land and sea.",
+    "question_text": "Which choice completes the text with the most logical transition?",
+    "options": [
+      "Underscoring this difference,",
+      "Exemplifying this distinction,",
+      "Supporting this claim,",
+      "Blurring this line,"
+    ],
+    "correct": "D",
+    "explanation": "'Blurring this line,' accurately introduces an example (the British Empire) that defied the strict division between sea-based and land-based powers.",
+    "prediction": false
+  },
+  {
+    "qno": 630,
+    "domain": "Expression of Ideas",
+    "skill": "Transitions",
+    "difficulty": "hard",
+    "passage": "One might assume that Germany’s Amrumbank West offshore wind farm produces the same amount of energy as land-based wind farms of a similar size. ______ because wind speeds over open water are generally higher than those over land, Amrumbank West’s turbines turn faster and produce more energy than do most land farms’ turbines.",
+    "question_text": "Which choice completes the text with the most logical transition?",
+    "options": [
+      "Actually,",
+      "For example,",
+      "Therefore,",
+      "Finally,"
+    ],
+    "correct": "A",
+    "explanation": "'Actually,' signals a correction to the preceding assumption by introducing the fact that offshore wind farms produce more energy than similarly sized land-based farms.",
+    "prediction": false
+  },
+  {
+    "qno": 631,
+    "domain": "Expression of Ideas",
+    "skill": "Transitions",
+    "difficulty": "hard",
+    "passage": "As technology has advanced, many countries have sought to gain an advantage in, or even control parts of, space and its celestial bodies. ______ it is the 1967 Outer Space Treaty—signed by Austria, Finland, and over 100 other nations—that curtails these ambitions and ensures that space remains a neutral place for the international community.",
+    "question_text": "Which choice completes the text with the most logical transition?",
+    "options": [
+      "Consequently,",
+      "Specifically,",
+      "Alternatively,",
+      "Ultimately,"
+    ],
+    "correct": "D",
+    "explanation": "'Ultimately,' emphasizes the overriding role of the 1967 Outer Space Treaty in curbing nations’ ambitions to control space.",
+    "prediction": false
+  },
+  {
+    "qno": 632,
+    "domain": "Expression of Ideas",
+    "skill": "Transitions",
+    "difficulty": "hard",
+    "passage": "One proposed boundary between Earth’s atmosphere and outer space is the Kármán line, 100 km above sea level. Based on the work of physicist Theodore von Kármán, this line marks the theoretical height at which an aircraft no longer remains aloft using the force of lift. ______ an aircraft sustains flight past this altitude primarily by its velocity, reaching a speed sufficient to maintain an orbit but not to generate enough lift from the thin air.",
+    "question_text": "Which choice completes the text with the most logical transition?",
+    "options": [
+      "Regardless,",
+      "Instead,",
+      "Granted,",
+      "For instance,"
+    ],
+    "correct": "B",
+    "explanation": "'Instead,' properly signals that above the Kármán line, an aircraft stays aloft through velocity rather than through the force of lift.",
+    "prediction": false
+  },
+  {
+    "qno": 633,
+    "domain": "Expression of Ideas",
+    "skill": "Transitions",
+    "difficulty": "hard",
+    "passage": "The Eloi are not real: they are fictional creatures that feature in H. G. Wells’s acclaimed science fiction novella The Time Machine. ______ the Eloi were prime candidates for inclusion in Jorge Luis Borges and Margarita Guerrero’s The Book of Imaginary Beings, a compendium of fantastical entities from legend and literature.",
+    "question_text": "Which choice completes the text with the most logical transition?",
+    "options": [
+      "Granted,",
+      "In reality,",
+      "As such,",
+      "For example,"
+    ],
+    "correct": "C",
+    "explanation": "'As such,' indicates that because the Eloi are fictional creatures from literature, they naturally qualified for inclusion in Borges and Guerrero’s compendium of imaginary beings.",
+    "prediction": false
+  },
+  {
+    "qno": 634,
+    "domain": "Expression of Ideas",
+    "skill": "Transitions",
+    "difficulty": "hard",
+    "passage": "Despite her considerable body of work, the writer Ann Batten Cristall (1769–1848) was largely overlooked by twentieth-century scholars of British Romantic poetry, whose research tended to focus on the Romantic era's most prominent figures (such as William Wordsworth, the author of \"Composed upon Westminster Bridge\" and other well-known poems). ______ a 2020 analysis of Cristall's poems by scholar Stefanie John helps illuminate Cristall's significant contributions to Romanticism.",
+    "question_text": "Which choice completes the text with the most logical transition?",
+    "options": [
+      "Illustrating this trend,",
+      "In accordance with these scholars,",
+      "In addition to this research,",
+      "Addressing this oversight,"
+    ],
+    "correct": "D",
+    "explanation": "\"Addressing this oversight,\" links twentieth-century scholars' neglect of Cristall with Stefanie John's 2020 study that brings Cristall's contributions to light.",
+    "prediction": false
+  },
+  {
+    "qno": 635,
+    "domain": "Expression of Ideas",
+    "skill": "Transitions",
+    "difficulty": "hard",
+    "passage": "With his room-sized installation Unicorn/My Private Sky, Norwegian artist Borre Saethre succeeds in creating a whimsical yet perplexing experience. ______ when visitors set foot inside the fantastically blue room and encounter the life-sized stuffed unicorn preening at the far end of it, they are both dazzled and confused—as if stepping into a strange and enchanting new world.",
+    "question_text": "Which choice completes the text with the most logical transition?",
+    "options": [
+      "Second,",
+      "Nevertheless,",
+      "Indeed,",
+      "Instead,"
+    ],
+    "correct": "C",
+    "explanation": "\"Indeed,\" reinforces and illustrates the opening claim by describing the dazzling, confusing experience visitors actually have inside the installation.",
+    "prediction": false
+  },
+  {
+    "qno": 636,
+    "domain": "Expression of Ideas",
+    "skill": "Transitions",
+    "difficulty": "hard",
+    "passage": "According to the free electron model, metals, such as copper and silver, do not maintain bonds by sharing and exchanging electrons. ______ metals are held together by a system of valence electrons that travel freely, interacting with neither ions nor each other. This framework for understanding the subatomic relationships within metals can be used to help explain heat and electrical conductivity.",
+    "question_text": "Which choice completes the text with the most logical transition?",
+    "options": [
+      "For example,",
+      "Rather,",
+      "Accordingly,",
+      "Likewise,"
+    ],
+    "correct": "B",
+    "explanation": "\"Rather,\" corrects the negated claim in the first sentence by explaining how metals are actually held together according to the free electron model.",
+    "prediction": false
+  },
+  {
+    "qno": 637,
+    "domain": "Expression of Ideas",
+    "skill": "Transitions",
+    "difficulty": "hard",
+    "passage": "In a 2024 study, researchers investigating the biodiversity of trees in Amsterdam counted and classified the city's trees. They found notable variation in the percentage of native trees in different areas of the city. ______ more than half of the trees in administrative unit GE05 (54%) were native species, but only 12% of the trees in administrative unit GE04 were native species.",
+    "question_text": "Which choice completes the text with the most logical transition?",
+    "options": [
+      "As was previously stated,",
+      "Exemplifying this variation,",
+      "Contrary to this finding,",
+      "Resulting from this conclusion,"
+    ],
+    "correct": "B",
+    "explanation": "\"Exemplifying this variation,\" introduces specific percentages from two Amsterdam administrative units to illustrate the variation described in the previous sentence.",
+    "prediction": false
+  },
+  {
+    "qno": 638,
+    "domain": "Expression of Ideas",
+    "skill": "Transitions",
+    "difficulty": "hard",
+    "passage": "Monument 4 is the name given to a 19.8-ton stone statue of a human head that was created during the ancient Olmec civilization. It was discovered in Tabasco, Mexico, at the La Venta archaeological site. ______ at the Tres Zapotes site in the state of Veracruz, another colossal head statue called Monument Q was discovered.",
+    "question_text": "Which choice completes the text with the most logical transition?",
+    "options": [
+      "Elsewhere,",
+      "As a result,",
+      "Specifically,",
+      "For example,"
+    ],
+    "correct": "A",
+    "explanation": "\"Elsewhere,\" marks the shift in geographic location from the La Venta site in Tabasco to the Tres Zapotes site in Veracruz.",
+    "prediction": false
+  },
+  {
+    "qno": 639,
+    "domain": "Expression of Ideas",
+    "skill": "Transitions",
+    "difficulty": "hard",
+    "passage": "Visually distinguishing the common raven (Corvus corax) from the Chihuahuan raven (Corvus cryptoleucus) can confound even seasoned bird watchers. ______ the two species share similarities that—at times—make the birds appear virtually identical. Size, though, remains a differentiating feature: the common raven tends to be larger.",
+    "question_text": "Which choice completes the text with the most logical transition?",
+    "options": [
+      "Instead,",
+      "Moreover,",
+      "Indeed,",
+      "Thus,"
+    ],
+    "correct": "C",
+    "explanation": "\"Indeed,\" confirms and elaborates on the previous statement by explaining why the two raven species are so hard to tell apart.",
+    "prediction": false
+  },
+  {
+    "qno": 640,
+    "domain": "Expression of Ideas",
+    "skill": "Rhetorical synthesis",
+    "difficulty": "hard",
+    "passage": "While researching a topic, a student has taken the following notes:\n- The ratio of the total mass of an element to the combined mass of all elements in a given environment is called the mass fraction.\n- The mass fraction of chromium (Cr) on Earth is 4,700 parts per million (ppm).\n- This indicates that the relative abundance of chromium on Earth is 0.47%.\n- The ratio of the total number of atoms of an element to the total number of all atoms in a given environment is called the mole fraction.\n- The mole fraction of chromium on Earth is 2,300,000 parts per billion (ppb).\n- This indicates that the relative abundance of chromium on Earth is 0.23%.",
+    "question_text": "The student wants to emphasize a similarity between mass fraction and mole fraction. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
+    "options": [
+      "On Earth, the mass fraction of chromium is 4,700 ppm, or 0.47%, and the mole fraction is 2,300,000 ppb, or 0.23%.",
+      "While mass fraction is a measure of relative mass and mole fraction is a measure of relative atom count, both indicate the relative abundance of elements on Earth.",
+      "Both mass and mole fraction express the relative abundance of chromium on Earth as a ratio of the total mass of chromium to the combined mass of all atoms.",
+      "The mass fraction of chromium indicates its relative mass; in addition, the element's mole fraction indicates the relative number of chromium atoms."
+    ],
+    "correct": "B",
+    "explanation": "Option B effectively emphasizes a similarity by stating that although mass fraction and mole fraction measure different quantities, both indicate the relative abundance of elements on Earth.",
+    "prediction": false
+  },
+  {
+    "qno": 641,
+    "domain": "Expression of Ideas",
+    "skill": "Transitions",
+    "difficulty": "hard",
+    "passage": "Although the Eskimo-Aleut language of Inuktun has only about 1,200 living speakers, most in Greenland, the New York City-based Endangered Language Alliance has identified a group of Inuktun speakers in the city's borough of Manhattan. ______ in the borough's Upper West Side neighborhood, these speakers are both helping to ensure Inuktun's survival and contributing to the city's unmatched linguistic diversity.",
+    "question_text": "Which choice completes the text with the most logical transition?",
+    "options": [
+      "Likewise,",
+      "There,",
+      "Consequently,",
+      "For example,"
+    ],
+    "correct": "B",
+    "explanation": "\"There,\" refers back to the Manhattan location introduced in the previous sentence before specifying the Upper West Side neighborhood.",
+    "prediction": false
+  },
+  {
+    "qno": 642,
+    "domain": "Expression of Ideas",
+    "skill": "Rhetorical synthesis",
+    "difficulty": "medium",
+    "passage": "While researching a topic, a student has taken the following notes:\n• Iridium is a rare and expensive metal.\n• It is used in spark plugs because of its high melting point.\n• Spark plugs usually require a large amount of iridium to be effective.\n• Researcher Nabiha Sharma created a new spark plug that combines iridium with osmium.\n• Sharma’s new spark plug was highly effective and required small amounts of iridium (9.1% of the atoms in the mixture).\n\nThe student wants to explain an advantage of the new spark plug developed by Nabiha Sharma.",
+    "question_text": "Which choice most effectively uses relevant information from notes to accomplish this goal?",
+    "options": [
+      "Like other spark plugs, the new spark plug requires a particular amount of iridium to be effective.",
+      "While still highly effective, the new spark plug requires far less of the rare and expensive metal than do normal spark plugs.",
+      "Researcher Nabiha Sharma created a new spark plug that combines iridium, a rare and expensive metal, with osmium.",
+      "Iridium is a rare and expensive metal that is used in spark plugs; however, normal spark plugs typically require a large amount of iridium to be effective."
+    ],
+    "correct": "B",
+    "explanation": "Choice B is correct because it explicitly highlights the practical benefit of Sharma's spark plug: maintaining high effectiveness while using far less rare and expensive iridium.",
+    "prediction": false
+  },
+  {
+    "qno": 643,
+    "domain": "Expression of Ideas",
+    "skill": "Transitions",
+    "difficulty": "hard",
+    "passage": "The title of \"Of Moderation,\" an essay by French philosopher Michel de Montaigne, suggests a straightforward topic. However, Montaigne's expansive, curious mind meant that he never limited himself to one subject. ______ the essay is not just a discussion of moderation but a broad exploration of Montaigne's entire worldview.",
+    "question_text": "Which choice completes the text with the most logical transition?",
+    "options": [
+      "Additionally,",
+      "That said,",
+      "Lastly,",
+      "Predictably,"
+    ],
+    "correct": "D",
+    "explanation": "Choice D is correct because \"Predictably,\" reflects that an essay ranging across Montaigne's entire worldview is the expected outcome of his expansive, wide-ranging mind.",
+    "prediction": false
+  },
+  {
+    "qno": 644,
+    "domain": "Expression of Ideas",
+    "skill": "Transitions",
+    "difficulty": "hard",
+    "passage": "Firefly luciferase (Fluc) is a distinctly evolved enzyme that can oxidize a substrate called D-luciferin to induce bioluminescence and can act as a fatty acyl CoA synthetase (ACS) enzyme, a class of enzyme present in all insects. ______ Fluc is a bifunctional enzyme whose presence indicates an insect is capable of emitting light; in contrast, the presence of ACS alone would be insufficient for determining bioluminescence.",
+    "question_text": "Which choice completes the text with the most logical transition?",
+    "options": [
+      "Nevertheless,",
+      "In fact,",
+      "Moreover,",
+      "That is,"
+    ],
+    "correct": "D",
+    "explanation": "'That is,' properly introduces a clarification and restatement of the previous sentence, summarizing Fluc’s two distinct activities as making it a 'bifunctional enzyme.'",
+    "prediction": false
+  },
+  {
+    "qno": 645,
+    "domain": "Expression of Ideas",
+    "skill": "Transitions",
+    "difficulty": "hard",
+    "passage": "As can be seen in the case of The Dial, a New York magazine published from July 1920 to July 1929, some small periodicals influential in the development of the modernist movement have been explored in depth by scholars. The London magazine Voices (1919), ______ remains among those modernist periodicals \"of interest and significance about which relatively little is known,\" according to scholars Peter Brooker and Andrew Thacker.",
+    "question_text": "Which choice completes the text with the most logical transition?",
+    "options": [
+      "likewise,",
+      "moreover,",
+      "though,",
+      "for instance,"
+    ],
+    "correct": "C",
+    "explanation": "\"Though,\" contrasts The Dial, which has been studied in depth, with Voices, about which relatively little is known.",
+    "prediction": false
+  },
+  {
+    "qno": 646,
+    "domain": "Expression of Ideas",
+    "skill": "Transitions",
+    "difficulty": "hard",
+    "passage": "At a time when many women writers used male pseudonyms to gain greater freedom of self-expression by evading gender conventions, Katherine Bradley and Edith Cooper adapted the practice by publishing poetry, prose, and drama for four decades under the shared name Michael Field. ______ the duo was able to express the joint creative vision that sustained their long personal and professional partnership.",
+    "question_text": "Which choice completes the text with the most logical transition?",
+    "options": [
+      "In this way,",
+      "For instance,",
+      "Later,",
+      "On the other hand,"
+    ],
+    "correct": "A",
+    "explanation": "\"In this way,\" shows that adopting the shared pseudonym Michael Field was the means by which Bradley and Cooper expressed their joint creative vision.",
+    "prediction": false
+  },
+  {
+    "qno": 647,
+    "domain": "Expression of Ideas",
+    "skill": "Transitions",
+    "difficulty": "hard",
+    "passage": "The work of contemporary Asian American poet John Yau often incorporates references to other poems and works of visual art. Typically, these allusive gestures are subtle, recognized by only the most attentive of Yau's readers. In his 2013 poem \"Further Adventures in Monochrome,\" ______ Yau explicitly identifies a particular artwork—Yves Klein's 1960 painting Silence is Golden—as the poem's inspiration.",
+    "question_text": "Which choice completes the text with the most logical transition?",
+    "options": [
+      "though,",
+      "fittingly,",
+      "similarly,",
+      "for example,"
+    ],
+    "correct": "A",
+    "explanation": "\"Though,\" contrasts Yau's usual subtlety in making allusions with his explicit identification of Yves Klein's painting in \"Further Adventures in Monochrome.\"",
+    "prediction": false
+  },
+  {
+    "qno": 648,
+    "domain": "Expression of Ideas",
+    "skill": "Transitions",
+    "difficulty": "hard",
+    "passage": "Before the first railroads were built in Australia, engineers warned against using multiple track widths across the continent. ______ regional officials couldn't agree on a single-width system. Thus, railways in Queensland, like the Durundur Railway, were made using narrow tracks, while those in Victoria were built with wide tracks.",
+    "question_text": "Which choice completes the text with the most logical transition?",
+    "options": [
+      "For this reason,",
+      "In other words,",
+      "Similarly,",
+      "Nevertheless,"
+    ],
+    "correct": "D",
+    "explanation": "\"Nevertheless,\" indicates that despite the engineers' warnings against multiple track widths, regional officials still failed to agree on a single-width system.",
+    "prediction": false
+  },
+  {
+    "qno": 649,
+    "domain": "Expression of Ideas",
+    "skill": "Transitions",
+    "difficulty": "hard",
+    "passage": "Joseph Goodrich was an outspoken abolitionist whose Wisconsin home was a stop on the underground railroad (the network of people and places that some enslaved people used to escape to freedom). ______ supporters of the railroad were secretive about their antislavery views. By and large, they were vocal abolitionists like Goodrich.",
+    "question_text": "Which choice completes the text with the most logical transition?",
+    "options": [
+      "Occasionally,",
+      "For example,",
+      "Accordingly,",
+      "However,"
+    ],
+    "correct": "A",
+    "explanation": "Choice A is correct because \"Occasionally,\" indicates that only some supporters were secretive, which aligns with the following sentence stating that most were vocal abolitionists like Goodrich.",
+    "prediction": false
+  },
+  {
+    "qno": 650,
+    "domain": "Expression of Ideas",
+    "skill": "Transitions",
+    "difficulty": "hard",
+    "passage": "Roughly once an hour, a torrent of boiling water shoots up 100 feet or more from Yellowstone's Old Faithful geyser before plunging back to the surface—a cycle seemingly inhospitable to life. ______ as microbiologist Eric Boyd attests, \"the geyser is almost like a cradle for biodiversity,\" home to numerous bacteria species that thrive in its sulfurous waters.",
+    "question_text": "Which choice completes the text with the most logical transition?",
+    "options": [
+      "Thus,",
+      "Still,",
+      "Specifically,",
+      "In other words,"
+    ],
+    "correct": "B",
+    "explanation": "\"Still,\" introduces a contrast between the geyser's seemingly inhospitable boiling water and the rich bacterial biodiversity that actually thrives there.",
+    "prediction": false
+  },
+  {
+    "qno": 651,
+    "domain": "Expression of Ideas",
+    "skill": "Transitions",
+    "difficulty": "hard",
+    "passage": "During many historic New York City parades, including the 1924 ticker-tape parade for US Olympic champions, the ribbonlike swirls descending on the scene were paper spools from \"tickers,\" telegraph machines that were used to transmit stock prices. ______ the tickers had long since been retired by the time of the parade for the New York Rangers in 1994. Then, shredded standard paper enriched the celebration.",
+    "question_text": "Which choice completes the text with the most logical transition?",
+    "options": [
+      "For example,",
+      "Of course,",
+      "As a result,",
+      "In addition,"
+    ],
+    "correct": "B",
+    "explanation": "\"Of course,\" signals an unsurprising concession that telegraph ticker machines were already obsolete by 1994, explaining why shredded standard paper was used instead.",
+    "prediction": false
+  },
+  {
+    "qno": 652,
+    "domain": "Expression of Ideas",
+    "skill": "Transitions",
+    "difficulty": "hard",
+    "passage": "Upon first approaching artist Kurt Wenner’s Dies Irae, a colorful scene painted on the surface of a cobblestone street in Mantua, Italy, one might assume a deep hole filled with life-sized, classically styled sculptures had opened up in the street. ______ by expertly applying the principles of perspective, Wenner created merely the illusion of depth.",
+    "question_text": "Which choice completes the text with the most logical transition?",
+    "options": [
+      "Additionally,",
+      "Next,",
+      "As a result,",
+      "On the contrary,"
+    ],
+    "correct": "D",
+    "explanation": "Choice D is correct because \"On the contrary,\" contrasts the viewer's assumption of an actual deep hole with the reality that Wenner painted only an optical illusion.",
+    "prediction": false
+  },
+  {
+    "qno": 653,
+    "domain": "Expression of Ideas",
+    "skill": "Transitions",
+    "difficulty": "hard",
+    "passage": "In his 2016 poem \"Orphan,\" Blas Falconer explores Teresita Fernandez's sculpture Nocturnal (Horizon Line), a work that features horizontal bands of granite. ______ Falconer participates in a tradition dating back to Homer's Iliad: that of ekphrasis, poetry that engages with visual art.",
+    "question_text": "Which choice completes the text with the most logical transition?",
+    "options": [
+      "In addition,",
+      "In doing so,",
+      "That said,",
+      "Conversely,"
+    ],
+    "correct": "B",
+    "explanation": "\"In doing so,\" shows that by writing a poem about a sculpture, Falconer is participating in the long-standing tradition of ekphrasis.",
+    "prediction": false
   }
 ]
