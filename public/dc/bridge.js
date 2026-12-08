@@ -852,7 +852,14 @@
     return Ufq.rest('/rest/v1/practice_progress?id=eq.' + id, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }).catch(function () { /* ignore */ });
   };
   Ufq.mockInfo = function (id) { return Ufq.rest('/rest/v1/mock_tests?select=id,title,module_size&id=eq.' + id).then(function (rows) { return rows && rows[0] || null; }); };
-  /* mod: 'm1' | 'm2_hard' | 'm2_easy' -> questions in their saved order, ready for the practice screen */
+  var DIFF_RANK = { easy: 1, medium: 2, hard: 3, elite: 4 };
+  var SAT_SKILL_RANK = {
+    'Words in context': 1, 'Text structure & purpose': 2, 'Cross-text connections': 3,
+    'Central ideas': 1, 'Evidence': 2, 'Inferences': 3,
+    'Boundaries': 1, 'Form & sense': 2,
+    'Transitions': 1, 'Rhetorical synthesis': 2
+  };
+  /* mod: 'm1' | 'm2_hard' | 'm2_easy' -> questions sorted easy -> medium -> hard, ready for the practice screen */
   Ufq.mockModule = function (testId, mod) {
     return Promise.all([Ufq.subjects(), Ufq.rest('/rest/v1/mock_test_questions?select=position,question_id&test_id=eq.' + testId + '&module=eq.' + mod + '&order=position&limit=1000')]).then(function (r) {
       var subs = {}; r[0].forEach(function (x) { subs[x.id] = x; });
@@ -860,7 +867,13 @@
       if (!ids.length) return [];
       return Ufq.rest('/rest/v1/questions?select=' + QCOLS + '&id=in.(' + ids.join(',') + ')&limit=1000').then(function (rows) {
         var by = {}; rows.forEach(function (q) { by[q.id] = q; });
-        return ids.map(function (id) { return by[id]; }).filter(Boolean).map(function (q) { return toQuestion(q, subs[q.subject_id] || { title: 'Math' }); }).filter(Boolean);
+        return ids.map(function (id, idx) { return { q: by[id], idx: idx }; })
+          .filter(function (x) { return !!x.q; })
+          .sort(function (a, b) {
+            return (DIFF_RANK[a.q.difficulty] || 2) - (DIFF_RANK[b.q.difficulty] || 2) || (a.idx - b.idx);
+          })
+          .map(function (x) { return toQuestion(x.q, subs[x.q.subject_id] || { title: 'Math' }); })
+          .filter(Boolean);
       });
     });
   };
@@ -872,7 +885,11 @@
       var pageOf = function (sub, from) {
         return Ufq.rest('/rest/v1/questions?select=' + QCOLS + '&subject_id=eq.' + sub.id + '&order=id&limit=1000&offset=' + from).then(function (rows) {
           rows = rows || [];
-          var mapped = rows.map(function (q) { var tq = toQuestion(q, sub); if (tq) tq._diff = q.difficulty || 'medium'; if (tq) tq._slug = sub.slug; return tq; }).filter(Boolean);
+          var mapped = rows.map(function (q) {
+            var tq = toQuestion(q, sub);
+            if (tq) { tq._diff = q.difficulty || 'medium'; tq._slug = sub.slug; tq._skill = q.skill || ''; }
+            return tq;
+          }).filter(Boolean);
           return rows.length === 1000 ? pageOf(sub, from + 1000).then(function (rest) { return mapped.concat(rest); }) : mapped;
         });
       };
@@ -888,7 +905,7 @@
     for (var i = 0; i < seedStr.length; i++) { h ^= seedStr.charCodeAt(i); h = Math.imul(h, 16777619); }
     return function () { h += 0x6D2B79F5; var t = Math.imul(h ^ (h >>> 15), 1 | h); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   }
-  /* mod: 'rw_m1' | 'rw_m2_hard' | 'rw_m2_easy' -> deterministic non-repeating 27-question SAT R&W module for any mock test */
+  /* mod: 'rw_m1' | 'rw_m2_hard' | 'rw_m2_easy' -> deterministic non-repeating 27-question SAT R&W module ordered by domain, skill, and easy -> medium -> hard */
   Ufq.mockEnglishModule = function (testId, mod, testTitle) {
     return Promise.all([
       loadEnglishBank(),
@@ -897,37 +914,56 @@
       var bySlug = res[0];
       var mNum = /(\d+)/.exec(String(res[1] || ''));
       var testIdx = mNum ? Math.max(0, Number(mNum[1]) - 1) : Math.floor(seededRng(String(testId || 'mock'))() * 100);
-      var pickWindow = function (arr, n, used, offsetSteps, prefDiffs) {
-        if (!arr || !arr.length) return [];
-        var ordered = [];
-        prefDiffs.forEach(function (df) {
-          var sub = arr.filter(function (q) { return q._diff === df; }).slice();
-          var rng = seededRng('pool:' + df);
-          for (var i = sub.length - 1; i > 0; i--) { var j = Math.floor(rng() * (i + 1)); var tmp = sub[i]; sub[i] = sub[j]; sub[j] = tmp; }
-          ordered = ordered.concat(sub);
-        });
-        var len = ordered.length;
-        if (!len) return [];
-        var start = (offsetSteps * n) % len;
-        var out = [];
-        for (var k = 0; k < len && out.length < n; k++) {
-          var q = ordered[(start + k) % len];
-          if (!used[q.id]) { used[q.id] = 1; out.push(q); }
-        }
-        return out;
+      var shuffledPool = function (arr, df) {
+        var sub = arr.filter(function (q) { return q._diff === df; }).slice();
+        var rng = seededRng('pool:' + df);
+        for (var i = sub.length - 1; i > 0; i--) { var j = Math.floor(rng() * (i + 1)); var tmp = sub[i]; sub[i] = sub[j]; sub[j] = tmp; }
+        return sub;
       };
-      var buildMod = function (used, counts, step, prefDiffs) {
+      var takeFrom = function (pool, count, used, offsetSteps, out) {
+        var len = pool.length;
+        if (!len || count <= 0) return;
+        var start = (offsetSteps * count) % len;
+        var taken = 0;
+        for (var k = 0; k < len && taken < count; k++) {
+          var q = pool[(start + k) % len];
+          if (!used[q.id]) { used[q.id] = 1; out.push(q); taken++; }
+        }
+      };
+      var pickDomain = function (arr, total, used, step, quota, fallbackOrder) {
+        if (!arr || !arr.length) return [];
+        var out = [];
+        ['easy', 'medium', 'hard'].forEach(function (df) {
+          if (quota[df]) takeFrom(shuffledPool(arr, df), quota[df], used, step, out);
+        });
+        if (out.length < total) {
+          fallbackOrder.forEach(function (df) {
+            if (out.length < total) takeFrom(shuffledPool(arr, df), total - out.length, used, step, out);
+          });
+        }
+        return out.sort(function (a, b) {
+          return (SAT_SKILL_RANK[a._skill] || 99) - (SAT_SKILL_RANK[b._skill] || 99) ||
+            (DIFF_RANK[a._diff] || 2) - (DIFF_RANK[b._diff] || 2);
+        });
+      };
+      var buildMod = function (used, counts, step, quotas, fallbackOrder) {
         var order = ['craft-structure', 'information-ideas', 'english-conventions', 'expression-ideas'];
         var out = [];
-        order.forEach(function (sl) { out = out.concat(pickWindow(bySlug[sl] || [], counts[sl], used, step, prefDiffs)); });
+        order.forEach(function (sl) {
+          var total = counts[sl];
+          out = out.concat(pickDomain(bySlug[sl] || [], total, used, step, quotas[total], fallbackOrder));
+        });
         return out;
       };
       var counts = { 'craft-structure': 7, 'information-ideas': 7, 'english-conventions': 7, 'expression-ideas': 6 };
+      var m1Quotas = { 7: { easy: 2, medium: 3, hard: 2 }, 6: { easy: 2, medium: 2, hard: 2 } };
+      var hardQuotas = { 7: { easy: 1, medium: 2, hard: 4 }, 6: { easy: 1, medium: 2, hard: 3 } };
+      var easyQuotas = { 7: { easy: 4, medium: 2, hard: 1 }, 6: { easy: 3, medium: 2, hard: 1 } };
       var used = {};
-      var m1 = buildMod(used, counts, testIdx, ['medium', 'easy', 'hard']);
+      var m1 = buildMod(used, counts, testIdx, m1Quotas, ['medium', 'easy', 'hard']);
       if (mod === 'rw_m1') return m1;
-      if (mod === 'rw_m2_hard') return buildMod(used, counts, testIdx + 100, ['hard', 'medium', 'easy']);
-      return buildMod(used, counts, testIdx + 200, ['easy', 'medium', 'hard']);
+      if (mod === 'rw_m2_hard') return buildMod(used, counts, testIdx + 100, hardQuotas, ['hard', 'medium', 'easy']);
+      return buildMod(used, counts, testIdx + 200, easyQuotas, ['easy', 'medium', 'hard']);
     });
   };
   function agoMin(ts) {
