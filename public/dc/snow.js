@@ -26,6 +26,8 @@
     '@keyframes ufqSnowCapIn{from{opacity:0;transform:translateY(-4px) scaleY(.7)}to{opacity:1;transform:none}}',
     '.ufq-snow-cap{position:absolute;top:0;left:0;right:0;height:13px;pointer-events:none;z-index:4;overflow:hidden;border-radius:inherit;animation:ufqSnowCapIn .7s cubic-bezier(.16,1,.3,1) both;transition:opacity .35s ease,transform .35s ease}',
     '.ufq-snow-cap svg{display:block;width:100%;height:100%}',
+    '.ufq-snow-pin{position:sticky;flex:none;align-self:stretch;pointer-events:none;z-index:3;border-radius:inherit}',
+    '.ufq-snow-box{position:absolute;border-radius:inherit}',
     '.ufq-snow-frost{position:absolute;inset:0;pointer-events:none;z-index:3;border-radius:inherit;overflow:hidden;transition:opacity .35s ease;color:rgba(116,166,208,.36);background:radial-gradient(125px 82px at 0% 100%,rgba(165,204,236,.18),transparent 72%),radial-gradient(125px 82px at 100% 100%,rgba(165,204,236,.18),transparent 72%),radial-gradient(110px 70px at 100% 0%,rgba(165,204,236,.10),transparent 72%)}',
     '.ufq-snow-host.ufq-snow-dark .ufq-snow-frost{color:rgba(220,238,255,.5);background:radial-gradient(130px 85px at 0% 100%,rgba(220,238,255,.22),transparent 72%),radial-gradient(130px 85px at 100% 100%,rgba(220,238,255,.22),transparent 72%),radial-gradient(115px 72px at 100% 0%,rgba(220,238,255,.12),transparent 72%)}',
     '.ufq-snow-frost svg{position:absolute;width:150px;height:110px;max-width:46%;opacity:.82;animation:ufqFrostIn 1.5s cubic-bezier(.16,1,.3,1) both;transition:opacity .5s ease}',
@@ -293,7 +295,35 @@
       el.hasAttribute('data-snow-frost');
   }
 
-  function decorateElement(el, withFrost, position, dark) {
+  /* A panel that scrolls inside itself (the menu on a tablet or phone) would carry its snow away with
+     the text. There the snow sits in a holder that sticks to the visible part of the panel. */
+  function pinToView(el) {
+    var pin = document.createElement('div'), box = document.createElement('div');
+    pin.className = 'ufq-snow-pin';
+    pin.setAttribute('aria-hidden', 'true');
+    box.className = 'ufq-snow-box';
+    pin.appendChild(box);
+    el.appendChild(pin);
+    function fit() {
+      var cs = getComputedStyle(el);
+      var row = /flex/.test(cs.display) && cs.flexDirection.indexOf('row') === 0;
+      var gap = parseFloat(row ? cs.columnGap : cs.rowGap) || 0;
+      /* an empty item at the far end of the panel, taking no room of its own */
+      pin.style.cssText = row
+        ? 'right:0;width:0;margin-left:auto;margin-right:' + -gap + 'px'
+        : 'bottom:0;height:0;margin-top:auto;margin-bottom:' + -gap + 'px';
+      box.style.cssText = 'width:' + el.clientWidth + 'px;height:' + el.clientHeight + 'px;' + (row
+        ? 'top:-' + cs.paddingTop + ';right:-' + cs.paddingRight
+        : 'left:-' + cs.paddingLeft + ';bottom:-' + cs.paddingBottom);
+    }
+    fit();
+    /* turning the tablet changes both the size and the direction of the menu */
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(el);
+    window.addEventListener('resize', fit);
+    return box;
+  }
+
+  function decorateElement(el, withFrost, position, dark, scrolls) {
     if (!el || el.dataset.ufqSnowDecorated) return;
     if (el.parentElement && el.parentElement.closest && el.parentElement.closest('.ufq-snow-host')) return;
     el.dataset.ufqSnowDecorated = '1';
@@ -301,11 +331,13 @@
     if (position === 'static') el.classList.add('ufq-snow-host-rel');
     if (dark) el.classList.add('ufq-snow-dark');
 
+    var into = scrolls ? pinToView(el) : el;
+
     var cap = document.createElement('div');
     cap.className = 'ufq-snow-cap';
     cap.setAttribute('aria-hidden', 'true');
     cap.innerHTML = CAP_SVG;
-    el.appendChild(cap);
+    into.appendChild(cap);
 
     if (withFrost) {
       var frost = document.createElement('div');
@@ -315,7 +347,7 @@
         FROST_CORNER_SVG.replace('<svg ', '<svg class="ufq-f-bl" ') +
         FROST_CORNER_SVG.replace('<svg ', '<svg class="ufq-f-br" ') +
         FROST_CORNER_SVG.replace('<svg ', '<svg class="ufq-f-tr" ');
-      el.appendChild(frost);
+      into.appendChild(frost);
     }
   }
 
@@ -333,14 +365,14 @@
       if (el.querySelector('.ufq-snow-cap')) continue;
       var rect = el.getBoundingClientRect();
       if (rect.width < 110 || rect.height < 48) continue;
-      var position = 'static', dark = false, cs = null;
-      try { cs = getComputedStyle(el); position = cs.position; dark = isDarkColor(cs.backgroundColor); } catch (e) { /* ignore */ }
+      var position = 'static', dark = false, scrolls = false, cs = null;
+      try { cs = getComputedStyle(el); position = cs.position; dark = isDarkColor(cs.backgroundColor); scrolls = /auto|scroll/.test(cs.overflowX + ' ' + cs.overflowY); } catch (e) { /* ignore */ }
       if (el.classList.contains('dk')) dark = true;
-      picks.push({ el: el, position: position, dark: dark });
+      picks.push({ el: el, position: position, dark: dark, scrolls: scrolls });
     }
     for (i = 0; i < picks.length; i++) {
       var p = picks[i];
-      decorateElement(p.el, wantsFrost(p.el), p.position, p.dark);
+      decorateElement(p.el, wantsFrost(p.el), p.position, p.dark, p.scrolls);
     }
   }
 
