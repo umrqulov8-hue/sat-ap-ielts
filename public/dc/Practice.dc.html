@@ -11,6 +11,7 @@
 <script src="/dc/_runtime/react.js"></script>
 <script src="/dc/_runtime/react-dom.js"></script>
 <script src="/dc/_runtime/support.js"></script>
+<script src="/dc/vocab.js" defer></script>
 <link rel="stylesheet" href="/dc/katex/katex.min.css">
 <link rel="stylesheet" href="/dc/katex/ufq-math.css">
 <script src="/dc/math.js" defer></script>
@@ -146,7 +147,7 @@ html[data-calc-side] .split .divider{display:none!important}
 .ck.op{background:#EEF2F5;color:#003049}.ck.eq{background:#003049;color:#FFFFFF}.ck.clr{color:#C1121F}
 .refc{padding:14px 16px;border-radius:14px;background:#F4F6F8;display:flex;flex-direction:column;gap:4px}
 </style>
-<style>.figbox{width:min(480px,100%);align-self:flex-start;border-radius:16px;padding:14px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(0,48,73,.12)}.figbox img{display:block;width:100%;height:auto}.passagebox{width:min(560px,100%);align-self:flex-start;padding:0;background:transparent;box-shadow:none;text-align:left}.passagebox img{display:block;max-width:100%;height:auto;margin:0 0 18px}.fignote{margin:10px 0 0;text-align:center;font-size:13.5px;color:rgba(0,48,73,.75)}mark.ufq-hl{background:#FFF3A8;color:inherit;border-radius:3px;padding:0 2px;cursor:pointer}mark.ufq-hl[data-c="pink"]{background:#FFD6E0}mark.ufq-hl[data-c="blue"]{background:#D4ECFF}mark.ufq-hl[data-c="green"]{background:#D1FAE5}.hlsw{width:22px;height:22px;border-radius:999px;border:2px solid rgba(0,48,73,.22);cursor:pointer;padding:0;flex:none;transition:transform .12s}.hlsw:hover{transform:scale(1.15)}#ufq-hl-pop{position:fixed;z-index:9999;background:#FFFFFF;border-radius:999px;box-shadow:0 0 0 1px rgba(0,48,73,.16),0 14px 32px -10px rgba(0,48,73,.38);padding:6px 10px;display:none;align-items:center;gap:8px;transform:translate(-50%,-100%);margin-top:-8px}@media (max-width: 860px){.split .divider{display:none}.figbox,.passagebox{max-height:46vh;max-height:46dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}}</style>
+<style>.figbox{width:min(480px,100%);align-self:flex-start;border-radius:16px;padding:14px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(0,48,73,.12)}.figbox img{display:block;width:100%;height:auto}.passagebox{width:min(560px,100%);align-self:flex-start;padding:0;background:transparent;box-shadow:none;text-align:left}.passagebox img{display:block;max-width:100%;height:auto;margin:0 0 18px}.fignote{margin:10px 0 0;text-align:center;font-size:13.5px;color:rgba(0,48,73,.75)}mark.ufq-hl{background:#FFF3A8;color:inherit;border-radius:3px;padding:0 2px;cursor:pointer}mark.ufq-hl[data-c="pink"]{background:#FFD6E0}mark.ufq-hl[data-c="blue"]{background:#D4ECFF}mark.ufq-hl[data-c="green"]{background:#D1FAE5}.hlsw{width:22px;height:22px;border-radius:999px;border:2px solid rgba(0,48,73,.22);cursor:pointer;padding:0;flex:none;transition:transform .12s}.hlsw:hover{transform:scale(1.15)}#ufq-hl-pop{position:fixed;z-index:9999;background:#FFFFFF;border-radius:999px;box-shadow:0 0 0 1px rgba(0,48,73,.16),0 14px 32px -10px rgba(0,48,73,.38);padding:6px 10px;display:none;align-items:center;gap:8px;transform:translate(-50%,-100%);margin-top:-8px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 16px);width:max-content}@media (max-width: 860px){.split .divider{display:none}.figbox,.passagebox{max-height:46vh;max-height:46dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}}</style>
 <style>/*resp2*/header>:first-child{min-width:0}header>:first-child>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (max-width:520px){header{gap:8px!important}}</style>
 </helmet>
 
@@ -436,10 +437,10 @@ super(props);
 this.state = { q: 0, ans: {}, marked: {}, crossed: {}, crossMode: false, hlMode: false, hlColor: 'yellow', noteOpen: false, notes: {}, nav: false, review: false, done: false, rev: null, hideTimer: (() => { try { const sv = JSON.parse(localStorage.getItem('ufq_settings') || 'null'); return !!sv && sv.timer === false; } catch (e) { return false; } })(), Q: null, title: '', tick: 0 };
 this._t0 = Date.now(); this.tm = {}; this._q = 0; this._qt = Date.now(); this.saved = false; this._hlByQ = {};
 const params = new URLSearchParams(location.search);
-this._resume = params.get('resume') || ''; this._pid = this._resume; this._mock = params.get('mock') || ''; this._mockSec = (params.get('sec') || 'both').toLowerCase(); if (!['both', 'english', 'math'].includes(this._mockSec)) this._mockSec = 'both'; this._mockUntimed = params.get('timed') === '0'; this._modLogs = []; this._slugs = (params.get('d') || '').split(',').filter(Boolean); this._n = params.get('n') === 'all' ? 'all' : (Number(params.get('n')) || 10); this._hard = params.get('h') === '1'; this._pred = params.get('pred') === '1'; this._qkw = params.get('q') || ''; this._ids = (params.get('ids') || '').split(',').filter((x) => /^[\w-]+$/.test(x)).slice(0, 200);
+this._resume = params.get('resume') || ''; this._pid = this._resume; this._mock = params.get('mock') || ''; this._mockSec = (params.get('sec') || 'both').toLowerCase(); if (!['both', 'english', 'math'].includes(this._mockSec)) this._mockSec = 'both'; this._mockUntimed = params.get('timed') === '0'; this._modLogs = []; this._slugs = (params.get('d') || '').split(',').filter(Boolean); this._n = params.get('n') === 'all' ? 'all' : (Number(params.get('n')) || 10); this._hard = params.get('h') === '1'; this._pred = params.get('pred') === '1'; this._qkw = params.get('q') || ''; this._sk = params.get('sk') || ''; this._ids = (params.get('ids') || '').split(',').filter((x) => /^[\w-]+$/.test(x)).slice(0, 200);
 const cover = { remove: window.Ufq.loader() };
 const done = () => { cover.remove(); };
-const first = this._resume ? window.Ufq.loadProgress(this._resume).then((st) => { if (!st || !st.qids) throw new Error('This saved set could not be found.'); this._saved = st; return window.Ufq.questionsByIds(st.qids); }) : this._mock ? window.Ufq.mockInfo(this._mock).then((info) => { if (!info) throw new Error('This mock test no longer exists.'); this._info = info; this._curModSec = this._mockSec === 'math' ? 'math' : 'english'; return this._curModSec === 'english' ? window.Ufq.mockEnglishModule(this._mock, 'rw_m1') : window.Ufq.mockModule(this._mock, 'm1'); }) : this._ids.length ? window.Ufq.questionsByIds(this._ids) : window.Ufq.loadQuestions({ slugs: this._slugs, count: this._n, hard: this._hard, q: this._qkw, pred: this._pred });
+const first = this._resume ? window.Ufq.loadProgress(this._resume).then((st) => { if (!st || !st.qids) throw new Error('This saved set could not be found.'); this._saved = st; return window.Ufq.questionsByIds(st.qids); }) : this._mock ? window.Ufq.mockInfo(this._mock).then((info) => { if (!info) throw new Error('This mock test no longer exists.'); this._info = info; this._curModSec = this._mockSec === 'math' ? 'math' : 'english'; return this._curModSec === 'english' ? window.Ufq.mockEnglishModule(this._mock, 'rw_m1') : window.Ufq.mockModule(this._mock, 'm1'); }) : this._ids.length ? window.Ufq.questionsByIds(this._ids) : window.Ufq.loadQuestions({ slugs: this._slugs, count: this._n, hard: this._hard, q: this._qkw, pred: this._pred, skill: this._sk });
 first.then((qs) => {
 if (!qs.length) { window.Ufq.toast(this._ids.length ? 'These questions are no longer in the question bank.' : 'No questions are available for this set yet.'); done(); setTimeout(() => location.assign(this._mock ? '/mock-tests' : this._ids.length ? '/mistakes' : '/practice'), 1600); return; }
 if (this._ids.length && qs.length < this._ids.length) window.Ufq.toast((this._ids.length - qs.length) + ' of these questions are no longer in the question bank.');
@@ -890,16 +891,37 @@ if (typeof window !== 'undefined' && !this._hlInit) {
     pop.style.display = 'none';
   });
   pop.appendChild(clrBtn);
+  /* keep the selected word in Vocabulary, with its translation; not during mock tests */
+  if (!this._mock && window.UfqVocab) {
+    const vBtn = document.createElement('button');
+    vBtn.type = 'button';
+    vBtn.className = 'tool';
+    vBtn.textContent = '+ Add to vocabulary';
+    vBtn.style.cssText = 'min-height:26px;font-size:12px;padding:0 8px;white-space:nowrap';
+    vBtn.addEventListener('mousedown', (e) => e.preventDefault());
+    vBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      let range = this._savedHlRange;
+      if (this._activeMark) { range = document.createRange(); range.selectNodeContents(this._activeMark); }
+      const word = range ? String(range).trim() : '';
+      if (!word || word.split(/\s+/).length > 4) { window.Ufq.toast('Select one word or a short phrase.'); return; }
+      window.UfqVocab.showCard(word, window.UfqVocab.sentenceAround(range), 'Practice');
+      pop.style.display = 'none';
+      const sel = window.getSelection(); if (sel) sel.removeAllRanges();
+    });
+    pop.appendChild(vBtn);
+  }
   document.body.appendChild(pop);
   this._hlPop = pop;
 
   const showPopAt = (rect, isMark) => {
     rmBtn.style.display = isMark ? 'inline-flex' : 'none';
-    const cx = Math.max(110, Math.min(window.innerWidth - 110, rect.left + rect.width / 2));
-    const top = rect.top > 70 ? rect.top : (rect.bottom + 48);
+    pop.style.display = 'flex';
+    const half = pop.offsetWidth / 2 + 8;
+    const cx = Math.max(half, Math.min(window.innerWidth - half, rect.left + rect.width / 2));
+    const top = rect.top > pop.offsetHeight + 20 ? rect.top : (rect.bottom + pop.offsetHeight + 14);
     pop.style.left = cx + 'px';
     pop.style.top = top + 'px';
-    pop.style.display = 'flex';
   };
   const onSelEnd = (e) => {
     if (pop.contains(e.target)) return;

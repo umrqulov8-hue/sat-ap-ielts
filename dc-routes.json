@@ -4,6 +4,7 @@
   "/reset-password": "ResetPassword",
   "/welcome": "Welcome",
   "/dashboard": "Dashboard",
+  "/learning": "Learning",
   "/lesson": "Lesson",
   "/practice": "PracticeHub",
   "/practice/session": "Practice",

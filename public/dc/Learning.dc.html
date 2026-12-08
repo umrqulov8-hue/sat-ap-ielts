@@ -9,6 +9,7 @@
 <script src="/dc/_runtime/react.js"></script>
 <script src="/dc/_runtime/react-dom.js"></script>
 <script src="/dc/_runtime/support.js"></script>
+<script src="/dc/vocab.js" defer></script><script src="/dc/learn.js" defer></script>
 </head>
 <body>
 <x-dc>
@@ -55,7 +56,94 @@ a{color:#003049}
 .vcard{border-radius:22px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(0,48,73,.12);overflow:hidden;display:flex;flex-direction:column;text-align:left;border:0;padding:0;cursor:pointer;font:inherit;color:#003049;transition:transform .45s cubic-bezier(.16,1,.3,1),box-shadow .45s cubic-bezier(.16,1,.3,1)}
 .vcard:hover{transform:translateY(-4px);box-shadow:0 22px 44px -26px rgba(0,48,73,.42),inset 0 0 0 1px rgba(0,48,73,.25)}
 .pbox{border-radius:24px;background:#003049;color:#FFFFFF;padding:clamp(22px,3vw,32px);display:flex;flex-direction:column;gap:14px;animation:up .7s cubic-bezier(.16,1,.3,1) both}
-@media (max-width: 820px){.shell{grid-template-columns:1fr!important}.side{position:relative!important;height:auto!important;flex-direction:row!important;overflow-x:auto;border-right:0!important;border-bottom:1px solid rgba(0,48,73,.1)}.side .sideExtra{display:none!important}.side a.nv{white-space:nowrap;flex:none;padding:0 11px!important;font-size:14px!important}.side{scrollbar-width:none}.side::-webkit-scrollbar{display:none}}
+.lh-wrap{display:flex;flex-direction:column;gap:20px;min-width:0}
+.lh-head{display:flex;flex-direction:column;gap:6px}
+.lh-head h1{margin:0;font-size:clamp(34px,4.2vw,60px);line-height:1.02;overflow-wrap:anywhere}
+.lh-head h1 em{color:#C1121F}
+.lh-eye{color:#669BBC}
+.lh-back{align-self:flex-start}
+.lh-quiet{margin:0;color:rgba(0,48,73,.65)}
+.lh-notes{display:flex;gap:12px;flex-wrap:wrap}
+.lh-notes:empty{display:none}
+.lh-note{flex:1 1 260px;display:flex;flex-direction:column;gap:6px;text-align:left;border:0;border-radius:18px;background:#F4F6F8;color:#003049;padding:16px 18px;cursor:pointer;font:inherit}
+.lh-note .cap{color:#669BBC}.lh-note b{font-size:22px;font-weight:500;line-height:1.15}
+.lh-note.warm{background:#FCE9E6}.lh-note.warm .cap{color:#C1121F}
+.lh-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.lh-card{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(300px,52vh,480px);border:0;border-radius:24px;padding:22px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;text-align:left;font:inherit;cursor:pointer;transition:transform .45s cubic-bezier(.16,1,.3,1),box-shadow .45s}
+.lh-card:hover{box-shadow:0 26px 52px -28px rgba(0,48,73,.55)}
+.lh-t{font-size:clamp(26px,2.4vw,38px);line-height:1}
+.lh-card small{font-size:14px;line-height:1.4;opacity:.84}
+.lh-glyph{position:absolute;z-index:-1;top:-8px;right:-6px;font-size:150px;line-height:1;font-style:italic;opacity:.13;pointer-events:none}
+.lh-english{background:#780000;color:#FFFFFF}.lh-math{background:#003049;color:#FFFFFF}.lh-vocab{background:#F6DDB0;color:#003049}.lh-articles{background:#DCEAF3;color:#003049}
+.lh-english .cap,.lh-math .cap,.lh-english em,.lh-math em{color:#F6DDB0}.lh-vocab .cap,.lh-vocab em,.lh-articles .cap,.lh-articles em{color:#780000}
+.lh-panel{position:relative;isolation:isolate;overflow:hidden;border-radius:28px;padding:clamp(16px,2.4vw,30px);display:flex;flex-direction:column;gap:18px;min-height:62vh}
+.lh-panel h2{margin:4px 0 0;font-size:clamp(34px,4vw,54px);line-height:1}
+.lh-bar{display:flex;gap:8px;flex-wrap:wrap}.lh-sp{flex:1}
+.lh-pill{border:0;border-radius:999px;min-height:40px;padding:0 16px;font:600 13px 'Inter Tight',sans-serif;color:inherit;background:rgba(255,255,255,.14);cursor:pointer;transition:background .3s}
+.lh-pill:hover{background:rgba(255,255,255,.28)}
+.lh-vocab .lh-pill,.lh-articles .lh-pill{background:rgba(0,48,73,.09)}
+.lh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:12px;align-items:start}
+.lh-grid>.lh-quiet,.lh-panel>.lh-quiet{color:inherit;opacity:.85}
+.lh-box{background:#FFFFFF;color:#003049;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px;text-align:left;border:0;font:inherit;min-width:0}
+.lh-box .cap{color:#669BBC}
+.lh-tap{cursor:pointer;align-self:stretch;transition:transform .4s cubic-bezier(.16,1,.3,1),box-shadow .4s}
+.lh-tap:hover{transform:translateY(-3px);box-shadow:0 20px 40px -26px rgba(0,0,0,.45)}
+.lh-name{font-size:26px;line-height:1.12}
+.lh-desc{font-size:14px;color:rgba(0,48,73,.7);overflow-wrap:anywhere}
+.lh-meta{margin-top:auto;font-size:13px;font-weight:600;color:#C1121F}
+.lh-boxh{border:0;background:none;padding:0 0 4px;text-align:left;color:inherit;font-size:22px;line-height:1.15;cursor:pointer}
+.lh-row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;border:0;border-radius:12px;padding:6px 12px;background:#F4F6F8;color:#003049;font:600 14px 'Inter Tight',sans-serif;text-align:left;cursor:pointer;transition:background .25s,color .25s}
+.lh-row small{font-weight:500;font-size:12px;opacity:.65;text-align:right}
+.lh-row:hover{background:#003049;color:#FFFFFF}
+.lh-vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:16px}
+.lh-shot{position:relative;width:100%;aspect-ratio:16/9;background:#003049;color:#F6DDB0;display:grid;place-items:center;overflow:hidden;font-size:28px;font-style:italic}
+.lh-shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lh-shot i{position:absolute;right:12px;bottom:12px;width:42px;height:42px;border-radius:50%;background:rgba(193,18,31,.94);color:#FFFFFF;display:grid;place-items:center;font-style:normal;font-size:15px}
+.lh-vbody{padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.lh-vbody .cap{color:#669BBC}.lh-vtitle{font-size:24px;line-height:1.15}
+.lh-empty{border-radius:24px;background:#F4F6F8;color:#003049;padding:28px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.lh-empty h2{margin:0;font-size:30px;line-height:1.1}.lh-empty p{margin:0;max-width:52ch;color:rgba(0,48,73,.72)}
+.lh-frame{border-radius:24px;overflow:hidden;background:#000;aspect-ratio:16/9;width:100%}
+.lh-frame>*{width:100%;height:100%;display:block;border:0}
+.lh-after[hidden],.lh-back[hidden],.btn[hidden]{display:none}
+.lh-after h3{margin:0;font-size:clamp(26px,3vw,40px);line-height:1.08}
+.lh-after .cap{color:#F6DDB0}
+.lh-acts{display:flex;gap:10px;flex-wrap:wrap}
+.lh-light{color:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.lh-tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:12px}
+.lh-units{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.lh-unit{display:flex;flex-direction:column;gap:6px;text-align:left;border:0;border-radius:16px;padding:14px;background:#FFFFFF;color:#003049;font:inherit;cursor:pointer;transition:transform .35s cubic-bezier(.16,1,.3,1)}
+.lh-unit:hover{transform:translateY(-3px)}
+.lh-unit b{font-size:22px;font-weight:500}.lh-unit small{font-size:12px;color:rgba(0,48,73,.62)}
+.lh-unit.full{background:#003049;color:#FFFFFF}.lh-unit.full small{color:rgba(255,255,255,.75)}
+.lh-meter{height:5px;border-radius:9px;background:rgba(0,48,73,.12);overflow:hidden}.lh-meter i{display:block;height:100%;background:#C1121F}
+.lh-study{display:flex;flex-direction:column;gap:14px}
+.lh-study>.btn{align-self:flex-start}
+.lh-study:empty{display:none}
+.lh-flip{display:block;width:100%;max-width:560px;height:280px;border:0;padding:0;background:none;perspective:1100px;cursor:pointer;font:inherit;color:#003049}
+.lh-inner{display:block;position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.16,1,.3,1)}
+.lh-flip.f .lh-inner{transform:rotateY(180deg)}
+.lh-face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:22px;border-radius:24px;background:#F6DDB0;text-align:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:auto}
+.lh-face.back{background:#003049;color:#FFFFFF;transform:rotateY(180deg)}
+.lh-word{font-size:clamp(34px,6vw,52px);line-height:1.05;overflow-wrap:anywhere}
+.lh-face .lh-uz{font-size:24px}
+.lh-words{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:10px}
+.lh-wordrow{border-radius:16px;box-shadow:inset 0 0 0 1px rgba(0,48,73,.12);padding:14px 16px;display:flex;flex-direction:column;gap:5px;font-size:14px;overflow-wrap:anywhere}
+.lh-wtop{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.lh-wtop b{font-size:22px;font-weight:500}.lh-wtop .lh-uz{font-weight:600;color:#C1121F}
+.lh-wordrow small{color:rgba(0,48,73,.62);font-style:italic}
+.lh-mini{border:0;background:none;padding:6px 0;margin-right:6px;font:600 12px 'Inter Tight',sans-serif;color:#669BBC;cursor:pointer;text-decoration:underline}
+.lh-reading{max-width:760px}
+.lh-article{display:flex;flex-direction:column;gap:14px}
+.lh-article h1{margin:0;font-size:clamp(32px,4vw,48px);line-height:1.08;overflow-wrap:anywhere}
+.lh-text{font-family:'Newsreader','Times New Roman',serif;font-size:20px;line-height:1.65;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}
+.lh-text p{margin:0 0 1em;white-space:pre-line}
+.lh-addpop{display:none;position:fixed;z-index:9500;border:0;border-radius:999px;padding:11px 18px;background:#C1121F;color:#FFFFFF;font:600 14px 'Inter Tight',sans-serif;box-shadow:0 14px 30px -10px rgba(0,0,0,.5);cursor:pointer;white-space:nowrap}
+.lh-curtain{position:fixed;top:0;bottom:0;z-index:8800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px}
+.lh-big{font-size:clamp(46px,8vw,110px);line-height:1}
+@media (max-width:1180px){.lh-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.lh-card{min-height:250px}}
+@media (max-width:560px){.lh-cards{grid-template-columns:1fr}.lh-card{min-height:180px}.lh-glyph{font-size:104px}.lh-sp{flex-basis:100%;height:0}}
+@media (max-width: 820px){.shell{grid-template-columns:1fr!important;grid-template-rows:auto 1fr}.side{position:relative!important;height:auto!important;flex-direction:row!important;overflow-x:auto;border-right:0!important;border-bottom:1px solid rgba(0,48,73,.1)}.side .sideExtra{display:none!important}.side a.nv{white-space:nowrap;flex:none;padding:0 11px!important;font-size:14px!important}.side{scrollbar-width:none}.side::-webkit-scrollbar{display:none}}
 @media (min-width:1900px){.shell>main{max-width:1560px;width:100%;margin-inline:auto}}
 </style>
 </helmet>
@@ -91,280 +179,14 @@ a{color:#003049}
 </aside>
 
 <main style="padding: clamp(20px, 2.6vw, 36px); display: flex; flex-direction: column; gap: 24px; min-width: 0">
-<header style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap">
-<div style="display: flex; flex-direction: column; gap: 6px">
-<span class="cap fu" style="color: #669BBC">{{eyebrow}}</span>
-<h1 class="srf" style="margin: 0; font-size: clamp(38px, 4.2vw, 64px); line-height: 1"><span class="mask ld"><span>{{titleA}} <em style="color: #C1121F">{{titleEm}}</em></span></span></h1>
-</div>
-<sc-if value="{{hasBack}}" hint-placeholder-val="{{ false }}">
-<button type="button" class="ghost" onClick="{{goBack}}">← {{backLabel}}</button>
-</sc-if>
-</header>
-
-<!-- 1. SIX TRACK CARDS -->
-<sc-if value="{{inTracks}}" hint-placeholder-val="{{ true }}">
-<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(310px, 100%), 1fr)); gap: 16px">
-<sc-for list="{{tracks}}" as="t" hint-placeholder-count="6">
-<button type="button" class="tcard ti" onClick="{{t.open}}" style="animation-delay: {{t.delay}}; background: {{t.bg}}; color: {{t.fg}}; min-height: 210px">
-<div style="display: flex; justify-content: space-between; align-items: center; width: 100%">
-<span class="cap" style="color: {{t.capc}}">{{t.kicker}}</span>
-<span class="cap" style="padding: 5px 10px; border-radius: 999px; background: {{t.pillBg}}; color: {{t.pillFg}}">{{t.count}}</span>
-</div>
-<span class="srf" style="font-size: 36px; line-height: 1.05">{{t.name}}</span>
-<span style="font-size: 14px; opacity: .78">{{t.desc}}</span>
-<span style="margin-top: auto; font-size: 13px; font-weight: 600; color: {{t.capc}}">Open lessons →</span>
-</button>
-</sc-for>
-</div>
-</sc-if>
-
-<!-- 2. VIDEO COLLECTION FOR A TRACK -->
-<sc-if value="{{inList}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; flex-direction: column; gap: 18px">
-<sc-if value="{{hasTags}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; gap: 8px; flex-wrap: wrap">
-<sc-for list="{{tags}}" as="tg" hint-placeholder-count="4">
-<button type="button" onClick="{{tg.pick}}" style="padding: 8px 14px; border-radius: 999px; border: 0; cursor: pointer; font: 600 13px 'Inter Tight', sans-serif; background: {{tg.bg}}; color: {{tg.fg}}; box-shadow: {{tg.ring}}">{{tg.label}}</button>
-</sc-for>
-</div>
-</sc-if>
-
-<sc-if value="{{hasVids}}" hint-placeholder-val="{{ false }}">
-<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 16px">
-<sc-for list="{{vids}}" as="v" hint-placeholder-count="4">
-<button type="button" class="vcard ti" onClick="{{v.open}}" style="animation-delay: {{v.delay}}">
-<div style="position: relative; width: 100%; aspect-ratio: 16/9; background: #003049; overflow: hidden">
-<sc-if value="{{v.hasThumb}}" hint-placeholder-val="{{ false }}"><img src="{{v.thumb}}" alt="" style="width: 100%; height: 100%; object-fit: cover; display: block"></sc-if>
-<sc-if value="{{v.noThumb}}" hint-placeholder-val="{{ false }}"><div style="width: 100%; height: 100%; display: grid; place-items: center; color: #F6DDB0; font-family: 'Newsreader', serif; font-size: 28px; font-style: italic">Ufq.</div></sc-if>
-<span style="position: absolute; right: 12px; bottom: 12px; width: 42px; height: 42px; border-radius: 50%; background: rgba(193,18,31,.94); color: #FFFFFF; display: grid; place-items: center; box-shadow: 0 8px 20px rgba(0,0,0,.35)">▶</span>
-</div>
-<div style="padding: 18px 20px; display: flex; flex-direction: column; gap: 8px">
-<div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
-<span class="cap" style="color: #669BBC">{{v.trackLabel}}</span>
-<sc-if value="{{v.hasTag}}" hint-placeholder-val="{{ false }}"><span class="cap" style="padding: 3px 9px; border-radius: 999px; background: rgba(0,48,73,.08); color: #003049">{{v.tag}}</span></sc-if>
-</div>
-<span class="srf" style="font-size: 26px; line-height: 1.15">{{v.title}}</span>
-<sc-if value="{{v.hasDesc}}" hint-placeholder-val="{{ false }}"><span style="font-size: 14px; color: rgba(0,48,73,.7)">{{v.desc}}</span></sc-if>
-</div>
-</button>
-</sc-for>
-</div>
-</sc-if>
-
-<sc-if value="{{noVids}}" hint-placeholder-val="{{ false }}">
-<div style="border-radius: 24px; background: #F4F6F8; padding: 32px; display: flex; flex-direction: column; gap: 14px; align-items: flex-start">
-<span class="cap" style="color: #669BBC">{{curTrackName}}</span>
-<h2 class="srf" style="margin: 0; font-size: 32px; line-height: 1.1">Videos coming soon.</h2>
-<p style="margin: 0; color: rgba(0,48,73,.72); max-width: 52ch">No video lessons have been uploaded for {{curTrackName}} yet. Admins can add YouTube lessons from Admin → Videos, or you can jump straight into the question bank below.</p>
-<a href="{{trackPracticeUrl}}" class="btn">Practice {{curTrackName}} now →</a>
-</div>
-</sc-if>
-</div>
-</sc-if>
-
-<!-- 3. VIDEO PLAYER + AUTO PRACTICE ON FINISH -->
-<sc-if value="{{inPlayer}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; flex-direction: column; gap: 20px">
-<div style="border-radius: 24px; overflow: hidden; background: #000000; aspect-ratio: 16/9; width: 100%; box-shadow: 0 28px 60px -30px rgba(0,48,73,.45)">
-<div id="ufq-yt-slot" style="width: 100%; height: 100%; display: {{ytDisplay}}"></div>
-<sc-if value="{{isDirectVideo}}" hint-placeholder-val="{{ false }}">
-<video src="{{curVideoUrl}}" controls playsinline onEnded="{{onVideoEnded}}" style="width: 100%; height: 100%; display: block"></video>
-</sc-if>
-</div>
-
-<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding: 4px 0">
-<div style="display: flex; flex-direction: column; gap: 4px">
-<div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
-<span class="cap" style="color: #669BBC">{{curTrackName}}</span>
-<sc-if value="{{curHasTag}}" hint-placeholder-val="{{ false }}"><span class="cap" style="padding: 4px 10px; border-radius: 999px; background: rgba(0,48,73,.08); color: #003049">{{curTag}}</span></sc-if>
-</div>
-<h2 class="srf" style="margin: 0; font-size: clamp(26px, 3vw, 38px); line-height: 1.1">{{curTitle}}</h2>
-<sc-if value="{{curHasDesc}}" hint-placeholder-val="{{ false }}"><p style="margin: 4px 0 0; color: rgba(0,48,73,.72)">{{curDesc}}</p></sc-if>
-</div>
-<sc-if value="{{notEnded}}" hint-placeholder-val="{{ false }}">
-<button type="button" class="ghost" onClick="{{markDone}}">Finish lesson &amp; practice →</button>
-</sc-if>
-</div>
-
-<sc-if value="{{ended}}" hint-placeholder-val="{{ false }}">
-<section id="ufq-practice-box" class="pbox">
-<span class="cap" style="color: #F6DDB0">Lesson complete · Next step</span>
-<h3 class="srf" style="margin: 0; font-size: clamp(28px, 3.2vw, 42px); line-height: 1.05">Practice <em style="color: #F6DDB0">{{practiceTopic}}</em> now.</h3>
-<p style="margin: 0; opacity: .82; max-width: 58ch">Jump straight into the live question bank filtered to {{practiceTopic}} to lock in what you just watched.</p>
-<div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 4px">
-<a href="{{practiceUrl10}}" class="btn">Practice 10 questions →</a>
-<a href="{{practiceUrl20}}" class="ghost" style="color: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(255,255,255,.35)">Practice 20 questions</a>
-</div>
-</section>
-</sc-if>
-</div>
-</sc-if>
-
-<footer style="display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 12px; font-size: 12px; color: rgba(0,48,73,.5)">
-<span>Video lessons connect directly to the live SAT Math question bank.</span>
-<span>SAT is a trademark of the College Board, which is not affiliated with Ufq.</span>
-</footer>
+<div id="lh"></div>
+<footer style="margin-top: auto; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 12px; color: rgba(0,48,73,.5)"><span>Video lessons connect directly to the live SAT question bank.</span><span>SAT is a trademark of the College Board, which is not affiliated with Ufq.</span></footer>
 </main>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
-const TRACKS = [
-  { slug: 'algebra', name: 'Algebra', kicker: 'Core Math', desc: 'Linear equations, inequalities, systems, and linear functions.', bg: '#003049', fg: '#FFFFFF', capc: '#F6DDB0', pillBg: '#C1121F', pillFg: '#FFFFFF' },
-  { slug: 'advanced-math', name: 'Advanced Math', kicker: 'Core Math', desc: 'Quadratics, polynomials, exponentials, radicals, and nonlinear functions.', bg: '#F4F6F8', fg: '#003049', capc: '#669BBC', pillBg: '#FFFFFF', pillFg: '#003049' },
-  { slug: 'problem-solving', name: 'Problem-Solving & Data', kicker: 'Core Math', desc: 'Ratios, percentages, probability, statistics, and data interpretation.', bg: '#F4F6F8', fg: '#003049', capc: '#669BBC', pillBg: '#FFFFFF', pillFg: '#003049' },
-  { slug: 'geometry', name: 'Geometry & Trig', kicker: 'Core Math', desc: 'Lines, triangles, circles, volume, and right-triangle trigonometry.', bg: '#F4F6F8', fg: '#003049', capc: '#669BBC', pillBg: '#FFFFFF', pillFg: '#003049' },
-  { slug: 'desmos', name: 'Desmos', kicker: 'Calculator Mastery', desc: 'Graphing tricks, regressions, sliders, and fast Desmos shortcuts.', bg: '#F6DDB0', fg: '#003049', capc: '#780000', pillBg: '#FFFFFF', pillFg: '#003049' },
-  { slug: 'prediction', name: 'Prediction', kicker: 'High-Yield Exam', desc: 'Most frequently tested SAT patterns and high-yield exam predictions.', bg: '#780000', fg: '#FFFFFF', capc: '#F6DDB0', pillBg: 'rgba(255,255,255,.18)', pillFg: '#FFFFFF' }
-];
-const TRACK_BY_SLUG = {};
-TRACKS.forEach((t) => { TRACK_BY_SLUG[t.slug] = t; });
-TRACK_BY_SLUG['data-analysis'] = TRACK_BY_SLUG['problem-solving'];
-TRACK_BY_SLUG['desmos-guide'] = TRACK_BY_SLUG['desmos'];
-
-function loadYTApi(cb) {
-  if (window.YT && window.YT.Player) return cb();
-  const prev = window.onYouTubeIframeAPIReady;
-  window.onYouTubeIframeAPIReady = function () { if (prev) prev(); cb(); };
-  if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) {
-    const s = document.createElement('script');
-    s.src = 'https://www.youtube.com/iframe_api';
-    document.head.appendChild(s);
-  }
-}
-
 class Component extends DCLogic {
-  constructor(props) {
-    super(props);
-    const params = new URLSearchParams(location.search);
-    this.state = { vids: null, subById: {}, track: params.get('track') || '', tag: 'All', vid: null, ended: false };
-    const off = window.Ufq.cover('Loading Learning Hub…');
-    Promise.all([window.Ufq.videos(), window.Ufq.subjects()]).then(([vids, subs]) => {
-      off();
-      const subById = {};
-      (subs || []).forEach((s) => { subById[s.id] = s.slug; });
-      this.setState({ vids: vids || [], subById });
-    }).catch((err) => {
-      off();
-      window.Ufq.toast((err && err.message) || 'Could not load videos.');
-      this.setState({ vids: [] });
-    });
-  }
-  trackOf(v) {
-    const raw = v.track || this.state.subById[v.subject_id] || 'algebra';
-    if (raw === 'data-analysis') return 'problem-solving';
-    if (raw === 'desmos-guide') return 'desmos';
-    return TRACK_BY_SLUG[raw] ? raw : 'algebra';
-  }
-  mountPlayer(v) {
-    this.unmountPlayer();
-    const ytid = window.Ufq.ytId(v.video_url);
-    if (!ytid) return;
-    setTimeout(() => {
-      const slot = document.getElementById('ufq-yt-slot');
-      if (!slot) return;
-      slot.innerHTML = '<div id="ufq-yt-inner"></div>';
-      loadYTApi(() => {
-        if (!document.getElementById('ufq-yt-inner')) return;
-        this._yt = new window.YT.Player('ufq-yt-inner', {
-          width: '100%', height: '100%', videoId: ytid,
-          playerVars: { rel: 0, modestbranding: 1, playsinline: 1, enablejsapi: 1, origin: location.origin },
-          events: {
-            onStateChange: (ev) => {
-              if (ev && ev.data === 0) {
-                this.setState({ ended: true });
-                setTimeout(() => { const el = document.getElementById('ufq-practice-box'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 120);
-              }
-            }
-          }
-        });
-      });
-    }, 60);
-  }
-  unmountPlayer() {
-    if (this._yt && this._yt.destroy) { try { this._yt.destroy(); } catch (e) {} }
-    this._yt = null;
-  }
-  practiceLink(trackSlug, topicTag, count) {
-    const kw = topicTag ? '&q=' + encodeURIComponent(topicTag) : '';
-    return '/practice/session?d=' + encodeURIComponent(trackSlug) + '&n=' + count + kw;
-  }
-  renderVals() {
-    const s = this.state;
-    const allVids = s.vids || [];
-    const curVid = s.vid;
-    const curTrack = TRACK_BY_SLUG[s.track] || null;
-
-    const tracks = TRACKS.map((t, i) => {
-      const cnt = allVids.filter((v) => this.trackOf(v) === t.slug).length;
-      return Object.assign({}, t, {
-        count: cnt === 1 ? '1 video' : cnt + ' videos',
-        delay: (i * 0.05).toFixed(2) + 's',
-        open: () => this.setState({ track: t.slug, tag: 'All', vid: null, ended: false })
-      });
-    });
-
-    const trackVids = curTrack ? allVids.filter((v) => this.trackOf(v) === curTrack.slug) : [];
-    const rawTags = Array.from(new Set(trackVids.map((v) => (v.topic_tag || '').trim()).filter(Boolean)));
-    const tags = ['All'].concat(rawTags).map((label) => {
-      const on = s.tag === label;
-      return {
-        label, bg: on ? '#003049' : '#FFFFFF', fg: on ? '#FFFFFF' : '#003049',
-        ring: on ? 'none' : 'inset 0 0 0 1px rgba(0,48,73,.14)',
-        pick: () => this.setState({ tag: label })
-      };
-    });
-    const shownVids = (s.tag === 'All' ? trackVids : trackVids.filter((v) => (v.topic_tag || '').trim() === s.tag)).map((v, i) => {
-      const thumb = v.thumbnail_url || window.Ufq.ytThumb(v.video_url) || '';
-      return {
-        title: v.title, desc: v.description || '', hasDesc: !!v.description,
-        tag: v.topic_tag || '', hasTag: !!v.topic_tag,
-        trackLabel: curTrack ? curTrack.name : '',
-        thumb, hasThumb: !!thumb, noThumb: !thumb,
-        delay: (Math.min(i, 12) * 0.04).toFixed(2) + 's',
-        open: () => { this.setState({ vid: v, ended: false }); this.mountPlayer(v); }
-      };
-    });
-
-    const isYt = curVid ? !!window.Ufq.ytId(curVid.video_url) : false;
-    const vidTrackSlug = curVid ? this.trackOf(curVid) : (curTrack ? curTrack.slug : 'algebra');
-    const vidTopic = curVid && curVid.topic_tag ? curVid.topic_tag : (TRACK_BY_SLUG[vidTrackSlug] ? TRACK_BY_SLUG[vidTrackSlug].name : 'SAT Math');
-
-    return {
-      eyebrow: curVid ? 'Learning Hub · Video lesson' : curTrack ? 'Learning Hub · ' + curTrack.kicker : 'Learning Hub · 6 study tracks',
-      titleA: curVid ? curVid.title : curTrack ? curTrack.name : 'Learning',
-      titleEm: curVid ? '' : curTrack ? 'lessons.' : 'Hub.',
-      hasBack: !!(curVid || curTrack),
-      backLabel: curVid ? 'Back to ' + (curTrack ? curTrack.name : 'lessons') : 'All tracks',
-      goBack: () => {
-        this.unmountPlayer();
-        if (curVid) this.setState({ vid: null, ended: false });
-        else this.setState({ track: '', tag: 'All', vid: null, ended: false });
-      },
-      inTracks: !curTrack && !curVid,
-      inList: !!curTrack && !curVid,
-      inPlayer: !!curVid,
-      tracks,
-      hasTags: rawTags.length > 0, tags,
-      vids: shownVids, hasVids: shownVids.length > 0, noVids: !!s.vids && shownVids.length === 0,
-      curTrackName: curTrack ? curTrack.name : (TRACK_BY_SLUG[vidTrackSlug] ? TRACK_BY_SLUG[vidTrackSlug].name : ''),
-      trackPracticeUrl: this.practiceLink(curTrack ? curTrack.slug : 'algebra', '', 10),
-      ytDisplay: isYt ? 'block' : 'none',
-      isDirectVideo: !!curVid && !isYt,
-      curVideoUrl: curVid ? curVid.video_url : '',
-      onVideoEnded: () => this.setState({ ended: true }),
-      curTitle: curVid ? curVid.title : '',
-      curDesc: curVid ? (curVid.description || '') : '',
-      curHasDesc: !!(curVid && curVid.description),
-      curTag: curVid ? (curVid.topic_tag || '') : '',
-      curHasTag: !!(curVid && curVid.topic_tag),
-      ended: s.ended,
-      notEnded: !s.ended,
-      markDone: () => this.setState({ ended: true }),
-      practiceTopic: vidTopic,
-      practiceUrl10: this.practiceLink(vidTrackSlug, curVid ? (curVid.topic_tag || '') : '', 10),
-      practiceUrl20: this.practiceLink(vidTrackSlug, curVid ? (curVid.topic_tag || '') : '', 20)
-    };
-  }
+renderVals() { return {}; }
 }
 </script>
 </body>

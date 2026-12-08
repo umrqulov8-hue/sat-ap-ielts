@@ -9,6 +9,7 @@
 <script src="/dc/_runtime/react.js"></script>
 <script src="/dc/_runtime/react-dom.js"></script>
 <script src="/dc/_runtime/support.js"></script>
+<script src="/dc/articles-admin.js" defer></script>
 <link rel="stylesheet" href="/dc/katex/katex.min.css">
 <link rel="stylesheet" href="/dc/katex/ufq-math.css">
 <script src="/dc/math.js" defer></script>
@@ -458,6 +459,7 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 </sc-if>
 
 <!-- ================= VIDEOS ================= -->
+<sc-if value="{{pArticles}}" hint-placeholder-val="{{ false }}"><div class="pane"><div id="ufq-articles-admin"></div></div></sc-if>
 <sc-if value="{{pVideos}}" hint-placeholder-val="{{ false }}">
 <div class="pane" style="display: flex; flex-direction: column; gap: 16px">
 <div class="acard" style="display: flex; flex-direction: column; gap: 12px">
@@ -467,7 +469,8 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <label class="flab">YouTube or video link<input class="ainp" type="url" value="{{vU}}" onInput="{{setVU}}" placeholder="https://www.youtube.com/watch?v=…"></label>
 <sc-if value="{{vHasThumb}}" hint-placeholder-val="{{ false }}"><img src="{{vThumb}}" alt="" style="width: 220px; aspect-ratio: 16/9; object-fit: cover; border-radius: 12px; border: 1px solid rgba(0,48,73,.12)"></sc-if>
 <label class="flab">Short description<input class="ainp" type="text" value="{{vD}}" onInput="{{setVD}}" placeholder="Optional"></label>
-<div class="segs"><sc-for list="{{vDoms}}" as="r" hint-placeholder-count="6"><button type="button" class="sg" aria-pressed="{{r.on}}" onClick="{{r.pick}}">{{r.l}}</button></sc-for></div>
+<div class="segs" style="flex-wrap: wrap"><sc-for list="{{vDoms}}" as="r" hint-placeholder-count="10"><button type="button" class="sg" aria-pressed="{{r.on}}" onClick="{{r.pick}}">{{r.l}}</button></sc-for></div>
+<sc-if value="{{vHasSkills}}" hint-placeholder-val="{{ false }}"><div class="segs" style="flex-wrap: wrap"><sc-for list="{{vSkills}}" as="k" hint-placeholder-count="3"><button type="button" class="sg" aria-pressed="{{k.on}}" onClick="{{k.pick}}">{{k.l}}</button></sc-for></div></sc-if>
 <button type="button" class="btn" onClick="{{addVid}}" style="min-height: 46px; align-self: flex-start">Add video</button>
 </div>
 <sc-for list="{{vidRows}}" as="v" hint-placeholder-count="3"><div class="qrow ti"><div style="display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1"><b>{{v.title}}</b><span style="font-size: 12px; color: rgba(0,48,73,.6); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{v.url}}</span></div><sc-if value="{{v.hasTag}}" hint-placeholder-val="{{ false }}"><span class="ktag" style="background: rgba(102,155,188,.14); color: #003049">{{v.tag}}</span></sc-if><span class="ktag">{{v.subject}}</span><button type="button" class="ib" onClick="{{v.del}}">Delete</button></div></sc-for>
@@ -733,7 +736,7 @@ const rk = (r) => r.toLowerCase();
 const stC = (st) => st === 'Active' ? BLUE : st === 'Suspended' ? RED : '#F6DDB0';
 const av = (u) => u.r === 'Owner' ? ['#780000', '#F6DDB0'] : u.r === 'Admin' ? [NAVY, '#FFFFFF'] : u.r === 'Teacher' ? [BLUE, '#FFFFFF'] : ['#EEF2F5', NAVY];
 const nFlag = 0;
-const T = [['overview', 'Overview'], ['users', 'Users'], ['questions', 'Questions'], ['tests', 'Tests'], ['videos', 'Videos'], ['analytics', 'Analytics'], ['roles', 'Roles'], ['activity', 'Activity']];
+const T = [['overview', 'Overview'], ['users', 'Users'], ['questions', 'Questions'], ['tests', 'Tests'], ['videos', 'Videos'], ['articles', 'Articles'], ['analytics', 'Analytics'], ['roles', 'Roles'], ['activity', 'Activity']];
 const tabs = T.map(([k, label]) => ({ label, on: s.tab === k ? 'true' : 'false', badge: k === 'questions' && nFlag ? String(nFlag) : '', pick: () => this.setState({ tab: k, sel: 0 }) }));
 const go = (k) => () => this.setState({ tab: k });
 /* overview */
@@ -961,20 +964,24 @@ const audSegs = AF.map(a => ({ l: a, on: s.af === a ? 'true' : 'false', pick: ()
 const audAll = s.aud.filter(a => s.af === 'All' || a.k === s.af).map(audMap);
 return {
 meRole: me.r, meRoleK: rk(me.r), tabs,
-pOverview: s.tab === 'overview', pUsers: s.tab === 'users', pQuestions: s.tab === 'questions', pTests: s.tab === 'tests', pVideos: s.tab === 'videos',
+pOverview: s.tab === 'overview', pUsers: s.tab === 'users', pQuestions: s.tab === 'questions', pTests: s.tab === 'tests', pVideos: s.tab === 'videos', pArticles: s.tab === 'articles',
 vidRows: (s.vids || []).map((v) => {
-  const TRACKS = { 'algebra': 'Algebra', 'advanced-math': 'Advanced Math', 'problem-solving': 'Problem-Solving & Data', 'data-analysis': 'Problem-Solving & Data', 'geometry': 'Geometry & Trig', 'desmos': 'Desmos', 'desmos-guide': 'Desmos', 'prediction': 'Prediction' };
+  const TRACKS = { 'algebra': 'Algebra', 'advanced-math': 'Advanced Math', 'problem-solving': 'Problem-Solving & Data', 'data-analysis': 'Problem-Solving & Data', 'geometry': 'Geometry & Trig', 'desmos': 'Desmos', 'desmos-guide': 'Desmos', 'prediction': 'Prediction', 'information-ideas': 'Information and Ideas', 'craft-structure': 'Craft and Structure', 'expression-ideas': 'Expression of Ideas', 'english-conventions': 'Standard English Conventions' };
   const slug = v.track || Object.keys(s.idBySlug).find((k) => s.idBySlug[k] === v.subject_id) || '';
   return { title: v.title, url: v.video_url, tag: v.topic_tag || '', hasTag: !!v.topic_tag, subject: TRACKS[slug] || 'SAT Math', del: () => { if (!window.confirm('Delete the video “' + v.title + '”?')) return; window.Ufq.deleteVideo(v.id).then(() => this.say('Video deleted.', { vids: this.state.vids.filter((x) => x.id !== v.id), aud: this.log('deleted video ' + v.title, 'Content') })).catch((err) => this.say(errText(err))); } };
 }),
 noVids: !!s.vids && s.vids.length === 0, vT: s.vT, vU: s.vU, vD: s.vD, vTag: s.vTag, vThumb: window.Ufq.ytThumb(s.vU), vHasThumb: !!window.Ufq.ytThumb(s.vU),
 setVT: (ev) => this.setState({ vT: ev.target.value }), setVU: (ev) => this.setState({ vU: ev.target.value }), setVD: (ev) => this.setState({ vD: ev.target.value }), setVTag: (ev) => this.setState({ vTag: ev.target.value }),
-vDoms: ['Algebra', 'Advanced Math', 'Problem-Solving & Data', 'Geometry & Trig', 'Desmos', 'Prediction'].map((d) => ({ l: d, on: s.vS === d ? 'true' : 'false', pick: () => this.setState({ vS: d }) })),
+vHasSkills: window.Ufq.CATALOG.english.domains.some((d) => d.name === s.vS),
+vSkills: [].concat(...window.Ufq.CATALOG.english.domains.filter((d) => d.name === s.vS).map((d) => d.skills)).map((k) => ({ l: k, on: s.vTag === k ? 'true' : 'false', pick: () => this.setState({ vTag: k }) })),
+vDoms: ['Algebra', 'Advanced Math', 'Problem-Solving & Data', 'Geometry & Trig', 'Desmos', 'Prediction'].concat(window.Ufq.CATALOG.english.domains.map((d) => d.name)).map((d) => ({ l: d, on: s.vS === d ? 'true' : 'false', pick: () => this.setState({ vS: d }) })),
 addVid: () => {
   const title = s.vT.trim(), url = s.vU.trim();
   if (!title) return this.say('Give the video a title.');
   if (!window.Ufq.ytEmbed(url) && !/^https:\/\//.test(url)) return this.say('Paste a YouTube link or an https video link.');
-  const SLUG = { 'Algebra': 'algebra', 'Advanced Math': 'advanced-math', 'Problem-Solving & Data': 'problem-solving', 'Geometry & Trig': 'geometry', 'Desmos': 'desmos', 'Prediction': 'prediction' }[s.vS] || 'algebra';
+  const SLUG = { 'Algebra': 'algebra', 'Advanced Math': 'advanced-math', 'Problem-Solving & Data': 'problem-solving', 'Geometry & Trig': 'geometry', 'Desmos': 'desmos', 'Prediction': 'prediction', 'Information and Ideas': 'information-ideas', 'Craft and Structure': 'craft-structure', 'Expression of Ideas': 'expression-ideas', 'Standard English Conventions': 'english-conventions' }[s.vS] || 'algebra';
+  const eng = window.Ufq.CATALOG.english.domains.find((d) => d.name === s.vS);
+  if (eng && !eng.skills.includes(s.vTag.trim())) return this.say('Pick the skill this video teaches.');
   const sid = s.idBySlug[SLUG === 'desmos' ? 'desmos-guide' : SLUG] || null;
   window.Ufq.addVideo({ title, video_url: url, description: s.vD.trim(), video_type: window.Ufq.ytEmbed(url) ? 'youtube' : 'file', thumbnail_url: window.Ufq.ytThumb(url) || null, subject_id: sid, track: SLUG, topic_tag: s.vTag.trim() || null, order_index: (s.vids || []).length })
     .then((row) => this.say('Video added. Students see it in Learning Hub.', { vids: (this.state.vids || []).concat([row]), vT: '', vU: '', vD: '', vTag: '', aud: this.log('added video ' + title, 'Content') }))

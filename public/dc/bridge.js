@@ -477,6 +477,9 @@
     if (isDesmos || isPred || !slugs.length) slugs = Ufq.slugsOf('math');
     var kw = String(o.q || '').trim().replace(/[*%(),]/g, ' ').trim();
     var kwFilter = kw ? '&question_text=ilike.*' + encodeURIComponent(kw) + '*' : '';
+    /* one English skill, from the Learning Hub */
+    var sk = String(o.skill || '').trim().replace(/[*%(),]/g, ' ').trim();
+    if (sk) kwFilter = '&skill=ilike.' + encodeURIComponent(sk) + '*';
     return Ufq.subjects().then(function (subjects) {
       var chosen = subjects.filter(function (x) { return slugs.indexOf(x.slug) > -1; });
       return Promise.all(chosen.map(function (x) { return countOf(x.id, o.hard || isPred, o.pred).then(function (n) { return { sub: x, n: n }; }); })).then(function (pools) {
@@ -503,7 +506,7 @@
             var k = Math.min(p.n, Math.ceil(need * p.n / total) + 2);
             if (k <= 0) return;
             var start = useKw ? 0 : Math.floor(Math.random() * Math.max(1, p.n - k + 1));
-            var lim = useKw ? Math.min(40, want * 2) : k;
+            var lim = useKw ? (sk ? 200 : Math.min(40, want * 2)) : k;
             jobs.push(Ufq.rest('/rest/v1/questions?select=' + QCOLS + '&subject_id=eq.' + p.sub.id + hardQ + (useKw ? kwFilter : '') + '&order=id&limit=' + lim + '&offset=' + start)
               .then(function (rows) { return (rows || []).map(function (q) { return { q: q, sub: p.sub }; }); }));
           });
@@ -1419,6 +1422,12 @@
     });
   };
   /* the server asks the AI to choose the best `need` of the shortlisted candidates; resolves to indices into `cands` */
+  Ufq.ai = function (systemPrompt, prompt, maxTokens) {
+    return ensureFresh().then(function (sess) {
+      return fetch('/api/ai', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (sess && sess.access_token) }, body: JSON.stringify({ systemPrompt: systemPrompt, prompt: prompt, maxTokens: maxTokens || 600 }) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'AI error'); return j.content || ''; }); });
+    });
+  };
   Ufq.aiPick = function (mod, need, cands) {
     return ensureFresh().then(function (sess) {
       return fetch('/api/mock-pick', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (sess && sess.access_token) }, body: JSON.stringify({ module: mod, need: need, candidates: cands }) })
