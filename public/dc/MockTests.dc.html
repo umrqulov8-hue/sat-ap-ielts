@@ -159,7 +159,7 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <main style="padding: clamp(20px, 2.6vw, 36px); display: flex; flex-direction: column; gap: 24px; min-width: 0">
 <header style="display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap">
 <div style="display: flex; flex-direction: column; gap: 6px">
-<span class="cap fu" style="color: #669BBC">Mock tests · full length, timed</span>
+<span class="cap fu" style="color: #669BBC">Mock tests · full SAT (R&amp;W + Math)</span>
 <h1 class="srf" style="margin: 0; font-size: clamp(40px, 4.4vw, 68px); line-height: 1"><span class="mask ld"><span>Mock <em style="color: #C1121F">tests.</em></span></span></h1>
 </div>
 <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center">
@@ -169,9 +169,9 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 </div>
 </header>
 <div class="fu mstrip" style="animation-delay: .1s; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: rgba(0,48,73,.14); border: 1px solid rgba(0,48,73,.12); border-radius: 20px; overflow: hidden">
-<div style="background: #F4F6F8; padding: 18px 20px"><span class="cap" style="color: #669BBC">Questions</span><div class="srf" style="font-size: 36px; line-height: 1.1">44</div></div>
-<div style="background: #F4F6F8; padding: 18px 20px"><span class="cap" style="color: #669BBC">Time</span><div class="srf" style="font-size: 36px; line-height: 1.1">70 min</div></div>
-<div style="background: #F4F6F8; padding: 18px 20px"><span class="cap" style="color: #669BBC">Modules</span><div class="srf" style="font-size: 36px; line-height: 1.1">2 × 35 min</div></div>
+<div style="background: #F4F6F8; padding: 18px 20px"><span class="cap" style="color: #669BBC">Questions</span><div class="srf" style="font-size: 36px; line-height: 1.1">98</div></div>
+<div style="background: #F4F6F8; padding: 18px 20px"><span class="cap" style="color: #669BBC">Time</span><div class="srf" style="font-size: 36px; line-height: 1.1">134 min</div></div>
+<div style="background: #F4F6F8; padding: 18px 20px"><span class="cap" style="color: #669BBC">Modules</span><div class="srf" style="font-size: 36px; line-height: 1.1">4 modules</div></div>
 <div style="background: #F4F6F8; padding: 18px 20px"><span class="cap" style="color: #669BBC">Calculator</span><div class="srf" style="font-size: 36px; line-height: 1.1">Built in</div></div>
 </div>
 
@@ -250,7 +250,7 @@ const tiers = TIERS.map((label) => {
 });
 const MF = s.tier === 'All' ? M : M.filter((t) => t.tier === s.tier);
 const firstReady = MF.findIndex((t) => !t.attempt);
-const T = MF.map((t, i) => [t.title, t.questions + ' questions', t.attempt ? 'done' : 'ready', t.attempt ? t.attempt.score + '/' + t.attempt.total : '', t.attempt ? 'Taken ' + new Date(t.attempt.taken_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + '.' : (i === firstReady ? 'Recommended next — a quiet hour and a half.' : 'Adaptive 2-module test · ' + t.tier + '.'), '', t.id, t.attempt ? t.attempt.id : '', t.tier || 'Medium']);
+const T = MF.map((t, i) => [t.title, t.questions + ' questions', t.attempt ? 'done' : 'ready', t.attempt ? t.attempt.score + '/' + t.attempt.total : '', t.attempt ? 'Taken ' + new Date(t.attempt.taken_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + '.' : (i === firstReady ? 'Recommended next — Full SAT (R&W + Math) or pick a section.' : 'Adaptive 4-module SAT · ' + t.tier + '.'), '', t.id, t.attempt ? t.attempt.id : '', t.tier || 'Medium']);
 const tests = T.map(([name, kind, st, score, note, unlock, tid, aid, tier], i) => ({
 name, kind, note, tier, score: score || '', unlock: unlock || '', report: '/history',
 status: st === 'done' ? 'Completed' : st === 'ready' ? 'Ready' : 'Locked',
