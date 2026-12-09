@@ -147,32 +147,18 @@ html[data-calc-side] .split .divider{display:none!important}
 .ck.op{background:#EEF2F5;color:#003049}.ck.eq{background:#003049;color:#FFFFFF}.ck.clr{color:#C1121F}
 .refc{padding:14px 16px;border-radius:14px;background:#F4F6F8;display:flex;flex-direction:column;gap:4px}
 @keyframes explIn{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
-.explp{position:fixed;z-index:31;right:14px;top:76px;width:min(540px,calc(100vw - 28px));max-height:calc(100vh - 150px);box-sizing:border-box;overflow:hidden;background:#FFFFFF;border:1.5px solid #003049;border-radius:14px;box-shadow:-12px 20px 50px -18px rgba(0,48,73,.48);flex-direction:column;animation:explIn .32s cubic-bezier(.16,1,.3,1) both}
-.expl-head{flex:none;background:#003049;color:#FFFFFF;padding:11px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.explp{position:fixed;z-index:31;right:14px;top:76px;width:min(760px,calc(100vw - 24px));height:calc(100vh - 140px);box-sizing:border-box;overflow:hidden;background:#FFFFFF;border:1.5px solid #003049;border-radius:14px;box-shadow:-12px 20px 50px -18px rgba(0,48,73,.48);flex-direction:column;animation:explIn .32s cubic-bezier(.16,1,.3,1) both}
+.expl-head{flex:none;background:#003049;color:#FFFFFF;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .expl-title{font:700 15px 'Inter Tight',sans-serif;display:flex;align-items:center;gap:8px}
 .expl-badge{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;background:#C1121F;color:#FFFFFF;padding:2px 8px;border-radius:999px}
 .expl-head .tool{color:#FFFFFF;min-height:30px;padding:0 8px}
 .expl-head .tool:hover{background:rgba(255,255,255,.14)}
-.expl-body{flex:1;min-height:0;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
-.expl-note{margin:0;font-size:13.5px;line-height:1.5;color:#003049}
-.expl-plain{font-size:14px;line-height:1.6;color:#003049}
-.desmos-box{border:1px solid rgba(0,48,73,.2);border-radius:10px;overflow:hidden;background:#FFFFFF}
-.desmos-bar{background:#F1F5F9;padding:6px 10px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#003049;border-bottom:1px solid rgba(0,48,73,.14);display:flex;justify-content:space-between;align-items:center}
-.d-row{display:grid;grid-template-columns:28px 1fr;border-bottom:1px solid rgba(0,48,73,.12)}
-.d-row:last-child{border-bottom:none}
-.d-num{background:#F8FAFC;border-right:1px solid rgba(0,48,73,.12);font-size:11px;font-weight:700;color:#64748B;padding:8px 0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
-.d-dot{width:9px;height:9px;border-radius:999px;display:inline-block}
-.d-cell{padding:8px 10px;display:flex;flex-direction:column;gap:4px;min-width:0}
-.d-expr{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;font-weight:600;color:#0F172A;overflow-wrap:anywhere}
-.d-out{align-self:flex-end;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-weight:700;color:#0369A1;background:rgba(3,105,161,.09);padding:2px 8px;border-radius:6px}
-.d-hint{font-size:11.5px;color:rgba(0,48,73,.72)}
-.expl-graph-wrap{display:flex;flex-direction:column;align-items:center;gap:6px}
-.expl-svg{width:100%;max-width:360px;height:auto;border:1px solid rgba(0,48,73,.18);border-radius:10px;background:#FFFFFF}
-.expl-graph-cap{font-size:11.5px;font-weight:600;color:rgba(0,48,73,.7);text-align:center}
-.expl-ans{border-radius:10px;padding:10px 12px;background:rgba(22,163,74,.10);border:1px solid rgba(22,163,74,.35);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.expl-note-bar{flex:none;padding:10px 16px;background:#F8FAFC;border-bottom:1px solid rgba(0,48,73,.12);font-size:13.5px;line-height:1.45;color:#003049}
+.expl-desmos-mount{flex:1;min-height:280px;width:100%;position:relative;background:#FFFFFF}
+.expl-ans-bar{flex:none;padding:10px 16px;background:rgba(22,163,74,.10);border-top:1px solid rgba(22,163,74,.28);display:flex;align-items:center;justify-content:space-between;gap:10px}
 .expl-ans-lbl{font-size:11px;font-weight:700;color:#15803D;text-transform:uppercase;letter-spacing:.05em}
-.expl-ans-val{font-size:14.5px;font-weight:800;color:#15803D}
-@media (max-width:640px){.explp{right:8px;left:8px;width:auto;top:68px;max-height:calc(100vh - 140px)}}
+.expl-ans-val{font-size:15px;font-weight:800;color:#15803D}
+@media (max-width:640px){.explp{right:8px;left:8px;width:auto;top:68px;height:calc(100vh - 136px)}}
 </style>
 <style>.figbox{width:min(480px,100%);align-self:flex-start;border-radius:16px;padding:14px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(0,48,73,.12)}.figbox img{display:block;width:100%;height:auto}.passagebox{width:min(560px,100%);align-self:flex-start;padding:0;background:transparent;box-shadow:none;text-align:left}.passagebox img{display:block;max-width:100%;height:auto;margin:0 0 18px}.fignote{margin:10px 0 0;text-align:center;font-size:13.5px;color:rgba(0,48,73,.75)}mark.ufq-hl{background:#FFF3A8;color:inherit;border-radius:3px;padding:0 2px;cursor:pointer}mark.ufq-hl[data-c="pink"]{background:#FFD6E0}mark.ufq-hl[data-c="blue"]{background:#D4ECFF}mark.ufq-hl[data-c="green"]{background:#D1FAE5}.hlsw{width:22px;height:22px;border-radius:999px;border:2px solid rgba(0,48,73,.22);cursor:pointer;padding:0;flex:none;transition:transform .12s}.hlsw:hover{transform:scale(1.15)}#ufq-hl-pop{position:fixed;z-index:9999;background:#FFFFFF;border-radius:999px;box-shadow:0 0 0 1px rgba(0,48,73,.16),0 14px 32px -10px rgba(0,48,73,.38);padding:6px 10px;display:none;align-items:center;gap:8px;transform:translate(-50%,-100%);margin-top:-8px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 16px);width:max-content}@media (max-width: 860px){.split .divider{display:none}.figbox,.passagebox{max-height:46vh;max-height:46dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}}</style>
 <style>/*resp2*/header>:first-child{min-width:0}header>:first-child>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (max-width:520px){header{gap:8px!important}}</style>
@@ -433,13 +419,15 @@ html[data-calc-side] .split .divider{display:none!important}
 </div>
 </sc-if>
 
-<!-- TOOLS: explanation drawer (slides right-to-left) -->
+<!-- TOOLS: explanation drawer (slides right-to-left with live Desmos) -->
 <div class="explp" role="dialog" aria-label="Explanation" style="display: {{explDisp}}">
 <div class="expl-head">
-<div class="expl-title">Explanation <span class="expl-badge">Desmos Method</span></div>
+<div class="expl-title">Explanation <span class="expl-badge">Desmos</span></div>
 <button type="button" class="tool" onClick="{{closeTool}}" aria-label="Close explanation">✕</button>
 </div>
-<div id="ufq-expl-body" class="expl-body"><p class="expl-note">Loading Desmos explanation…</p></div>
+<div id="ufq-expl-note" class="expl-note-bar">Loading Desmos explanation…</div>
+<div id="ufq-desmos-mount" class="expl-desmos-mount"></div>
+<div id="ufq-expl-ans" class="expl-ans-bar" style="display:none"></div>
 </div>
 
 <!-- TOOLS: directions -->
@@ -818,12 +806,13 @@ if (tool === 'expl' && window.UfqMathExpl && typeof document !== 'undefined') {
   const explKey = this._curQk + ':' + (cur.slug || '');
   if (this._explLoadedKey !== explKey) {
     this._explLoadedKey = explKey;
-    const box = document.getElementById('ufq-expl-body');
-    if (box) box.innerHTML = '<p class="expl-note">Loading Desmos explanation…</p>';
+    const noteEl = document.getElementById('ufq-expl-note');
+    const mountEl = document.getElementById('ufq-desmos-mount');
+    const ansEl = document.getElementById('ufq-expl-ans');
+    if (noteEl) noteEl.textContent = 'Loading Desmos explanation…';
     window.UfqMathExpl.loadForQuestion(cur).then((data) => {
       if (this._explLoadedKey !== explKey) return;
-      const el = document.getElementById('ufq-expl-body');
-      if (el) el.innerHTML = window.UfqMathExpl.renderHtml(data);
+      window.UfqMathExpl.mountInDrawer(data, noteEl, mountEl, ansEl);
     });
   }
 }
