@@ -154,7 +154,8 @@ html[data-calc-side] .split .divider{display:none!important}
 .expl-head .tool{color:#FFFFFF;min-height:30px;padding:0 8px}
 .expl-head .tool:hover{background:rgba(255,255,255,.14)}
 .expl-note-bar{flex:none;padding:10px 16px;background:#F8FAFC;border-bottom:1px solid rgba(0,48,73,.12);font-size:13.5px;line-height:1.45;color:#003049}
-.expl-desmos-mount{flex:1;min-height:280px;width:100%;position:relative;background:#FFFFFF}
+.expl-desmos-mount{flex:1;min-height:280px;width:100%;position:relative;background:#FFFFFF;align-items:center;justify-content:center}
+.expl-none{margin:0;font:600 16px 'Inter Tight',sans-serif;color:rgba(0,48,73,.55)}
 .expl-ans-bar{flex:none;padding:10px 16px;background:rgba(22,163,74,.10);border-top:1px solid rgba(22,163,74,.28);display:flex;align-items:center;justify-content:space-between;gap:10px}
 .expl-ans-lbl{font-size:11px;font-weight:700;color:#15803D;text-transform:uppercase;letter-spacing:.05em}
 .expl-ans-val{font-size:15px;font-weight:800;color:#15803D}
@@ -183,7 +184,7 @@ html[data-calc-side] .split .divider{display:none!important}
 <button type="button" class="tool" onClick="{{toggleHl}}" aria-pressed="{{hlOn}}">Highlight</button>
 <button type="button" class="tool" onClick="{{toggleNote}}" aria-pressed="{{noteOn}}">{{noteBtnLabel}}</button>
 <button type="button" class="tool" onClick="{{toggleDraw}}" aria-pressed="{{drawOn}}">Draw</button>
-<sc-if value="{{mathTools}}" hint-placeholder-val="{{ true }}"><button type="button" class="tool" onClick="{{openExpl}}" aria-pressed="{{explOn}}">Explanation</button>
+<sc-if value="{{mathTools}}" hint-placeholder-val="{{ true }}"><button type="button" class="tool" onClick="{{openExpl}}" aria-pressed="{{explOn}}">Desmos way</button>
 <button type="button" class="tool" onClick="{{openCalc}}" aria-pressed="{{calcOn}}">Calculator</button>
 <button type="button" class="tool hide-sm" onClick="{{openRef}}" aria-pressed="{{refOn}}">Reference</button></sc-if>
 <sc-if value="{{showFsBtn}}" hint-placeholder-val="{{ false }}"><button type="button" class="tool" onClick="{{enterFs}}">Fullscreen</button></sc-if>
@@ -420,14 +421,12 @@ html[data-calc-side] .split .divider{display:none!important}
 </sc-if>
 
 <!-- TOOLS: explanation drawer (slides right-to-left with live Desmos) -->
-<div class="explp" role="dialog" aria-label="Explanation" style="display: {{explDisp}}">
+<div class="explp" role="dialog" aria-label="Desmos way" style="display: {{explDisp}}">
 <div class="expl-head">
-<div class="expl-title">Explanation <span class="expl-badge">Desmos</span></div>
-<button type="button" class="tool" onClick="{{closeTool}}" aria-label="Close explanation">✕</button>
+<div class="expl-title">Desmos way</div>
+<button type="button" class="tool" onClick="{{closeTool}}" aria-label="Close Desmos way">✕</button>
 </div>
-<div id="ufq-expl-note" class="expl-note-bar">Loading Desmos explanation…</div>
 <div id="ufq-desmos-mount" class="expl-desmos-mount"></div>
-<div id="ufq-expl-ans" class="expl-ans-bar" style="display:none"></div>
 </div>
 
 <!-- TOOLS: directions -->
@@ -806,13 +805,10 @@ if (tool === 'expl' && window.UfqMathExpl && typeof document !== 'undefined') {
   const explKey = this._curQk + ':' + (cur.slug || '');
   if (this._explLoadedKey !== explKey) {
     this._explLoadedKey = explKey;
-    const noteEl = document.getElementById('ufq-expl-note');
     const mountEl = document.getElementById('ufq-desmos-mount');
-    const ansEl = document.getElementById('ufq-expl-ans');
-    if (noteEl) noteEl.textContent = 'Loading Desmos explanation…';
     window.UfqMathExpl.loadForQuestion(cur).then((data) => {
       if (this._explLoadedKey !== explKey) return;
-      window.UfqMathExpl.mountInDrawer(data, noteEl, mountEl, ansEl);
+      window.UfqMathExpl.mountInDrawer(data, mountEl);
     });
   }
 }
