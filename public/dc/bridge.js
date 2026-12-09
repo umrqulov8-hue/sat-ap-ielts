@@ -1458,9 +1458,11 @@
     });
   };
   /* the server asks the AI to choose the best `need` of the shortlisted candidates; resolves to indices into `cands` */
-  Ufq.ai = function (systemPrompt, prompt, maxTokens) {
+  Ufq.ai = function (systemPrompt, prompt, maxTokens, imageUrl) {
     return ensureFresh().then(function (sess) {
-      return fetch('/api/ai', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (sess && sess.access_token) }, body: JSON.stringify({ systemPrompt: systemPrompt, prompt: prompt, maxTokens: maxTokens || 600 }) })
+      var body = { systemPrompt: systemPrompt, prompt: prompt, maxTokens: maxTokens || 600 };
+      if (imageUrl) body.imageUrl = imageUrl;
+      return fetch('/api/ai', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (sess && sess.access_token) }, body: JSON.stringify(body) })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || 'AI error'); return j.content || ''; }); });
     });
   };

@@ -147,19 +147,27 @@ html[data-calc-side] .split .divider{display:none!important}
 .ck.op{background:#EEF2F5;color:#003049}.ck.eq{background:#003049;color:#FFFFFF}.ck.clr{color:#C1121F}
 .refc{padding:14px 16px;border-radius:14px;background:#F4F6F8;display:flex;flex-direction:column;gap:4px}
 @keyframes explIn{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
-.explp{position:fixed;z-index:31;right:14px;top:76px;width:min(760px,calc(100vw - 24px));height:calc(100vh - 140px);box-sizing:border-box;overflow:hidden;background:#FFFFFF;border:1.5px solid #003049;border-radius:14px;box-shadow:-12px 20px 50px -18px rgba(0,48,73,.48);flex-direction:column;animation:explIn .32s cubic-bezier(.16,1,.3,1) both}
-.expl-head{flex:none;background:#003049;color:#FFFFFF;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.explp{position:fixed;z-index:31;right:14px;top:76px;width:min(540px,calc(100vw - 24px));max-height:calc(100vh - 140px);box-sizing:border-box;overflow:hidden;background:#FFFFFF;border:1.5px solid #003049;border-radius:14px;box-shadow:-12px 20px 50px -18px rgba(0,48,73,.48);flex-direction:column;animation:explIn .32s cubic-bezier(.16,1,.3,1) both}
+.expl-head{flex:none;background:#003049;color:#FFFFFF;padding:11px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .expl-title{font:700 15px 'Inter Tight',sans-serif;display:flex;align-items:center;gap:8px}
 .expl-badge{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;background:#C1121F;color:#FFFFFF;padding:2px 8px;border-radius:999px}
 .expl-head .tool{color:#FFFFFF;min-height:30px;padding:0 8px}
 .expl-head .tool:hover{background:rgba(255,255,255,.14)}
-.expl-note-bar{flex:none;padding:10px 16px;background:#F8FAFC;border-bottom:1px solid rgba(0,48,73,.12);font-size:13.5px;line-height:1.45;color:#003049}
-.expl-desmos-mount{flex:1;min-height:280px;width:100%;position:relative;background:#FFFFFF;align-items:center;justify-content:center}
-.expl-none{margin:0;font:600 16px 'Inter Tight',sans-serif;color:rgba(0,48,73,.55)}
-.expl-ans-bar{flex:none;padding:10px 16px;background:rgba(22,163,74,.10);border-top:1px solid rgba(22,163,74,.28);display:flex;align-items:center;justify-content:space-between;gap:10px}
-.expl-ans-lbl{font-size:11px;font-weight:700;color:#15803D;text-transform:uppercase;letter-spacing:.05em}
-.expl-ans-val{font-size:15px;font-weight:800;color:#15803D}
-@media (max-width:640px){.explp{right:8px;left:8px;width:auto;top:68px;height:calc(100vh - 136px)}}
+.expl-body{flex:1;min-height:0;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
+.expl-md{display:flex;flex-direction:column;gap:10px;font-size:14.5px;line-height:1.65;color:#0F172A}
+.expl-p{margin:0}
+.expl-h{margin:6px 0 2px;font-size:15px;font-weight:700;color:#003049}
+.expl-ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.expl-math-blk{padding:8px 12px;border-radius:8px;background:#F8FAFC;overflow-x:auto;text-align:center}
+.expl-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;background:#F1F5F9;padding:1px 5px;border-radius:4px}
+.expl-tip-box{padding:10px 12px;border-radius:10px;background:rgba(3,105,161,.08);border:1px solid rgba(3,105,161,.25);color:#003049;font-size:13.5px}
+.expl-ans-box{padding:11px 14px;border-radius:10px;background:rgba(22,163,74,.10);border:1px solid rgba(22,163,74,.35);color:#15803D;font-weight:700;font-size:15px}
+.expl-loading{display:flex;align-items:center;gap:10px;padding:18px 4px;color:#003049;font-size:14px;font-weight:600}
+@keyframes explSpin{to{transform:rotate(360deg)}}
+.expl-spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(0,48,73,.2);border-top-color:#003049;animation:explSpin .7s linear infinite;flex:none}
+.expl-err{margin:0;color:#C1121F;font-size:14px;font-weight:600}
+.expl-foot-row{display:flex;justify-content:flex-end;padding-top:4px;border-top:1px dashed rgba(0,48,73,.16)}
+@media (max-width:640px){.explp{right:8px;left:8px;width:auto;top:68px;max-height:calc(100vh - 136px)}}
 </style>
 <style>.figbox{width:min(480px,100%);align-self:flex-start;border-radius:16px;padding:14px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(0,48,73,.12)}.figbox img{display:block;width:100%;height:auto}.passagebox{width:min(560px,100%);align-self:flex-start;padding:0;background:transparent;box-shadow:none;text-align:left}.passagebox img{display:block;max-width:100%;height:auto;margin:0 0 18px}.fignote{margin:10px 0 0;text-align:center;font-size:13.5px;color:rgba(0,48,73,.75)}mark.ufq-hl{background:#FFF3A8;color:inherit;border-radius:3px;padding:0 2px;cursor:pointer}mark.ufq-hl[data-c="pink"]{background:#FFD6E0}mark.ufq-hl[data-c="blue"]{background:#D4ECFF}mark.ufq-hl[data-c="green"]{background:#D1FAE5}.hlsw{width:22px;height:22px;border-radius:999px;border:2px solid rgba(0,48,73,.22);cursor:pointer;padding:0;flex:none;transition:transform .12s}.hlsw:hover{transform:scale(1.15)}#ufq-hl-pop{position:fixed;z-index:9999;background:#FFFFFF;border-radius:999px;box-shadow:0 0 0 1px rgba(0,48,73,.16),0 14px 32px -10px rgba(0,48,73,.38);padding:6px 10px;display:none;align-items:center;gap:8px;transform:translate(-50%,-100%);margin-top:-8px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 16px);width:max-content}@media (max-width: 860px){.split .divider{display:none}.figbox,.passagebox{max-height:46vh;max-height:46dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}}</style>
 <style>/*resp2*/header>:first-child{min-width:0}header>:first-child>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media (max-width:520px){header{gap:8px!important}}</style>
@@ -184,7 +192,7 @@ html[data-calc-side] .split .divider{display:none!important}
 <button type="button" class="tool" onClick="{{toggleHl}}" aria-pressed="{{hlOn}}">Highlight</button>
 <button type="button" class="tool" onClick="{{toggleNote}}" aria-pressed="{{noteOn}}">{{noteBtnLabel}}</button>
 <button type="button" class="tool" onClick="{{toggleDraw}}" aria-pressed="{{drawOn}}">Draw</button>
-<sc-if value="{{mathTools}}" hint-placeholder-val="{{ true }}"><button type="button" class="tool" onClick="{{openExpl}}" aria-pressed="{{explOn}}">Desmos way</button>
+<sc-if value="{{mathTools}}" hint-placeholder-val="{{ true }}"><button type="button" class="tool" onClick="{{openExpl}}" aria-pressed="{{explOn}}">Explanation</button>
 <button type="button" class="tool" onClick="{{openCalc}}" aria-pressed="{{calcOn}}">Calculator</button>
 <button type="button" class="tool hide-sm" onClick="{{openRef}}" aria-pressed="{{refOn}}">Reference</button></sc-if>
 <sc-if value="{{showFsBtn}}" hint-placeholder-val="{{ false }}"><button type="button" class="tool" onClick="{{enterFs}}">Fullscreen</button></sc-if>
@@ -420,13 +428,13 @@ html[data-calc-side] .split .divider{display:none!important}
 </div>
 </sc-if>
 
-<!-- TOOLS: explanation drawer (slides right-to-left with live Desmos) -->
-<div class="explp" role="dialog" aria-label="Desmos way" style="display: {{explDisp}}">
+<!-- TOOLS: explanation drawer (slides right-to-left with AI step-by-step solution) -->
+<div class="explp" role="dialog" aria-label="Explanation" style="display: {{explDisp}}">
 <div class="expl-head">
-<div class="expl-title">Desmos way</div>
-<button type="button" class="tool" onClick="{{closeTool}}" aria-label="Close Desmos way">✕</button>
+<div class="expl-title">Explanation <span class="expl-badge">AI Tutor</span></div>
+<button type="button" class="tool" onClick="{{closeTool}}" aria-label="Close explanation">✕</button>
 </div>
-<div id="ufq-desmos-mount" class="expl-desmos-mount"></div>
+<div id="ufq-expl-body" class="expl-body"></div>
 </div>
 
 <!-- TOOLS: directions -->
@@ -805,11 +813,8 @@ if (tool === 'expl' && window.UfqMathExpl && typeof document !== 'undefined') {
   const explKey = this._curQk + ':' + (cur.slug || '');
   if (this._explLoadedKey !== explKey) {
     this._explLoadedKey = explKey;
-    const mountEl = document.getElementById('ufq-desmos-mount');
-    window.UfqMathExpl.loadForQuestion(cur).then((data) => {
-      if (this._explLoadedKey !== explKey) return;
-      window.UfqMathExpl.mountInDrawer(data, mountEl);
-    });
+    const bodyEl = document.getElementById('ufq-expl-body');
+    if (bodyEl) window.UfqMathExpl.mountInDrawer(cur, bodyEl);
   }
 }
 this._wrapRangeHl = (range, color) => {
