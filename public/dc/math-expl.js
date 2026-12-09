@@ -25,10 +25,22 @@
       .replace(/"/g, '&quot;');
   }
 
-  function fmtNum(n) {
-    if (!isFinite(n)) return '';
-    var r = Math.round(n * 1000) / 1000;
-    return String(r);
+  function cleanTex(s) {
+    var t = String(s == null ? '' : s);
+    if (window.Ufq && typeof window.Ufq.tex === 'function') {
+      return window.Ufq.tex(t);
+    }
+    for (var i = 0; i < 4; i++) {
+      t = t.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '($1)/($2)');
+    }
+    return esc(t.replace(/\$/g, '').replace(/\\cdot/g, '·').replace(/\\times/g, '×'));
+  }
+
+  function formatDesmosExpr(s) {
+    return esc(String(s == null ? '' : s)
+      .replace(/x_1/g, 'x₁').replace(/y_1/g, 'y₁')
+      .replace(/\^2\b/g, '²').replace(/\^3\b/g, '³')
+      .replace(/\*/g, ' · '));
   }
 
   /* Safe math expression evaluator for plotting y = f(x) */
@@ -207,12 +219,12 @@
     if (!data) return '<p class="expl-note">Explanation is not available for this question yet.</p>';
     if (typeof data === 'string') {
       try { data = JSON.parse(data); } catch (e) {
-        return '<div class="expl-plain">' + data + '</div>';
+        return '<div class="expl-plain">' + cleanTex(data) + '</div>';
       }
     }
     var html = '';
     if (data.note) {
-      html += '<p class="expl-note">' + esc(data.note) + '</p>';
+      html += '<p class="expl-note">' + cleanTex(data.note) + '</p>';
     }
     if (Array.isArray(data.lines) && data.lines.length) {
       html += '<div class="desmos-box">';
@@ -222,18 +234,18 @@
         html += '<div class="d-row">';
         html += '<div class="d-num">' + (idx + 1) + dot + '</div>';
         html += '<div class="d-cell">';
-        html += '<div class="d-expr">' + esc(ln.expr) + '</div>';
-        if (ln.out) html += '<div class="d-out">' + esc(ln.out) + '</div>';
-        if (ln.hint) html += '<div class="d-hint">' + esc(ln.hint) + '</div>';
+        html += '<div class="d-expr">' + formatDesmosExpr(ln.expr) + '</div>';
+        if (ln.out) html += '<div class="d-out">' + cleanTex(ln.out) + '</div>';
+        if (ln.hint) html += '<div class="d-hint">' + cleanTex(ln.hint) + '</div>';
         html += '</div></div>';
       });
       html += '</div>';
     }
     if (data.graph) {
-      html += '<div class="expl-graph-wrap">' + renderSvgPlot(data.graph) + (data.graph.caption ? '<div class="expl-graph-cap">' + esc(data.graph.caption) + '</div>' : '') + '</div>';
+      html += '<div class="expl-graph-wrap">' + renderSvgPlot(data.graph) + (data.graph.caption ? '<div class="expl-graph-cap">' + cleanTex(data.graph.caption) + '</div>' : '') + '</div>';
     }
     if (data.ans) {
-      html += '<div class="expl-ans"><span class="expl-ans-lbl">Final Answer</span><span class="expl-ans-val">' + esc(data.ans) + '</span></div>';
+      html += '<div class="expl-ans"><span class="expl-ans-lbl">Final Answer</span><span class="expl-ans-val">' + cleanTex(data.ans) + '</span></div>';
     }
     return html;
   }
@@ -249,6 +261,35 @@
     return cache[slug];
   }
 
+  function fuzzyKey(s) {
+    return normPrompt(s).replace(/\\frac|\\sqrt|\\cdot|\\times|\$|[{}\[\]()]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  function findMatch(map, rawPrompt) {
+    if (!map) return null;
+    var key = normPrompt(rawPrompt);
+    if (map[key]) return map[key];
+    var fz = fuzzyKey(rawPrompt);
+    var words = fz.split(' ').filter(function (w) { return w.length > 2; });
+    if (!words.length) return null;
+    var best = null, bestScore = 0;
+    var keys = Object.keys(map);
+    for (var i = 0; i < keys.length; i++) {
+      var kf = fuzzyKey(keys[i]);
+      if (kf === fz) return map[keys[i]];
+      var hit = 0;
+      for (var j = 0; j < words.length; j++) {
+        if (kf.indexOf(words[j]) > -1) hit++;
+      }
+      var score = hit / words.length;
+      if (score > bestScore && score >= 0.78) {
+        bestScore = score;
+        best = map[keys[i]];
+      }
+    }
+    return best;
+  }
+
   window.UfqMathExpl = {
     normPrompt: normPrompt,
     renderHtml: renderHtml,
@@ -258,11 +299,12 @@
         try { return Promise.resolve(JSON.parse(q.explRaw)); } catch (e) { /* fall through */ }
       }
       var slug = q.slug || (q.raw && q.raw.subject_slug) || '';
-      var key = normPrompt(q.stemRaw || q.stem || '');
+      var promptText = (q.raw && q.raw.question_text) || q.stemRaw || q.stem || '';
       var trySlugs = slug ? [slug] : ['algebra', 'advanced-math', 'geometry', 'problem-solving', 'data-analysis'];
       return Promise.all(trySlugs.map(loadDomain)).then(function (maps) {
         for (var i = 0; i < maps.length; i++) {
-          if (maps[i] && maps[i][key]) return maps[i][key];
+          var hit = findMatch(maps[i], promptText);
+          if (hit) return hit;
         }
         return q.explRaw || null;
       });
