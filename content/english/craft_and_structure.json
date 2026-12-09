@@ -4786,8 +4786,8 @@
     "options": [
       "An unexpected finding is described, and then that finding is attributed to the method used to collect survey data in Panama City and Caracas.",
       "An unresolved question about park planning is described, and then examples from a study of Panama City and Caracas are used to answer that question.",
-      "A study involving surveys in Panama City and Caracas is introduced, and then a possible explanation for some of the results is considered and rejected.",
-      "A study of park use in Panama City is described, and then a similar study of park use in Caracas is analyzed to corroborate the findings of the Panama City study."
+      "study involving surveys in Panama City and Caracas is introduced, and then a possible explanation for some of the results is considered and rejected.",
+      "study of park use in Panama City is described, and then a similar study of park use in Caracas is analyzed to corroborate the findings of the Panama City study."
     ],
     "correct": "C",
     "explanation": "",
@@ -5362,7 +5362,7 @@
     "passage": "The Silence of Dean Maitland is one of twenty-five works from the nineteenth and early twentieth centuries reissued in 2020 in a project professing to give overdue credit to authors by replacing nonfemale pseudonyms with the authors’ given female names (crediting Mary Tuttiett rather than Maxwell Gray, in this case). Olivia Rutigliano and other scholars cite a lack of nuance and erasure of intention in the implication that pseudonymous identities were invariably necessary due to social roles, appropriately contending that what may have been a constraint for some was an elective exercise in self-fashioning for others.",
     "question_text": "Which choice best describes the overall structure of the text?",
     "options": [
-      "A literary project is briefly described, the stance taken by Rutigliano and others in response to that project is introduced, and then support for that stance is expressed.",
+      "literary project is briefly described, the stance taken by Rutigliano and others in response to that project is introduced, and then support for that stance is expressed.",
       "Details about a reissue of The Silence of Dean Maitland are given, a question about the authorship of that work is raised, and then the circumstances of the work’s original publication are considered.",
       "The Silence of Dean Maitland is cited as a prominent work from a literary movement, a study of the movement’s defining features is mentioned, and then one of the study’s insights is presented.",
       "An assertion about a literary project is reported, the team of scholars that advanced the assertion is identified, and then the reasoning behind the assertion is summarized."
@@ -6503,7 +6503,7 @@
     "options": [
       "Excluding root-to-root transfer of nutrients between plants is sufficient to evaluate whether any observed nutrient transfer involved a CMN.",
       "Wahbi and colleagues’ study did not find convincing evidence of nutrient transfer between individual plants.",
-      "A barrier that is impervious to both roots and fungal strands is necessary to examine nutrient transfer via a CMN.",
+      "barrier that is impervious to both roots and fungal strands is necessary to examine nutrient transfer via a CMN.",
       "It is impossible to determine whether a CMN is the mechanism for any observed nutrient transfer unless root-to-root transfer is precluded."
     ],
     "correct": "D",
@@ -6552,7 +6552,7 @@
     "passage": "<b>Text 1</b>\n\nAccording to a study by a conservation group representing 11 tribal nations in the Great Lakes region, the firefly (waawaatesi in the Ojibwe language) will have significantly worse outcomes over the next 50 years if temperatures increase as much as some models suggest. By contrast, the white tailed deer (waawaashkeshi in Ojibwe) should be able to withstand the highest predicted warming without much harm and so likely won’t require the conservation efforts that the firefly will.\n\n<b>Text 2</b>\n\nUS government agencies involved in conservation are unfortunately not able to address every possible threat to natural resources. They must use the best information available to decide which species are most threatened and therefore most in need of conservation efforts.",
     "question_text": "Based on the texts, both authors would most likely agree with which statement?",
     "options": [
-      "A collaborative approach is necessary to keep temperatures in the Great Lakes region from increasing to the highest predicted levels.",
+      "collaborative approach is necessary to keep temperatures in the Great Lakes region from increasing to the highest predicted levels.",
       "Agencies involved in natural-resource management in the Great Lakes region should focus their conservation efforts more on the firefly than on the white tailed deer.",
       "Conservation efforts focused on the firefly are more likely to be successful if they incorporate state and federal agency resources with the knowledge of tribal groups in those efforts.",
       "State, federal, and tribal groups involved in natural-resource management in the Great Lakes region should immediately begin conservation programs for both the firefly and white tailed deer."
@@ -6894,8 +6894,8 @@
     "options": [
       "The benefits of Rasht having been named a City of Gastronomy extend well beyond increased tourism.",
       "Increased tourism isn’t guaranteed after a city has been named a City of Gastronomy.",
-      "A city’s food scene can benefit from the city being named a City of Gastronomy.",
-      "A significant number of visitors to Rasht may not know that it was named a City of Gastronomy."
+      "city’s food scene can benefit from the city being named a City of Gastronomy.",
+      "significant number of visitors to Rasht may not know that it was named a City of Gastronomy."
     ],
     "correct": "C",
     "explanation": "",
@@ -7626,7 +7626,7 @@
       "The barriers used in Meding and Zasoski’s study effectively excluded root-to-root transmission of nutrients.",
       "Excluding root-to-root transfer of nutrients between plants is sufficient to ensure that any observed nutrient transfer must involve a CMN.",
       "Wahbi and colleagues’ study did not find convincing evidence of nutrient transfer between individual plants.",
-      "A barrier that is impervious to both roots and fungal strands is necessary to evaluate nutrient transfer via a CMN."
+      "barrier that is impervious to both roots and fungal strands is necessary to evaluate nutrient transfer via a CMN."
     ],
     "correct": "A",
     "explanation": "",
@@ -7693,7 +7693,7 @@
     "options": [
       "Natural resources conservation projects are likely to benefit from collaboration between tribal and government groups.",
       "In the Great Lakes region, conservation efforts focused on the northern wild rice plant are likely to be more effective than those focused on the American crow.",
-      "A collaborative approach to conservation is likely to help reduce the predicted temperature increases in the Great Lakes region.",
+      "collaborative approach to conservation is likely to help reduce the predicted temperature increases in the Great Lakes region.",
       "In the Great Lakes region, it is more important to focus conservation efforts on the northern wild rice plant than it is to focus on the American crow."
     ],
     "correct": "A",
@@ -7743,7 +7743,7 @@
     "question_text": "Based on the texts, the author of Text 1 and the author of Text 2 would most likely agree with which statement?",
     "options": [
       "Excluding root-to-root transfer of nutrients between plants is sufficient to ensure that any observed nutrient transfer must involve a CMN.",
-      "A barrier that is impervious to both roots and fungal strands is necessary to evaluate nutrient transfer via a CMN.",
+      "barrier that is impervious to both roots and fungal strands is necessary to evaluate nutrient transfer via a CMN.",
       "He and colleagues’ study did not find convincing evidence of nutrient transfer between individual plants.",
       "The barriers used in Weremijewicz and colleagues’ study effectively excluded root-to-root transmission of nutrients."
     ],
@@ -7815,7 +7815,7 @@
       "The flatness of Asimov's characters should not necessarily be considered a flaw in his writing.",
       "Asimov's characterizations would have been more believable if his writing had discussed fewer ideas."
     ],
-    "correct": "A",
+    "correct": "C",
     "explanation": "",
     "prediction": false
   },
@@ -7832,7 +7832,7 @@
       "Congratulate",
       "Elja Grow"
     ],
-    "correct": "D",
+    "correct": "B",
     "explanation": "",
     "prediction": false
   },
@@ -7849,24 +7849,7 @@
       "To discuss a conclusion drawn in a study of calcium carbonate's role in protecting the periostracum of pteropods",
       "To present findings that suggest that a concern about the effects of ocean acidification on pteropod shells may be unwarranted"
     ],
-    "correct": "A",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 516,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "medium",
-    "passage": "Baleen whales eat up to 30 percent of their total body mass in krill (tiny shrimplike creatures) per day. So in one day, a humpback whale weighing 30,000 kg could eat 9,000 kg, while a blue whale weighing 150,000 kg could ingest a whopping 45,000 kg. Over the last century, baleen whale populations have declined, and contrary to some scientists' expectations, so have krill populations. Matthew S. Savoca and colleagues resolve this apparent discrepancy by pointing out that baleen whales cycle iron in the ocean, helping support phytoplankton populations, which, in turn, sustain krill populations.",
-    "question_text": "Which choice best describes the function of the underlined sentence in the text as a whole?",
-    "options": [
-      "Iupresents instances that seem to refute a claim presented earlier in the text.",
-      "It provides examples of a phenomenon described earlier in the text.",
-      "It introduces a surprising series of events that is explained later in the text.",
-      "It describes a long-standing belief about baleen whales that the text goes on to refute."
-    ],
-    "correct": "A",
+    "correct": "D",
     "explanation": "",
     "prediction": false
   },
@@ -7934,7 +7917,7 @@
       "monetizing",
       "Eljaı appraising"
     ],
-    "correct": "D",
+    "correct": "B",
     "explanation": "",
     "prediction": false
   },
@@ -7947,11 +7930,11 @@
     "question_text": "Which choice best describes the function of the underlined sentence in the text as a whole?",
     "options": [
       "It provides a general definition of the phenomenon discussed in the text.",
-      "Ot explains where the language discussed in the text is from.",
+      "It explains where the language discussed in the text is from.",
       "It contrasts the language discussed in the text with other languages.",
       "It provides English translations of the Ojibwe words discussed in the text."
     ],
-    "correct": "D",
+    "correct": "A",
     "explanation": "",
     "prediction": false
   },
@@ -7980,7 +7963,7 @@
     "passage": "Though John Crowley, author of Flint and Mirror, is perhaps not as well known as the most commercially successful American writers of the past fifty years, influential figures have championed his work, including the poet John Hollander and the literary critic Harold Bloom. In his afterword to Crowley's book Little, Big, Bloom praises the novel's adroit blend of what playwright Friedrich Schiller termed the naive and sentimental modes-while Schiller thought works could be classified as either naive (seeking to describe reality) or sentimental (seeking to develop ideas), Little, Big demonstrates that a work can be both.",
     "question_text": "Which choice best states the main purpose of the text?",
     "options": [
-      "A To compare the work of a writer with the work of a poet who admired him",
+      "To compare the work of a writer with the work of a poet who admired him",
       "To present a reason why a literary critic is impressed by a certain novel",
       "To argue that all writing must be classified as belonging to one of two categories",
       "To explain what inspired an author to write a particular work"
@@ -10054,7 +10037,7 @@
     "passage": "Text 1: In 2017 Buenaventura, Colombia, was named a City of Gastronomy by UNESCO in recognition of the city's unique food culture. The honor is well known among residents of the city as well as tourists who visit. It's obvious that the selection of Buenaventura by UNESCO has brought awareness to local recipes, cooking practices, and chefs and has provided a boost to the city's tourism industry. Text 2: Many people in Buenaventura's restaurant industry hoped that food tourism would increase after the city was chosen as a City of Gastronomy in 2017. However, as researcher Eerang Park and colleagues argue, cities must still create effective marketing strategies to benefit fully from being named a City of Gastronomy. Without an intentional effort to promote the city's food scene, many current and potential visitors to Buenaventura may not even be aware that it's home to uniquely delicious food.",
     "question_text": "Based on the texts, what would the author of Text 2 most likely say in response to the underlined claim in Text 1?",
     "options": [
-      "A city that UNESCO officially names as a City of Gastronomy should still make deliberate efforts to attract visitors in order to boost tourism.",
+      "city that UNESCO officially names as a City of Gastronomy should still make deliberate efforts to attract visitors in order to boost tourism.",
       "Many people worked together to help Buenaventura be recognized by UNESCO, but chefs deserve the most credit for Buenaventura's selection as a City of Gastronomy.",
       "There are other benefits to being named a UNESCO City of Gastronomy besides increased tourism.",
       "The naming of Buenaventura as a City of Gastronomy was long overdue, given the city's delicious food."
@@ -10173,7 +10156,7 @@
     "passage": "Text 1: According to a study by a conservation group representing 11 tribal nations in the Great Lakes region, the lake trout (namegos in the Ojibwe language) will have significantly worse outcomes over the next 50 years if temperatures increase as much as some models suggest. By contrast, the bald eagle (migizi in Ojibwe) should be able to withstand the highest predicted warming without much harm and so likely won't require the conservation efforts that the lake trout will. Text 2: US government agencies involved in conservation are unfortunately not able to address every possible threat to natural resources. They must use the best information available to decide which species are most threatened and therefore most in need of conservation efforts.",
     "question_text": "Based on the texts, both authors would most likely agree with which statement?",
     "options": [
-      "A collaborative approach is necessary to keep temperatures in the Great Lakes region from increasing to the highest predicted levels.",
+      "collaborative approach is necessary to keep temperatures in the Great Lakes region from increasing to the highest predicted levels.",
       "Agencies involved in natural-resource management in the Great Lakes region should focus their conservation efforts more on the lake trout than on the bald eagle.",
       "State, federal, and tribal groups involved in natural-resource management in the Great Lakes region should immediately begin conservation programs for both the lake trout and bald eagle.",
       "Conservation efforts focused on the lake trout are more likely to be successful if they incorporate state and federal agency"
@@ -10565,7 +10548,7 @@
     "question_text": "Based on the texts, the author of Text 1 and the author of Text 2 would most likely agree with which statement?",
     "options": [
       "Excluding root-to-root transfer of nutrients between plants is sufficient to ensure that any observed nutrient transfer must involve a CMN.",
-      "A barrier that is impervious to both roots and fungal strands is necessary to evaluate nutrient transfer via a CMN.",
+      "barrier that is impervious to both roots and fungal strands is necessary to evaluate nutrient transfer via a CMN.",
       "He and colleagues' study did not find convincing evidence of nutrient transfer between individual plants.",
       "The barriers used in Weremijewicz and colleagues' study effectively excluded root-to-root transmission of nutrients."
     ],
@@ -10905,7 +10888,7 @@
     "question_text": "Based on the texts, Fierer’s team and the author of Text 2 would most likely agree with which statement about microbes?",
     "options": [
       "Most microbes are better able to survive in environments with extremely dry conditions than in environments with harsh temperatures.",
-      "A much higher number of microbes would probably be found if another sample of soil were taken from the Antarctic study site.",
+      "much higher number of microbes would probably be found if another sample of soil were taken from the Antarctic study site.",
       "Microbes are likely difficult to detect in the soil at the Antarctic study site because they tend to be smaller than microbes found in typical soil elsewhere.",
       "Most microbes are probably unable to withstand the soil conditions at the Antarctic study site."
     ],
@@ -12572,8 +12555,8 @@
     "options": [
       "An unexpected finding is described, and then that finding is attributed to the method used to collect survey data in Panama City and Caracas.",
       "An unresolved question about park planning is described, and then examples from a study of Panama City and Caracas are used to answer that question.",
-      "A study involving surveys in Panama City and Caracas is introduced, and then a possible explanation for some of the results is considered and rejected.",
-      "A study of park use in Panama City is described, and then a similar study of park use in Caracas is analyzed to corroborate the findings of the Panama City study."
+      "study involving surveys in Panama City and Caracas is introduced, and then a possible explanation for some of the results is considered and rejected.",
+      "study of park use in Panama City is described, and then a similar study of park use in Caracas is analyzed to corroborate the findings of the Panama City study."
     ],
     "correct": "C",
     "explanation": "The text introduces the survey comparing park use in Panama City and Caracas and then rejects the idea that greater access to nearby nonpark amenities explains Panama City's higher park usage.",
@@ -14627,9 +14610,9 @@
     "passage": "The following text is adapted from Amy Lowell’s 1912 poem “Summer.” It is summer, glorious, deep-toned summer, The very crown of nature’s changing year When all her surging life is at its full. To me alone it is a time of pause, A void and silent space between two worlds, When inspiration lags, and feeling sleeps, Gathering strength for efforts yet to come.",
     "question_text": "As used in the text, what does the phrase “a void” most nearly mean?",
     "options": [
-      "A useless",
+      "useless",
       "An empty",
-      "A forgotten",
+      "forgotten",
       "An incomplete"
     ],
     "correct": "B",

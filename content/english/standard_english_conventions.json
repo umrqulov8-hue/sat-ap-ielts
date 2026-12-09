@@ -6868,40 +6868,6 @@
     "prediction": false
   },
   {
-    "qno": 422,
-    "domain": "Standard English Conventions",
-    "skill": "Boundaries",
-    "difficulty": "medium",
-    "passage": "...were featured in Paintings by the renowned twentieth-century US ______ Artist to Artist, an exhibition at the Smithsonian Art Museum that paired the works of artists whose career trajectories intersected in meaningful ways.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "artists Thomas Hart Benton, and Jackson Pollack,",
-      "artists: Thomas Hart Benton and Jackson Pollack,",
-      "artists Thomas Hart Benton and Jackson Pollack",
-      "artists, Thomas Hart Benton and Jackson Pollack"
-    ],
-    "correct": "A",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 426,
-    "domain": "Standard English Conventions",
-    "skill": "Boundaries",
-    "difficulty": "hard",
-    "passage": "Researchers Tammy Kernodle and Christina Zanfagna have lent their expertise on Black ______ Timeline of African American Music, a history and music to an important new digital resource that traces the development of individual musical genres (such as swing and bebop) while also revealing the connections between them.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "initiative the",
-      "initiative; the",
-      "initiative: the",
-      "initiative. The"
-    ],
-    "correct": "B",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 434,
     "domain": "Standard English Conventions",
     "skill": "Form & sense",
@@ -6931,7 +6897,7 @@
       "pristine, though",
       "pristine, though."
     ],
-    "correct": "C",
+    "correct": "A",
     "explanation": "",
     "prediction": false
   },
@@ -6970,23 +6936,6 @@
     "prediction": false
   },
   {
-    "qno": 458,
-    "domain": "Standard English Conventions",
-    "skill": "Boundaries",
-    "difficulty": "hard",
-    "passage": "Today, the Michelin Guide is widely known as the arbiter of fine dining, but when it was created in 1900, it was little more than a marketing gimmick; brothers Andre and Edouard Michelin sought to increase profits for their tire company by encouraging their customers to drive across France, visiting the guide's recommended hotels and restaurants along the way. ______ its modest French Nevertheless, the guide soon grew in scope and eateries were replaced with some of the most esteemed restaurants from around the world, including La Yeon in Seoul and Sushi Shikon in Hong Kong.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "influence",
-      "influence, and",
-      "influence,",
-      "influence and"
-    ],
-    "correct": "D",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 463,
     "domain": "Standard English Conventions",
     "skill": "Boundaries",
@@ -6999,7 +6948,7 @@
       "works and",
       "works,"
     ],
-    "correct": "D",
+    "correct": "B",
     "explanation": "",
     "prediction": false
   },
@@ -7016,7 +6965,7 @@
       "linguist, Sandra Chung,",
       "linguist Sandra Chung"
     ],
-    "correct": "C",
+    "correct": "D",
     "explanation": "",
     "prediction": false
   },
@@ -7030,10 +6979,10 @@
     "options": [
       "their",
       "they're",
-      "C its",
+      "its",
       "it's"
     ],
-    "correct": "A",
+    "correct": "C",
     "explanation": "",
     "prediction": false
   },

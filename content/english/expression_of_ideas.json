@@ -2184,7 +2184,7 @@
     "question_text": "The student wants to present biographical analysis to an audience unfamiliar with the concept. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
     "options": [
       "An approach to art criticism, biographical analysis considers the personal experiences of the artist.",
-      "A stylistic analysis of Water Lilies might consider how the painting’s loose brushwork represents an impressionist style.",
+      "stylistic analysis of Water Lilies might consider how the painting’s loose brushwork represents an impressionist style.",
       "Stylistic analysis differs from biographical analysis in that stylistic analysis examines how an artwork’s visual features contribute to its overall style.",
       "“Women in the Garden”’s portrayal of a figure holding red and white roses alludes to Monet’s romantic difficulties."
     ],
@@ -2220,7 +2220,7 @@
       "To be considered a true circumnavigation, a journey must begin and end in the same port, and McArthur’s lasted 94 days.",
       "McArthur is a British sailor who completed a true circumnavigation that ended in Les Sables d’Olonne, France.",
       "McArthur began and ended her trip in the same port (Les Sables d’Olonne, France), one of the requirements for a true circumnavigation.",
-      "A true circumnavigation, McArthur’s journey also passed the three great capes of the Southern Ocean."
+      "true circumnavigation, McArthur’s journey also passed the three great capes of the Southern Ocean."
     ],
     "correct": "C",
     "explanation": "",
@@ -2676,8 +2676,8 @@
     "passage": "While researching a topic, a student has taken the following notes:\n\n<ul><li>A U-shaped curve in a river channel is called a meander.</li><li>A meander forms when water erodes sediment from one side of the riverbank and redeposits that sediment on the opposite side.</li><li>Meanders will gradually change shape and migrate downstream over time.</li><li>A river with high sinuosity has many meanders, and a river with low sinuosity has few.</li><li>The Willapa River in the United States has high sinuosity.</li></ul>",
     "question_text": "The student wants to define the term “high-sinuosity river.” Which choice most effectively uses relevant information from the notes to accomplish this goal?",
     "options": [
-      "A high-sinuosity river is one that has many meanders, or U-shaped curves.",
-      "A high-sinuosity river has U-shaped curves called meanders that will gradually change shape and shift downstream.",
+      "high-sinuosity river is one that has many meanders, or U-shaped curves.",
+      "high-sinuosity river has U-shaped curves called meanders that will gradually change shape and shift downstream.",
       "High sinuosity is caused by the erosion and redepositing of sediment in a riverbank over time.",
       "Over time, the many meanders in the high-sinuosity Willapa River will change shape and migrate downstream."
     ],
@@ -3016,7 +3016,7 @@
     "passage": "While researching a topic, a student has taken the following notes:\n\n<ul><li>A vegetation index (VI) uses spectral band data obtained from satellite-based sensors to measure vegetation density and health.</li><li>Prijanto Pamoengkas et al. (2022) analyzed vegetation in Indonesia using the Normalized Difference Vegetation Index (NDVI).</li><li>Erica L. Garroutte et al. (2016) note that the “NDVI is known to saturate in dense vegetation.”</li><li>Saturation occurs when VI values reach a plateau and no longer increase with higher vegetation density, limiting the VI’s sensitivity and accuracy in densely vegetated areas.</li><li>César Berlanga-Robles et al. (2020) analyzed vegetation in northwest Mexico using the Enhanced Vegetation Index (EVI).</li><li>Garroutte et al. note that relative to the NDVI, the EVI provides “improved resilience to saturation” as well as greater “resistance to soil and atmospheric contamination.”</li></ul>",
     "question_text": "The student wants to use a quotation to explain an advantage of the VI that Berlanga-Robles’s team used in their study. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
     "options": [
-      "A particular strength of Berlanga-Robles’s team’s study, Garroutte et al. observe, is its use of a VI that offers greater “resistance to soil and atmospheric contamination” than does the NDVI.",
+      "particular strength of Berlanga-Robles’s team’s study, Garroutte et al. observe, is its use of a VI that offers greater “resistance to soil and atmospheric contamination” than does the NDVI.",
       "According to Garroutte et al., the EVI offers greater “resistance to soil and atmospheric contamination” than the NDVI, making the EVI more resistant to saturation in densely vegetated areas.",
       "As Garroutte et al. indicate, the EVI provides “improved resilience to saturation” compared with the NDVI, meaning that EVI values are less likely to plateau in densely vegetated areas.",
       "Since the NDVI is “known to saturate in dense vegetation,” as Garroutte et al. note, its values will reach a plateau in such conditions, making it less sensitive than the EVI and thus more accurate."
@@ -3103,7 +3103,7 @@
     "options": [
       "The USFS considers the El Pinito Mountains to be a “unique ecosystem.”",
       "The El Pinito Mountains are an isolated mountain range located in northwestern Mexico whose environment differs drastically from that of the surrounding lowlands.",
-      "A sky island is an isolated mountain range, such as the El Pinito Mountains in northwestern Mexico, whose environment differs drastically from that of the surrounding lowlands",
+      "sky island is an isolated mountain range, such as the El Pinito Mountains in northwestern Mexico, whose environment differs drastically from that of the surrounding lowlands",
       "The El Pinito Mountains, which are considered to be a sky island, are located in northwestern Mexico."
     ],
     "correct": "C",
@@ -3119,11 +3119,11 @@
     "question_text": "The student wants to explain how a Foucault pendulum provides evidence of Earth's rotation. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
     "options": [
       "The Foucault pendulum at the University of Oslo in Oslo, Norway, swings on an unchanging path, but Earth rotates beneath it.",
-      "A Foucault pendulum, which consists of a weighted ball at the end of a long cable, provides evidence of Earth's rotation.",
+      "Foucault pendulum, which consists of a weighted ball at the end of a long cable, provides evidence of Earth's rotation.",
       "Though it swings on an unchanging path, a Foucault pendulum appears to change its swing path over time because Earth rotates beneath it.",
       "In Oslo, Norway, a Foucault pendulum at the University of Oslo provides evidence of Earth's rotation."
     ],
-    "correct": "A",
+    "correct": "C",
     "explanation": "",
     "prediction": false
   },
@@ -3191,7 +3191,7 @@
       "While both specimens collected by Ynés Mexia are members of the same family, Achyrocline vauthieriana was found in Minas Gerais and Vernonia liatroides was found in Jalisco.",
       "Ynés Mexía collected a sample of Achyrocline vauthieriana in May of 1930, after collecting Vernonia liatroides in February of 1927."
     ],
-    "correct": "C",
+    "correct": "D",
     "explanation": "",
     "prediction": false
   },
@@ -3239,7 +3239,7 @@
     "options": [
       "Like most countries in Europe, Luxembourg has adopted the euro as its official currency.",
       "Luxembourg and Peru do not share an official currency.",
-      "A currency is a money system, like the euro in Luxembourg and the sol in Peru.",
+      "currency is a money system, like the euro in Luxembourg and the sol in Peru.",
       "The euro has been adopted by most European countries, whereas the sol has only been adopted by Peru."
     ],
     "correct": "D",
@@ -3392,7 +3392,7 @@
     "options": [
       "In 1861, a living specimen of Pseudorca crassidens was found in Denmark.",
       "Previously believed to be extinct, a living specimen of Dysphania pusilla was identified in New Zealand.",
-      "A living specimen of Dysphania pusilla, once believed to be extinct, was identified in 2015.",
+      "living specimen of Dysphania pusilla, once believed to be extinct, was identified in 2015.",
       "Examples of Lazarus species can be found in Dysphania pusilla as well as Pseudorca crassidens."
     ],
     "correct": "B",
@@ -3587,23 +3587,6 @@
     "prediction": false
   },
   {
-    "qno": 292,
-    "domain": "Expression of Ideas",
-    "skill": "Transitions",
-    "difficulty": "medium",
-    "passage": "Generally, sleek vehicles are more aerodynamic than bulkier ones. The ______ helps it glide through wind streamlined nose of the Airbus A320 jet, - with relative ease, while a boxy pickup truck encounters more wind resistance, making it less aerodynamic.",
-    "question_text": "Which choice completes the text with the most logical transition?",
-    "options": [
-      "for example,",
-      "additionally,",
-      "meanwhile,",
-      "however,"
-    ],
-    "correct": "C",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 294,
     "domain": "Expression of Ideas",
     "skill": "Rhetorical synthesis",
@@ -3633,7 +3616,7 @@
       "Eljan A mineral with a Mohs number of 9, like corundum, is harder than one with a Mohs number of 7, like quartz.",
       "Corundum can leave visible scratches on fluorite, which is why corundum has a higher number than fluorite on the Mohs scale of mineral hardness."
     ],
-    "correct": "C",
+    "correct": "A",
     "explanation": "",
     "prediction": false
   },
@@ -3701,7 +3684,7 @@
       "Though brine pools are toxic to most sea life, some bacteria can survive there.",
       "Brine pools are salty underwater lakes that sit on the ocean floor."
     ],
-    "correct": "D",
+    "correct": "B",
     "explanation": "",
     "prediction": false
   },
@@ -3803,7 +3786,7 @@
       "Touchardia latifolia, a species of shrub, is native to Oahu, Hawaii, but Hedychium gardnerianum, a species of vine, is not.",
       "Most plant species found in Oahu, Hawaii, like Hedychium gardnerianum, are non-native."
     ],
-    "correct": "A",
+    "correct": "C",
     "explanation": "",
     "prediction": false
   },
@@ -3820,7 +3803,7 @@
       "The green iguana can be found in Central America.",
       "The green iguana has an average length of 4.8 feet."
     ],
-    "correct": "B",
+    "correct": "D",
     "explanation": "",
     "prediction": false
   },
@@ -3837,7 +3820,7 @@
       "One example of Rodrigo Prieto's work is Francis Lawrence's film Water for Elephants (2011).",
       "As the cinematographer, Rodrigo Prieto worked with cameras and lighting to translate Francis Lawrence's ideas into the visual images found in Water for Elephants."
     ],
-    "correct": "C",
+    "correct": "D",
     "explanation": "",
     "prediction": false
   },
@@ -3852,9 +3835,9 @@
       "Dybzinski and Tilman tested the effect of dead leaves and other plant material on seedling emergence in the United States.",
       "In a 2012 study, Dybzinski and Tilman found that the presence of plant litter had a negative effect on seedling emergence.",
       "Dybzinski and Tilman's study was conducted in a temperate midlatitude climate.",
-      "A test was conducted in the United States to study the effect of plant litter on seedling emergence in a given climate."
+      "test was conducted in the United States to study the effect of plant litter on seedling emergence in a given climate."
     ],
-    "correct": "D",
+    "correct": "C",
     "explanation": "",
     "prediction": false
   },
@@ -4037,7 +4020,7 @@
     "question_text": "Which choice most effectively uses relevant information from the notes to explain how the Coachella Valley NWR is protected?",
     "options": [
       "The Coachella Valley NWR is a natural area in California, home to the Coachella Valley fringe-toed lizard.",
-      "A protected natural area, the Coachella Valley NWR encompasses 3,592 acres of land in California.",
+      "protected natural area, the Coachella Valley NWR encompasses 3,592 acres of land in California.",
       "The Coachella Valley NWR is a protected natural area managed by the US Fish & Wildlife Service, which limits human activities there.",
       "Home to the Coachella Valley fringe-toed lizard, California's Coachella Valley NWR is managed by the US Fish & Wildlife Service."
     ],
@@ -4053,8 +4036,8 @@
     "passage": "At London and New York Fashion Weeks, fashion designers debut new clothing collections.\n\n<ul><li>Color consultants create trend reports on the popular colors at a given Fashion Week.</li><li>A report on 2018 London Fashion Week noted the popularity of an imaginative purple shade that was cool in tone and bright in intensity.</li><li>A report on 2019 New York Fashion Week noted the popularity of a deep red shade that was warm in tone and rich in intensity.</li></ul>",
     "question_text": "Which choice most effectively uses information from the given sentences to explain the role of color consultants at Fashion Week?",
     "options": [
-      "A shade of imaginative purple was an on-trend addition to one color consultant's report on 2018 London Fashion Week.",
-      "A color consultant report on 2019 New York Fashion Week highlighted the popularity of a deep red shade.",
+      "shade of imaginative purple was an on-trend addition to one color consultant's report on 2018 London Fashion Week.",
+      "color consultant report on 2019 New York Fashion Week highlighted the popularity of a deep red shade.",
       "At Fashion Weeks in 2018 and 2019, shades favored by designers included an imaginative purple and a deep red.",
       "Each Fashion Week, color consultants compile reports on the shades that have proved popular with fashion designers."
     ],
@@ -4192,7 +4175,7 @@
       "The Pilot Knob NWR is a protected natural area managed by the US Fish & Wildlife Service, which limits human activities there.",
       "The Pilot Knob NWR is a natural area in Missouri, home to the Indiana bat.",
       "Home to the Indiana bat, Missouri's Pilot Knob NWR is managed by the US Fish & Wildlife Service.",
-      "A protected natural area, the Pilot Knob NWR encompasses 90 acres of land in Missouri."
+      "protected natural area, the Pilot Knob NWR encompasses 90 acres of land in Missouri."
     ],
     "correct": "D",
     "explanation": "Option D directly indicates the size of the Pilot Knob NWR by stating that it encompasses 90 acres of land.",
@@ -4292,7 +4275,7 @@
     "question_text": "The student wants to compare the hardness of talc and quartz. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
     "options": [
       "The Mohs scale of mineral hardness can be used to order fluorite, talc, and quartz by their ability to scratch other minerals.",
-      "A mineral with a Mohs number of 4, like fluorite, is harder than one with a Mohs number of 1, like talc.",
+      "mineral with a Mohs number of 4, like fluorite, is harder than one with a Mohs number of 1, like talc.",
       "Quartz can leave visible scratches on fluorite, which is why quartz has a higher number than fluorite on the Mohs scale of mineral hardness.",
       "Quartz can leave visible scratches on talc, which means that quartz is harder than talc."
     ],
@@ -4410,7 +4393,7 @@
     "passage": "While researching a topic, a student has taken the following notes:\n\n<ul><li>The false killer whale is a mammal species.</li><li>It was believed to be extinct until a living false killer whale was identified in Denmark in 1861.</li><li>The Banggai crow is a bird species.</li><li>It was believed to be extinct until a living Banggai crow was identified in Indonesia in 2007.</li><li>They are considered Lazarus species.</li><li>\"Lazarus species\" is a term for living species of organisms that were once believed to be extinct.</li></ul>",
     "question_text": "The student wants to specify when the false killer whale was identified. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
     "options": [
-      "A living false killer whale, once believed to be extinct, was identified in 1861.",
+      "living false killer whale, once believed to be extinct, was identified in 1861.",
       "Previously believed to be extinct, a living false killer whale was identified in Denmark.",
       "Identified in Indonesia, a living Banggai crow was found in 2007.",
       "An example of a Lazarus species was found in 2007."
@@ -4531,7 +4514,7 @@
     "options": [
       "Janecek and Leps’s study was conducted in a temperate midlatitude climate.",
       "In a 2005 study, Janecek and Leps found that the presence of plant litter had a negative effect on seedling emergence.",
-      "A test was conducted in the Czech Republic to study the effect of plant litter on seedling emergence in a given climate.",
+      "test was conducted in the Czech Republic to study the effect of plant litter on seedling emergence in a given climate.",
       "Janecek and Leps tested the effect of dead leaves and other plant material on seedling emergence in the Czech Republic."
     ],
     "correct": "A",
@@ -4632,7 +4615,7 @@
     "question_text": "The student wants to specify where Hadramphus tuberculatus was identified. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
     "options": [
       "In 1974, a living specimen of Catagonus wagneri was found in Argentina.",
-      "A living specimen of Hadramphus tuberculatus, once believed to be extinct, was identified in 2004.",
+      "living specimen of Hadramphus tuberculatus, once believed to be extinct, was identified in 2004.",
       "Previously believed to be extinct, a living specimen of Hadramphus tuberculatus was identified in New Zealand.",
       "Examples of Lazarus species can be found in Hadramphus"
     ],
@@ -5006,7 +4989,7 @@
     "question_text": "Which choice most effectively uses information from the given sentences to emphasize the location of the Haystack Mountain School of Crafts?",
     "options": [
       "Those wishing to see the Haystack Mountain School of Crafts in person will have to travel to Deer Isle, Maine.",
-      "A stunning example of critical regionalist architecture, Edward Larrabee Barnes's Haystack Mountain School of Crafts features a cluster of cedar-shingled buildings.",
+      "stunning example of critical regionalist architecture, Edward Larrabee Barnes's Haystack Mountain School of Crafts features a cluster of cedar-shingled buildings.",
       "The architect responsible for designing the Haystack Mountain School of Crafts in Deer Isle, Maine, was Edward Larrabee Barnes.",
       "Edward Larrabee Barnes is known for designing a building complex that features a cluster of cedar-shingled buildings."
     ],
