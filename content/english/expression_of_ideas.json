@@ -820,7 +820,7 @@
     "domain": "Expression of Ideas",
     "skill": "Transitions",
     "difficulty": "medium",
-    "passage": "As a federalist, New York businessman and legislator William Duer favored the US Constitution’s provisions for a strong centralized government and supported the document’s ratification; ______ , essays he published in the Independent Journal in October 1787 under the pseudonym “Philo-Publius” disparaged the arguments of the anti-federalists, who opposed the Constitution’s adoption.",
+    "passage": "As a federalist, New York businessman and legislator William Duer favored the US Constitution’s provisions for a strong centralized government and supported the document’s ratification; ______, essays he published in the Independent Journal in October 1787 under the pseudonym “Philo-Publius” disparaged the arguments of the anti-federalists, who opposed the Constitution’s adoption.",
     "question_text": "Which choice completes the text with the most logical transition?",
     "options": [
       "fittingly,",
@@ -1075,7 +1075,7 @@
     "domain": "Expression of Ideas",
     "skill": "Transitions",
     "difficulty": "easy",
-    "passage": "The names of geological eras uniformly describe phases in Earth’s evolutionary history (e.g., Mesoproterozoic means “middle former life”). Names given to geological periods, ______ are of diverse origins. The Ediacaran period is named after the Ediacaran Hills in Australia, for example, while the Ordovician period takes its name from the Celtic tribe the Ordov¯ıc¯es.",
+    "passage": "The names of geological eras uniformly describe phases in Earth’s evolutionary history (e.g., Mesoproterozoic means “middle former life”). Names given to geological periods, ______ are of diverse origins. The Ediacaran period is named after the Ediacaran Hills in Australia, for example, while the Ordovician period takes its name from the Celtic tribe the Ordovīcēs.",
     "question_text": "Which choice completes the text with the most logical transition?",
     "options": [
       "furthermore,",
@@ -1645,23 +1645,6 @@
       "Still,"
     ],
     "correct": "D",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 98,
-    "domain": "Expression of Ideas",
-    "skill": "Transitions",
-    "difficulty": "medium",
-    "passage": "Under drought conditions, Lanzhou lily plants produce smaller leaves, a common response to water scarcity that limits transpirational water loss and helps maintain osmotic balance. Sugarcane plants subjected to drought stress, , ______ experience a marginal elongation of their leaves, as observed by Misra and colleagues in a recent study.",
-    "question_text": "Which choice completes the text with the most logical transition?",
-    "options": [
-      "for instance,",
-      "by contrast,",
-      "specifically,",
-      "moreover,"
-    ],
-    "correct": "B",
     "explanation": "",
     "prediction": false
   },
@@ -2707,7 +2690,7 @@
     "domain": "Expression of Ideas",
     "skill": "Transitions",
     "difficulty": "hard",
-    "passage": "While studying jor¯o spiders, a large species originally from East Asia, University of Georgia researchers wondered if the spiders’ rapid spread throughout the southeastern US was a result of aggressive behavior. ______ they discovered that jor¯o spiders are gentle giants who react to even minor disturbances by “freezing” in place for an hour or more.",
+    "passage": "While studying jorō spiders, a large species originally from East Asia, University of Georgia researchers wondered if the spiders’ rapid spread throughout the southeastern US was a result of aggressive behavior. ______ they discovered that jorō spiders are gentle giants who react to even minor disturbances by “freezing” in place for an hour or more.",
     "question_text": "Which choice completes the text with the most logical transition?",
     "options": [
       "Instead,",
@@ -3009,23 +2992,6 @@
     "prediction": false
   },
   {
-    "qno": 213,
-    "domain": "Expression of Ideas",
-    "skill": "Rhetorical synthesis",
-    "difficulty": "medium",
-    "passage": "Days per Winter That Lakes Have Surface Ice 200 175 150 125 100 Days 75 50 25 1980-81 Winter Näckten -\n\n<ul><li>- Lake Kegonsa</li><li>O</li><li>- Spirit Lake liteXSAT It is common for freshwater lakes near or above a latitude of 45° north of the equator, like Lake Mjosa in Norway, to accumulate surface ice in winter: The amount and duration of ice depends on many factors,</li></ul>",
-    "question_text": "Which choice best describes data from the graph that support the researcher's claim?",
-    "options": [
-      "Näckten had approximately 175 days of ice in the winter of 1980-81 and approximately 135 days of ice in the winter of 2005-06.",
-      "None of the three lakes had fewer days of ice in the winter of 1980-81 than they did in the winter of 2005-06.",
-      "Spirit Lake had approximately 100 days of ice in the winter of 1980-81 and approximately 125 days of ice in the winter of 2005-06.",
-      "The highest number of days of ice a lake in the graph had in the winter of 2005-06 was approximately 135."
-    ],
-    "correct": "B",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 215,
     "domain": "Expression of Ideas",
     "skill": "Rhetorical synthesis",
@@ -3077,23 +3043,6 @@
     "prediction": false
   },
   {
-    "qno": 221,
-    "domain": "Expression of Ideas",
-    "skill": "Rhetorical synthesis",
-    "difficulty": "medium",
-    "passage": "Birds of Northern South America is an identification guidebook by ornithologists Robin Restall, Clemencia Rodner, and Miguel Lentino.\n\n<ul><li>It lists the thirty-five hummingbird species found in Suriname.</li><li>The horned sungem is a medium-sized hummingbird found in Suriname.</li><li>It is identifiable by its distinctive multicolored, tufted crown and its short, black, straight bill.</li><li>The ruby-topaz hummingbird is a small hummingbird found in Suriname.</li><li>It is identifiable by its crimson crown and its short, black, curved bill. While researching a topic, a student has taken the following notes:</li><li>The French Republican calendar replaced the Gregorian calendar in France from 1793 to 1805.</li><li>Both calendars are divided into twelve months.</li><li>The timelines for the months don't match.</li><li>The third month of the French Republican calendar, Frimaire, begins during November, the eleventh month of the Gregorian calendar.</li><li>The tenth month of the lrench Republican calendar, Messidor, begins during June, the sixth month of the Gregorian calendar.</li></ul>",
-    "question_text": "Which choice most effectively uses information fron to emphasize a difference between the two birds? The horned sungem and the ruby-topaz hummingbird are two of the thirty-five different hummingbird species found in Suriname. One way to distinguish the horned sungem from the ruby- topaz hummingbird is to look at their bills: the horned sungem's is straight, whereas the ruby-topaz hummingbird's is curved. The ruby-topaz hummingbird is a small hummingbird identifiable by its crimson crown and its short, black, curved bill.",
-    "options": [
-      "Identifiable by its short, black, straight bill and its distinctive multicolored, tufted crown, the horned sungem is a medium- sized hummingbird found in Suriname.",
-      "The student wants to emphasize a difference betwee Republican and Gregorian calendars. Which choice most enecuveiy uses relevant information from the notes to accomplish this goal? The timelines for the months of the two calendars don't match; for example, the third month of the French Republican calendar begins during the eleventh month of the Gregorian calendar.",
-      "Used in France from 1793 to 1805, the French Republican calendar includes the months of Frimaire and Messidor (the third and tenth months of the year).",
-      "The eleventh and sixth months of the Gregorian calendar are November and June, respectively."
-    ],
-    "correct": "B",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 222,
     "domain": "Expression of Ideas",
     "skill": "Rhetorical synthesis",
@@ -3124,23 +3073,6 @@
       "Despite their distance from each other, the sister cities of Rhinebeck, New York, and Larreynaga, Nicaragua have enjoyed the same partnerships as many other sister cities."
     ],
     "correct": "B",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 225,
-    "domain": "Expression of Ideas",
-    "skill": "Rhetorical synthesis",
-    "difficulty": "medium",
-    "passage": "It lists the thirty-five hummingbird species found in Suriname.\n\n<ul><li>The sooty-capped hermit is a large hummingbird found in Suriname.</li><li>It is identifiable by its distinctive facial markings and its long, black, curved bill.</li><li>The fiery-tailed awlbill is a small hummingbird found in Suriname.</li><li>It is identifiable by its mostly dark green color and its short, black, upturned bill.</li></ul>",
-    "question_text": "Which choice most effectively uses information from the given sentences to emphasize a difference between the two birds?",
-    "options": [
-      "The sooty-capped hermit and the fiery-tailed awlbill are two of the thirty-five hummingbird species found in Suriname.",
-      "Identifiable by its long, black, curved bill and its distinctive facial markings, the sooty-capped hermit is a large hummingbird found in Suriname.",
-      "augh they share several traits in common, the sooty-capped hermit is larger hgn the fiery-tailed awilbill.",
-      "The fiery-tailed awlbill is a small hummingbird identifiable by its mostly dark green color and its short, black, upturned bill."
-    ],
-    "correct": "C",
     "explanation": "",
     "prediction": false
   },
@@ -3186,9 +3118,9 @@
     "passage": "The University of Oslo in Oslo, Norway, is home to a Foucault pendulum.\n\n<ul><li>The pendulum consists of a weighted ball that swings at the end of a roughly 14- meter-long cable.</li><li>Like all Foucault pendulums, it dangles from a fixed point that ensures the swing path of the pendulum doesn't change.</li><li>To an observer, the swing path of a Foucault pendulum appears to change over time because Earth rotates beneath it.</li><li>Foucault pendulums are used as a simple way to provide evidence of Earth's rotation.</li></ul>",
     "question_text": "The student wants to explain how a Foucault pendulum provides evidence of Earth's rotation. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
     "options": [
-      "The Foucault pendulum at the University of Oslo in Oslo. Norway, swings on an unchanging parh, bur Barth rotates beneath it.",
-      "A Foucanit pendulum, which consists of a weighted ball at the end of a long cable, provides evidence of Earth's rotation.",
-      "Fhough it swings on an unchanging path, a Foucault pendulum appears to change its swing path over time because Earth rotates beneath it.",
+      "The Foucault pendulum at the University of Oslo in Oslo, Norway, swings on an unchanging path, but Earth rotates beneath it.",
+      "A Foucault pendulum, which consists of a weighted ball at the end of a long cable, provides evidence of Earth's rotation.",
+      "Though it swings on an unchanging path, a Foucault pendulum appears to change its swing path over time because Earth rotates beneath it.",
       "In Oslo, Norway, a Foucault pendulum at the University of Oslo provides evidence of Earth's rotation."
     ],
     "correct": "A",
@@ -3455,8 +3387,8 @@
     "domain": "Expression of Ideas",
     "skill": "Rhetorical synthesis",
     "difficulty": "medium",
-    "passage": "While rescarching a topic, a student has taken the following notes:\n\n<ul><li>Dysphania pusilla is a plant species.</li><li>It was believed to be extinct until a living specimen was identified in New Zealand in 2015.</li><li>Pseudorca crassidens is a mammal species.</li><li>It was believed to be extinct until a living specimen was identified in Denmark in 1861.</li><li>They are considered Lazarus species.</li><li>\"Lazarus species\" is a term for living species of organisms that were once believed to be extinct.</li></ul>",
-    "question_text": "The student wants 1o specify where Dysphania pusilla was identified. Which choice most effectively uses relevant information from the notes to accomphsh this goal?",
+    "passage": "While researching a topic, a student has taken the following notes:\n\n<ul><li>Dysphania pusilla is a plant species.</li><li>It was believed to be extinct until a living specimen was identified in New Zealand in 2015.</li><li>Pseudorca crassidens is a mammal species.</li><li>It was believed to be extinct until a living specimen was identified in Denmark in 1861.</li><li>They are considered Lazarus species.</li><li>\"Lazarus species\" is a term for living species of organisms that were once believed to be extinct.</li></ul>",
+    "question_text": "The student wants to specify where Dysphania pusilla was identified. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
     "options": [
       "In 1861, a living specimen of Pseudorca crassidens was found in Denmark.",
       "Previously believed to be extinct, a living specimen of Dysphania pusilla was identified in New Zealand.",
@@ -3527,7 +3459,7 @@
     "question_text": "The student wants to specify Horridus's location. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
     "options": [
       "Melbourne, Australia, is home to the Melbourne Museum, which displays a dinosaur fossil specimen from the Late Cretaceous period.",
-      "Horridus lived in the Late Cretaceous period, which ended more than 65 million years ago. •",
+      "Horridus lived in the Late Cretaceous period, which ended more than 65 million years ago.",
       "Horridus is on display at the Melbourne Museum in Melbourne, Australia.",
       "Horridus is the nickname of a dinosaur fossil specimen belonging to the genus Triceratops."
     ],
@@ -3642,12 +3574,12 @@
     "domain": "Expression of Ideas",
     "skill": "Rhetorical synthesis",
     "difficulty": "hard",
-    "passage": "While researching a topic, a student has taken the following notes:\n\n<ul><li>Onomatopoeias are words that imitate the sounds they represent.</li><li>Words that represent the same sound are often written and pronounced very differently from language to language.</li><li>This variation is due in part to differences in how the languages are structured.</li><li>’Korrrr’ is a Batak onomatopoeia that represents the sound of snoring.</li><li>’H¯u l¯u’ is a Mandarin Chinese onomatopoeia that represents the sound of snoring.</li></ul>",
+    "passage": "While researching a topic, a student has taken the following notes:\n\n<ul><li>Onomatopoeias are words that imitate the sounds they represent.</li><li>Words that represent the same sound are often written and pronounced very differently from language to language.</li><li>This variation is due in part to differences in how the languages are structured.</li><li>’Korrrr’ is a Batak onomatopoeia that represents the sound of snoring.</li><li>’Hū lū’ is a Mandarin Chinese onomatopoeia that represents the sound of snoring.</li></ul>",
     "question_text": "The student wants to contrast two words that represent the same sound. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
     "options": [
-      "Though they both represent the sound of snoring, the onomatopoeias ’korrrr’ (Batak) and ’h¯u l¯u’ (Mandarin Chinese) are written and pronounced very differently.",
+      "Though they both represent the sound of snoring, the onomatopoeias ’korrrr’ (Batak) and ’hū lū’ (Mandarin Chinese) are written and pronounced very differently.",
       "Onomatopoeias, words that imitate the sounds they represent, are often written and pronounced very differently from language to language.",
-      "The Batak word ’korrrr’ and the Mandarin Chinese word ’h¯u l¯u’ are onomatopoeias that represent the sound of snoring.",
+      "The Batak word ’korrrr’ and the Mandarin Chinese word ’hū lū’ are onomatopoeias that represent the sound of snoring.",
       "The Batak word ’korrrr,’ which represents the sound of snoring, is an onomatopoeia."
     ],
     "correct": "A",
@@ -3842,28 +3774,11 @@
     "prediction": false
   },
   {
-    "qno": 312,
-    "domain": "Expression of Ideas",
-    "skill": "Transitions",
-    "difficulty": "medium",
-    "passage": "Blair L.M. Kelley, a historian specializing in the history of segregation in the US, conducted extensive research while writing a book about the landmark Brown v. Board of Education ______ when the book was released, colleagues in her field regarded it as a court case.. reliable source of information on the subject.",
-    "question_text": "Which choice completes the text with the most logical transition?",
-    "options": [
-      "A Likewise.",
-      "Consequently,",
-      "C Next,",
-      "Nevertheless,"
-    ],
-    "correct": "B",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 318,
     "domain": "Expression of Ideas",
     "skill": "Transitions",
     "difficulty": "medium",
-    "passage": "The visual magnitude scale, which measures the brightness of stars, is reverse logarithmic: SkillSwapAcademy the brighter a star, the lower its magnitude number. ______ the star Dubhe, the 34th brightest in the sky, has a higher visual magnitude number (1.79) than does the brighter star",
+    "passage": "The visual magnitude scale, which measures the brightness of stars, is reverse logarithmic: the brighter a star, the lower its magnitude number. ______ the star Dubhe, the 34th brightest in the sky, has a higher visual magnitude number (1.79) than does the brighter star",
     "question_text": "Which choice completes the text with the most logical transition?",
     "options": [
       "On the other hand,",
@@ -3886,60 +3801,9 @@
       "In Oahu, Hawaii, seeds from Touchardia latifolia and Hedychium gardnerianum plants were found in the fecal samples of non-native birds.",
       "The plants Touchardia latifolia and Hedychium gardnerianum can be found in Oahu, Hawaii.",
       "Touchardia latifolia, a species of shrub, is native to Oahu, Hawaii, but Hedychium gardnerianum, a species of vine, is not.",
-      "1 Most plant species found in Oahu, Hawaii, like Hedychium gardnerianum, are non-native."
+      "Most plant species found in Oahu, Hawaii, like Hedychium gardnerianum, are non-native."
     ],
     "correct": "A",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 334,
-    "domain": "Expression of Ideas",
-    "skill": "Transitions",
-    "difficulty": "medium",
-    "passage": "cademy Though its onboard laboratory allowed it to analyze rock samples on-site, the 2011 Mars Curiosity rover was unable to preserve samples for future analysis. ______ when creating the 2020 Mars Perseverance rover, robotics technologist Yumi Iwashita and other members of NASA's Jet Propulsion Laboratory sought to implement a mechanism that could do exactly",
-    "question_text": "Which choice completes the text with the most logical transition?",
-    "options": [
-      "Specifically,",
-      "Earler,",
-      "Hence,",
-      "Similarly,"
-    ],
-    "correct": "C",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 336,
-    "domain": "Expression of Ideas",
-    "skill": "Rhetorical synthesis",
-    "difficulty": "medium",
-    "passage": "Antonio Stradivari (1644-1737) was an Italian instrument maker.\n\n<ul><li>He made about 1,000 violins in his lifetime.</li><li>Musicians prize his Stradivarius violins for their famed sound quality.</li></ul>",
-    "question_text": "Which choice most effectively uses information from the given sentences to introduce Marie Hall to a new audience?",
-    "options": [
-      "The Marie Hall Stradivarius is named after Marie Hall.",
-      "Of the 1,000 or so violins Antonio Stradivari made, only about 500 exist today.",
-      "Marie Hall was a British violinist who once owned a Stradivarius violin. for their quality. aSkillSW",
-      "Born in 1644, Antonio Stradivari was an Italian instrument maker whose violins are famous The student wants to compare the length of time Fannie May Salter and Ida Lewis worked as lighthouse keepers. Which choice most effectively uses relevant information from the notes to accomplish this goal? While researching a topic, a student has taken the following notes: • Lighthouses send out crucial light signals to help ships and other watercraft navigate at night. • Before automation, lighthouses were run by lighthouse keepers. • Fannie May Salter was the lighthouse keeper at Turkey Point Light in Maryland. • She held this position for twenty-two years (1925-1947) • Ida Lewis was the lighthouse keeper at Lime Rock Light in Rhode Island. • She held this position for fifty-four years (1857-1911)."
-    ],
-    "correct": "B",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 339,
-    "domain": "Expression of Ideas",
-    "skill": "Rhetorical synthesis",
-    "difficulty": "medium",
-    "passage": "Thomas Edison is regarded as one of the most important inventors in US history.\n\n<ul><li>Having received little formal schooling, Edison relied on specialist employees at his various laboratories and offices to complete the technical work for many of his inventions.</li><li>William Joseph Hammer was a laboratory assistant who worked at the Menlo Park laboratory.</li><li>He is best known for curating the most comprehensive collection of historic light bulbs anywhere in the world. William Symes Andrews was an electrical engineer who worked at the Edison Electric Light Company.</li><li>He is best known for establishing more than thirty power plants across New York and</li></ul>",
-    "question_text": "Which choice most effectively uses information from the given sentences to emphasize Edison's reliance on Hammer?",
-    "options": [
-      "William Joseph Hammer, a laboratory assistant, worked at the Menlo Park laboratory.",
-      "William Joseph Hammer, a laboratory assistant, was known for his valuable contribution to the field of technology.",
-      "Most of Thomas Edison's employees had successful careers independent of working for him; for example, William Joseph Hammer, who worked at the Menlo Park laboratory, was an accomplished laboratory assistant.",
-      "Having received little formal education, Thomas Edison depended on specialized employees, including laboratory assistant William Joseph Hammer, for many of his inventions."
-    ],
-    "correct": "D",
     "explanation": "",
     "prediction": false
   },
@@ -3948,7 +3812,7 @@
     "domain": "Expression of Ideas",
     "skill": "Rhetorical synthesis",
     "difficulty": "hard",
-    "passage": "irections v While researching a topic, a student has taken the following notes:\n\n<ul><li>The green iguana is a species of reptile.</li><li>It can be found in Central America and Brazil.</li><li>The green iguana primarily eats leaves and fruit.</li><li>It has an average length of 4.8 feet. EliteXSA</li></ul>",
+    "passage": "While researching a topic, a student has taken the following notes:\n\n<ul><li>The green iguana is a species of reptile.</li><li>It can be found in Central America and Brazil.</li><li>The green iguana primarily eats leaves and fruit.</li><li>It has an average length of 4.8 feet.",
     "question_text": "The student wants to specify the average length of the green iguana. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
     "options": [
       "The green iguana is a reptile that primarily eats leaves and fruit.",
@@ -3961,46 +3825,12 @@
     "prediction": false
   },
   {
-    "qno": 342,
-    "domain": "Expression of Ideas",
-    "skill": "Transitions",
-    "difficulty": "medium",
-    "passage": "over 100 signing nations tipat acts as the foundation for the laws of space, ______ it has yet to officially on January 27, 1967. Colombia signed the treaty; ______ ratify it.",
-    "question_text": "Which choice completes the text with the most logical transition?",
-    "options": [
-      "however;",
-      "similarly, ®",
-      "specifically,",
-      "for example,"
-    ],
-    "correct": "A",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 351,
-    "domain": "Expression of Ideas",
-    "skill": "Transitions",
-    "difficulty": "medium",
-    "passage": "In astrophysics, a ring of debris orbiting a larger object within the object's Roche limit is expected to persist as a ring, whereas a ring of debris orbiting outside this limit would likely accrete into a satellite (e.g., a moon). Bruno Morgado and colleagues, ______ detected a dense ring of material orbiting the trans-Neptunian object Quaoar at a distance of 2,500 miles, well outside the calculated Roche limit of 1,100 miles, that has remained intact.",
-    "question_text": "Which choice completes the text with the most logical transition?",
-    "options": [
-      "fittingly:",
-      "B for example.",
-      "@ iqwig Ahmadli",
-      "though."
-    ],
-    "correct": "B",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 353,
     "domain": "Expression of Ideas",
     "skill": "Rhetorical synthesis",
     "difficulty": "medium",
     "passage": "Cinematographers work with cameras and lighting.\n\n<ul><li>They help translate film directors' ideas into visual images.</li><li>Water for Elephants (2011) was directed by Francis Lawrence.</li><li>Rodrigo Prieto was the film's cinematographer.</li></ul>",
-    "question_text": "Which choice most effeetively uses information from the given sentences to emphasize Prieto's role in helping to make Water for Elephants?",
+    "question_text": "Which choice most effectively uses information from the given sentences to emphasize Prieto's role in helping to make Water for Elephants?",
     "options": [
       "In filmmaking, directors work with others to translate their ideas into the visual images that we encounter on the screen.",
       "Rodrigo Prieto and Francis Lawrence worked together on a 2011 film.",
@@ -4008,74 +3838,6 @@
       "As the cinematographer, Rodrigo Prieto worked with cameras and lighting to translate Francis Lawrence's ideas into the visual images found in Water for Elephants."
     ],
     "correct": "C",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 356,
-    "domain": "Expression of Ideas",
-    "skill": "Rhetorical synthesis",
-    "difficulty": "medium",
-    "passage": "While researching a topic, a student has taken the following notes:\n\n<ul><li>The Great Salt Lake is one of the world's saltiest bodies of</li><li>The lake is located in Utah.</li><li>The northern portion of the lake has a higher concentration of salt than the southern portion.</li><li>Crustaceans called Artemia franciscana live in the southern portion.</li><li>Bacteria called Nodularia live in the southern portion. While researching a topic, a student has taken the following notes:</li><li>The international Slow Food movement was founded in 1989 with the signing of the \"Slow Food Manifesto.\"</li><li>The movement promotes universal access to healthy, high- quality food.</li><li>It calls for sustainable food production practices that protect local environments, ecosystems, and biodiversity.</li><li>It advocates for fair treatment of and compensation for food production workers.</li><li>The Slow Food USA organization was founded in 2000.</li></ul>",
-    "question_text": "Accordingly, However, Alternatively, The student wants to emphasize a similarity between Artemia franciscana and Nodularia. Which choice most effectively uses relevant information from the notes to accomplish this goal? Crustaceans called Artemia franciscana and bacteria called Nodularia both live in the southern portion of the Great Salt Lake. Bacteria called Nodularia live in the Great Salt Lake, which is located in Utah. The Great Salt Lake in Utah is one of the saltiest bodies of water in the world. Artemia franciscana, a type of crustacean, lives in the Great Salt Lake.",
-    "options": [
-      "The student wants to introduce the Slow Food movement to a new audience. Which choice most effectively uses relevant information from the notes to accomplish this goal? The international Slow Food movement, founded in 1989, promotes universal access to healthy, high-quality food that is produced sustainably by workers who are treated and compensated fairly.",
-      "1 The Slow Food movement advocates for food production workers.",
-      "The signing of the \"Slow Food Manifesto\" in 1989 marked the founding of the international Slow Food movement, while the Slow Food USA organization was founded in 2000.",
-      "• Goals of the movement include universal access to healthy. high-quality food and sustainable food practices."
-    ],
-    "correct": "C",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 357,
-    "domain": "Expression of Ideas",
-    "skill": "Rhetorical synthesis",
-    "difficulty": "medium",
-    "passage": "While researching a topic, a student has taken the following notes:\n\n<ul><li>Tepeapulco is a municipality in the state of Hidalgo. Mexico.</li><li>Municipalities are governmental regions responsible for providing many public services to their residents.</li><li>One service they provide is water treatment. Tepeapulco covers an area of roughly 243 km?.</li><li>Hidalgo is divided into 84 municipalities.</li></ul>",
-    "question_text": "The student wants to emphasize the size of Tepeapulco. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
-    "options": [
-      "Providing water treatment is just one example of the public services that municipalities provide.",
-      "peapulco a govertinental regíon in the state or Hidalgo, Mexico- provide ny public services to its residents",
-      "Tepeapulco is one of B4 governmental regions, known as municipalitles, across Hidalgo.",
-      "The municipality of Tepeapulco in Hidalgo, Mexico, covers an area of roughly 243 km-"
-    ],
-    "correct": "C",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 358,
-    "domain": "Expression of Ideas",
-    "skill": "Rhetorical synthesis",
-    "difficulty": "medium",
-    "passage": "While researching a topic, a student has taken the following notes:\n\n<ul><li>Spike is the nickname of a dinosaur fossil specimen from the Late Cretaceous period.</li><li>The Late Cretaceous period ended more than 65 million years ago.</li><li>Spike is a member of the genus Pentaceratops.</li><li>Spike is housed at the New Mexico Museum of Natural History.</li><li>The New Mexico Museum of Natural History is in Albuquerque, New Mexico.</li></ul>",
-    "question_text": "The student wants to identify the institution in which Spike is housed. Which choice most effectively luses relevant information from the notes to accomplish this goal?",
-    "options": [
-      "Spike is housed at the New Mexico Museum of Natural History in Albuquerque. New Mexico.",
-      "Spike is the nickname of a dinosaur fossil specimen belonging to the genus Pentaceratops.",
-      "Albuquerque, New Mexico. is home to a Pentaceratops fossil specimen nicknamed Spike.",
-      "The Pentaceratops fossil specimen Spike lived more than 65 million years ago. in the Late Cretaceous period."
-    ],
-    "correct": "D",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 359,
-    "domain": "Expression of Ideas",
-    "skill": "Rhetorical synthesis",
-    "difficulty": "medium",
-    "passage": "Sister cities are pairs of cities that form social or legal partnerships to promote each other's cultures.\n\n<ul><li>Previously known as \"town twinning.\" the concept of sister cities evolved in Europe after World War Il as a way to repair bonds between cities.</li><li>Many cities in New York State maintain such partnerships with cities around the world.</li><li>Binghamton, New York, and Borovichi, Russia, became sister cities in 1990</li></ul>",
-    "question_text": "Which choice most effectively uses information from the given sentences to emphasize the duration of Binghamton and Borovichi's sister city relationship?",
-    "options": [
-      "‹ Sister cities, Binghamton, New York, and Borovichi, Russia, have engaged in cultural exchange and partnership since 1990.",
-      "Borovichi, which in 1990 became a sister city-or \"twin town\"-to Binghamton, New York. is located in Russia.",
-      "Despite their distance from each other, the sister cities of Binghamton. New York, and Borovichi. Russia, have enjoyed the same partnership as many other sister cities.",
-      "Since the end of World War II, sister cities such as Binghamton. New York, and Borovichi. Russia. have continued to form social partnerships to promote each other's cultures."
-    ],
-    "correct": "B",
     "explanation": "",
     "prediction": false
   },
@@ -4097,176 +3859,6 @@
     "prediction": false
   },
   {
-    "qno": 367,
-    "domain": "Expression of Ideas",
-    "skill": "Rhetorical synthesis",
-    "difficulty": "medium",
-    "passage": "While researching a topic, a student has taken the following notes:\n\n<ul><li>Thailand's annual Songkran Water Festival is held each April.</li><li>It marks Songkran, the traditional Thai New Yeat:</li><li>People splash and spray each other for fun at the festival's community-wide water fights.</li><li>In Bangkok, thousands gather along Silom Road for the city's largest water fight.</li><li>In Chiang Mai, thousands gather at a historical monument called the Tha Phae Gate for the city's largest water fight.</li></ul>",
-    "question_text": "The student wantsto emphasize a similarity in how people in Bangkok and Chiang Mai celebrate Songkran. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
-    "options": [
-      "People in both Bangkok and Chiang Mai celebrate Songkran, but they don't do so in exactly the same way.",
-      "Each April, people in Thailand celebrate Songkran, the traditional Thai New Year:",
-      "The largest water fight in Bangkok takes place along a city street, whereas the largest water fight in Chiang Mai takes place at a historical monument.",
-      "In both Bangkok and Chiang Mai, thousands gather to celebrate Songkran with water fights."
-    ],
-    "correct": "B",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 368,
-    "domain": "Expression of Ideas",
-    "skill": "Transitions",
-    "difficulty": "medium",
-    "passage": "whwchchoice comildlensWapAcademy",
-    "question_text": "Which choice completes the text with the most logical transition? In a 1998 study by Smith et al., the researchers used microhistological fecal analysis to determine the ratio of three plant subtypes (graminoids, forbs, and browse) within the diets of North American ungulates. The researchers did not perform this analysis on all such ungulates, ______ they focused exclusively on pronghorns and wild horses in New Mexico.",
-    "options": [
-      "regardless;",
-      "in other words;",
-      "for instance;",
-      "however;"
-    ],
-    "correct": "D",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 372,
-    "domain": "Expression of Ideas",
-    "skill": "Transitions",
-    "difficulty": "medium",
-    "passage": "William Shakespeare likely arrived in London as early as 1585, at the age of 21, to pursue a career in the theater. Little is known of his early years there, ______ in but by 1593 he was becoming known for plays such as Richard III. ______ 1599, he would delight audiences with Much Ado About Nothing, considered by some to be one of his greatest works.",
-    "question_text": "Which choice completes the text with the most logical transition?",
-    "options": [
-      "A In other words,",
-      "Conversely,",
-      "Thus,",
-      "Later,"
-    ],
-    "correct": "B",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 376,
-    "domain": "Expression of Ideas",
-    "skill": "Rhetorical synthesis",
-    "difficulty": "medium",
-    "passage": "While researching a topic, a student has taken the following notes:\n\n<ul><li>Square Tower House is a former Ancestral Puebloan settlement in southwestern Colorado that was inhabited from approximately 1200-1300 CE.</li><li>It contained elaborate multistory buildings primarily made of adobe and stone.</li><li>The Ancestral Puebloan civilization (approximately 1200 BCE-1600 CE) was the precursor of modern Pueblo tribal nations.</li><li>These modern nations include Zuni Pueblo and Isleta Pueblo.</li><li>Buildings in Zuni Pueblo and Isleta Pueblo often incorporate traditional elements. such as adobe and stone, alongside more contemporary elements.</li></ul>",
-    "question_text": "The student wants to connect Square Tower House to modern-day Pueblo buildings. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
-    "options": [
-      "Modern-day Pueblo buildings, such as those in Zuni Pueblo and Isleta Pueblo, incorporate elements that wouldn't have been found in Square Tower House.",
-      "The Ancestral Puebloan settlement of Square Tower House was built with adobe and stone, materials still used in the buildings of Zuni Pueblo and Isleta Pueblo",
-      "The elaborate buildings of Square Tower House in southwestern Colorado incorporate both traditional and modern-day elements in their design.",
-      "Square Tower House, located in southwestern Colorado, was inhabited from approximately 1200-1300 CE, but its buildings aren't actively occupied today."
-    ],
-    "correct": "B",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 378,
-    "domain": "Expression of Ideas",
-    "skill": "Rhetorical synthesis",
-    "difficulty": "medium",
-    "passage": "Average Total Agricultural Export Growth Rate, Five Years Pre- and Post-FTA with the United States 25 20 Growth rate (%) Post-FTA Pre-FTA Export growth\n\n<ul><li>El Salvador (CAFTA-DR)</li><li>Mexico (NAFTA)</li><li>Nicaragua (CAFTA-DR) To measure whether countries in free trade agreements (FTAs)agreements among nations to reduce tariffs, dutles, and other trade barriers-experience changes in total agricultural exports, economist Kayode Ajewole and colleagues calculated average export growth rates for several countries over the five years before and the five years after</li></ul>",
-    "question_text": "Which choice best describes data from the graph that weaken the student's claim?",
-    "options": [
-      "Although agricultural exports from Mexico decreased over the five years before NAFTA, a reversal in this trend was observed over the five years after Mexico joined NAFTA.",
-      "Although agricultural exports from Nicaragua grew over the five years after Nicaragua joined CAFTA-DR. their growth rate was even higher in the five years before CAFTA-DR",
-      "nmad. Over the five years after El Salvador joined CAFTA-DR. agricultural exports from El Salvador grew at a rate of about 21.8 percent, which is higher than the rate over the five years before El Salvador joined the agreement.",
-      "All the countries shown had positive growth in agricultural exports over the five years after joining their respective FTAs, but their rates of export growth varied."
-    ],
-    "correct": "D",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 381,
-    "domain": "Expression of Ideas",
-    "skill": "Rhetorical synthesis",
-    "difficulty": "hard",
-    "passage": "Impact craters occur when a large object collides with Earth at high speeds.\n\n<ul><li>Examples of such objects include comets and meteorites.</li><li>Newporte is an impact crater in the United States.</li><li>Researchers have determined that it was formed less than 500 million years ago.</li><li>The crater has a diameter of approximately 3.2 km.</li></ul>",
-    "question_text": "Which choice most effectively uses information from the given sentences to emphasize the size of the crater?",
-    "options": [
-      "Long ago, a crater now known as Newporte was created when a large Undo object collided with Earth.",
-      "Impact craters, like Newporte in the United States, are formed when a Undo ssions in the land. massive object collides with Earth. creating de",
-      "Researchers have investigated the formation of Newporte, an ancient impact crater measuring 3.2 km in diameter located in the United States.",
-      "When a large object struck what is now the United States less than 500 • million years ago, it created Newporte, a massive crater measuring 3.2 km in diameter."
-    ],
-    "correct": "B",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 383,
-    "domain": "Expression of Ideas",
-    "skill": "Rhetorical synthesis",
-    "difficulty": "medium",
-    "passage": "80 70 Percentage of US Congress Members Whc Self-Identified as Veterans, 1953-2023 ademy Percent 10 @S 1953 1973 1993 2003 Year 2013\n\n<ul><li>House of Representatives -</li><li>- Senate 2023 Since the nation's earliest days, both houses of the United States Congress have counted many military veterans among their elected officials, including Hiram L. Fong (who served in the US Army Air Force) and Ralph Harold Metcalfe Sr. (who served in the US Army). A research institute gathered historical data about congressional members who have reported</li></ul>",
-    "question_text": "Which choice most effectively uses data from the graph to complete the sentence?",
-    "options": [
-      "the percentage of those members remained fairly consistent, regardless of house, from 1993 to 2023.",
-      "from 2003 to 2023, the House of Representatives had a higher percentage of those members than the Senate did.",
-      "the percentage of those members decreased substantially in both houses of Congress from 1973 to 2013.",
-      "from 1953 to 2003, those members constituted a majority in both houses of Congress."
-    ],
-    "correct": "C",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 384,
-    "domain": "Expression of Ideas",
-    "skill": "Transitions",
-    "difficulty": "medium",
-    "passage": "Resins play several important roles in maintaining the health of conifers and many other kinds of trees. ______ resins quickly seal wounds, which helps prevent harmful insects and fungi from entering trees. These sticky substances also help trees retain water that is",
-    "question_text": "Which choice completes the text with the most logical transition?",
-    "options": [
-      "For example,",
-      "However,",
-      "Regardless,",
-      "Next,"
-    ],
-    "correct": "A",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 390,
-    "domain": "Expression of Ideas",
-    "skill": "Rhetorical synthesis",
-    "difficulty": "medium",
-    "passage": "Percentage of Nonhexagonal Cells in Hives of Three Honeybee Species _3.0 2.5 2.0 1.5 1.0 0.5 Average percentage of nonhexagonal cells by shape dwarf honeyber western honeybed black dwarf hone Species\n\n<ul><li>5-sided cells</li><li>7-sided cells</li></ul>",
-    "question_text": "Which choice most effectively uses data from the graph to complete the student's conclusion?",
-    "options": [
-      "1 cells for worker eggs are probably closer in size to cells for drone eggs in the hives of the western honeybee than in the hives of the dwarf honeybee and the black dwarf honeybee.",
-      "1 both the western honeybee and the black dwarf honeybee probably reserve eight-sided cells for drone eggs, while the dwarf honeybee likely deposits drone eggs in seven-sided cells.",
-      "the western honeybee probably relles on many more geometrical shapes when constructing cells than either the dwarf honeybee or the black dwarf honeybee does.",
-      "• the percentage of hexagonal cells is probably sligtly lower in the hives of the western honeybee than in the hives of the dwarf honeybee and the black dwarf honeybee."
-    ],
-    "correct": "B",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 393,
-    "domain": "Expression of Ideas",
-    "skill": "Rhetorical synthesis",
-    "difficulty": "medium",
-    "passage": "While researching a topic, a student has taken the following notes:\n\n<ul><li>The French Republican calendar was developed during the French Revolution.</li><li>It had twelve months divided into three weeks of ten days each, followed by five supplemental days.</li><li>Each day was named after a plant, animal, agricultural tool, or mineral as a way of honoring an aspect of rural life.</li><li>Messidor is the tenth month of the French Republican calendar</li><li>The fifth day of Messidor is named Mulet. which means \"mule.\"</li></ul>",
-    "question_text": "The student w Ato explain why a day in the French Republican calendar's month of Messidor was named Mulet. Which choice most effectively uses relevant information from the notes to accomplish this goal?",
-    "options": [
-      "When the French Republican calendar was developed during the French Revolution, the fifth of Messidor was named Mulet.",
-      "to pae ea tten to to ton ca o ponoo den dopisson to qon dun To poan tem ten ao to",
-      "tqtepae tendan tan ur tonotan twanan dappadoatad e twelve months. including Messidor.",
-      "Each day of the French Republican calendar year honors an aspect of rural life. which is why the fifth of Messidor is named after an animal, the mule."
-    ],
-    "correct": "A",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 394,
     "domain": "Expression of Ideas",
     "skill": "Rhetorical synthesis",
@@ -4280,23 +3872,6 @@
       "One example of Rodrigo Prieto's work is Alejandro González Iñárritu's film Biutiful (2010)."
     ],
     "correct": "C",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 395,
-    "domain": "Expression of Ideas",
-    "skill": "Transitions",
-    "difficulty": "hard",
-    "passage": "In an ekphrastic poem, a poet explores a work of visual art, such as a drawing, sculpture. or painting. Robert Hayden's 1994 poem \"Monet's Waterlilies,\" for example, meditates on ______ takes a Claude Monet's 1899 painting Water Lilies: Saad All's 2020 poem \"This Town.\" painting as its subject: Ivan Alvazovsky's 1859 work Lunar Night on the Black Sea.",
-    "question_text": "Which choice completes the text with the most logical transition?",
-    "options": [
-      "nevertheless.",
-      "conversely.",
-      "likewise.",
-      "an Ahmadli"
-    ],
-    "correct": "B",
     "explanation": "",
     "prediction": false
   },
@@ -4335,40 +3910,6 @@
     "prediction": false
   },
   {
-    "qno": 401,
-    "domain": "Expression of Ideas",
-    "skill": "Transitions",
-    "difficulty": "medium",
-    "passage": "When the first railroads were built in Australia in the 1800s, a variety of track sizes (gauges) were used across the continent, resulting in what historians call the “railway gauge muddle.” The Mackay Railway line in Queensland used narrow tracks. ______ the Yarra Valley Railway line in Victoria used broad gauge",
-    "question_text": "Which choice completes the text with the most logical transition?",
-    "options": [
-      "For instance,",
-      "By contrast,",
-      "In sum,",
-      "Similarly,"
-    ],
-    "correct": "B",
-    "explanation": "\"By contrast,\" marks the difference between the narrow tracks of the Mackay Railway line and the broad gauge tracks of the Yarra Valley Railway line.",
-    "prediction": false
-  },
-  {
-    "qno": 403,
-    "domain": "Expression of Ideas",
-    "skill": "Rhetorical synthesis",
-    "difficulty": "medium",
-    "passage": "The student wants to identify the title of J.D. Salinger’s first published short story.",
-    "question_text": "Which choice most effectively uses relevant information from the notes to accomplish this goal? While researching a topic, a student has taken the following notes: • J.D. Salinger was an acclaimed writer. • His first published work of fiction was a short story. • It was called “The Young Folks.” • It first appeared in Story in 1940.",
-    "options": [
-      "In 1940, a short story by J.D. Salinger appeared in Story.",
-      "Acclaimed writer J.D. Salinger’s first published work of fiction was a short story.",
-      "J.D. Salinger’s first published work of fiction appeared in 1940.",
-      "J.D. Salinger’s first published short story was called “The Young Folks.”"
-    ],
-    "correct": "D",
-    "explanation": "Only this choice explicitly states the title of J.D. Salinger's first published short story, \"The Young Folks.\"",
-    "prediction": false
-  },
-  {
     "qno": 407,
     "domain": "Expression of Ideas",
     "skill": "Rhetorical synthesis",
@@ -4403,23 +3944,6 @@
     "prediction": false
   },
   {
-    "qno": 410,
-    "domain": "Expression of Ideas",
-    "skill": "Transitions",
-    "difficulty": "medium",
-    "passage": "A team led by Portuguese researcher Isabel C.F.R. Ferreira found that many species of mushrooms contain chemicals called phenolic compounds, such as 5-O-caffeoylquinic acid and kaempferol. ______ Ferreira detected 5-O-caffeoylquinic acid in Pleurotus",
-    "question_text": "Which choice completes the text with the most logical transition?",
-    "options": [
-      "However,",
-      "For this reason,",
-      "For example,",
-      "Nevertheless,"
-    ],
-    "correct": "C",
-    "explanation": "\"For example,\" appropriately introduces a specific species (Pleurotus) containing 5-O-caffeoylquinic acid as an instance of the broader claim in the first sentence.",
-    "prediction": false
-  },
-  {
     "qno": 413,
     "domain": "Expression of Ideas",
     "skill": "Transitions",
@@ -4434,23 +3958,6 @@
     ],
     "correct": "C",
     "explanation": "\"Accordingly,\" indicates that designing pedestrian-friendly promenades and seating areas directly followed from his vision of a communal town square.",
-    "prediction": false
-  },
-  {
-    "qno": 417,
-    "domain": "Expression of Ideas",
-    "skill": "Evidence",
-    "difficulty": "medium",
-    "passage": "Which choice completes the text with the most logical transition?",
-    "question_text": "According to Portuguese researcher Isabel C.F.R. Ferreira, the syringic acid found in almond mushrooms can protect human cells from damage. ______ the acid combats free radicals, a type of unstable molecule that can harm healthy cells in the human body.",
-    "options": [
-      "By contrast,",
-      "Thus,",
-      "To be exact,",
-      "Still,"
-    ],
-    "correct": "C",
-    "explanation": "\"To be exact,\" introduces the specific mechanism—combating harmful free radicals—that explains how syringic acid protects human cells.",
     "prediction": false
   },
   {
@@ -4485,40 +3992,6 @@
     ],
     "correct": "C",
     "explanation": "Option C directly contrasts the survival status of the two films by noting that The Road to Glory is lost while Within Our Gates is preserved in an archive.",
-    "prediction": false
-  },
-  {
-    "qno": 422,
-    "domain": "Expression of Ideas",
-    "skill": "Transitions",
-    "difficulty": "medium",
-    "passage": "On June 10, 1963, Sarvepalli Radhakrishnan received a ticker-tape parade in New York City in recognition of his status as president of India. Of the 206 ticker-tape parades held between 1886 and 2022, a number were for international leaders. ______ Radhakrishnan’s parade was one of 73 honoring foreign heads of",
-    "question_text": "Which choice completes the text with the most logical transition?",
-    "options": [
-      "Specifically,",
-      "Nevertheless,",
-      "Therefore,",
-      "In addition,"
-    ],
-    "correct": "A",
-    "explanation": "\"Specifically,\" introduces the exact figure (one of 73 parades honoring foreign heads of state) that specifies the preceding general statement.",
-    "prediction": false
-  },
-  {
-    "qno": 423,
-    "domain": "Expression of Ideas",
-    "skill": "Transitions",
-    "difficulty": "medium",
-    "passage": "Typically, upon detecting the scent of another animal, a lion will open its mouth. ______ the lion allows the scent to reach sensory receptors on the roof of its mouth. These",
-    "question_text": "Which choice completes the text with the most logical transition?",
-    "options": [
-      "Nowadays,",
-      "However,",
-      "On the other hand,",
-      "By doing so,"
-    ],
-    "correct": "D",
-    "explanation": "\"By doing so,\" logically links opening the mouth in the first sentence to the resulting mechanism by which the lion lets scent reach its sensory receptors in the second.",
     "prediction": false
   },
   {
@@ -4561,7 +4034,7 @@
     "skill": "Rhetorical synthesis",
     "difficulty": "medium",
     "passage": "The Coachella Valley National Wildlife Refuge (NWR) is a protected natural area in California.\n\n<ul><li>It encompasses 3,592 acres.</li><li>It was established to safeguard the habitat of the Coachella Valley fringe-toed lizard, an endangered species.</li><li>The Coachella Valley NWR is managed by the US Fish & Wildlife Service.</li><li>The US Fish & Wildlife Service limits human activities in the area.</li></ul>",
-    "question_text": "Which choice most effectively uses relevant information from the notes to explain how the Coachella Valley NWR is protected? (Note: original goal line was clipped in OCR.)",
+    "question_text": "Which choice most effectively uses relevant information from the notes to explain how the Coachella Valley NWR is protected?",
     "options": [
       "The Coachella Valley NWR is a natural area in California, home to the Coachella Valley fringe-toed lizard.",
       "A protected natural area, the Coachella Valley NWR encompasses 3,592 acres of land in California.",
@@ -4569,7 +4042,7 @@
       "Home to the Coachella Valley fringe-toed lizard, California's Coachella Valley NWR is managed by the US Fish & Wildlife Service."
     ],
     "correct": "C",
-    "explanation": "Choice C uniquely explains how the refuge is managed and protected—by the US Fish & Wildlife Service limiting human activities—though the original goal line was clipped in the source OCR.",
+    "explanation": "Choice C uniquely explains how the refuge is managed and protected—by the US Fish & Wildlife Service limiting human activities—.",
     "prediction": false
   },
   {
@@ -4629,7 +4102,7 @@
     "skill": "Rhetorical synthesis",
     "difficulty": "medium",
     "passage": "Before automation, lighthouses were run by lighthouse keepers.\n\n<ul><li>Kate Walker was the lighthouse keeper at Robbins Reef Light in New York.</li><li>She held this position from 1894 to 1919.</li><li>Georgiana C. Brumfield was the lighthouse keeper at Turkey Point Light in Maryland.</li><li>She held this position from 1895 to 1919.</li></ul>",
-    "question_text": "Which choice most effectively uses relevant information from the notes to emphasize a similarity between Kate Walker and Georgiana C. Brumfield? (Note: original goal line was clipped in OCR.)",
+    "question_text": "Which choice most effectively uses relevant information from the notes to emphasize a similarity between Kate Walker and Georgiana C. Brumfield?",
     "options": [
       "Lighthouse keepers during the late nineteenth and early twentieth centuries were crucial to ensuring safe navigation for watercraft.",
       "From 1894 to 1919, the nighttime waters of New York were more navigable thanks to Kate Walker.",
@@ -4637,7 +4110,7 @@
       "Kate Walker and Georgiana C. Brumfield spent their careers as lighthouse keepers in different lighthouses."
     ],
     "correct": "C",
-    "explanation": "Choice C directly pairs both keepers and synthesizes their shared era (late nineteenth and early twentieth centuries), though the original goal line was clipped in the source OCR.",
+    "explanation": "Choice C directly pairs both keepers and synthesizes their shared era (late nineteenth and early twentieth centuries).",
     "prediction": false
   },
   {
@@ -4697,7 +4170,7 @@
     "skill": "Rhetorical synthesis",
     "difficulty": "medium",
     "passage": "Elizabeth Catlett was a celebrated artist born in 1915.\n\n<ul><li>She is best known for creating sculptures and prints that explore the Black experience.</li><li>Mahalia is a 2002 sculpture by Catlett.</li><li>Paulina is a 2009 print by Catlett.</li></ul>",
-    "question_text": "Which choice most effectively uses relevant information from the notes to describe what Elizabeth Catlett is best known for? (Note: original goal line was clipped in OCR.)",
+    "question_text": "Which choice most effectively uses relevant information from the notes to describe what Elizabeth Catlett is best known for?",
     "options": [
       "The sculpture Mahalia was created by celebrated artist Elizabeth Catlett in 2002.",
       "Elizabeth Catlett, a celebrated artist, was born in 1915.",
@@ -4705,7 +4178,7 @@
       "Artist Elizabeth Catlett is best known for creating sculptures and prints that explore the Black experience."
     ],
     "correct": "D",
-    "explanation": "Choice D summarizes Catlett's overarching artistic reputation (creating sculptures and prints exploring the Black experience) rather than isolating a single date, with the original goal line clipped in the source OCR.",
+    "explanation": "Choice D summarizes Catlett's overarching artistic reputation (creating sculptures and prints exploring the Black experience) rather than isolating a single date.",
     "prediction": false
   },
   {
@@ -4825,23 +4298,6 @@
     ],
     "correct": "D",
     "explanation": "Only D directly compares the hardness of quartz and talc.",
-    "prediction": false
-  },
-  {
-    "qno": 451,
-    "domain": "Expression of Ideas",
-    "skill": "Rhetorical synthesis",
-    "difficulty": "medium",
-    "passage": "A high percentage of Mauritania's population (39.9 percent) is under fifteen years old.\n\n<ul><li>It has the thirty-fourth-largest under-fifteen population in the world.</li><li>Roughly 40 percent of Africa's population is under fifteen years old—the highest of any continent.</li><li>According to the United Nations (UN), Africa's high number of young people is an opportunity for the continent's growth—but only if these new generations are fully empowered to realise their best potential.</li></ul>",
-    "question_text": "Which choice most effectively uses relevant information from the notes to accomplish the student's goal? (Note: original goal line was clipped in OCR.)",
-    "options": [
-      "With 39.9 percent of its population under fifteen years of age, Mauritania has the thirty-fourth-largest population for that age range in the world.",
-      "Africa's high population of young people is due in part to the high percentage of young people in Mauritania.",
-      "Making up roughly 40 percent of the continent's total population, Africa's under-fifteen population offers \"an opportunity for the continent's growth,\" according to the UN.",
-      "Only if these new generations are fully empowered to realise their best potential,\" says the UN, will Africa's high percentage of young people lead to the continent's growth."
-    ],
-    "correct": "C",
-    "explanation": "Choice C cleanly synthesizes the UN's assessment of Africa's large youth population as an opportunity for growth without the broken quotation in D, though the original goal line was clipped in the source OCR.",
     "prediction": false
   },
   {
@@ -5087,7 +4543,7 @@
     "domain": "Expression of Ideas",
     "skill": "Transitions",
     "difficulty": "hard",
-    "passage": "three-dimensional elements for video games, typically require software to process geometric shapes numbering in the thousands. ______ these approaches are more economical than surface model methods, which require more powerful and expensive processors to manage polygons numbering in the millions.",
+    "passage": "...three-dimensional elements for video games, typically require software to process geometric shapes numbering in the thousands. ______ these approaches are more economical than surface model methods, which require more powerful and expensive processors to manage polygons numbering in the millions.",
     "question_text": "Which choice completes the text with the most logical transition?",
     "options": [
       "Instead,",
@@ -5216,23 +4672,6 @@
     ],
     "correct": "D",
     "explanation": "\"Indeed,\" reinforces the preceding claim about West Africa's region-wide urbanization trend by introducing confirming regional statistics.",
-    "prediction": false
-  },
-  {
-    "qno": 484,
-    "domain": "Expression of Ideas",
-    "skill": "Rhetorical synthesis",
-    "difficulty": "medium",
-    "passage": "A copyright prevents a book's contents from being reproduced (published) without permission from the copyright holder.\n\n<ul><li>When a book's copyright expires, the book enters the public domain.</li><li>Public domain books can be legally reproduced by anyone.</li><li>New Hampshire is a poetry collection by Robert Frost.</li><li>It was published in 1923 and entered the public domain on January 1, 2019 (ninety-six years later).</li></ul>",
-    "question_text": "Which choice most effectively uses information from the given sentences to explain why New Hampshire entered the public domain?",
-    "options": [
-      "New Hampshire, a poetry collection by Robert Frost, is freely available to the public.",
-      "The copyright to New Hampshire expired in 2019, causing the poetry collection to enter the public domain.",
-      "tonon tndon t to eon tnd to ponono tandann nan ogon",
-      "contents."
-    ],
-    "correct": "B",
-    "explanation": "Choice B directly explains the cause—the expiration of its copyright in 2019—of New Hampshire entering the public domain.",
     "prediction": false
   },
   {
@@ -5748,7 +5187,7 @@
   {
     "qno": 534,
     "domain": "Expression of Ideas",
-    "skill": "Central ideas",
+    "skill": "Transitions",
     "difficulty": "medium",
     "passage": "Artist and writer Kameelah Janan Rasheed wanted to demonstrate the value of textual revision and to encourage audiences to embrace it as a sign of learning. ______ she was transparent about the revision process for her 2019 book No New Theories, adding annotations to the original text to indicate where her ideas had shifted or deepened.",
     "question_text": "Which choice completes the text with the most logical transition?",
@@ -6005,7 +5444,7 @@
     "domain": "Expression of Ideas",
     "skill": "Transitions",
     "difficulty": "medium",
-    "passage": "waste, as it became waste after reaching the consumer. ______ reaching the consumer.",
+    "passage": "...waste, as it became waste after reaching the consumer. ______ reaching the consumer.",
     "question_text": "Which choice completes the text with the most logical transition?",
     "options": [
       "For example,",
@@ -6083,23 +5522,6 @@
     ],
     "correct": "C",
     "explanation": "'Hence,' logically signals that because parts of the complex were physically inaccessible, researchers had to rely on LIDAR's penetrating light waves.",
-    "prediction": false
-  },
-  {
-    "qno": 558,
-    "domain": "Expression of Ideas",
-    "skill": "Transitions",
-    "difficulty": "hard",
-    "passage": "Connecticut lawyer and statesman Roger Sherman strategically adopted the pen name \"A Citizen of New Haven\" when voicing support for the ratification of the US Constitution in the New-Haven Gazette. Publishing pseudonymously offered a number of advantages, such as shielding a writer from criticism and controversy. ______ by removing a potential source of bias (the writer's name), it encouraged readers to focus on an essay's arguments.",
-    "question_text": "Which choice completes the text with the most logical transition?",
-    "options": [
-      "Moreover,",
-      "In other words,",
-      "m Ahmadli",
-      "For example,"
-    ],
-    "correct": "A",
-    "explanation": "\"Moreover,\" logically adds a second advantage of pseudonymous publishing—removing a source of bias—to the advantage mentioned in the preceding sentence.",
     "prediction": false
   },
   {
@@ -6236,23 +5658,6 @@
     ],
     "correct": "A",
     "explanation": "Option A emphasizes the scope of Basquiat's artistic output by framing Mater as just one of his more than two thousand drawings and paintings.",
-    "prediction": false
-  },
-  {
-    "qno": 571,
-    "domain": "Expression of Ideas",
-    "skill": "Transitions",
-    "difficulty": "hard",
-    "passage": "Kho kho, a tag-like sport that originated in India, was not a medal sport at the 1936 Berlin Summer Olympic Games. ______ kho kho was featured at the Games as a demonstration sport. Demonstration sports have been featured at past Olympics to showcase lesser-known or regionally significant sports.",
-    "question_text": "Which choice completes the text with the most logical transition?",
-    "options": [
-      "For example,",
-      "Rather,",
-      "am Ahmadli",
-      "Additionally,"
-    ],
-    "correct": "B",
-    "explanation": "\"Rather,\" introduces a contrast or correction, clarifying that although kho kho was not a medal sport, it appeared as a demonstration sport instead.",
     "prediction": false
   },
   {
@@ -6647,23 +6052,6 @@
     "prediction": false
   },
   {
-    "qno": 608,
-    "domain": "Expression of Ideas",
-    "skill": "Central ideas",
-    "difficulty": "medium",
-    "passage": "23:45 2 Eki Per .AIEE pärkspel, a Swedish ball sport.. Stockholm, Sweden, respectively.",
-    "question_text": "Which choice completes t",
-    "options": [
-      "Fittingly,",
-      "Additionally,",
-      "Nevertheless,",
-      "By contrast,"
-    ],
-    "correct": "B",
-    "explanation": "From the visible fragments introducing \"pärkspel, a Swedish ball sport\" and naming two Swedish locations ending with \"Stockholm, Sweden, respectively,\" \"Additionally,\" is the most logical additive transition to introduce a further detail.",
-    "prediction": false
-  },
-  {
     "qno": 609,
     "domain": "Expression of Ideas",
     "skill": "Rhetorical synthesis",
@@ -6715,40 +6103,6 @@
     "prediction": false
   },
   {
-    "qno": 614,
-    "domain": "Expression of Ideas",
-    "skill": "Central ideas",
-    "difficulty": "medium",
-    "passage": "23:45 2 Eki Per\n\n<ul><li>ЖАІE Ancient Egyptian royalty. ______ material was more common than once surmised.</li></ul>",
-    "question_text": "Which choice completes th",
-    "options": [
-      "Consequently,",
-      "Nonetheless,",
-      "As such,",
-      "Likewise,"
-    ],
-    "correct": "B",
-    "explanation": "\"Nonetheless,\" logically signals a contrast between the material's association with Ancient Egyptian royalty and the finding that it was actually more common than previously assumed.",
-    "prediction": false
-  },
-  {
-    "qno": 616,
-    "domain": "Expression of Ideas",
-    "skill": "Rhetorical synthesis",
-    "difficulty": "medium",
-    "passage": "23:45 2 Eki Per that forms the foundation of a piece of music.",
-    "question_text": "The student wants to expla Which choice most effecti notes to accomplish this g",
-    "options": [
-      "The key of G major is musical notes that fo",
-      "In Regles de Compos of G major as ¿seriou",
-      "In Regles de Compos of G major.",
-      "The song \"Hero\" cCOL magnificent.\""
-    ],
-    "correct": "A",
-    "explanation": "Choice A uses the definition note about musical notes forming the foundation of a piece of music to explain what the key of G major is.",
-    "prediction": false
-  },
-  {
     "qno": 618,
     "domain": "Expression of Ideas",
     "skill": "Transitions",
@@ -6763,40 +6117,6 @@
     ],
     "correct": "D",
     "explanation": "\"Alternatively,\" signals a contrast between two different methods of ordering river branches (Hack's bottom-up method versus Strahler's top-down method).",
-    "prediction": false
-  },
-  {
-    "qno": 621,
-    "domain": "Expression of Ideas",
-    "skill": "Rhetorical synthesis",
-    "difficulty": "medium",
-    "passage": "23:45 2 Eki Per It has an average weight of 23 grams. different species of birds.",
-    "question_text": "The student wants to speci rumped storm petrel. Whic information from the notes The wedge-rumped s Galápagos Island of N",
-    "options": [
-      "The Galápagos Island",
-      "Marchena, contain m:",
-      "Many species of birds Islands, including the",
-      "The wedge-rumped s 23 grams."
-    ],
-    "correct": "D",
-    "explanation": "Choice D directly specifies the average weight (23 grams) of the wedge-rumped storm petrel from the notes.",
-    "prediction": false
-  },
-  {
-    "qno": 625,
-    "domain": "Expression of Ideas",
-    "skill": "Rhetorical synthesis",
-    "difficulty": "medium",
-    "passage": "23:45 2 Eki Per The willow oak is a species of deciduous tree. Its scientific name is Quercus phellos.",
-    "question_text": "The student wants to indic native to. Which choice mc from the notes to accompli",
-    "options": [
-      "The willow oak is nat the US.",
-      "The willow oak (Quer tree.",
-      "The willow oak's scie",
-      "Deciduous trees are"
-    ],
-    "correct": "A",
-    "explanation": "Choice A is the only option that states where the willow oak is native to.",
     "prediction": false
   },
   {

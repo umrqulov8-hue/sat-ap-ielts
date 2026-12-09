@@ -466,10 +466,46 @@
       stemRaw: show(sp.stem || ''), optsRaw: written ? null : options.map(show), explRaw: q.explanation || '',
       opts: written ? [] : options.map(function (x) { return Ufq.tex(x); }),
       c: written ? key : ('ABCD'[q.correct_index] || 'A'),
+      dbSkill: q.skill || '', diff: q.difficulty || 'medium',
       fig: q.image_url || '', steps: written ? (key ? ['The correct answer is ' + key + '.'] : []) : steps(q.explanation), trap: '', skill: sub.title || 'Math',
       raw: { id: q.id, question_text: q.question_text, passage: q.passage || undefined, options: q.options, correct_index: q.correct_index, explanation: q.explanation, question_type: q.question_type, image_url: q.image_url || undefined },
     };
   }
+
+  /* The order the real digital SAT uses, so a mixed set never jumps between topics.
+     Reading & Writing: Craft & Structure -> Information & Ideas -> Conventions -> Expression of Ideas, and inside a
+     domain the skills in their test order, textual evidence before graphs, then easy -> hard.
+     Math: Algebra -> Advanced Math -> Problem-Solving & Data -> Geometry & Trig, then easy -> hard.
+     Reading & Writing always comes before Math. Questions of equal rank keep the order they came in. */
+  var SAT_DOMAIN_RANK = {
+    'craft-structure': 1, 'information-ideas': 2, 'english-conventions': 3, 'expression-ideas': 4,
+    'algebra': 1, 'advanced-math': 2, 'problem-solving': 3, 'data-analysis': 3, 'geometry': 4
+  };
+  var SAT_DIFF = { easy: 1, medium: 2, hard: 3, elite: 4 };
+  var SAT_SKILLS = {
+    'words in context': 1, 'text structure & purpose': 2, 'text structure and purpose': 2, 'cross-text connections': 3,
+    'central ideas': 1, 'evidence': 2, 'inferences': 3,
+    'boundaries': 1, 'form & sense': 2,
+    'transitions': 1, 'rhetorical synthesis': 2
+  };
+  Ufq.satOrder = function (list) {
+    var rows = (list || []).map(function (q, i) {
+      var eng = !!q.english;
+      return {
+        q: q, i: i,
+        sec: eng ? 0 : 1,
+        dom: SAT_DOMAIN_RANK[q.slug] || 9,
+        sk: eng ? (SAT_SKILLS[String(q.dbSkill || q._skill || '').toLowerCase()] || 9) : 0,
+        fig: eng && q.fig ? 1 : 0,
+        d: SAT_DIFF[q.diff || q._diff] || 2
+      };
+    });
+    rows.sort(function (a, b) {
+      return (a.sec - b.sec) || (a.dom - b.dom) || (a.sk - b.sk) || (a.fig - b.fig) || (a.d - b.d) || (a.i - b.i);
+    });
+    return rows.map(function (r) { return r.q; });
+  };
+
   /* options: { slugs: ['algebra', ...] (empty = all Math), count: 10, pred: only prediction-test questions }
      Draws random questions from the whole bank (multiple choice and written). */
   Ufq.loadQuestions = function (o) {
@@ -501,7 +537,7 @@
               return rows.length === 1000 ? pageOf(p, from + 1000).then(function (rest) { return mapped.concat(rest); }) : mapped;
             });
           };
-          return Promise.all(pools.map(function (p) { return pageOf(p, 0); })).then(function (lists) { return shuffle([].concat.apply([], lists)); });
+          return Promise.all(pools.map(function (p) { return pageOf(p, 0); })).then(function (lists) { return Ufq.satOrder(shuffle([].concat.apply([], lists))); });
         }
         var got = {}, out = [], rounds = 0;
         var hardQ = ((o.hard || isPred) ? '&difficulty=in.(hard,elite)' : '') + pred;
@@ -523,7 +559,7 @@
               var q = toQuestion(it.q, it.sub); if (!q) return;
               got[it.q.id] = 1; out.push(q);
             });
-            return out.length < want && rounds < 4 ? round(false) : out;
+            return out.length < want && rounds < 4 ? round(false) : Ufq.satOrder(out);
           });
         }
         return round(!!kwFilter);
@@ -858,14 +894,7 @@
     return Ufq.rest('/rest/v1/practice_progress?id=eq.' + id, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }).catch(function () { /* ignore */ });
   };
   Ufq.mockInfo = function (id) { return Ufq.rest('/rest/v1/mock_tests?select=id,title,module_size&id=eq.' + id).then(function (rows) { return rows && rows[0] || null; }); };
-  var DIFF_RANK = { easy: 1, medium: 2, hard: 3, elite: 4 };
-  var SAT_SKILL_RANK = {
-    'Words in context': 1, 'Text structure & purpose': 2, 'Cross-text connections': 3,
-    'Central ideas': 1, 'Evidence': 2, 'Inferences': 3,
-    'Boundaries': 1, 'Form & sense': 2,
-    'Transitions': 1, 'Rhetorical synthesis': 2
-  };
-  /* mod: 'm1' | 'm2_hard' | 'm2_easy' -> questions sorted easy -> medium -> hard, ready for the practice screen */
+  /* mod: 'm1' | 'm2_hard' | 'm2_easy' -> questions in SAT order (domain, then easy -> hard), ready for the practice screen */
   Ufq.mockModule = function (testId, mod) {
     return Promise.all([Ufq.subjects(), Ufq.rest('/rest/v1/mock_test_questions?select=position,question_id&test_id=eq.' + testId + '&module=eq.' + mod + '&order=position&limit=1000')]).then(function (r) {
       var subs = {}; r[0].forEach(function (x) { subs[x.id] = x; });
@@ -873,13 +902,10 @@
       if (!ids.length) return [];
       return Ufq.rest('/rest/v1/questions?select=' + QCOLS + '&id=in.(' + ids.join(',') + ')&limit=1000').then(function (rows) {
         var by = {}; rows.forEach(function (q) { by[q.id] = q; });
-        return ids.map(function (id, idx) { return { q: by[id], idx: idx }; })
-          .filter(function (x) { return !!x.q; })
-          .sort(function (a, b) {
-            return (DIFF_RANK[a.q.difficulty] || 2) - (DIFF_RANK[b.q.difficulty] || 2) || (a.idx - b.idx);
-          })
-          .map(function (x) { return toQuestion(x.q, subs[x.q.subject_id] || { title: 'Math' }); })
-          .filter(Boolean);
+        return Ufq.satOrder(ids.map(function (id) { return by[id]; })
+          .filter(Boolean)
+          .map(function (q) { return toQuestion(q, subs[q.subject_id] || { title: 'Math' }); })
+          .filter(Boolean));
       });
     });
   };
@@ -947,10 +973,7 @@
             if (out.length < total) takeFrom(shuffledPool(arr, df), total - out.length, used, step, out);
           });
         }
-        return out.sort(function (a, b) {
-          return (SAT_SKILL_RANK[a._skill] || 99) - (SAT_SKILL_RANK[b._skill] || 99) ||
-            (DIFF_RANK[a._diff] || 2) - (DIFF_RANK[b._diff] || 2);
-        });
+        return Ufq.satOrder(out);
       };
       var buildMod = function (used, counts, step, quotas, fallbackOrder) {
         var order = ['craft-structure', 'information-ideas', 'english-conventions', 'expression-ideas'];
