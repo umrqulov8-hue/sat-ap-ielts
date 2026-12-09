@@ -6,7 +6,7 @@
   if (window.__ufqMusic) return;
   window.__ufqMusic = true;
 
-  var CATS = [['today', 'Daily mix'], ['lofi', 'Lo-fi'], ['classical', 'Classical'], ['piano', 'Piano'], ['ambient', 'Ambient'], ['nature', 'Nature']];
+  var CATS = [['winter', 'Top 10 · Winter'], ['uzbek', 'O‘zbekcha'], ['phonk', 'Top Hits Phonk'], ['english', 'English Version']];
   var API = 'https://api.audius.co/v1';
   var STORE = 'ufq_music';
   var hostWin = null;
@@ -15,7 +15,7 @@
   /* ---------------- the player (lives in the top page) ---------------- */
   function makeCore() {
     var audio = new Audio(); audio.preload = 'none';
-    var list = [], index = -1, cat = 'today', fails = 0, subs = [], pending = 0, saved = 0, level = 1, ducks = {};
+    var list = [], index = -1, cat = 'winter', fails = 0, subs = [], pending = 0, saved = 0, level = 1, ducks = {};
     var shuffleOn = false, repeatOn = false, buffering = false, mode = 'audio';
     var ytP = null, ytReady = false, ytPlaying = false, ytTime = 0, ytDur = 0, ytTick = null, ytPendingId = null, ytBufTimer = null, loadSeq = 0;
 
@@ -203,7 +203,7 @@
     try {
       var s = JSON.parse(localStorage.getItem(STORE) || 'null');
       if (s && s.list && s.list[s.index]) {
-        list = s.list; index = s.index; cat = s.cat || 'today'; pending = s.time || 0; level = s.volume >= 0 && s.volume <= 1 ? s.volume : 1; applyVolume();
+        list = s.list; index = s.index; cat = s.cat || 'winter'; pending = s.time || 0; level = s.volume >= 0 && s.volume <= 1 ? s.volume : 1; applyVolume();
         if (!list[index].ytId) {
           audio.src = list[index].url || (API + '/tracks/' + encodeURIComponent(list[index].id) + '/stream?app_name=ufq');
           audio.addEventListener('loadedmetadata', function once() { audio.removeEventListener('loadedmetadata', once); if (pending) { try { audio.currentTime = pending; } catch (e) { /* ignore */ } pending = 0; } });
@@ -327,13 +327,12 @@
       .then(function (rows) { tableMissing = false; return rows || []; }, function () { tableMissing = true; return []; }) : Promise.resolve([]);
     catalogue = Promise.all([base, extra]).then(function (r) {
       var out = {};
-      CATS.slice(1).forEach(function (c) {
+      CATS.forEach(function (c) {
         var key = c[0], mine = r[1].filter(function (x) { return x.category === key; });
         var gone = {}; mine.forEach(function (x) { gone[x.track_id] = 1; });
-        out[key] = mine.filter(function (x) { return !x.hidden; }).map(function (x) { return { id: x.track_id, t: x.title, a: x.artist, d: x.duration }; })
+        out[key] = mine.filter(function (x) { return !x.hidden; }).map(function (x) { return { id: x.track_id, t: x.title, a: x.artist, d: x.duration, ytId: x.track_id && x.track_id.indexOf('yt_') === 0 ? x.track_id.slice(3) : undefined, src: x.track_id && x.track_id.indexOf('yt_') === 0 ? 'yt' : undefined }; })
           .concat((r[0][key] || []).filter(function (t) { return !gone[t.id]; }));
       });
-      out.today = daily(out);
       return out;
     }).catch(function (e) { catalogue = null; throw e; });
     return catalogue;
@@ -401,7 +400,7 @@
     var meta = el('div', 'meta'), t = el('b'), a = el('span'); meta.appendChild(t); meta.appendChild(a);
     var shufBtn = btn('ic', '⇄', 'Shuffle', core.toggleShuffle);
     var repBtn = btn('ic', '↻', 'Repeat', core.toggleRepeat);
-    var play = btn('ic go', ICON.play, 'Play', function () { if (core.state().track) core.toggle(); else loadCatalogue().then(function (c) { core.play(c.today, 0, 'today'); }); });
+    var play = btn('ic go', ICON.play, 'Play', function () { if (core.state().track) core.toggle(); else loadCatalogue().then(function (c) { core.play(c.winter, 0, 'winter'); }); });
     top.appendChild(art); top.appendChild(meta);
     if (big) top.appendChild(shufBtn);
     top.appendChild(btn('ic', ICON.prev, 'Previous song', core.prev)); top.appendChild(play); top.appendChild(btn('ic', ICON.next, 'Next song', core.next));
@@ -423,7 +422,7 @@
     wrap.update = function () {
       var s = core.state();
       t.textContent = s.track ? s.track.t : 'Nothing playing yet';
-      a.textContent = s.track ? s.track.a : 'Press play for today’s mix';
+      a.textContent = s.track ? s.track.a : 'Press play for Top 10 Winter';
       if (s.track && s.track.thumb) { art.src = s.track.thumb; art.style.display = ''; art.classList.toggle('spin', s.playing); } else { art.style.display = 'none'; }
       if (was !== s.playing || wasBuf !== s.buffering) {
         was = s.playing; wasBuf = s.buffering;
@@ -471,7 +470,7 @@
     all.querySelector('a').addEventListener('click', function (e) { e.preventDefault(); location.assign('/music'); });
     slot.appendChild(veil); slot.appendChild(box);
     panel = { veil: veil, box: box, now: now, list: list };
-    panelCat = core.state().track ? core.state().cat : 'today';
+    panelCat = core.state().track && CATS.some(function (x) { return x[0] === core.state().cat; }) ? core.state().cat : 'winter';
     function show() {
       Array.prototype.forEach.call(chips.children, function (c) { c.setAttribute('aria-pressed', c.dataset.k === panelCat ? 'true' : 'false'); });
       list.innerHTML = ''; list.appendChild(el('p', 'note', 'Loading…'));
@@ -528,7 +527,7 @@
   /* ---------------- the Music page ---------------- */
   var page = null;
   function mountPage(box) {
-    var cat = core.state().track ? core.state().cat : 'today', admin = false, data = null;
+    var cat = core.state().track && CATS.some(function (x) { return x[0] === core.state().cat; }) ? core.state().cat : 'winter', admin = false, data = null;
     var sh = box.attachShadow({ mode: 'open' });
     var css = el('style');
     css.textContent = CSS + '.wrap{display:flex;flex-direction:column;gap:16px;color:#003049}.card{background:#fff;border-radius:22px;box-shadow:inset 0 0 0 1px rgba(0,48,73,.1);padding:16px 18px}' +
@@ -595,7 +594,7 @@
       if (!data[cat].length) list.appendChild(el('p', 'note', 'No songs here yet.'));
       data[cat].forEach(function (t, i) {
         var line = el('div', 'line'); line.appendChild(trackItem(data[cat], i, cat));
-        if (admin && cat !== 'today') line.appendChild(btn('small', 'Remove', 'Remove ' + t.t, function () {
+        if (admin) line.appendChild(btn('small', 'Remove', 'Remove ' + t.t, function () {
           row(cat, { track_id: t.id, title: t.t.slice(0, 120), artist: t.a.slice(0, 80), duration: t.d, hidden: true }).then(reload).catch(function (e) { window.Ufq.toast(e.message); });
         }));
         list.appendChild(line);
@@ -607,7 +606,7 @@
       adminCard.appendChild(el('b', '', 'Add songs (admin)'));
       var form = el('form', 'row'), q = el('input'), pick = el('select'), results = el('div', 'list');
       q.type = 'search'; q.placeholder = 'Search Audius: song or artist'; q.setAttribute('aria-label', 'Search Audius');
-      CATS.slice(1).forEach(function (c) { var o = el('option', '', c[1]); o.value = c[0]; pick.appendChild(o); });
+      CATS.forEach(function (c) { var o = el('option', '', c[1]); o.value = c[0]; pick.appendChild(o); });
       pick.setAttribute('aria-label', 'Add to');
       var go = el('button', 'small red', 'Search'); go.type = 'submit';
       form.appendChild(q); form.appendChild(pick); form.appendChild(go);
@@ -635,10 +634,6 @@
       page.results = results;
     }
     CATS.forEach(function (c) { var chip = btn('chip', c[1], null, function () { activeChip = ''; sTerm = ''; sResults = null; sInp.value = ''; sClear.style.display = 'none'; cat = c[0]; show(); }); chip.dataset.k = c[0]; chips.appendChild(chip); });
-    [['uzbek', 'O‘zbekcha'], ['hits', 'Top Hits'], ['phonk', 'Phonk'], ['anime', 'Anime OST']].forEach(function (q) {
-      var chip = btn('chip', q[1], null, function () { activeChip = q[0]; sInp.value = q[1]; sClear.style.display = ''; runGlobalSearch(); });
-      chip.dataset.k = q[0]; chips.appendChild(chip);
-    });
     page = { update: function () { now.update(); markList(list); if (page.results) markList(page.results); } };
     show(); now.update();
     loadCatalogue(true).then(function (c) {
