@@ -188,11 +188,11 @@ html[data-calc-side] .split .divider{display:none!important}
 </div>
 <div style="display: flex; justify-content: flex-end; gap: 4px; align-items: center">
 <sc-if value="{{showTools}}" hint-placeholder-val="{{ true }}">
-<sc-if value="{{engTools}}" hint-placeholder-val="{{ false }}"><button type="button" class="tool hide-sm" onClick="{{openDir}}">Directions</button></sc-if>
+<sc-if value="{{showDir}}" hint-placeholder-val="{{ false }}"><button type="button" class="tool hide-sm" onClick="{{openDir}}">Directions</button></sc-if>
 <button type="button" class="tool" onClick="{{toggleHl}}" aria-pressed="{{hlOn}}">Highlight</button>
 <button type="button" class="tool" onClick="{{toggleNote}}" aria-pressed="{{noteOn}}">{{noteBtnLabel}}</button>
 <button type="button" class="tool" onClick="{{toggleDraw}}" aria-pressed="{{drawOn}}">Draw</button>
-<sc-if value="{{mathTools}}" hint-placeholder-val="{{ true }}"><button type="button" class="tool" onClick="{{openExpl}}" aria-pressed="{{explOn}}">Explanation</button>
+<sc-if value="{{mathTools}}" hint-placeholder-val="{{ true }}"><sc-if value="{{showExpl}}" hint-placeholder-val="{{ true }}"><button type="button" class="tool" onClick="{{openExpl}}" aria-pressed="{{explOn}}">Explanation</button></sc-if>
 <button type="button" class="tool" onClick="{{openCalc}}" aria-pressed="{{calcOn}}">Calculator</button>
 <button type="button" class="tool hide-sm" onClick="{{openRef}}" aria-pressed="{{refOn}}">Reference</button></sc-if>
 <sc-if value="{{showFsBtn}}" hint-placeholder-val="{{ false }}"><button type="button" class="tool" onClick="{{enterFs}}">Fullscreen</button></sc-if>
@@ -694,7 +694,7 @@ explDisp: tool === 'expl' ? 'flex' : 'none', explOn: tool === 'expl' ? 'true' : 
 calcKeys, refs, calcShow: this.state.calc || '0', calcPrev: this.state.calcPrev || '',
 calcOn: tool === 'calc' ? 'true' : 'false', refOn: tool === 'ref' ? 'true' : 'false',
 openCalc: () => this.setState({ tool: this.state.tool === 'calc' ? '' : 'calc' }),
-openExpl: () => this.setState({ tool: this.state.tool === 'expl' ? '' : 'expl' }),
+openExpl: () => { if (this._mock) return; this.setState({ tool: this.state.tool === 'expl' ? '' : 'expl' }); },
 openRef: () => this.setState({ tool: 'ref' }), openDir: () => this.setState({ tool: 'dir' }),
 closeTool: () => this.setState({ tool: '' }), stop: (e) => { if (e && e.stopPropagation) e.stopPropagation(); }
 };
@@ -713,7 +713,7 @@ showQ: testing, showReview: mode === 'review', showDone: mode === 'done', showRe
 isMc: !cur.written, isWritten: !!cur.written, wAnswer: s.ans[s.q] === undefined ? '' : String(s.ans[s.q]),
 setW: (e) => { const v = e.target.value; const ans = Object.assign({}, this.state.ans); if (v.trim() === '') delete ans[this.state.q]; else ans[this.state.q] = v; this.setState({ ans }); },
 hasPassage: !!(cur.fig || cur.passage), figBoxCls: cur.passage ? 'passagebox' : 'figbox', hasText: !!cur.passage, hasFig: !!cur.fig, fig: cur.fig || '', figNote: cur.note || '', cols: cur.fig || cur.passage ? 'minmax(0, 1fr) minmax(0, 1fr)' : '1fr',
-mathTools: !cur.english, engTools: !!cur.english, dirName: cur.english ? 'Reading & Writing' : 'Math',
+mathTools: !cur.english, engTools: !!cur.english, showDir: !!(cur.english || this._mock), showExpl: !cur.english && !this._mock, dirName: cur.english ? 'Reading & Writing' : 'Math',
 rvHasText: !!(R && R.passage), rvPassage: (R && R.passage) || '',
 passage: cur.passage || '', stem: cur.stem, stemRaw: cur.stemRaw || cur.stem, stemP: fr(cur.stem), num: String(s.q + 1), opts: opts.map((o, i) => Object.assign({}, o, { p: fr(o.v), raw: cur.optsRaw ? String(cur.optsRaw[i]) : o.v })),
 markedNow: s.marked[s.q] ? 'true' : 'false', markFill: s.marked[s.q] ? '#C1121F' : 'none',
