@@ -568,7 +568,7 @@
       e.animate(out ? [here, away] : [away, here], { duration: out ? 300 : 520, easing: EASE, fill: out ? 'forwards' : 'backwards' });
     });
   }
-  var turn = 0, spots = {}, lifted = [], MOVE = 580;
+  var turn = 0, spots = {}, lifted = [], MOVE = 580, lastMove = 0;
   /* the part of a page that is on screen, held in a window of its own: window > scaler > page */
   function lift(node, source) {
     var r = (source || node).getBoundingClientRect();
@@ -614,6 +614,7 @@
       var t = Math.min(1, (now - start) / MOVE);
       draw(t);
       if (t < 1) requestAnimationFrame(tick);
+      else if (!opening) settle();                        /* the page has reached its card: nothing may stay on top */
     }
     draw(0);
     requestAnimationFrame(tick);
@@ -624,7 +625,13 @@
     lifted = [];
     if (stage) stage.style.visibility = '';
   }
-  function tidy(mine) { setTimeout(function () { if (turn === mine) settle(); }, MOVE + 30); }
+  function tidy(mine) {
+    setTimeout(function () { if (turn === mine) settle(); }, MOVE + 30);
+    setTimeout(function () { if (turn === mine) settle(); }, 1500);   /* a throttled tab can miss frames */
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) settle(); });
+  window.addEventListener('pageshow', settle);
+  window.addEventListener('pointerdown', function () { if (lifted.length && Date.now() - lastMove > 1500) settle(); }, true);
 
   function render(animate) {
     var hash = decodeURIComponent(location.hash.slice(1));
@@ -658,6 +665,7 @@
       pin(old, backwards ? 3 : 1);
       reveal(next);
       if (backwards) close(next, old, fromHash); else open(next, old, origin, card);
+      lastMove = Date.now();
       tidy(mine);
     });
   }
