@@ -443,6 +443,12 @@
   Ufq.paragraphs = function (text) {
     var s = String(text || '').trim();
     if (!s || /<(p|div|table|ul|ol|br)\b/i.test(s)) return s;
+    if (s.indexOf('•') > -1) {
+      var bParts = s.split(/\s*•\s*/).map(function (x) { return x.trim(); }).filter(Boolean);
+      if (bParts.length >= 2) {
+        return '<p>' + bParts[0] + '</p><ul>' + bParts.slice(1).map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>';
+      }
+    }
     return s.split(/\n\s*\n/).map(function (p) { return '<p>' + p.replace(/\n/g, '<br>') + '</p>'; }).join('');
   };
   function toQuestion(q, sub) {

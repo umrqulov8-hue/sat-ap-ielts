@@ -306,23 +306,6 @@
     "prediction": false
   },
   {
-    "qno": 19,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "easy",
-    "passage": "The following text is from Billie Jean King’s 2021 autobiography All In.\n\n[P]eople on both sides of my family had repeatedly ______ demonstrated an independent streak. In the end, that was the temperament I gravitated toward, too. Both the Moffitts and the members of my mother’s clan, the Jermans, came from mining and oil-geyser towns on the western frontier. They kept their heads down and worked, worked, worked. But they also bucked convention.",
-    "question_text": "As used in the text, what does the word “demonstrated” most nearly mean?",
-    "options": [
-      "Exhibited",
-      "Defined",
-      "Confirmed",
-      "Protested"
-    ],
-    "correct": "A",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 20,
     "domain": "Craft and Structure",
     "skill": "Words in context",
@@ -659,23 +642,6 @@
       "simplified"
     ],
     "correct": "C",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 40,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "easy",
-    "passage": "The following text is adapted from Neera’s 1886 novel Teresa, translated by Martha King in 1998. Beyond the [porch] extended a piece of land, with some exaggeration called a garden. In truth, it had some flower beds that at first sight confirmed the illusion, particularly at that time of year; since the pansies were in bloom with their infinite shades, with the intense velvet of their dark leaves and the luminous silk of their pale leaves.",
-    "question_text": "As used in the text, what does the word “confirmed” most nearly mean?",
-    "options": [
-      "Necessitated",
-      "Substantiated",
-      "Designated",
-      "Promised"
-    ],
-    "correct": "B",
     "explanation": "",
     "prediction": false
   },
@@ -1343,23 +1309,6 @@
     "prediction": false
   },
   {
-    "qno": 80,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "medium",
-    "passage": "The following text is adapted from Virginia Woolf’s 1919 novel Night and Day.\n\nKatharine is the granddaughter of a celebrated poet. [Katharine’s descent from a celebrated poet] was no surprise to her, but matter for satisfaction, until, as the years wore on, certain drawbacks made themselves very ______ manifest. Perhaps it is a little depressing to inherit not lands but an example of intellectual virtue, perhaps the conclusiveness of a great ancestor is a little discouraging to those who run the risk of comparison with him.",
-    "question_text": "As used in the text, what does the word “manifest” most nearly mean?",
-    "options": [
-      "Evident",
-      "Particular",
-      "Involved",
-      "Expected"
-    ],
-    "correct": "A",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 81,
     "domain": "Craft and Structure",
     "skill": "Words in context",
@@ -1577,23 +1526,6 @@
       "reputation"
     ],
     "correct": "A",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 94,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "medium",
-    "passage": "Writer Lydia Davis observed that while ______ literary forms, such as the short story, are recognizable as such even as they evolve, there are rarer “intergeneric” forms that might, for example, use elements of both fiction and essays to create something unclassifiable. The very short publications of Diane Williams arguably fit in this category, since they straddle the line between prose and poetry.",
-    "question_text": "Which choice completes the text with the most logical and precise word or phrase?",
-    "options": [
-      "equivocal",
-      "orthodox",
-      "intermediate",
-      "neutral"
-    ],
-    "correct": "B",
     "explanation": "",
     "prediction": false
   },
@@ -4029,23 +3961,6 @@
     "prediction": false
   },
   {
-    "qno": 238,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "hard",
-    "passage": "The following text is adapted from John Matheus’s 1925 short story “Fog.” A train has stopped at a station, where heavy fog has set in.\n\nThe little conductor stood on tiptoe in an effort to keep one hand on the signal rope, craning his neck in a vain and dissatisfied endeavor to pierce the miasma of the fog. The motorman chafed in his box, thinking of the drudging lot of the laboring man. He registered ______ discontent.",
-    "question_text": "As used in the text, what does the word “registered” most nearly mean?",
-    "options": [
-      "Bypassed",
-      "Enrolled",
-      "Valued",
-      "Displayed"
-    ],
-    "correct": "D",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 239,
     "domain": "Craft and Structure",
     "skill": "Words in context",
@@ -4352,23 +4267,6 @@
     "prediction": false
   },
   {
-    "qno": 257,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "hard",
-    "passage": "Writer Lydia Davis observed that while traditional literary forms, such as the novel, are recognizable as such even as they evolve, there are rarer ‘intergeneric’ forms that might, for example, use elements of both fiction and essays to create something ______ . The late-period pieces of James Tate arguably fit this description, since they straddle the line between prose and poetry.",
-    "question_text": "Which choice completes the text with the most logical and precise word or phrase?",
-    "options": [
-      "orthodox",
-      "unequivocal",
-      "recurrent",
-      "unclassifiable"
-    ],
-    "correct": "D",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 258,
     "domain": "Craft and Structure",
     "skill": "Words in context",
@@ -4420,23 +4318,6 @@
     "prediction": false
   },
   {
-    "qno": 261,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "hard",
-    "passage": "Often, the Nobel Prize in Chemistry is given to a single person, such as George de Hevesy in 1943. But recognition isn’t restricted to ______ individuals. Instead, success in fields like chemistry is usually achieved through collaboration with other experts, as was the case for Max Ferdinand Perutz, who was among those awarded for “their studies of the structures of globular proteins.”",
-    "question_text": "Which choice completes the text with the most logical and precise word or phrase?",
-    "options": [
-      "solitary",
-      "coordinated",
-      "considerate",
-      "coincidental"
-    ],
-    "correct": "A",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 262,
     "domain": "Craft and Structure",
     "skill": "Text structure & purpose",
@@ -4450,23 +4331,6 @@
       "To explain why one Indigenous author has achieved more success than another has"
     ],
     "correct": "A",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 263,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "easy",
-    "passage": "The following text is adapted from the 1940 novel The Hamlet by William Faulkner. In rural Mississippi, a man is riding a horse toward the residence of a man he intends to meet about a business matter. He was breathing hard but not because he had been galloping. On the contrary, since he had approached near enough to his destination to believe he could have seen smoke if there had been smoke, he had ridden slower and slower. Nevertheless he now sat the horse before the gap in the fence, breathing hard enough through his nose and even sweating a little, looking at the sagging broken-backed cabin set in its inevitable treeless and grassless plot and weathered to the color of an old bee-hive, with that expression of tense and rapid speculation of a man approaching a dud howitzer [artillery] shell.",
-    "question_text": "Which choice best states the main purpose of the text?",
-    "options": [
-      "To contrast the man’s desire to attend the meeting with his awareness of the risk involved in attending it",
-      "To compare the upcoming meeting to a far more serious experience from earlier in the man’s life",
-      "To depict the man’s insistence on meeting despite the inconvenience of traveling on horseback",
-      "To portray the man’s anxiety about the meeting as reflected by his physical state and demeanor"
-    ],
-    "correct": "D",
     "explanation": "",
     "prediction": false
   },
@@ -4637,23 +4501,6 @@
       "hypothesis"
     ],
     "correct": "C",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 274,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "easy",
-    "passage": "The following text is adapted from D.A. Lozano’s 1844 poem “A Remembrance of Puerto Cabello — The Mangle” (translated by Agnes Blake Poor in 1918). The poem is a dedication to Puerto Cabello, a town on the northern coast of Venezuela.\n\nAnd while outside the tempest is raving o’er the ocean, And the ship is madly driving on some lone and desert shore; Thy warm and land-locked waters swell with an easy motion.\n\nAnd gently glides the light pirogue [canoe] at dipping of the oar.",
-    "question_text": "Which choice best states the main purpose of the text?",
-    "options": [
-      "It describes the speaker’s attitude towards the day-to-day life in Puerto Cabello.",
-      "It contrasts the tranquility of the waters near Puerto Cabello with the roughness of waters elsewhere.",
-      "It emphasizes the severity of a storm that is expected to arrive soon in Puerto Cabello.",
-      "It compares the appearance of two types of boats."
-    ],
-    "correct": "B",
     "explanation": "",
     "prediction": false
   },
@@ -6324,23 +6171,6 @@
     "prediction": false
   },
   {
-    "qno": 373,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "medium",
-    "passage": "Edmund Morris, noted for his controversial, partly fictional account of the life of Ronald Reagan, completed Edison, his biography of Thomas Edison, in 2019. The book covers important parts of its subject’s life, including Edison’s patent for a vote recorder, his establishment of a research laboratory, and his development of a rechargeable battery. However, it relates Edison’s life in reverse chronological order, an unusual approach about which reviewer Derek Thompson said, “Nothing is gained by [it], and much comprehension is lost.”",
-    "question_text": "Which choice best describes the overall structure of the text?",
-    "options": [
-      "It identifies a biography, notes some events recounted in the biography, then presents a critical response to one particular quality of the biography.",
-      "It refers to two biographies, contrasts certain aspects of those biographies, then explains why critics generally preferred one biography to the other.",
-      "It describes a surprising feature of a biography, offers a justification for that feature, then suggests that a critic was unfair to the biography in his assessment.",
-      "It presents the subject of a biography, describes some major developments in that subject’s life, then suggests that the biography’s account of that life made some careless omissions."
-    ],
-    "correct": "A",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 374,
     "domain": "Craft and Structure",
     "skill": "Text structure & purpose",
@@ -6630,23 +6460,6 @@
     "prediction": false
   },
   {
-    "qno": 391,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "hard",
-    "passage": "The following text is adapted from Akwaeke Emezi’s 2019 novel Pet. Jam is a teenager who lives with her father, Aloe, and her mother, Bitter, who is a painter. Bitter finished the painting in the dark morning of a day—it was well past midnight when Jam heard the studio door creak open. She stared into the velvet black of her room and listened to her mother’s footsteps walking in her [mother] and Aloe’s bedroom. There was a weight thrumming through the floorboards in a low song, and that was how Jam knew the painting was done. <u>Bitter’s feet were</u> <u>singing the news.</u>",
-    "question_text": "Which choice best describes the function of the underlined portion in the text as a whole?",
-    "options": [
-      "It adds to the idea that Bitter’s footsteps reveal something to Jam.",
-      "It indicates that Jam is more interested in music than in art.",
-      "It indicates that Bitter always sings when working on a painting.",
-      "It describes Aloe’s reaction upon seeing the painting for the first time."
-    ],
-    "correct": "A",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 392,
     "domain": "Craft and Structure",
     "skill": "Cross-text connections",
@@ -6851,23 +6664,6 @@
     "prediction": false
   },
   {
-    "qno": 404,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "hard",
-    "passage": "The following text is adapted from Rohinton Mistry’s 2002 novel Family Matters. Nariman’s family is visiting him in his flat (apartment).\n\n[Nariman’s] spirits were rising with each passing minute. The joy and laughter and youth [his family] brought was an antidote to the sombreness enveloping his flat, the hours when he felt the very walls and ceilings were encrusted with the distress of unhappy decades. <u>The furniture too, of teak and rosewood, the</u> <u>huge armoires and four-poster beds looming darkly,</u> <u>glum hulks waiting for some dreaded end,</u> seemed once again welcoming and hospitable. And that long row of family portraits in the passageway—today their dour grimaces seemed comical.\n\n©2002 by Rohinton Mistry",
-    "question_text": "Which choice best describes the function of the underlined portion in the text as a whole?",
-    "options": [
-      "To claim that the furniture symbolizes the feelings of melancholy Nariman experienced in the past",
-      "To anticipate the troubles that the future may hold for Nariman",
-      "To insinuate that Nariman thinks he would be more content if he moved to a more cheerful home",
-      "To illustrate the bleakness with which Nariman typically views his surroundings"
-    ],
-    "correct": "D",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 405,
     "domain": "Craft and Structure",
     "skill": "Cross-text connections",
@@ -7000,23 +6796,6 @@
       "It states that the text’s intended audience mainly consists of hyperpop fans."
     ],
     "correct": "C",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 413,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "hard",
-    "passage": "The following text is adapted from Adib Khorram’s 2018 novel Darius the Great Is Not Okay. The narrator, Darius, is a teenager visiting family in Iran. He and his friend Sohrab are at the entrance of the ruins of the ancient city of Persepolis.\n\n“The Gate of All Nations,” Sohrab said. He gestured to the lamassus [sculptures] and pillars surrounding us. “That’s the name in English.” It wasn’t much of a gate anymore, since anyone of any nation could have easily stepped around it instead of walking through. But it was still amazing. Behind the lamassu, more columns <u>sprouted from the ground like ancient trees</u> <u>in a petrified forest,</u> forty feet tall, spindly but still miraculously upright. Giant stone slabs formed the remains of what must once have been a breathtaking structure.",
-    "question_text": "Which choice best describes the function of the underlined portion in the text as a whole?",
-    "options": [
-      "It emphasizes that the narrator already knows a lot about the city.",
-      "It presents an image to illustrate what one part of the ruins looks like.",
-      "It suggests that the narrator had expected to visit a forest.",
-      "It indicates the specific time in the past when the buildings became ruins."
-    ],
-    "correct": "B",
     "explanation": "",
     "prediction": false
   },
@@ -7701,23 +7480,6 @@
     "prediction": false
   },
   {
-    "qno": 454,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "medium",
-    "passage": "When people think of dinosaurs with feathers, they typically think of winged dinosaurs, such as the four-winged Microraptor. However, many dinosaurs that didn’t have wings also had feathers on their bodies. <u>For instance, research indicates that the</u> <u>wingless, speedy Ornithomimus likely had feathers.</u>",
-    "question_text": "Which choice best describes the function of the underlined sentence in the text as a whole?",
-    "options": [
-      "It points out several weaknesses in the theory presented in the previous sentence.",
-      "It provides a specific example of the dinosaurs described in the previous sentence.",
-      "It identifies the researchers who made the discovery mentioned in the previous sentence.",
-      "It explains the scientific debate about the finding discussed in the previous sentence."
-    ],
-    "correct": "B",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 455,
     "domain": "Craft and Structure",
     "skill": "Cross-text connections",
@@ -7816,23 +7578,6 @@
       "It presents evidence that calls into question the previous sentence’s characterization of Johnson’s artistic development."
     ],
     "correct": "C",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 461,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "medium",
-    "passage": "on Indigenous Photograph has helped Becoming a member of the orgart her work with an audience beyond Sara Aliaga Ticona (Aymara) to Bolivia, where she's from. The organization's database of members is used by photography editors and others in the media industry around the world.",
-    "question_text": "Which choice completes the text with the most logical and precise word or phrase?",
-    "options": [
-      "share",
-      "split",
-      "challenge",
-      "examine"
-    ],
-    "correct": "A",
     "explanation": "",
     "prediction": false
   },
@@ -8007,23 +7752,6 @@
     "prediction": false
   },
   {
-    "qno": 472,
-    "domain": "Craft and Structure",
-    "skill": "Cross-text connections",
-    "difficulty": "medium",
-    "passage": "<b>Text 1</b>\n\nThomas Piketty’s book Capital in the Twenty-First Century has a more rigorous structure than its sequel, Capital and Ideology. While the first book’s chapters all contribute to bolstering a clear, coherent argument about income inequality, the second book’s digressions on subjects such as the history of vegetarian diets in India do not just make the book tedious but also muddy its reasoning.\n\n<b>Text 2</b>\n\nCapital and Ideology has different aims than Piketty’s earlier books. It should be judged not just in the context of Piketty’s previous work but placed next to books like Robert Burton’s Anatomy of Melancholy, in which the stated theme of the varieties of melancholy is mainly an excuse for a polymath to map his own mind. Even when sections do not explicitly support the central thesis, they link to each other in intriguing ways. None of them should be considered extraneous.",
-    "question_text": "Based on the texts, the author of Text 1 would most likely agree with the author of Text 2 on which point?",
-    "options": [
-      "Capital and Ideology is notably different in structure from some of Piketty’s earlier work.",
-      "The material in Capital and Ideology on vegetarian diets in India is essential to the book.",
-      "Capital in the Twenty-First Century is a superior book to Capital and Ideology.",
-      "Capital and Ideology was influenced by the writing of Robert Burton."
-    ],
-    "correct": "A",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 473,
     "domain": "Craft and Structure",
     "skill": "Cross-text connections",
@@ -8037,23 +7765,6 @@
       "They may be partially attributable to physical characteristics of house mice that are not shared by white-tailed deer."
     ],
     "correct": "D",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 474,
-    "domain": "Craft and Structure",
-    "skill": "Cross-text connections",
-    "difficulty": "hard",
-    "passage": "<b>Text 1</b>\n\nThe land that became Grande Terre island split from remnants of the former supercontinent Gondwana approximately 80 million years ago, carrying Gondwanan biota with it, and experienced periodic submersion until 37 million years ago. Some researchers posit that the island’s current biota includes members of Gondwanan clades (i.e., clades predating the split) that persisted by seeking temporary refuge on nearby islands during submergence events.\n\n<b>Text 2</b>\n\nIn a recent study, Prashant Sharma and Gonzalo Giribet found that the crown age—the age of the most recent common ancestor of all species in the clade (i.e., the clade’s founder)—is 48.9 million years for Grande Terre’s clade of harvest spiders. Most of the island’s extant biota belong to clades with younger crown ages, however: Jérôme Murienne et al. found that the crown age of Grande Terre’s clade of cockroaches is 2.7 million years, for example.",
-    "question_text": "Taken together, Text 1 and Text 2 best support which statement about the clades of harvest spiders and cockroaches on Grande Terre?",
-    "options": [
-      "The clade of harvest spiders must have originated on Gondwana, but the clade of cockroaches may or may not have.",
-      "Both the clade of harvest spiders and the clade of cockroaches originated elsewhere and colonized Grande Terre.",
-      "Neither the clade of harvest spiders nor the clade of cockroaches originated on Gondwana.",
-      "The clade of harvest spiders originated before Grande Terre split from Gondwana, whereas the clade of cockroaches originated after the split but before the periodic submergence events began."
-    ],
-    "correct": "C",
     "explanation": "",
     "prediction": false
   },
@@ -8109,23 +7820,6 @@
     "prediction": false
   },
   {
-    "qno": 478,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "medium",
-    "passage": "her expertise on the subject children's literature, so despite the education specialist's in general. she found that she could speak authoritatively about the works of author Mildred Pitts Walter, particularly Justin and the Best Biscuits in the Worid, which she had used effectively in classroom instruction for many years. In 1891, design artist William Morris cofounded the Kelmscott Press, which printed editions of books using preindustrial methods. Historians argue that Morris's repudiation of industrialization.is the Kelmscott editions' use of handmade materfals and handcrafted elements exemplify the artistry involved.",
-    "question_text": "Which choice completes the text with the most logical and precise word or phrase? exceptions to insight into ynadii amingy for Which choice completes the text with the most logical and precise word or phrase?",
-    "options": [
-      "insensible to",
-      "manifest in",
-      "scrutinized by",
-      "complicated by"
-    ],
-    "correct": "B",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 479,
     "domain": "Craft and Structure",
     "skill": "Words in context",
@@ -8160,108 +7854,6 @@
     "prediction": false
   },
   {
-    "qno": 481,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "medium",
-    "passage": "The following text is adapted from Jerome K. Jerome's 1889 novel Three Men in a Boat (To Say Nothing of the Dog). We Ipeople] are creatures of the sun. We love light and life. That is why we crowd into the towns and cities, and the country grows more and more deserted every year. In the sunlight-in the daytime, when Nature is alive and busy all around us, we like the open hill-sides and the deep woods well enough: but in the night, when our Mother Earth has gone to sleep, and left us waking, oh! the world seems so lonesome, and we get frightened, like children in a silent house. Then we sit and sob, and long for the gas-lit streets, and the sound of human voices, and the answering throb of human life.",
-    "question_text": "Which choice best states the main purpose of the text?",
-    "options": [
-      "1 To address common traits that motivate many people to choose to live in urban environments",
-      "areas",
-      "can pae sumos to sadse aeno",
-      "To caution people not to be so quick to dismiss the natural beauty that can be found in rural areas"
-    ],
-    "correct": "A",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 482,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "medium",
-    "passage": "The Ghana Stock Exchange in Accra, Ghana, is a dedicated exchange for investing in companies operating in Ghana, ensuring those companies receive certain regulatory oversight. Knowing this can potential investors' worries about bureaucratic minutiae and thereby allow them to instead focus on identifying sound business opportunities.",
-    "question_text": "Which choice completes the text with the most logical and precise word or phrase?",
-    "options": [
-      "assuage",
-      "convey",
-      "amplify",
-      "designate"
-    ],
-    "correct": "C",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 483,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "medium",
-    "passage": "had few formal options for banking and other financial services. To this situation, Maggie Lena Walker chartered the St. Luke Penny Savings Bank in 1903. The bank went on to provide home loans and savings pportunities to thousands of Black families over the following decades.",
-    "question_text": "Which choice completes the text with the most logical and precise word or phrase?",
-    "options": [
-      "retain",
-      "highlight",
-      "prolong",
-      "rectify"
-    ],
-    "correct": "D",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 484,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "hard",
-    "passage": "52868563 To evaluate their ideas about environmental conditions in the Pliocene epoch, _evidence. Only material objects-such as the fossil paleontologists must turn to - remains of the individual known as AL 200-1, discovered in Ethiopia in 1975- can show whether a particular idea about the Pliocene is defensible.",
-    "question_text": "Which choice completes the text with the most logical and precise word or phrase?",
-    "options": [
-      "physical",
-      "convenient",
-      "creative",
-      "inconclusive"
-    ],
-    "correct": "B",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 485,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "medium",
-    "passage": "The following text is adapted from George Eliot's 1857 short story \"The Sad Fortunes of the Rev. Amos Barton.t Mr. Ely is a clergyman in the town of Milby. By the laity of Milby and its neighbourhood [Mr. Ely] was regarded as a man of quite remarkable powers and learning, who must make a considerable sensation in London pulpits and drawing-rooms on his occasional visit to the metropolis; and by his brother clergy he was regarded as a discreet and agreeable fellow. Mr. Ely never got into a warm discussion; he suggested what might be thought, but rarely said what he thought himself: he never let either men or women see that he was laughing at them. and he never gave any one an opportunity of laughing at him. |",
-    "question_text": "Which choice best describes the overall structure of the text?",
-    "options": [
-      "It shows that Mr: Ely had originally been held in high regard by his friends and then details the events that caused their regard for him to subside.",
-      "It highlights the disparity between Mr. Ely's public and private behavior and then conveys why he labors to obscure his true self from other people.",
-      "It implies that Mr: Ely's neighbors are more naive in their estimation of him than people in London are and then explains why his neighbors have been so easily misled.",
-      "It presents the favorable opinion of Mr. Ely that other people hold and then describes the behaviors of Mr: Ely that enable him to maintain that favorable opinion."
-    ],
-    "correct": "A",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 486,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "medium",
-    "passage": "Today's theater stages are frequently filled with props and scenery to immerse the audience in a play's world. Because theatergoers have grown used to carefully designed sets, plays with few visual elements can surprise audiences. But simple, unadorned stages were likely ______ audiences in the very distant past: highly decorated and detailed sets were not common until the 1600s. |",
-    "question_text": "Which choice completes the text with the most logical and precise word or phrase?",
-    "options": [
-      "expected by",
-      "El@Ahmadli",
-      "exciting to",
-      "disliked by"
-    ],
-    "correct": "A",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 487,
     "domain": "Craft and Structure",
     "skill": "Cross-text connections",
@@ -8275,57 +7867,6 @@
       "Asimov's characterizations would have been more believable if his writing had discussed fewer ideas."
     ],
     "correct": "A",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 488,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "medium",
-    "passage": "Often, the Nobel Prize in Chemistry is given to a single person, such as Frederick Sanger in 1958. But sometimes the Nobel Committee wants to reward work attributed to two or three individuals, in which case, the award is given ______. For instance, in 2008, Roger Y. Tsien was among those awarded for \"the discovery and development of the green fluorescent protein, GFP.\"",
-    "question_text": "Which choice completes the text with the most logical and precise word or phrase?",
-    "options": [
-      "ceremoniously",
-      "B reluctantly",
-      "C jointly",
-      "D retroactively"
-    ],
-    "correct": "C",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 489,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "medium",
-    "passage": "Okay. Darius, a teenager from the United States, is visiting his grandparents, Mamou and Babou, and other family members in Iran. I was too tired to fall all the way asleep, and even though Mamou was soft and warm, leaning up against her wasn't a terribly comfortable position to sleep in. So 1 dozed and floated on the clouds of Farsi that blew my way from the front seat of Dayi [Uncle] Jamsheed's SUV. It reminded me of when I was little, and Mom chanted to me in Farsi every night before bedtime. It's hard to describe Farsi chanting: the way Mom drew her voice out like the notes of a cello as she recited poems by Rumi or Hafez. I didn't know what they meant, but that didn't matter. It was quiet and soothing. The Paul Laurence Dunbar House in Dayton, Ohio, is the house where Paul Laurence Dunbar lived for two years and wrote his later poetry collections. Now the house is a museum dedicated to Dunbar's life and writings. Visitors travel to this museum to feel more connected to an author they admire. To encourage that sense of connection, the museum's curators have set up exhibits with furnishings owned By Dunbar. Such exhibits help visitors understand day-to-day life in the house where Dunbar felt inspired.",
-    "question_text": "Which choice best describes the main purpose of the text? To connect a current experience to a memory from the narrator's past To name some ổf tl arrator's favorite poets who wrote in Farsi To des muation the narrator thinks is boring I that the narrator's mother is a musician ark for Review Which choice best states the function of the underlined sentence in the text as a whole?",
-    "options": [
-      "It states the current purpose of a building mentioned in the previous sentence.",
-      "It summarizes the career of an author mentioned in the previous sentence.",
-      "It recommends the works of an author mentioned in the previous sentence.",
-      "It recounts the history of a place mentioned in the previous sentence."
-    ],
-    "correct": "D",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 490,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "medium",
-    "passage": "The following text is adapted from Willa Cather's 1912 novel Alexander's Bridge. For the next few days Alexander was very busy. He took a desk in the office of a [Scottish] engineering firm on Henrietta Street, and was at work almost constantly. He avoided the clubs and usually dined alone at his hotel. Radiocarbon dating can help scientists determine whether the extinction of the giant short-faced bear around 8000 BCE ______ - the arrival of humans in the same region of the Americas. If instead the giant short-faced beap died out before humans could have altered its habitat, that suggests that its extinction was the result of some other factor, such as change in sea levels as a result of glaciers retreating. EliteХŠ",
-    "question_text": "As used in the text, what does the word \"constantly\" most nearly mean? Hastily Carefully Nonstop Enough 2 wto DcCSeWO Ol Which choice completes the text with the most logid phrase?",
-    "options": [
-      "compensated for",
-      "coincided with",
-      "developed into",
-      "clashed with"
-    ],
-    "correct": "C",
     "explanation": "",
     "prediction": false
   },
@@ -8432,40 +7973,6 @@
     "prediction": false
   },
   {
-    "qno": 497,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "hard",
-    "passage": "Often, the Nobel Prize in Chemistry is given to a single person, such as Richard Martin Willstätter in 1915. But sometimes the Nobel Committee wants to reward work attributed to two or three individuals, in which case, the award is given „For instance, in 2020, Jennifer Doudna was among those awarded forithe development of a method for genome editing.\" ||",
-    "question_text": "Which choice completes the text with the most logical and precise word or phrase?",
-    "options": [
-      "retroactively",
-      "ceremoniously",
-      "Jipty Аhmadıi",
-      "reluctantly"
-    ],
-    "correct": "B",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 498,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "medium",
-    "passage": "• Directions Vi Can field mustard plants grow on Mars? Can pea plants? You might think the answer to these questions is obviously no, but researchers in the Netherlands recently showed that imulated Martan sou, compared with 4 percent that did wnen planted in sou trom theu home planet.",
-    "question_text": "Honironts & Notes More Which choice best states the main purpose of the text? s in the composition of Martian soil 1 To explain an ir",
-    "options": [
-      "grown in soul intended to be",
-      "ww Martian soil conditions can be",
-      "• To discuss an unexpected result about the role of water in plants grown in",
-      "Zijan"
-    ],
-    "correct": "B",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 499,
     "domain": "Craft and Structure",
     "skill": "Words in context",
@@ -8483,57 +7990,6 @@
     "prediction": false
   },
   {
-    "qno": 500,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "medium",
-    "passage": "In 2013 Trevor James Hamilton and colleagues published a study concluding that ocean nsh. In a zozz review or various scientists conclusions about the impacts or ocean acidification on fish behavior, Timothy D. Clark and colleagues caution that relying on such Haolun Zhang",
-    "question_text": "smrure nore Which choice best states the main purpose of the text? is about a cause of ocean 1 To present a debate between t",
-    "options": [
-      "s has changed over time",
-      "C To note a potential a scientific study",
-      "• To discuss an aspec frequently overlooked",
-      "Back Mext"
-    ],
-    "correct": "B",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 501,
-    "domain": "Craft and Structure",
-    "skill": "Cross-text connections",
-    "difficulty": "medium",
-    "passage": "Text 1 in western Arkansas, many Dundings and omner structures rest on sou nat is expansive, meaning that it swells or shrinks as its moisture level changes. Civil engineer Jay X. Wang has noted that the effects of expansive soil appear slowly in the form of gradually growing cracks in foundations, walls, and pavements. Because these effects are incremental and can generally be repaired (though at some cost), structures in western Arkansas are typically not built to resist them. Text 2 In a 2021 study, Rubayet Bin Mostafiz and colleagues calculated that in the state of Louisiana alone, the annual cost of damage caused by expansive soils reaches nearly $90 million. But they note that this damage can be mitigated: building vapor barriers between structural toundations and the soil can signincantly reduce the elfects or soil swelling and shrinking. Haoih Zhang",
-    "question_text": "Amotare More la сопeagues (lext 2) most пкev respond to the in courage engineers in western Arkansas to insert vapor barriers between new structures Ioundations and the surrounding soll.",
-    "options": [
-      "They would recommend that engir estern Arkansas measure the structures Derore Deginning",
-      "estern Arkansas have misjudged the © They would argue that engineers effectiveness of the techniques they use to reduce the effects of expansive soil.",
-      "n Arkansas consider the cost of • They would suggest that engineers in v reinforcing the vapor barriers between existing structural foundations and the",
-      "uestion 9 of 27 ^ Back Next"
-    ],
-    "correct": "D",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 502,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "medium",
-    "passage": "Humans aren't the only ones who use tools. Other animals also find tools helpful. Octopuses use two halves of a seashell to provide protection or a place to hide. And despite sometimes being thought of as simple, many birds make clever use of tools as well. Striated herons have been observed using breadcrumbs and other lures to attract fish to the water's surface, making it easier for the herons to catch them. President Richard Nixon is most famous for his participation in the 1970s Watergate political scandal, a convoluted tale of criminality and eroded ethics involving a constellation of associates such as Attorney General Richard Kleindienst and Republican Party official Robert Mardian. But Nixon's legacy is complex: he has been praised for his role in opening relations between the United States and China, and he once made an attempt at reforming United States health care policy that is arguably a precursor to the Affordable Care Act, which became law during the Barack Obama administration. EliteXS",
-    "question_text": "fabrications enhancements revelations Which choice best describes the function of the underlined sentence? It explains that humans use tools for many different tasks. It argues that octopuses use tools more offen than other animals do. © It provides one example of tool use in a nonhuman animal. D It emphasizes that octopuses are smarter than birds.",
-    "options": [
-      "Which choice best describes the function of the underlined sentence in the text as a whole? It compares the achievements of two historical figures.",
-      "It offers information suggesting that a particular perception of a historical figure is an oversimplification.",
-      "It provides evidence supporting a claim about a historical figure and that figure's associates.",
-      "D It explains why a historical figure's accomplishments are often disregarded by historians."
-    ],
-    "correct": "C",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 503,
     "domain": "Craft and Structure",
     "skill": "Text structure & purpose",
@@ -8547,40 +8003,6 @@
       "It notes a general scientific interest in shipwrecks' ecological effects, describes a specific study related to that interest, and then states one of the study's findings."
     ],
     "correct": "D",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 504,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "medium",
-    "passage": "peasants picking stray wheat from a field after the harvest. The realists' emphasis on accurately portraying the experiences of average working people was largely a rejection of the romantic style evident in many paintings by Horace Vernet, which instead their subjects' beauty or heroism while hiding all imperfection.",
-    "question_text": "Which choice completes the text with the most logical and precise word or phrase?",
-    "options": [
-      "A ocounteract",
-      "obscure",
-      "rectify",
-      "accentuate"
-    ],
-    "correct": "D",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 505,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "medium",
-    "passage": "In 1776, the United States sent Benjamin Franklin to France to try to win the country's support in the United States' fight for independence from .surely Great Britain. Franklin was very popular in France. This helped him to convince France to assist the United States.",
-    "question_text": "Which choice completes the text with the most logical and precise word or phrase?",
-    "options": [
-      "А controversy",
-      "sincerity",
-      "esteem",
-      "thoughtfulness"
-    ],
-    "correct": "C",
     "explanation": "",
     "prediction": false
   },
@@ -8636,57 +8058,6 @@
     "prediction": false
   },
   {
-    "qno": 509,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "medium",
-    "passage": "Though John Crowley, author of Engine Summer, is perhaps not as well known as the most commercially successful American writers of the past fifty years, influential figures have championed his work, including the poet James Merrill and the literary critic Harold Bloom. In his afterword to Crowley's book Little, Big, Bloom praises the novel's adroit blend of what playwright Friedrich Schiller termed the naive and sentimental modes-while Schiller thought works could be classified as either naive (seeking to describe reality) or sentimental (seeking to develop ideas), Little, Big demonstrates that a work can be both.",
-    "question_text": "Which choice best states the main purpose of the text?",
-    "options": [
-      "To argue that all writing must be classified as belonging to one of two categories",
-      "B To compare the work of a writer with the work of a poet who admired him",
-      "To explain what inspired an author to write a particular work",
-      "ed by a certain novel| o presem a reason wny a merary crae"
-    ],
-    "correct": "D",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 510,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "medium",
-    "passage": "Whether the reign of a French monarch such as Louis XII or Louis IV was historically consequential or relatively uneventful, its trajectory was shaped by questions of legitimacy and therefore cannot be understood without a corollary understanding of the factors that allowed the monarch to his right to hold the throne successfully.",
-    "question_text": "Which choice completes the text with the most logical and precise word or phrase?",
-    "options": [
-      "A assert",
-      "B annotate",
-      "C reciprocate",
-      "D disengage"
-    ],
-    "correct": "C",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 511,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "hard",
-    "passage": "The reception of Hena Khan's book Amina's Song has been very good. Many reviewers, the book, and it won the Asian/Pacific American booksellers, and librarians have Award for Literature.",
-    "question_text": "Which choice completes the text with the most logical and precise word or phrase?",
-    "options": [
-      "attacked",
-      "1 overlooked",
-      "recommended",
-      "Elja misunderstood"
-    ],
-    "correct": "B",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 512,
     "domain": "Craft and Structure",
     "skill": "Words in context",
@@ -8698,57 +8069,6 @@
       "perform",
       "G prevent",
       "@Ma Ahmadli"
-    ],
-    "correct": "A",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 513,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "hard",
-    "passage": "In what is now Minnesota, the Shakopee Mdewakanton Sioux Community operates the Hoćokata Ti, a cultural center. Relying on traditional knowledge to guide the design of exhibits, this institution presents Dakota history and culture to the tribe's citizens. The Comanche Nation, a tribe in Oklahoma, employs a similar strategy in its own cultural center: Both centers contrast with museums that aren't Indigenous-led; when displaying Indigenous artifacts, such museums tend to anticipate mainly non- Indigenous audiences and rely on Euro-centric strategies for designing exhibits.",
-    "question_text": "Which choice best describes the function of the underlined portion in the text as a whole?",
-    "options": [
-      "It defines a term used earlier in the sentence.",
-      "It addresses a potential criticism of a claim made earlier in the sentence.",
-      "It elaborates on a claim made earlier in the sentence.",
-      "It acknowledges an exception to the general principle proposed earlier in the sentence."
-    ],
-    "correct": "C",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 514,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "medium",
-    "passage": "of traffic congestion, but numerous studies have cast doubt on the that approach. Not only does additional road capacity often fail to relieve congestion, but it can also make traffic worse by encouraging more people to drive.",
-    "question_text": "Which choice completes the text with the most logical and precise word or phrase?",
-    "options": [
-      "Defficacy",
-      "aesthetics",
-      "originality",
-      "popularity"
-    ],
-    "correct": "A",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 515,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "medium",
-    "passage": "Having trouble getting rid of weeds? One surprising solution may be to start eating them. Curly dock and broadleaf plantain are two edible plants that are usually considered weeds in North America. These and other plants like them are sometimes more flavorful than are some plants that people grow as food. |",
-    "question_text": "Which choice best states the main purpose of the text?",
-    "options": [
-      "1 To suggest an unexpected solution to a problem",
-      "lan Ahmadli",
-      "To describe how good some plants taste",
-      "To identify a new cooking trend"
     ],
     "correct": "A",
     "explanation": "",
@@ -8768,40 +8088,6 @@
       "It describes a long-standing belief about baleen whales that the text goes on to refute."
     ],
     "correct": "A",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 517,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "hard",
-    "passage": "for a The recently observed gamma ray burst GRB 230307A lasted for 200 seconds, burst generated by the merger of neutron stars. Bursts caused by neutron mergers typically last fewer than 2 seconds.",
-    "question_text": "Highlights & Notes More Which choice completes the text with the most logical and precise word or phrase?",
-    "options": [
-      "an incident",
-      "a reprieve",
-      "a coincidence",
-      "an oddity Elja"
-    ],
-    "correct": "B",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 518,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "medium",
-    "passage": "The following text is adapted from Mary Seacole's 1857 autobiography Wonderful Adventures of Mrs. Seacole in Many Lands. That journey across the Isthmus [of Panama], insignificant in distance as it was, was by no means an easy one. It seemed as if nature had determined to throw every conceivable obstacle in the way of those who should seek to join the two great oceans of the world.",
-    "question_text": "As used in the text, what does the word \"conceivable\" most nearly mean?",
-    "options": [
-      "A Persuasive",
-      "Permanent",
-      "Obvious",
-      "1 Imaginable"
-    ],
-    "correct": "D",
     "explanation": "",
     "prediction": false
   },
@@ -8840,40 +8126,6 @@
     "prediction": false
   },
   {
-    "qno": 521,
-    "domain": "Craft and Structure",
-    "skill": "Cross-text connections",
-    "difficulty": "hard",
-    "passage": "Text 1 Scholarship today overrepresents experimentally fragmented narrative structures, such as that of William Faulkner's As I Lay Dying, beyond the degree to which they actually influenced fiction in the United States during the modernist period (roughly 1900-1945). Meanwhile, Ellen Glasgow's Barren Ground, whose coherent, linear narrative structure recalls the fiction of previous centuries, attracts woefully little attention from scholars of modernism. Text 2 Distant reading, or computer-assisted quantitative analysis of massive collections of digitized texts, can reveal stylistic elements that have heretofore escaped notice, despite being shared by numerous texts from the modernist period. For too long, scholars have focused on narrative fragmentation versus coherence, inhibiting inquiry into other points‹ of stylistic correspondence among works that would enrich our understanding of the modernist canon. EliteХSÀ]",
-    "question_text": "Based on the texts, both the author of Text 1 and the author of Text 2 would most likely agree with which statement about scholarship on the modernist period in the United States?",
-    "options": [
-      "Its primary methods for analyzing fiction written in the period are growing obsolete as computer technology advances.",
-      "Instead of engaging in unproductive debates, it should work to rehabilitate the reputations of neglected modernist works.",
-      "At present, it only partially captures the stylistic dimensions of the fiction written in the period.",
-      "It must widen its focus to include aspects of modernist fiction beyond style, a productive but overrepresented site of inquiry."
-    ],
-    "correct": "B",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 522,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "medium",
-    "passage": "Any effort to raise the toll that drivers must pay to use the Ogdensburg-Prescott Bridge, which spans the Saint Lawrence River to connect New York State and Ontario, Canada, should explain why a higher toll is necessary; no amount of justification, however, is likely to persuade some drivers who believe the current toll is",
-    "question_text": "Which choice completes the text with the most logical and precise word or phrase?",
-    "options": [
-      "A contentious",
-      "B equivocal",
-      "exorbitant",
-      "• warranted"
-    ],
-    "correct": "C",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 523,
     "domain": "Craft and Structure",
     "skill": "Words in context",
@@ -8887,23 +8139,6 @@
       "an arduous"
     ],
     "correct": "D",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 524,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "medium",
-    "passage": "focus on people who live above sea level, researchers Suleiman A. Al- Sweedan and Moath Alhaj recently chose the novel path of focusing on people who live below sea level, in locations such as the California towns of Bombay Beach and Imperial.",
-    "question_text": "Which choice completes the text with the most logical and precise word or phrase?",
-    "options": [
-      "A geccentric",
-      "traditional",
-      "meager",
-      "random"
-    ],
-    "correct": "B",
     "explanation": "",
     "prediction": false
   },
@@ -8936,40 +8171,6 @@
       "By arguing that UNESCO's recognition of Gaziantep was well deserved because of the city's delicious food",
       "By noting that there are other benefits to being named a City of Gastronomy besides increased tourism",
       "By claiming that Gaziantep's chefs were mainly responsible for the city's recognition by UNESCO"
-    ],
-    "correct": "A",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 527,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "medium",
-    "passage": "The following text is adapted from Louise Erdrich's 2020 novel The Night Watchman. Louis Pipestone is collecting signatures for a petition from fellow members of the Turtle Mountain Band of Chippewa on the tribe's reservation in North Dakota. Louis Pipestone tended the petition like a garden. He kept it with him at all times. In town, his eyes sharpened when he noticed a tribal member who hadn't yet signed. Wherever they were-at the gas pump, mercantile [general store], at Henry's [Café], on the road, or outside the clinic and hospital-Louis cornered them. If they were waiting for a baby to be born, he'd have them sign. If they were laughing, if they were arguing. If they were taking a child home from school, they signed. D2020 by Louise Erdrich",
-    "question_text": "Which choice best states the main purpose of the text?",
-    "options": [
-      "To demonstrate that most tribal members are enthusiastic about signing the petition",
-      "To show that attitudes toward the petition within the tribal community change over time",
-      "To portray Louis Pipestone's strong commitment to collecting signatures for the petition",
-      "To suggest that some tribal members refuse to sign the petition because they dislike Louis Pipestone"
-    ],
-    "correct": "D",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 528,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "medium",
-    "passage": "The swordfish can swim very fast-up to 97 kilometers per hour (km/hr)-but it is significantly slower than the golden eagle, which can fly at speeds up to 320 km/hr. The ______ of the fact that the features that make difference between these speeds is largely .. flight possible do less to limit top speeds than the features suitable for swimming through",
-    "question_text": "Mait IgRcien Which choice completes the text with the most logical and precise word or phrase?",
-    "options": [
-      "ac",
-      "an objective",
-      "a repudiation",
-      "an explanation"
     ],
     "correct": "A",
     "explanation": "",
@@ -9010,23 +8211,6 @@
     "prediction": false
   },
   {
-    "qno": 531,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "hard",
-    "passage": "The fossil remains of the individual known as KNM-KP 271, discovered in Kenya in 1965, can help paleoanthropologists not only identify steps in the evolution of hominids but also the Pliocene epoch generally, revealing important details about the time in which KNM-KP 271 lived.",
-    "question_text": "Which choice completes the text with the most logical and precise word or phrase?",
-    "options": [
-      "imitate",
-      "design",
-      "illuminate",
-      "substitute"
-    ],
-    "correct": "C",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 532,
     "domain": "Craft and Structure",
     "skill": "Words in context",
@@ -9040,23 +8224,6 @@
       "tavorably"
     ],
     "correct": "D",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 533,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "medium",
-    "passage": "As a member of Indigenous Photograph, artist Tshepiso Mabula ka Ndogngeni (Xhosa) can her work more broadly than she could without the organization's reach. Photography editors around the world can search for Indigenous photographer members on the organization's website to find images that document and reflect the lives of Indigenous communities.",
-    "question_text": "La Which choice completes the text with the most logical and precise word or phrase?",
-    "options": [
-      "f empty",
-      "F promote",
-      "alter",
-      "• discover"
-    ],
-    "correct": "B",
     "explanation": "",
     "prediction": false
   },
@@ -9095,40 +8262,6 @@
     "prediction": false
   },
   {
-    "qno": 536,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "hard",
-    "passage": "Tokyo has high pedestrian traffic, but simply replicating a feature of Tokyo associated with walkability-e.g., its high population density-may be insufficient to induce increased walking in other cities. As urbanist Mariela Alfonzo argues, our understanding of individuals' decision-making about whether to walk is insufficiently robust: some studies emphasize the role of personal preference, others the role of perceived safety, and so on, but walking decisions are made in complex contexts in which multiple conditions and needs inform individuals* choices.",
-    "question_text": "Highlights & Notes More Which choice best states the main purpose of the text?",
-    "options": [
-      "To describe the effect of high population density on any given city's walkability",
-      "To present a claim about how individuals' decision-making about walking can be improved",
-      "To discuss the difficulty of identifying a reliable way to increase walking in any given city",
-      "To explain why it is challenging to compare the amount of pedestrian traffic in different cities"
-    ],
-    "correct": "B",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 537,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "medium",
-    "passage": "Often, the Nobel Prize in Chemistry is given to a single person, such as Theodore William Richards in 1914. But sometimes the Nobel Committee wants to reward work attributed to . For instance, in 2020, two or three individuals, in which case, the award is given Jennifer Doudna was among those awarded for \"the development of a method for genome editing.\"",
-    "question_text": "Which choice completes the text with the most logical and precise word or phrase?",
-    "options": [
-      "A retroactively.",
-      "jointly",
-      "ceremoniously",
-      "D reluctantly"
-    ],
-    "correct": "B",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 538,
     "domain": "Craft and Structure",
     "skill": "Words in context",
@@ -9163,23 +8296,6 @@
     "prediction": false
   },
   {
-    "qno": 540,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "medium",
-    "passage": "______ at exercising self-control: in a Cuttlefish appear to be surprisingly — 2021 study conducted by behavioral ecologist Alexandra Schnell, these cephalopods routinely demonstrated restraint by delaying gratification, waiting for a favorite treat instead of instantly devouring a readily available meal.",
-    "question_text": "adli Which choice completes the text with the most logical and precise word or phrase?",
-    "options": [
-      "awkward",
-      "imaginative",
-      "manageable",
-      "competent"
-    ],
-    "correct": "C",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 541,
     "domain": "Craft and Structure",
     "skill": "Words in context",
@@ -9191,23 +8307,6 @@
       "interdependent",
       "tenuous",
       "unyielding"
-    ],
-    "correct": "C",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 542,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "medium",
-    "passage": "one Folk and traditional art can take a wide variety of forms, including arts as another as storytelling and quilting. The National Heritage Fellowship was created to honor people for their accomplishments in these diverse arts and includes among its winners the gospel singer Willie Mae Ford Smith.",
-    "question_text": "Which choice completes the text with the most logical and precise word or phrase?",
-    "options": [
-      "A useful to",
-      "humble about",
-      "• different from",
-      "• confused with"
     ],
     "correct": "C",
     "explanation": "",
@@ -9231,23 +8330,6 @@
     "prediction": false
   },
   {
-    "qno": 544,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "hard",
-    "passage": "The following text is adapted from Matthew Arnold's 1869 nonfiction book Culture and Anarchy: The Times la British newspaper], replying to some foreign strictures on the dress. looks, and behaviour of the English abroad, urges that the English ideal is that every one should be free to do and to look just as he likes. But culture indefatigably tries, not to make what each raw person may like, the rule by which he fashions himself; but to raceful, and becoming, and to get the raw person to like that.",
-    "question_text": "Which choice best states the main purpose of the text?",
-    "options": [
-      "It makes a claim about one of the principal effects of culture.",
-      "D ubcogys thapisitat s ocaudaTes Tanuet of opfrctretrith rather than ibjective perception.",
-      "It implies that opinions regarding culture evolve over time.",
-      "It explains differences in matters of taste between the English and others."
-    ],
-    "correct": "D",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 545,
     "domain": "Craft and Structure",
     "skill": "Words in context",
@@ -9265,40 +8347,6 @@
     "prediction": false
   },
   {
-    "qno": 546,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "medium",
-    "passage": "The lion can run very fast-up to 81 kilometers per hour (km/hr)-but it is significantly slower than the white-throated needletail swift, which can fly at speeds up to 169 km/hr. of the fact that the features that make The difference between these speeds is largely flight possible do less to limit top speeds than the features suitable for running on land.",
-    "question_text": "Which choice completes the text with the most logical and precise word or phrase?",
-    "options": [
-      "a repudiation",
-      "B an explanation",
-      "an objective",
-      "• a consequence"
-    ],
-    "correct": "D",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 547,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "medium",
-    "passage": "The early British postal system required the cost of mail delivery to be paid upon receipt, a system which encouraged inventive strategies by the were intended recipient to avoid payment. To improve this system, - proposed in 1837, including the use of a postage stamp, a small receipt pasted to the mail indicating that delivery costs had been paid by the sender:",
-    "question_text": "AEL z MaıkГorReven_ Which choice completes the text with the most logical and precise word or phrase?",
-    "options": [
-      "investigations",
-      "expansions",
-      "reforms",
-      "possessions"
-    ],
-    "correct": "C",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 548,
     "domain": "Craft and Structure",
     "skill": "Words in context",
@@ -9312,23 +8360,6 @@
       "match"
     ],
     "correct": "B",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 549,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "hard",
-    "passage": "In 2011 Stephen D. Simpson and colleagues published a study concluding that ocean acidification has a strong effect on the behavior of Amphiprion percula, a species of fish. However, Simpson and colleagues' study relied on a mean sample size of only about 26 fish. In a 2022 review of various scientists' conclusions about the impacts of ocean acidification on fish behavior, Jeff C. Clements and colleagues caution that relying on such a relatively small sample size can increase the potential for biased analysis. Such analysis, in turn, can contribute to reports of exaggerated effects. |",
-    "question_text": "Which choice best describes the overall structure of the text?",
-    "options": [
-      "It states a similarity between two scientific studies, then notes a difference between them.",
-      "It describes a characteristic of a fish species, then explains why that characteristic is noteworthy.",
-      "It presents the result of a study, then raises a potential concern related to that result.",
-      "It summarizes a problem that scientists are investigating, then provides a possible solution to that problem."
-    ],
-    "correct": "A",
     "explanation": "",
     "prediction": false
   },
@@ -9435,23 +8466,6 @@
     "prediction": false
   },
   {
-    "qno": 556,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "medium",
-    "passage": "The recovery program led by Marisel López-Flores has dramatically increased the population size of the endangered Amazona vittata, the endemic parrot of Puerto Rico. Given that A. vittata corresponds in physiology, behavior, and ecology to endangered Amazona species elsewhere in the Caribbean, the conservation approach",
-    "question_text": "Which choice completes the text with the most logical and precise word or phrase?",
-    "options": [
-      "replicable",
-      "comprehensible",
-      "observable",
-      "redeemable"
-    ],
-    "correct": "A",
-    "explanation": "Because A. vittata matches other endangered Caribbean Amazona parrots in physiology, behavior, and ecology, the successful conservation approach would be \"replicable\" elsewhere.",
-    "prediction": false
-  },
-  {
     "qno": 557,
     "domain": "Craft and Structure",
     "skill": "Cross-text connections",
@@ -9466,23 +8480,6 @@
     ],
     "correct": "D",
     "explanation": "Because Ert and Erev compared low-stakes (10 shekels) and high-stakes (100 shekels) losses, they would contend that loss aversion depends on the magnitude of the financial outcomes.",
-    "prediction": false
-  },
-  {
-    "qno": 558,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "medium",
-    "passage": "...[Noah Grant and colleagues ______ pots of sterilized soil with slurries of live microbes collected from soil in five sites across Colorado, including areas of sagebrush and] ponderosa pine forest. Grant and team then grew mustard plants in the pots to see if the different microbial slurries affected levels of spicy glucosinolates like butenyl in the plants' seeds.",
-    "question_text": "Which choice completes the text with the most logical and precise word or phrase?",
-    "options": [
-      "precluded",
-      "estimated",
-      "sanitized",
-      "populated"
-    ],
-    "correct": "D",
-    "explanation": "Because the researchers added slurries of live microbes to sterilized soil before growing mustard plants, \"populated\" best conveys introducing microbes into the soil.",
     "prediction": false
   },
   {
@@ -9554,23 +8551,6 @@
     "prediction": false
   },
   {
-    "qno": 563,
-    "domain": "Craft and Structure",
-    "skill": "Cross-text connections",
-    "difficulty": "medium",
-    "passage": "Text 1 Middlemarch, Cecilia De Noel, and twenty-three other works of the late 1800s and early 1900s were rereleased in 2020 as publicity for a prestigious prize for women writers of fiction. Recognizing that women long had to use male pseudonyms for their works to be granted serious consideration (by publishers and readers alike), the campaign restored the authors’ given female names in place of such pseudonyms and brought visibility to identities that should not have been hidden. Text 2 The belief that women historically were barred from publishing under names perceived as female is persistent. That it is also an overgeneralization becomes obvious when considering writers such as Elizabeth Barrett Browning, who published Poems and many other works under her own name in the 1800s, and Sara Payson Willis, who elected to use the female pseudonym Fanny Fern for her novels and newspaper columns in the",
-    "question_text": "Based on the texts, how would the author of Text 2 most likely respond to the overall characterization in Text 1 of the publicity campaign?",
-    "options": [
-      "By suggesting that Barrett Browning and Willis are among the historical examples that challenge the assumption about the historical use of pseudonyms by female writers that is presented in Text 1",
-      "By agreeing that the authors of Middlemarch, Cecilia De Noel, and the other works referred to in Text 1 were not afforded the same opportunities as Barrett Browning and Willis to shape their own representations when publishing",
-      "By asserting that while it is clearly inappropriate to conclude that Barrett Browning was motivated by the same set of factors as the authors of the works discussed in Text 1 to publish under the names they did, it is appropriate to conclude that Willis was",
-      "By acknowledging that the circumstances of publication for Barrett Browning and Willis differed from those for the authors whose works are the focus of Text 1, given that Barrett Browning and Willis each published multiple works"
-    ],
-    "correct": "A",
-    "explanation": "Text 2 argues that the assumption in Text 1—that women historically had to use male pseudonyms—is an overgeneralization, using Elizabeth Barrett Browning and Sara Payson Willis as counterexamples.",
-    "prediction": false
-  },
-  {
     "qno": 564,
     "domain": "Craft and Structure",
     "skill": "Words in context",
@@ -9585,23 +8565,6 @@
     ],
     "correct": "B",
     "explanation": "\"Although\" contrasts the strong effect of oil shocks on individual consumers with their much milder, or \"subdued,\" effects at the national economic level.",
-    "prediction": false
-  },
-  {
-    "qno": 565,
-    "domain": "Craft and Structure",
-    "skill": "Central ideas",
-    "difficulty": "medium",
-    "passage": "3 million years; Pillon et al. further found that the crown age of the clade",
-    "question_text": "of Geissois trees in the South Pacific generally is also approximately 7.3 million years.",
-    "options": [
-      "It identifies a discrepancy between a hypothesis some researchers have proposed and related research findings, then explains that discrepancy.",
-      "It presents a possibility that some researchers have raised, then describes a study that clarifies their reasons for doing so.",
-      "It explains a view some researchers have advanced, then discusses study results that led them to reconsider that view.",
-      "It describes an idea that some researchers have put forward, then presents study results that are incompatible with that idea."
-    ],
-    "correct": "D",
-    "explanation": "The passage contrasts an earlier hypothesis put forward by some researchers with Pillon et al.'s dating results for New Caledonian and South Pacific Geissois clades, which are incompatible with that idea.",
     "prediction": false
   },
   {
@@ -9687,23 +8650,6 @@
     ],
     "correct": "D",
     "explanation": "Text 2 argues that the assumption that women had to avoid female names when publishing (as stated in Text 1) is an overgeneralization, citing Barrett Browning and Mackay as counterexamples.",
-    "prediction": false
-  },
-  {
-    "qno": 571,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "medium",
-    "passage": "...[Although oil price shocks like that of] 2008 can strongly affect individual consumers, Gbadebo Oladosu and colleagues have shown that at the level of national economies, their effects are often quite ______. The effect of recent oil shocks on the gross domestic product of India, for example, was only slightly greater than zero.",
-    "question_text": "Which choice completes the text with the most logical and precise word or phrase?",
-    "options": [
-      "subdued",
-      "persistent",
-      "beneficial",
-      "variable"
-    ],
-    "correct": "A",
-    "explanation": "The example that India's GDP effect was \"only slightly greater than zero\" indicates that national-level effects of oil shocks are often \"subdued\" (muted or mild).",
     "prediction": false
   },
   {
@@ -9894,23 +8840,6 @@
     "prediction": false
   },
   {
-    "qno": 583,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "medium",
-    "passage": "Benjamin Prud'homme and colleagues have explored how convergent evolution—a phenomenon that occurs when the same trait evolves independently in two reproductively separate lineages—can result from a genetic mechanism shared by both lineages. Meanwhile, Patricia J. Wittkopp and colleagues have investigated how convergence occurs through different genetic mechanisms, but the relative prevalence of convergence through shared and different genetic processes is still poorly understood. This motivated biologists Delbert A. Green II and Cassandra G. Extavour to evaluate both types of convergence in a single study for their 2012 paper.",
-    "question_text": "Which choice best states the function of the underlined portion in the text as a whole?",
-    "options": [
-      "It provides examples of how a phenomenon was studied by scientists in the field before Green and Extavour's study.",
-      "It gives a basic description of a phenomenon that is central to the discussion that follows.",
-      "It clarifies a concept that the author implies was unclear in the studies mentioned in the text.",
-      "It introduces a method of scientific analysis that is discussed in greater detail later in the text."
-    ],
-    "correct": "B",
-    "explanation": "The parenthetical definition of convergent evolution provides a basic description of the phenomenon that is central to the rest of the passage's discussion.",
-    "prediction": false
-  },
-  {
     "qno": 584,
     "domain": "Craft and Structure",
     "skill": "Words in context",
@@ -10030,23 +8959,6 @@
     "prediction": false
   },
   {
-    "qno": 591,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "hard",
-    "passage": "When it comes to crafting policy recommendations to protect species at risk, the lessons from previous declines in biodiversity can be especially ______: factors that contributed to the extinction of the Caribbean ground sloth around 3000 BCE, for example, may be applicable to endangered species today.",
-    "question_text": "Which choice completes the text with the most logical and precise word or phrase?",
-    "options": [
-      "idiosyncratic",
-      "simplified",
-      "relevant",
-      "debatable"
-    ],
-    "correct": "C",
-    "explanation": "Because past extinction factors may be applicable to endangered species today, lessons from previous biodiversity declines are especially relevant.",
-    "prediction": false
-  },
-  {
     "qno": 592,
     "domain": "Craft and Structure",
     "skill": "Words in context",
@@ -10078,40 +8990,6 @@
     ],
     "correct": "B",
     "explanation": "'Applicable to' (relevant or able to be applied to) logically conveys that factors or insights related to the ancient extinction of the shrub-ox may also pertain to endangered species today.",
-    "prediction": false
-  },
-  {
-    "qno": 594,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "medium",
-    "passage": "Some social scientists argue that while a belief in the importance of reason and progress is key to democracy, the public's understanding of history is also central to its subsequent comprehension of a state's politics, and if an electorate is to function, historical issues cannot remain the dominion only of academics. History is too ______ to leave to historians alone.",
-    "question_text": "Which choice completes the text with the most logical and precise word or phrase?",
-    "options": [
-      "respectable",
-      "complex",
-      "accessible",
-      "critical"
-    ],
-    "correct": "D",
-    "explanation": "Because public understanding of history is essential for a functioning democracy, history is too critical (important) to leave solely to historians.",
-    "prediction": false
-  },
-  {
-    "qno": 595,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "medium",
-    "passage": "The following text is adapted from Jhumpa Lahiri's 2003 novel The Namesake. Gogol is an elementary school student in Massachusetts. In art class, his favorite hour of the week, he carves his name with paper clips into the bottoms of clay cups and bowls. He pastes uncooked pasta to cardboard, and leaves his signature in fat brush strokes below paintings.",
-    "question_text": "As used in the text, what do the words \"carves\" and \"leaves\" both most nearly mean?",
-    "options": [
-      "Marks",
-      "Turns",
-      "Follows",
-      "[missing in OCR]"
-    ],
-    "correct": "A",
-    "explanation": "Both carving his name into clay and leaving his signature below paintings describe how Gogol marks his artwork with his name.",
     "prediction": false
   },
   {
@@ -10316,23 +9194,6 @@
     ],
     "correct": "A",
     "explanation": "Because cuttlefish \"routinely demonstrated restraint by delaying gratification,\" they are described as \"competent\" (capable/skilled) at exercising self-control.",
-    "prediction": false
-  },
-  {
-    "qno": 608,
-    "domain": "Craft and Structure",
-    "skill": "Text structure and purpose",
-    "difficulty": "medium",
-    "passage": "The following text is adapted from Pam Muñoz Ryan's 2020 novel Mañanaland. In the village where Max lives, there is an old fortress called La Reina. Children in the village say that the fortress is haunted. For as long as he could remember, Max had begged Papá [his father] to take him to see La Reina and the ruins up close. He'd be a hero among his friends if he was the first boy to cross the haunted gates! Just because Papá didn't believe in ghosts didn't mean they weren't there. Maybe this summer Papá would finally take him. He was almost twelve.",
-    "question_text": "Which choice best describes the overall purpose of the text?",
-    "options": [
-      "To show how much Max wants to visit La Reina",
-      "To portray how proud Max's father is of Max",
-      "To criticize Max for disliking summer",
-      "To explain why Max doesn't want to grow up yet"
-    ],
-    "correct": "A",
-    "explanation": "The passage centers on Max's longtime eagerness to visit the supposedly haunted fortress of La Reina and his hope that his father will finally take him there this summer.",
     "prediction": false
   },
   {
@@ -10574,23 +9435,6 @@
     "prediction": false
   },
   {
-    "qno": 623,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "medium",
-    "passage": "A number of recording artists combine Indigenous music with other musical styles. Choctaw singer-songwriter Samantha Crain masterfully incorporated elements of Choctaw hymns into folk-pop on her single \"When We Remain.\" Similarly, Wayuu singer-songwriter Lido Pimienta ______ Afro-Indigenous music from Colombia with Latin pop on her album Miss Colombia.",
-    "question_text": "Which choice completes the text with the most logical and precise word or phrase?",
-    "options": [
-      "confused",
-      "compared",
-      "blended",
-      "replaced"
-    ],
-    "correct": "C",
-    "explanation": "\"Blended\" matches \"combine\" and \"incorporated... into\" to describe how Lido Pimienta merged Afro-Indigenous music with Latin pop.",
-    "prediction": false
-  },
-  {
     "qno": 624,
     "domain": "Craft and Structure",
     "skill": "Words in context",
@@ -10829,23 +9673,6 @@
     "prediction": false
   },
   {
-    "qno": 638,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "medium",
-    "passage": "The following text is from Jhumpa Lahiri's 2003 novel The Namesake. Gogol, a child, is at a beach in Massachusetts with his father. He watches his father raise a kite within minutes into the wind, so high that Gogol must tip his head back in order to see, a rippling speck against the sky. The wind whips around their ears, turning their faces cold.",
-    "question_text": "As used in the text, what does the word \"tip\" most nearly mean?",
-    "options": [
-      "Lean",
-      "Create",
-      "Pay",
-      "Teach"
-    ],
-    "correct": "A",
-    "explanation": "To look up at the high kite, Gogol must tilt or \"lean\" his head back.",
-    "prediction": false
-  },
-  {
     "qno": 639,
     "domain": "Craft and Structure",
     "skill": "Text structure & purpose",
@@ -10931,23 +9758,6 @@
     "prediction": false
   },
   {
-    "qno": 644,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "medium",
-    "passage": "...after briefly meeting a stranger while traveling with a friend. [The] Mole stood still a moment, held in thought. As one wakened suddenly from a beautiful dream, who struggles to recall it, and can re-capture nothing but a dim sense of the beauty of it, the beauty! Till that, too, fades away in its turn.",
-    "question_text": "As used in the text, what does the word \"recall\" most nearly mean?",
-    "options": [
-      "Disconnect",
-      "Remember",
-      "Launch",
-      "Overlook"
-    ],
-    "correct": "B",
-    "explanation": "In the comparison to someone waking from a dream and struggling to \"re-capture\" it, \"recall\" means \"remember.\"",
-    "prediction": false
-  },
-  {
     "qno": 645,
     "domain": "Craft and Structure",
     "skill": "Words in context",
@@ -10962,23 +9772,6 @@
     ],
     "correct": "A",
     "explanation": "\"Palpable\" means clearly perceptible or obvious, matching the example of tourists easily recognizing Spanish mission influence in Los Angeles architecture.",
-    "prediction": false
-  },
-  {
-    "qno": 646,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "hard",
-    "passage": "During Rome's republican period, which ended in the first century BCE, libraries were predominantly owned by wealthy individuals who tightly controlled access to their book collections. The first public library became available in Rome in 28 BCE and was soon followed by one commissioned by Emperor Augustus. As modern scholar Fabio Fernandes notes, however, these two traditions aren't as distinct as they seem, as both the emperor and the private library owners viewed their libraries as extensions of their personal patronage, just on vastly differing scales.",
-    "question_text": "Which choice best states the main purpose of the text?",
-    "options": [
-      "To give a brief overview of public access to libraries throughout Rome's republican period",
-      "To contend that early imperial leaders in Rome wielded too much influence",
-      "To assert that private and early public libraries in ancient Rome had an essential similarity",
-      "To call into question the notion that private Roman libraries disappeared during the first century BCE"
-    ],
-    "correct": "C",
-    "explanation": "The text introduces private and early public libraries in Rome and concludes with Fernandes's point that both functioned as extensions of personal patronage.",
     "prediction": false
   },
   {
@@ -11288,40 +10081,6 @@
     "prediction": false
   },
   {
-    "qno": 665,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "medium",
-    "passage": "Benjamin Prud'homme and colleagues have explored how convergent evolution-a trait evolving independently in two reproductively separate lineages-can result from a genetic mechanism shared by both lineages. Meanwhile, Patricia J. Wittkopp and colleagues have investigated how convergence occurs through different genetic mechanisms, but the relative prevalence of convergence through shared and different genetic processes remained poorly understood. This motivated biologists Delbert A. Green II and Cassandra G. Extavour to evaluate both types of convergence in a single study for their 2012 paper.",
-    "question_text": "Which choice best states the function of the underlined portion in the text as a whole?",
-    "options": [
-      "It provides examples of how a phenomenon was studied by scientists in the field before Green and Extavour's study.",
-      "It gives a basic description of a phenomenon that is central to the discussion that follows.",
-      "It clarifies a concept that the author implies was unclear in the studies mentioned in the text.",
-      "It introduces a method of scientific analysis that is discussed in greater detail later in the text."
-    ],
-    "correct": "B",
-    "explanation": "Option B accurately describes the function of the parenthetical defining convergent evolution, which introduces the core phenomenon central to the rest of the passage.",
-    "prediction": false
-  },
-  {
-    "qno": 666,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "hard",
-    "passage": "Benjamin Prud'homme and colleagues have explored how convergent evolution—a phenomenon that occurs when the same trait evolves independently in two reproductively separate lineages—can result from a genetic mechanism shared by both lineages. Meanwhile, Cynthia C. Steiner and colleagues have investigated how convergence occurs through different genetic mechanisms. However, the relative prevalence of convergence through shared and different genetic processes is still poorly understood. This motivated biologists Delbert A. Green II and Cassandra G. Extavour to evaluate both types of convergence in a single study for their 2012 paper.",
-    "question_text": "Which choice best states the function of the underlined sentence in the text as a whole?",
-    "options": [
-      "It introduces researchers who will be discussed in greater detail later in the text.",
-      "It gives an example of how some scientists had studied a phenomenon before another study mentioned later in the text was conducted.",
-      "It outlines a study that was influenced by the researchers mentioned later in the text.",
-      "It clarifies a concept that is unclear in some of the studies mentioned in the text."
-    ],
-    "correct": "B",
-    "explanation": "The opening sentence provides an example of prior research on convergent evolution that, along with Steiner's work, set the stage for Green and Extavour's 2012 study.",
-    "prediction": false
-  },
-  {
     "qno": 667,
     "domain": "Craft and Structure",
     "skill": "Text structure & purpose",
@@ -11455,23 +10214,6 @@
     ],
     "correct": "A",
     "explanation": "Text 2 explains that predation-relief increases in abundance are typical of small, rapidly reproducing prey like mice rather than large, slowly reproducing prey like moose.",
-    "prediction": false
-  },
-  {
-    "qno": 675,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "medium",
-    "passage": "[Passage largely obscured in source OCR; remaining text:] ...worth pursuing, given the negligible cost of messaging.",
-    "question_text": "Which choice best describes the function of the underlined sentence in the text as a whole?",
-    "options": [
-      "It acknowledges a type of risk-disclosure messaging that Seira et al. may not have fully accounted for in their study.",
-      "It points out a circumstance that Seira et al. conceded may make risk-disclosure messaging more effective than their study suggests.",
-      "...altogether despite their evidence of its limited utility;",
-      "It describes a consideration that explains why Seira et al. recommended risk-disclosure messaging even though its effects may be small relative to its costs."
-    ],
-    "correct": "C",
-    "explanation": "Despite OCR truncation of the passage and the start of choice C, the surviving clause ('...altogether despite their evidence of its limited utility;') aligns directly with the remaining passage fragment ('worth pursuing, given the negligible cost of messaging').",
     "prediction": false
   },
   {
@@ -11679,23 +10421,6 @@
     "prediction": false
   },
   {
-    "qno": 688,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "medium",
-    "passage": "habiting tidal flats—are consumed by clams as well as by certain shorebirds and fish. MPB are ______ estuary ecosystems. Decreased MPB abundance, which may be caused by environmental stressors, thus has a direct, negative impact on coastal food webs.",
-    "question_text": "Which choice completes the text with the most logical and precise word or phrase?",
-    "options": [
-      "imperative for",
-      "interchangeable with",
-      "emblematic of",
-      "oeco Ahmadi"
-    ],
-    "correct": "A",
-    "explanation": "Because MPB are consumed by multiple species and their decline directly harms coastal food webs, they are \"imperative for\" (essential to) estuary ecosystems.",
-    "prediction": false
-  },
-  {
     "qno": 689,
     "domain": "Craft and Structure",
     "skill": "Cross-text connections",
@@ -11747,23 +10472,6 @@
     "prediction": false
   },
   {
-    "qno": 692,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "hard",
-    "passage": "33 QUESTIONS single best answer. Whether the reign of a French monarch such as Louis VII or Henry V was historically consequential or relatively uneventful, its trajectory was shaped by questions of legitimacy and therefore cannot be understood without a corollary understanding of the characteristics without which the monarch would have been forced to ______ the throne. Which choice completes the text with the most logical and precise word or phrase? A) reciprocate B) annotate C) abandon D) equalize",
-    "question_text": "With his widely celebrated portraits of poet Seamus Heaney, molecular biologist Struther Arnott, and other prominent figures in different fields, British painter Peter Edwards has ______ substantial prestige as an artist. Which choice completes the text with the most logical and precise word or phrase?",
-    "options": [
-      "required",
-      "remembered",
-      "achieved",
-      "avoided"
-    ],
-    "correct": "C",
-    "explanation": "\"Achieved\" fits the context best because Edwards earned substantial prestige as an artist through his widely celebrated portraits.",
-    "prediction": false
-  },
-  {
     "qno": 693,
     "domain": "Craft and Structure",
     "skill": "Text structure & purpose",
@@ -11798,40 +10506,6 @@
     "prediction": false
   },
   {
-    "qno": 695,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "medium",
-    "passage": "to Puerto Cabello, a town on the northern coast of Venezuela. And while outside the tempest is raving o'er the ocean, And the ship is madly driving on some lone and desert shore; Thy warm and land-locked waters swell with an easy motion, And gently glides the light pirogue [canoe] at dipping of the oar.",
-    "question_text": "Which choice best states the main purpose of the text?",
-    "options": [
-      "It emphasizes the severity of a storm that is expected to arrive soon in Puerto Cabello.",
-      "It describes the speaker's attitude towards the day-to-day life in Puerto Cabello.",
-      "It compares the materials of two types of boats.",
-      "It contrasts the tranquility of the waters near Puerto Cabello with the roughness of waters elsewhere."
-    ],
-    "correct": "D",
-    "explanation": "The poem contrasts the violent storm and rough sea outside with the calm, gently swelling waters of Puerto Cabello's harbor.",
-    "prediction": false
-  },
-  {
-    "qno": 696,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "medium",
-    "passage": "The Apollo Moon landings (1969–1972) brought atmospheric sensors and seismic sensors to the Moon and produced large amounts of data. Researcher Renee Weber, who is investigating tectonic activity on the Moon, continues to use Apollo's data, demonstrating that the missions' value to science is ______",
-    "question_text": "Which choice completes the text with the most logical and precise word or phrase?",
-    "options": [
-      "displaced",
-      "ongoing",
-      "original",
-      "controversial"
-    ],
-    "correct": "B",
-    "explanation": "Because Weber continues to use Apollo mission data decades later, the missions' value to science is \"ongoing.\"",
-    "prediction": false
-  },
-  {
     "qno": 697,
     "domain": "Craft and Structure",
     "skill": "Words in context",
@@ -11863,23 +10537,6 @@
     ],
     "correct": "A",
     "explanation": "Having only eight or nine consonants compared to a global median of over twenty-two shows that Polynesian consonant inventories are \"minimal.\"",
-    "prediction": false
-  },
-  {
-    "qno": 699,
-    "domain": "Craft and Structure",
-    "skill": "Cross-text connections",
-    "difficulty": "hard",
-    "passage": "Text 1 From the extinct greater Haitian ground sloth to the living Hoffmann's two-toed sloth, sloths are among the most appealing animals native to the Americas. But scientists still have a lot to learn about them. Unlike their ancient ground-dwelling relations, today's sloths spend most of their time high up in trees. The sloths' inaccessibility has made it hard for scientists to study them. Text 2 By using a hat-like monitor, biologist Bryson Voirin and colleagues can at last discover the sleep about nine hours a day.",
-    "question_text": "The author of Text 1 and the author of Text 2 both discuss which topic?",
-    "options": [
-      "How extinct sloths compare with living sloths",
-      "Scientists' efforts to understand sloths",
-      "The benefits of putting monitoring devices on sloths",
-      "Changes in sloths' habitat"
-    ],
-    "correct": "B",
-    "explanation": "Text 1 discusses why sloths have been difficult for scientists to study, while Text 2 describes scientists using a monitoring device to learn about sloths' sleep behavior.",
     "prediction": false
   },
   {
@@ -11968,23 +10625,6 @@
     "prediction": false
   },
   {
-    "qno": 705,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "hard",
-    "passage": "Lisa Linn Kanae is a celebrated contemporary Hawaiian author whose work is ______ by a ... people, to the works of writers such as David Malo, the literary heritage of Hawaii is distinctive and vibrant.",
-    "question_text": "Which choice completes the text with the most logical and precise word or phrase?",
-    "options": [
-      "preceded",
-      "summarized",
-      "supplanted",
-      "overlooked"
-    ],
-    "correct": "A",
-    "explanation": "'Preceded' logically conveys that contemporary author Lisa Linn Kanae's work follows an earlier Hawaiian literary heritage that includes historical writers like David Malo.",
-    "prediction": false
-  },
-  {
     "qno": 706,
     "domain": "Craft and Structure",
     "skill": "Text structure & purpose",
@@ -12033,40 +10673,6 @@
     ],
     "correct": "C",
     "explanation": "The explanation after the colon describes participant dropout over time (attrition), ruling out impartiality, replicability, and circumspection and leaving C (obscured by an OCR watermark).",
-    "prediction": false
-  },
-  {
-    "qno": 709,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "hard",
-    "passage": "Though many studies of the effect of altitude on blood chemistry focus on people who live above sea level, researchers Suleiman A. Al-Sweedan and Moath Alhaj recently chose the novel path of focusing on people who live below sea level, in locations such as the California towns of Salton City and Coachella. Which choice completes the text with the most logical and precise word or phrase? A) eccentric B) meager C) conventional D) random The following text is adapted from William Wordsworth's 1798 poem \"Lines Written a Few Miles above Tintern Abbey.\" Once again Do I behold these steep and lofty cliffs, Which on a wild secluded scene impress Thoughts of more deep seclusion; and connect The landscape with the quiet of the sky. As used in the text, what does the word \"deep\" most nearly mean? A) Tough B) Hideous C) Complicated D) Intense",
-    "question_text": "The Caves of Gargas paintings—stencils of human hands found in what is now France and dating from around 27,000 years ago—are thought of as art today, but the question of whether the people of the time understood the paintings as something akin to art in our modern sense or in some other way entirely is ______; we will never be able to answer it. Which choice completes the text with the most logical and precise word or phrase? irresolvable self-contradictory imperative unavoidable Eden Robinson is a novelist and a member of the Haisla Nation in western Canada. Critics and fellow writers have praised her work for combining traditional Haisla stories with popular genres of literature, such as fantasy and mystery fiction. But Robinson is not the only Indigenous writer to blend traditional stories with popular literature. In the 2019 novel Empire of Wild, Cherie Dimaline successfully blended the oral storytelling tradition of her people, the Métis, with horror fiction. Which choice best states the main purpose of the text?",
-    "options": [
-      "To discuss two writers who blend traditional Indigenous stories with popular genres",
-      "To urge younger Indigenous authors to avoid writing in popular genres",
-      "To argue that traditional Indigenous stories are more memorable than most novels are",
-      "To explain why one Indigenous author has achieved more success than another has"
-    ],
-    "correct": "A",
-    "explanation": "The passage profiles both Eden Robinson and Cherie Dimaline as Indigenous writers who combine traditional stories with popular literary genres.",
-    "prediction": false
-  },
-  {
-    "qno": 710,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "medium",
-    "passage": "references to that research. For example, a count of other scholars' citations shows that Yale University economist Xiaohong Chen, who studies statistical methods in economics, is referenced frequently, indicating that her work has been significant in the field.",
-    "question_text": "Which choice completes the text with the most logical and precise word or phrase?",
-    "options": [
-      "enumerate",
-      "transpose",
-      "cam Ahmadli",
-      "circumvent"
-    ],
-    "correct": "A",
-    "explanation": "\"Enumerate\" (meaning to count or tally) aligns directly with the following sentence's example of \"a count of other scholars' citations.\"",
     "prediction": false
   },
   {
@@ -12206,23 +10812,6 @@
     "prediction": false
   },
   {
-    "qno": 719,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "medium",
-    "passage": "The following text is adapted from Matthew Arnold's 1869 nonfiction book Culture and Anarchy. The Times [a British newspaper], replying to some foreign strictures on the dress, looks, and behavior of the English abroad, urges that the English ideal is that everyone should be free to do and to look just as he likes. But culture indefatigably tries, not to make what each raw person may like the rule by which he fashions himself; but to draw ever nearer to a sense of what is indeed beautiful, graceful, and becoming, and to get the raw person to like that.",
-    "question_text": "Which choice best describes the function of the underlined sentence in the text as a whole?",
-    "options": [
-      "It suggests that opinions regarding culture change over time.",
-      "It asserts that the English are not as well known for their sense of taste as they ought to be.",
-      "It details an example that supports the author's primary claim.",
-      "It presents an opinion with which the author disagrees."
-    ],
-    "correct": "D",
-    "explanation": "The opening sentence states The Times's view that people should do and look as they like, which Arnold immediately counters in the following sentence beginning with \"But.\"",
-    "prediction": false
-  },
-  {
     "qno": 720,
     "domain": "Craft and Structure",
     "skill": "Words in context",
@@ -12359,23 +10948,6 @@
     "prediction": false
   },
   {
-    "qno": 728,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "medium",
-    "passage": "Some robots such as Surena (developed in 2008) and COMAN (developed in 2012) feature humanoid characteristics like bipedal locomotion so that people will find it easier to interact with them. While these features can help to ______ feelings of comfort in people, a robot that looks too human can fall into the \"uncanny valley,\" meaning that its appearance unintentionally unsettles those who encounter it.",
-    "question_text": "Which choice completes the text with the most logical and precise word or phrase?",
-    "options": [
-      "engender",
-      "constrict",
-      "counterbalance",
-      "repudiate"
-    ],
-    "correct": "A",
-    "explanation": "\"Engender\" means to cause or give rise to, which fits the contrast between features that produce feelings of comfort and an appearance that unsettles people.",
-    "prediction": false
-  },
-  {
     "qno": 729,
     "domain": "Craft and Structure",
     "skill": "Words in context",
@@ -12424,23 +10996,6 @@
     ],
     "correct": "A",
     "explanation": "The passage contrasts the common association of feathers with winged dinosaurs by noting that wingless dinosaurs such as Yutyrannus also had feathers.",
-    "prediction": false
-  },
-  {
-    "qno": 732,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "medium",
-    "passage": "The following text is from Kenneth Grahame's 1908 novel The Wind in the Willows. The Rat is looking for the Mole, his friend, in the woods. [The Rat] had patiently hunted through the wood for an hour or more, when at last to his joy he heard a little answering cry. Guiding himself by the sound, he made his way through the gathering darkness to the foot of an old beech tree.",
-    "question_text": "As used in the text, what does the word \"guiding\" most nearly mean?",
-    "options": [
-      "Withdrawing",
-      "Presenting",
-      "Instructing",
-      "Steering"
-    ],
-    "correct": "D",
-    "explanation": "In context, \"guiding himself by the sound\" means directing or steering his path toward the foot of the beech tree using his friend's cry.",
     "prediction": false
   },
   {
@@ -12903,23 +11458,6 @@
     "prediction": false
   },
   {
-    "qno": 760,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "hard",
-    "passage": "Writer Lydia Davis observed that while traditional literary forms, such as the short story, are recognizable as such even as they evolve, there are more ______ forms that might, for example, borrow elements from both fables and realist narratives to make something unconventional. Davis's own very short literary pieces arguably fit in this category, since they straddle the line between prose and poetry.",
-    "question_text": "Which choice completes the text with the most logical and precise word or phrase?",
-    "options": [
-      "amorphous",
-      "customary",
-      "neutral",
-      "dispersed"
-    ],
-    "correct": "A",
-    "explanation": "\"Amorphous\" (lacking a clearly defined form) contrasts with recognizable traditional forms and fits hybrid pieces straddling prose and poetry.",
-    "prediction": false
-  },
-  {
     "qno": 761,
     "domain": "Craft and Structure",
     "skill": "Central ideas",
@@ -12937,23 +11475,6 @@
     "prediction": false
   },
   {
-    "qno": 762,
-    "domain": "Craft and Structure",
-    "skill": "Central ideas",
-    "difficulty": "medium",
-    "passage": "Researchers César A. Hidalgo, Elisa Castañer, and Andres Sevtsuk created a computer model to predict the mix of businesses and places of interest found in a given neighborhood. The team used data from the Google Places API service to help identify home goods stores, clothing stores, and other businesses and map their locations. This approach has some limits—data from Places API tend to be restricted to places that are customer facing—but the data set nonetheless provides an extremely reliable source to study colocation patterns of neighborhood amenities.",
-    "question_text": "Which choice best describes the function of the underlined portion in the text as a whole?",
-    "options": [
-      "It identifies a specific flaw in using a data set about amenities in cities.",
-      "It introduces a model that a research team built to evaluate the mix of amenities in urban neighborhoods.",
-      "It emphasizes the potential utility of the team's model.",
-      "It describes the imprecise and subjective nature of neighborhood boundaries."
-    ],
-    "correct": "A",
-    "explanation": "The middle clause notes that Places API data are restricted to customer-facing businesses, identifying a specific limitation of the data set.",
-    "prediction": false
-  },
-  {
     "qno": 763,
     "domain": "Craft and Structure",
     "skill": "Text structure & purpose",
@@ -12968,23 +11489,6 @@
     ],
     "correct": "A",
     "explanation": "The phrase 'known collectively as the silversword alliance' provides the collective name used to refer to this group of related Hawaiian plant species.",
-    "prediction": false
-  },
-  {
-    "qno": 764,
-    "domain": "Craft and Structure",
-    "skill": "Cross-text connections",
-    "difficulty": "medium",
-    "passage": "Text 1 ... muddy its reasoning. Text 2 ... should be considered extraneous.",
-    "question_text": "Based on the texts, how would the author of Text 1 most likely respond to the author of Text 2?",
-    "options": [
-      "Capital and Ideology some of Piketty's ear...",
-      "Capital in the Twenty... Capital and Ideology.",
-      "The material in Capital [and Ideology is] essential to the book.",
-      "Capital and Ideology ... William T. Vollmann."
-    ],
-    "correct": "C",
-    "explanation": "Despite heavy OCR truncation, Text 2's claim that material \"should be considered extraneous\" directly contrasts with Choice C's surviving claim that the material is \"essential to the book.\"",
     "prediction": false
   },
   {
@@ -13702,23 +12206,6 @@
     "prediction": false
   },
   {
-    "qno": 807,
-    "domain": "Craft and Structure",
-    "skill": "Cross-text connections",
-    "difficulty": "medium",
-    "passage": "Text 1 The idea that time moves in only one direction is instinctively understood, yet it puzzles physicists. According to the second law of thermodynamics, at a macroscopic level some processes of heat transfer are irreversible due to the production of entropy—after a transfer we cannot rewind time and place molecules back exactly where they were before, just as we cannot unbreak dropped eggs. But laws of physics at a microscopic or quantum level hold that those processes should be reversible. Text 2 In 2015, physicists Tiago Batalhão et al. performed an experiment in which they confirmed the irreversibility of thermodynamic processes at a quantum level, producing entropy by applying a rapidly oscillating magnetic field to a system of carbon-13 atoms in liquid chloroform. But the experiment “does not pinpoint ... what causes [irreversibility] at the microscopic level,” coauthor Mauro Paternostro said.",
-    "question_text": "Based on the texts, what would the author of Text 1 most likely say about the experiment described in Text 2?",
-    "options": [
-      "It would suggest an interesting direction for future research were it not the case that two of the physicists who conducted the experiment disagree on the significance of its findings.",
-      "It provides empirical evidence that the current understanding of an aspect of physics at a microscopic level must be incomplete.",
-      "It is consistent with the current understanding of physics at a microscopic level but not at a macroscopic level.",
-      "It supports a claim about an isolated system of atoms in a laboratory, but that claim should not be extrapolated to a general claim about the universe."
-    ],
-    "correct": "B",
-    "explanation": "Choice B is the best answer. Author 1 describes the puzzle that physicists still can’t solve: at a microscopic level, the “laws of physics” suggest that we should be able to reverse processes that are not reversible at a macroscopic level (and, maybe, turn back time!). The experiment confirmed that those processes are not reversible even on the microscopic level, but it didn’t explain why. This supports Author 1’s point that physicists still don’t fully understand how things work at a microscopic level—maybe the laws need to be revised. Choice A is incorrect. We can’t infer that the author of",
-    "prediction": false
-  },
-  {
     "qno": 808,
     "domain": "Craft and Structure",
     "skill": "Cross-text connections",
@@ -13750,23 +12237,6 @@
     ],
     "correct": "A",
     "explanation": "Choice A is the best answer. Text 1 states that cassava’s “rise to popularity was slow” in West Africa. Text 2 also describes cassava’s “slow adoption into the diet of West Africans.” While the two texts identify different causes for this slow adoption, both agree that cassava took a long time to catch on. Choice B is incorrect. This isn’t something that either text claims. Cassava is the only crop discussed in the passages, so we have no basis to draw conclusions about what the authors might say about “several” crops. Choice C is incorrect. This isn’t something that either text claims. Neithe",
-    "prediction": false
-  },
-  {
-    "qno": 810,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "medium",
-    "passage": "The following text is adapted from Paul Laurence Dunbar’s 1902 novel The Sport of the Gods. Joe and some of his family members have recently moved to New York City. [Joe] was wild with enthusiasm and with a desire to be a part of all that the metropolis meant. In the evening he saw the young fellows passing by dressed in their spruce clothes, and he wondered with a sort of envy where they could be going. Back home there had been no place much worth going to, except church and one or two people’s houses.",
-    "question_text": "Which choice best states the main purpose of the text?",
-    "options": [
-      "It illustrates a character’s reaction to a new environment.",
-      "It explains why a character has traveled to a city.",
-      "It compares a character’s thoughts about an event at two different times of day.",
-      "It presents a character feeling regret over leaving home."
-    ],
-    "correct": "A",
-    "explanation": "Choice A is the best answer because it most accurately describes the main purpose of the text. The narrator describes how Joe responds to being in “the metropolis”: he’s excited and “wild with enthusiasm.” He also envies the young fellows who walk by because, dressed as they are, they look as if they have somewhere special to go. The text contrasts this new place with the place Joe comes from, where apparently there wasn’t as much to do. Thus, the main purpose of the text is to illustrate Joe’s reaction to a new environment. Choice B is incorrect because the text makes no reference to why Joe",
     "prediction": false
   },
   {
@@ -13804,40 +12274,6 @@
     "prediction": false
   },
   {
-    "qno": 813,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "easy",
-    "passage": "The following text is adapted from Louisa May Alcott’s 1869 novel An Old-Fashioned Girl. Polly, a teenager, is visiting her friend Fanny. Fanny’s friends did not interest Polly much; she was rather afraid of them [because] they seemed so much older and wiser than herself, even those younger in years. They talked about things of which she knew nothing and when Fanny tried to explain, she didn’t find them interesting; indeed, some of them rather shocked and puzzled her.",
-    "question_text": "Which choice best states the main purpose of the text?",
-    "options": [
-      "To portray Polly’s reaction to Fanny’s friends",
-      "To identify the topics Polly talks about with Fanny’s friends",
-      "To explain how Fanny met some of her friends",
-      "To illustrate how Fanny’s friends feel about Polly"
-    ],
-    "correct": "A",
-    "explanation": "Choice A is the best answer because it most accurately describes the main purpose of the text, which is to show how Polly reacted to some of Fanny’s other friends. The text describes Polly as being frightened of Fanny’s friends because they seemed “much older and wiser” to her and elaborates that they “talked about things of which” Polly was unfamiliar, uninterested, and shocked. Thus, the main purpose of the text is to describe Polly’s impressions of Fanny’s other friends. Choice B is incorrect because the text does not provide any of the topics Polly discussed with Fanny’s friends, stating o",
-    "prediction": false
-  },
-  {
-    "qno": 814,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "hard",
-    "passage": "Studying late nineteenth- and early twentieth-century artifacts from an agricultural and domestic site in Texas, archaeologist Ayana O. Flewellen found that Black women employed as farm workers utilized hook-and-eye closures to fasten their clothes at the waist, giving themselves a silhouette similar to the one that was popular in contemporary fashion and typically achieved through more restrictive garments such as corsets. Flewellen argues that this sartorial practice shows that these women balanced hegemonic ideals of femininity with the requirements of their physically demanding occupation.",
-    "question_text": "Which choice best states the main purpose of the text?",
-    "options": [
-      "To describe an unexpected discovery that altered a researcher’s view of how rapidly fashions among Black female farmworkers in late nineteenth- and early twentieth-century Texas changed during the period",
-      "To discuss research that investigated the ways in which Black female farmworkers in late nineteenth- and early twentieth-century Texas used fashion practices to resist traditional gender ideals",
-      "To evaluate a scholarly work that offers explanations for the impact of urban fashion ideals on Black female farmworkers in late nineteenth- and early twentieth-century Texas",
-      "To summarize the findings of a study that explored factors influencing a fashion practice among Black female farmworkers in late nineteenth- and early twentieth-century Texas"
-    ],
-    "correct": "D",
-    "explanation": "Choice D is the best answer. The text provides an overview of a scholarly work discussing the fashion practices of Black female farmworkers in late 19th- and early 20th-century Texas, and how these practices were influenced by both the fashion ideals of the time and the demands of farmwork. Choice A is incorrect. The text never discusses the rate of fashion change among Black female farmworkers. The text also never categorizes Flewellen’s findings as \"unexpected.\" Choice B is incorrect. The text actually explains that Black female farmworkers were trying to achieve traditional feminine ideals,",
-    "prediction": false
-  },
-  {
     "qno": 815,
     "domain": "Craft and Structure",
     "skill": "Text structure & purpose",
@@ -13852,23 +12288,6 @@
     ],
     "correct": "A",
     "explanation": "Choice A is the best answer because it most accurately describes the function of the underlined question in the text as a whole. The text begins with the underlined question, “How lifelike are they?” The text then explains that many computer animators pose this question about the environments and lighting that they create for animated films, striving for realistic animation of those components even if the characters themselves aren’t portrayed in realistic terms. The focus of the text then shifts to describe how some animators strive to create environments and lighting that reflect the film’s",
-    "prediction": false
-  },
-  {
-    "qno": 816,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "hard",
-    "passage": "Mathematician Claude Shannon is widely regarded as a foundational figure in information theory. His most important paper, “A Mathematical Theory of Communication,” published in 1948 when he was employed at Bell Labs, utilized a concept called a “binary digit” (shortened to “bit”) to measure the amount of information in any signal and determine the fastest rate at which information could be transmitted while still being reliably decipherable. Robert Gallagher, one of Shannon’s colleagues, said that the bit was “[Shannon’s] discovery, and from it the whole communications revolution has sprung.”",
-    "question_text": "Which choice best describes the overall structure of the text?",
-    "options": [
-      "It presents a theoretical concept, illustrates how the name of the concept has changed, and shows how the name has entered common usage.",
-      "It introduces a respected researcher, describes an aspect of his work, and suggests why the work is historically significant.",
-      "It names the company where an important mathematician worked, details the mathematician’s career at the company, and provides an example of the recognition he received there.",
-      "It mentions a paper, offers a summary of the paper’s findings, and presents a researcher’s commentary on the paper."
-    ],
-    "correct": "B",
-    "explanation": "Choice B is the best answer. The text starts with a general statement that introduces Shannon, then describes a specific contribution from one of his papers, then provides a quote that illustrates just how important this contribution was. Choice A is incorrect. This isn’t the overall structure. The text only mentions very briefly, in parentheses, that “binary digit” was shortened to “bit.” It doesn’t go into detail about this name change, and it doesn’t discuss any “common usage” of the name at all. Choice C is incorrect. This isn’t the overall structure. Shannon’s employment at Bell Labs is o",
     "prediction": false
   },
   {
@@ -13940,23 +12359,6 @@
     "prediction": false
   },
   {
-    "qno": 821,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "hard",
-    "passage": "The following text is adapted from Charles Dickens’s 1854 novel Hard Times. Coketown is a fictional town in England. [Coketown] contained several large streets all very like one another, and many small streets still more like one another, inhabited by people equally like one another, who all went in and out at the same hours, with the same sound upon the same pavements, to do the same work, and to whom every day was the same as yesterday and tomorrow, and every year the counterpart of the last and the next.",
-    "question_text": "Which choice best states the main purpose of the text?",
-    "options": [
-      "To emphasize the uniformity of both the town and the people who live there",
-      "To explain the limited work opportunities available to the town’s residents",
-      "To reveal how the predictability of the town makes it easy for people lose track of time",
-      "To argue that the simplicity of life in the town makes it a pleasant place to live"
-    ],
-    "correct": "A",
-    "explanation": "Choice A is the best answer. The author describes Coketown as having streets that are all very similar and residents who live similarly and do the same work. This repetition of similarities emphasizes how everything in Coketown is alike. Choice B is incorrect. While the text mentions that all the residents “do the same work,” it never explains what that work is or why everyone does it. Besides, the idea that they all do the same work is just one of several similarities among the townspeople described in the text. Choice C is incorrect. While the last sentence states that “every day was the sam",
-    "prediction": false
-  },
-  {
     "qno": 822,
     "domain": "Craft and Structure",
     "skill": "Text structure & purpose",
@@ -13988,23 +12390,6 @@
     ],
     "correct": "C",
     "explanation": "Choice C is the best answer because it best describes how the underlined sentence functions in the text as a whole. The first two sentences establish that birds of some species don’t raise their own young; instead, they lay their eggs in the nests of birds of other species. The underlined sentence then states that female cuckoo birds engage in this behavior, having been observed specifically laying their eggs in other nests while the other birds are out finding food. According to the text, the cuckoo chicks are then raised by the other birds. Thus, the underlined sentence provides a particular",
-    "prediction": false
-  },
-  {
-    "qno": 824,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "hard",
-    "passage": "The following text is adapted from Herman Melville’s 1857 novel The Confidence-Man. Humphry Davy was a prominent British chemist and inventor. Years ago, a grave American savant, being in London, observed at an evening party there, a certain coxcombical fellow, as he thought, an absurd ribbon in his lapel, and full of smart [banter], whisking about to the admiration of as many as were disposed to admire. Great was the savant’s disdain; but, chancing ere long to find himself in a corner with the jackanapes, got into conversation with him, when he was somewhat ill-prepared for the good sense of the jackanapes, but was altogether thrown aback, upon subsequently being [informed that he was] no less a personage than Sir Humphry Davy.",
-    "question_text": "Which choice best states the main purpose of the text?",
-    "options": [
-      "It portrays the thoughts of a character who is embarrassed about his own behavior.",
-      "It presents an account of a misunderstanding.",
-      "It offers a short history of how a person came to be famous.",
-      "It explains why one character dislikes another."
-    ],
-    "correct": "B",
-    "explanation": "Choice B is the best answer. The text tells a story of a first impression that turned out to be wrong: a serious American savant was dismissive of a goofy-looking, wisecracking guest at a British party, and then was shocked to learn that the guest was actually a prominent British chemist and inventor. Choice A is incorrect. This is too strong and too narrow. Only at the very end is the savant \"thrown aback\" by the fact that the man was Sir Humphry Davy—he’s not \"embarrassed about his own behavior.\" Choice C is incorrect. This isn’t the main purpose. The text never provides the history of how S",
     "prediction": false
   },
   {
@@ -14056,23 +12441,6 @@
     ],
     "correct": "C",
     "explanation": "Choice C is the best answer because it most accurately describes the main purpose of the text, which is to illustrate two approaches that Indigenous politicians have taken to achieve political representation for their communities. The text begins by explaining that one approach is exemplified by Indigenous politicians in the United States who, in an effort to ensure that the interests of their communities are represented in government, joined preexisting political parties and were subsequently elected to Congress. The text goes on to highlight a second approach adopted by Indigenous leaders in",
-    "prediction": false
-  },
-  {
-    "qno": 828,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "hard",
-    "passage": "The following text is adapted from Zora Neale Hurston’s 1921 short story “John Redding Goes to Sea.” John is a child who lives in a town in the woods. Perhaps ten-year-old John was puzzling to the folk there in the Florida woods for he was an imaginative child and fond of day-dreams. The St. John River flowed a scarce three hundred feet from his back door. On its banks at this point grow numerous palms, luxuriant magnolias and bay trees. On the bosom of the stream float millions of delicately colored hyacinths. [John Redding] loved to wander down to the water’s edge, and, casting in dry twigs, watch them sail away down stream to Jacksonville, the sea, the wide world and [he] wanted to follow them.",
-    "question_text": "Which choice best describes the function of the underlined sentence in the text as a whole?",
-    "options": [
-      "It provides an extended description of a location that John likes to visit.",
-      "It reveals that some residents of John’s town are confused by his behavior.",
-      "It illustrates the uniqueness of John’s imagination compared to the imaginations of other children.",
-      "It suggests that John longs to experience a larger life outside the Florida woods."
-    ],
-    "correct": "D",
-    "explanation": "Choice D is the best answer because it accurately describes how the underlined sentence functions in the text as a whole. The text establishes that John has a strong imagination and then goes on to describe the St. John River near John’s home in the Florida woods. The underlined sentence depicts John sending twigs sailing down the river while he imagines them reaching “Jacksonville, the sea, the wide world,” where he wishes he could follow. This suggests that John longs to expand his life experiences beyond the Florida woods. Choice A is incorrect because the second and third sentences of the",
     "prediction": false
   },
   {
@@ -14209,23 +12577,6 @@
     ],
     "correct": "C",
     "explanation": "Choice C is the best answer because it most accurately describes the main purpose of the text, which is to summarize a finding suggesting that some mechanisms in the brains of certain insects resemble mechanisms in mammalian brains. The text begins by explaining that feelings such as pleasure and displeasure are linked to chemical processes in the brain, such as the release of dopamine when one receives a reward. The text then indicates that such processes have been seen in mammals but that researchers have recently observed similar processes involving dopamine in honeybees. Taken together, th",
-    "prediction": false
-  },
-  {
-    "qno": 837,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "medium",
-    "passage": "The following text is from Joseph Conrad’s 1907 novel The Secret Agent: A Simple Tale. Mr. Verloc is navigating the London streets on his way to a meeting. Before reaching Knightsbridge, Mr. Verloc took a turn to the left out of the busy main thoroughfare, uproarious with the traﬃc of swaying omnibuses and trotting vans, in the almost silent, swift flow of hansoms [horse-drawn carriages]. Under his hat, worn with a slight backward tilt, his hair had been carefully brushed into respectful sleekness; for his business was with an Embassy. And Mr. Verloc, steady like a rock—a soft kind of rock—marched now along a street which could with every propriety be described as private.",
-    "question_text": "Which choice best describes the function of the underlined phrase in the text as a whole?",
-    "options": [
-      "It qualifies an earlier description of Mr. Verloc.",
-      "It emphasizes an internal struggle Mr. Verloc experiences.",
-      "It contrasts Mr. Verloc with his surroundings.",
-      "It reveals a private opinion Mr. Verloc holds."
-    ],
-    "correct": "A",
-    "explanation": "Choice A is the best answer. The underline phrase qualifies (meaning adds limits or conditions to) the description of Mr. Verloc as “steady like a rock,” adding that he is a “soft” rock. Choice B is incorrect. In fact, the passage never mentions Mr. Verloc experiencing any internal struggles. Choice C is incorrect. The underlined phrase doesn’t contrast Mr. Verloc with his surroundings, but is instead modifying the description of him as a rock. Choice D is incorrect. The underlined phrase doesn’t reveal a private opinion Mr. Verloc holds: instead, it further describes his character for the rea",
     "prediction": false
   },
   {
@@ -14399,23 +12750,6 @@
     "prediction": false
   },
   {
-    "qno": 848,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "medium",
-    "passage": "The following text is from Walt Whitman’s 1860 poem “Calamus 24.” I HEAR it is charged against me that I seek to destroy institutions; But really I am neither for nor against institutions (What indeed have I in common with them?—Or what with the destruction of them?), Only I will establish in the Mannahatta [Manhattan] and in every city of These States, inland and seaboard, And in the fields and woods, and above every keel [ship] little or large, that dents the water, Without edifices, or rules, or trustees, or any argument, The institution of the dear love of comrades.",
-    "question_text": "Which choice best describes the overall structure of the text?",
-    "options": [
-      "The speaker questions an increasingly prevalent attitude, then summarizes his worldview.",
-      "The speaker regrets his isolation from others, then predicts a profound change in society.",
-      "The speaker concedes his personal shortcomings, then boasts of his many achievements.",
-      "The speaker addresses a criticism leveled against him, then announces a grand ambition of his."
-    ],
-    "correct": "D",
-    "explanation": "Choice D is the best answer because it best describes the overall structure of the text. The speaker begins by stating that he has heard that others are accusing him of seeking to destroy institutions. The speaker then addresses this criticism by stating that he is “neither for nor against institutions.” Instead, the speaker states that his ultimate goal is to instill “the institution of the dear love of comrades” everywhere in the country. Therefore, the overall structure of the text is best described as an address of criticism followed by an announcement of a grand ambition. Choice A is inco",
-    "prediction": false
-  },
-  {
     "qno": 849,
     "domain": "Craft and Structure",
     "skill": "Text structure & purpose",
@@ -14430,23 +12764,6 @@
     ],
     "correct": "A",
     "explanation": "Choice A is the best answer. The first sentence introduces Senju as a famous artist, while the next three sentences describe the defining features of his art, such as it only showing part of the waterfall and its origins in US art movements and Japanese techniques. Choice B is incorrect. The text doesn’t provide examples of any other artists who use Senju’s techniques. Choice C is incorrect. The text doesn’t describe any single famous painting or make comparisons between paintings. Choice D is incorrect. The text doesn’t provide an opinion on Senju (just facts), nor does it suggest that his ar",
-    "prediction": false
-  },
-  {
-    "qno": 850,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "easy",
-    "passage": "The following text is adapted from Charles Chesnutt’s 1899 short story “Mars Jeems’s Nightmare.” The narrator and his wife have recently moved to the southern United States, and Julius is their carriage driver. Julius [was] very useful when we moved to our new residence. He had a thorough knowledge of the neighborhood, was familiar with the roads and the watercourses, knew the qualities of the various soils and what they would produce, and where the best hunting and fishing were to be had. He was a marvelous hand in the management of horses and dogs.",
-    "question_text": "Which choice best states the main purpose of the text?",
-    "options": [
-      "To compare the narrator’s reaction to a new home with his wife’s reaction",
-      "To give an example of Julius’s knowledge about soil",
-      "To show that the narrator and Julius often hunt and fish together",
-      "To explain different ways in which Julius was helpful"
-    ],
-    "correct": "D",
-    "explanation": "Choice D is the best answer because it most accurately describes the main purpose of the text, which is to explain different ways in which Julius was helpful. The text begins with the narrator stating that Julius was very helpful to him and his wife when they moved to their new residence. The narrator then provides a list of examples to illustrate Julius’s helpfulness. For instance, the narrator states that Julius was familiar with the neighborhood’s roads, which suggests that he was helpful in navigating them, and that Julius helped manage the horses and dogs. The text’s many examples of Juli",
     "prediction": false
   },
   {
@@ -14617,23 +12934,6 @@
     ],
     "correct": "B",
     "explanation": "Choice B is the best answer because it most accurately describes the function of the underlined portion in the text as a whole. The first two sentences introduce the idea that soil and rocks can be moved from one location to another by something other than rivers and streams. The underlined sentence then states that the term used by scientists to refer to this process is “aeolian transport.” The discussion that follows explains what aeolian transport is (the movement of small geological materials over potentially great distances by the wind) and describes an example of a study that found that",
-    "prediction": false
-  },
-  {
-    "qno": 861,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "hard",
-    "passage": "According to Indian economist and sociologist Radhakamal Mukerjee (1889–1968), the Eurocentric concepts that informed early twentieth-century social scientific methods—for example, the idea that all social relations are reducible to struggles between individuals—had little relevance for India. Making the social sciences more responsive to Indians’ needs, Mukerjee argued, required constructing analytical categories informed by India’s cultural and ecological circumstances. Mukerjee thus proposed the communalist “Indian village” as the ideal model on which to base Indian economic and social policy.",
-    "question_text": "Which choice best describes the overall structure of the text?",
-    "options": [
-      "The text recounts Mukerjee’s early training in the social scientific disciplines and then lists social policies whose implementation Mukerjee oversaw.",
-      "The text mentions some of Mukerjee’s economic theories and then traces their impact on other Indian social scientists of the twentieth century.",
-      "The text presents Mukerjee’s critique of the social sciences and then provides an example of his attempts to address issues he identified in his critique.",
-      "The text explains an influential economic theory and then demonstrates how that theory was more important to Mukerjee’s work than other social scientists have acknowledged."
-    ],
-    "correct": "C",
-    "explanation": "Choice C is the best answer. The text does indeed present Mukerjee’s critique of the social sciences—that they were too Eurocentric—and then provides an example of how he attempted to address the issues he identified: by suggesting a social science model based on the Indian village. Choice A is incorrect. The text doesn’t discuss Mukerjee’s early training or his oversight of the implementation of social policies at all. Choice B is incorrect. The text never discusses any other Indian social scientists. Choice D is incorrect. The text never mentions other social scientists’ responses to Mukerje",
     "prediction": false
   },
   {
@@ -14892,23 +13192,6 @@
     "prediction": false
   },
   {
-    "qno": 877,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "medium",
-    "passage": "The following text is adapted from Aphra Behn’s 1689 novel The Lucky Mistake. Atlante and Rinaldo are neighbors who have been secretly exchanging letters through Charlot, Atlante’s sister. [Atlante] gave this letter to Charlot; who immediately ran into the balcony with it, where she still found Rinaldo in a melancholy posture, leaning his head on his hand: She showed him the letter, but was afraid to toss it to him, for fear it might fall to the ground; so he ran and fetched a long cane, which he cleft at one end, and held it while she put the letter into the cleft, and stayed not to hear what he said to it. But never was man so transported with joy, as he was at the reading of this letter; it gives him new wounds; for to the generous, nothing obliges love so much as love.",
-    "question_text": "Which choice best describes the overall structure of the text?",
-    "options": [
-      "It describes the delivery of a letter, and then portrays a character’s happiness at reading that letter.",
-      "It establishes that a character is desperate to receive a letter, and then explains why another character has not yet written that letter.",
-      "It presents a character’s concerns about delivering a letter, and then details the contents of that letter.",
-      "It reveals the inspiration behind a character’s letter, and then emphasizes the excitement that another character feels upon receiving that letter."
-    ],
-    "correct": "A",
-    "explanation": "Choice A is the best answer because it most accurately describes the overall structure of the text. The narrator begins by explaining how Charlot carefully delivers Atlante’s letter to Rinaldo, and then relates that Rinaldo feels “transported with joy” after reading the letter. Therefore, the overall structure of the text is best described as a description of the delivery of a letter followed by the portrayal of a character’s happiness after reading the letter. Choice B is incorrect because the text indicates that the letter has been written; there’s no explanation why another character hasn’t",
-    "prediction": false
-  },
-  {
     "qno": 878,
     "domain": "Craft and Structure",
     "skill": "Text structure & purpose",
@@ -15147,23 +13430,6 @@
     "prediction": false
   },
   {
-    "qno": 892,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "hard",
-    "passage": "The following text is from William Shakespeare’s circa 1611 play The Winter’s Tale. Camillo has been away from his home in Sicily and serves in the court of Polixenes, the king of Bohemia. He has asked Polixenes for permission to return to Sicily.\n\nPOLIXENES: I pray thee, good Camillo, be no more importunate. Tis a sickness denying thee anything, a death to grant this.\nCAMILLO: It is fifteen years since I saw my country. Though I have for the most part been aired abroad, I desire to lay my bones there. Besides, the penitent king, my master, hath sent for me, to whose feeling sorrows I might be some allay—or I o’erween [presume] to think so—which is another spur to my departure.",
-    "question_text": "Which choice best describes the function of the underlined portion in the text as a whole?",
-    "options": [
-      "It bolsters the idea that Camillo’s primary motivation to return home is his concern for the king of Sicily’s well-being in his absence.",
-      "It suggests that Camillo feels compelled to persuade Polixenes that Camillo’s decision to leave the court is justified.",
-      "It establishes Camillo’s hope that Polixenes will be comforted knowing that Camillo is’t departing at his own discretion.",
-      "It conveys Camillo’s recognition that one benefit his presence may afford the king of Sicily is merely speculative."
-    ],
-    "correct": "D",
-    "explanation": "Although underline formatting was omitted in OCR, the parenthetical phrase 'or I o’erween [presume] to think so' conveys Camillo’s acknowledgment that any relief his presence might bring the Sicilian king is merely speculative.",
-    "prediction": false
-  },
-  {
     "qno": 893,
     "domain": "Craft and Structure",
     "skill": "Words in context",
@@ -15266,23 +13532,6 @@
     "prediction": false
   },
   {
-    "qno": 899,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "medium",
-    "passage": "The following text is adapted from Nathaniel Hawthorne’s 1837 story “Dr. Heidegger’s Experiment.” The main character, a physician, is experimenting with rehydrating a dried flower. At first [the rose] lay lightly on the surface of the fluid, appearing to imbibe none of its moisture. Soon, however, a singular change began to be visible. The crushed and dried petals stirred and assumed a deepening tinge of crimson, as if the flower were reviving from a deathlike slumber.",
-    "question_text": "As used in the text, what does the phrase “a singular” most nearly mean?",
-    "options": [
-      "A lonely",
-      "A disagreeable",
-      "An acceptable",
-      "An extraordinary"
-    ],
-    "correct": "D",
-    "explanation": "A dried, crushed rose reviving and turning crimson is a remarkable phenomenon, so \"a singular\" here means \"an extraordinary.\"",
-    "prediction": false
-  },
-  {
     "qno": 900,
     "domain": "Craft and Structure",
     "skill": "Text structure & purpose",
@@ -15382,23 +13631,6 @@
     ],
     "correct": "B",
     "explanation": "Contrasted with Johnson's self-effacing support for varied viewpoints and authorial autonomy, Du Bois and Locke's editorial decisions were more \"dogmatic\" (asserting fixed principles).",
-    "prediction": false
-  },
-  {
-    "qno": 906,
-    "domain": "Craft and Structure",
-    "skill": "Text structure & purpose",
-    "difficulty": "hard",
-    "passage": "The following text is adapted from Akwaeke Emezi's 2019 novel Pet. Jam is a teenager who lives with her father, Aloe, and her mother, Bitter, who is a painter. Bitter finished the painting in the dark morning of a day—it was well past midnight when Jam heard the studio door creak open. She stared into the velvet black of her room and listened to her mother's footsteps walking in her [mother] and Aloe's bedroom. There was a weight thrumming through the floorboards in a low song, and that was how Jam knew the painting was done. Bitter's feet were singing the news.",
-    "question_text": "Which choice best states the function of the underlined sentence in the text as a whole?",
-    "options": [
-      "It describes Aloe's reaction upon seeing the painting for the first time.",
-      "It indicates that Jam is more interested in music than in art.",
-      "It adds to the idea that Bitter's footsteps reveal something to Jam.",
-      "It indicates that Bitter always sings when working on a painting."
-    ],
-    "correct": "C",
-    "explanation": "The final sentence (\"Bitter's feet were singing the news,\" whose underline formatting was lost in OCR) reinforces the preceding sentence by metaphorically conveying that the sound of Bitter's footsteps communicates to Jam that the painting is finished.",
     "prediction": false
   },
   {
@@ -15603,23 +13835,6 @@
     ],
     "correct": "D",
     "explanation": "\"Replenishes\" reflects that this harvesting method allows new sweetgrass plants to repopulate the area and increase in number and vigor.",
-    "prediction": false
-  },
-  {
-    "qno": 919,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "medium",
-    "passage": "The following text is adapted from Zora Neale Hurston’s 1921 short story “John Redding Goes to Sea.” John wants to travel far beyond the village where he lives near his mother, Matty. [John] had on several occasions attempted to reconcile his mother to the notion, but found it a difficult task. Matty always took refuge in self-pity and tears. Her son’s desires were incomprehensible to her, that was all.",
-    "question_text": "As used in the text, what does the phrase “reconcile his mother to” most nearly mean?",
-    "options": [
-      "Get his mother to accept",
-      "Get his mother to apologize for",
-      "Get his mother to match",
-      "Get his mother to reunite with"
-    ],
-    "correct": "A",
-    "explanation": "Since John wants to travel and his mother reacts with tears because she cannot understand his desires, trying to \"reconcile his mother to\" the idea means trying to get her to accept it.",
     "prediction": false
   },
   {
@@ -15841,23 +14056,6 @@
     ],
     "correct": "A",
     "explanation": "\"Vivid\" means intensely bright and colorful, matching Alemán's fascination with bold and rich colors.",
-    "prediction": false
-  },
-  {
-    "qno": 933,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "medium",
-    "passage": "The following text is adapted from George Eliot’s 1871–72 novel Middlemarch. [Mr. Brooke] had travelled in his younger years, and was held in this part of the country to have contracted a too rambling habit of mind. Mr. Brooke’s conclusions were as difficult to predict as the weather.",
-    "question_text": "As used in the text, what does the word “contracted” most nearly mean?",
-    "options": [
-      "Restricted",
-      "Described",
-      "Developed",
-      "Settled"
-    ],
-    "correct": "C",
-    "explanation": "Saying Mr. Brooke \"contracted a too rambling habit of mind\" means he \"developed\" that scattered way of thinking.",
     "prediction": false
   },
   {
@@ -17048,23 +15246,6 @@
     ],
     "correct": "C",
     "explanation": "Paired with \"seductive\" and \"charming,\" \"beckoning\" describes the cities' alluring and \"inviting\" appeal.",
-    "prediction": false
-  },
-  {
-    "qno": 1004,
-    "domain": "Craft and Structure",
-    "skill": "Words in context",
-    "difficulty": "medium",
-    "passage": "The following text is from F. Scott Fitzgerald’s 1925 novel The Great Gatsby. [Jay Gatsby] was balancing himself on the dashboard of his car with that resourcefulness of movement that is so peculiarly American—that comes, I suppose, with the absence of lifting work in youth and, even more, with the formless grace of our nervous, sporadic games. This quality was continually breaking through his punctilious manner in the shape of restlessness.",
-    "question_text": "As used in the text, what does the word “quality” most nearly mean?",
-    "options": [
-      "Standard",
-      "Prestige",
-      "Characteristic",
-      "Accomplishment"
-    ],
-    "correct": "C",
-    "explanation": "\"Quality\" refers back to Gatsby's American \"resourcefulness of movement\" and \"formless grace,\" meaning a personal trait or \"characteristic.\"",
     "prediction": false
   },
   {

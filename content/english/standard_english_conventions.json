@@ -629,23 +629,6 @@
     "prediction": false
   },
   {
-    "qno": 38,
-    "domain": "Standard English Conventions",
-    "skill": "Boundaries",
-    "difficulty": "medium",
-    "passage": "The 2020 documentary Without a Whisper — Kornon: Kwe was directed by Katsitsionni Fox. It explores how Indigenous Haudenosaunee culture shaped the woman suffrage movement in the early nineteenth ______ how the personal and political authority Haudenosaunee women had in their communities influenced the first suffragists in the US.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of standard English?",
-    "options": [
-      "century. Revealing",
-      "century; revealing",
-      "century, revealing",
-      "century revealing"
-    ],
-    "correct": "C",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 39,
     "domain": "Standard English Conventions",
     "skill": "Boundaries",
@@ -2227,23 +2210,6 @@
     "prediction": false
   },
   {
-    "qno": 132,
-    "domain": "Standard English Conventions",
-    "skill": "Boundaries",
-    "difficulty": "medium",
-    "passage": "While the greater adjutant (Leptoptilos dubius) can be found in places like the Central Tanintharyi Coast in Myanmar and the Chhep Wildlife Sanctuary in Cambodia, more than 80 percent of this endangered stork species is found in Assam, India. There, wildlife ______ is on the front lines of conservation efforts to bring adjutants back from near extinction.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "biologist, Dr. Purnima Devi Barman,",
-      "biologist, Dr. Purnima Devi Barman",
-      "biologist: Dr. Purnima Devi Barman",
-      "biologist Dr. Purnima Devi Barman"
-    ],
-    "correct": "D",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 133,
     "domain": "Standard English Conventions",
     "skill": "Boundaries",
@@ -2408,23 +2374,6 @@
       "might,",
       "might by",
       "might;"
-    ],
-    "correct": "D",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 143,
-    "domain": "Standard English Conventions",
-    "skill": "Boundaries",
-    "difficulty": "medium",
-    "passage": "The editors of Home Ground: A Guide to the American Landscape turned to the ______ craft the entry about “hueco,” a term referring to a water-retaining depression in a rock face. to",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "novelist Stephen Graham Jones,",
-      "novelist, Stephen Graham Jones",
-      "novelist, Stephen Graham Jones,",
-      "novelist Stephen Graham Jones"
     ],
     "correct": "D",
     "explanation": "",
@@ -2720,23 +2669,6 @@
     "prediction": false
   },
   {
-    "qno": 161,
-    "domain": "Standard English Conventions",
-    "skill": "Boundaries",
-    "difficulty": "hard",
-    "passage": "Many mechanical calculators were powered by a notched cylinder mechanism called the Leibniz wheel. Leibniz wheel calculators were popular in the first half of the twentieth ______ these ingenious devices were eventually replaced by electronic calculators.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "century,",
-      "century that",
-      "century, but",
-      "century"
-    ],
-    "correct": "C",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 162,
     "domain": "Standard English Conventions",
     "skill": "Boundaries",
@@ -3022,23 +2954,6 @@
       "hemisphere,"
     ],
     "correct": "A",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 179,
-    "domain": "Standard English Conventions",
-    "skill": "Boundaries",
-    "difficulty": "hard",
-    "passage": "Epic poetry is a literary genre characterized by lengthy narratives that emphasize the heroic or divine. The Argonautica, an epic poem of Greek origin, dates back to the ______ the poem’s heroic narrative still captivates modern readers.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "3rd century BCE,",
-      "3rd century BCE yet,",
-      "3rd century BCE, yet",
-      "3rd century BCE"
-    ],
-    "correct": "C",
     "explanation": "",
     "prediction": false
   },
@@ -4403,23 +4318,6 @@
     "prediction": false
   },
   {
-    "qno": 260,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "medium",
-    "passage": "The hypothesized protolanguage from which all 176 Oto-Manguean languages have descended,",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "Proto-Oto-Manguean has been reconstructed by experts, who inferred the language’s linguistic properties from those of its descendants.",
-      "the experts who reconstructed Proto-Oto-Manguean inferred the language’s linguistic properties from those of its descendants.",
-      "the linguistic properties of the language’s descendants were used by experts to infer the properties of and reconstruct Proto-Oto-Manguean.",
-      "Proto-Oto-Manguean’s descendants’ linguistic properties were used by experts to infer the language’s properties and reconstruct it."
-    ],
-    "correct": "A",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 261,
     "domain": "Standard English Conventions",
     "skill": "Form & sense",
@@ -4756,23 +4654,6 @@
       "it’s"
     ],
     "correct": "B",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 281,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "easy",
-    "passage": "In her large-scale sculpture Casa-Isla, artist Edra Soto included references to her childhood in Puerto Rico. For example, the sculpture’s steel panels have a crisscrossing pattern inspired by the iron gates",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "Soto would see in her neighborhood?",
-      "would Soto see in her neighborhood?",
-      "would Soto see in her neighborhood.",
-      "Soto would see in her neighborhood."
-    ],
-    "correct": "D",
     "explanation": "",
     "prediction": false
   },
@@ -5406,23 +5287,6 @@
     "prediction": false
   },
   {
-    "qno": 319,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "medium",
-    "passage": "The 1958 poem \"The Ghost's Leavetaking\" by American author Sylvia Plath the first use of the word \"dreamscape.\"",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "A having contained",
-      "to contain",
-      "containing",
-      "contains"
-    ],
-    "correct": "D",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 320,
     "domain": "Standard English Conventions",
     "skill": "Form & sense",
@@ -5538,23 +5402,6 @@
       "is attesting"
     ],
     "correct": "B",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 327,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "medium",
-    "passage": "The Marrow of Tradition, a 1901 novel by Charles Chesnutt, has been lauded as “probably the most astute political-historical novel of its day,” while The Sport of the Gods, a 1902 novel by Paul Laurence Dunbar, was recently praised for “expos[ing] the disjuncture between law and justice” in the US at the time. ______ novels are just two of several by Black authors from the period to have garnered such acclaim.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "Chesnutts and Dunbars’",
-      "Chesnutt and Dunbar’s",
-      "Chesnutt’s and Dunbar’s",
-      "Chesnutt and Dunbars’"
-    ],
-    "correct": "C",
     "explanation": "",
     "prediction": false
   },
@@ -6885,23 +6732,6 @@
     "prediction": false
   },
   {
-    "qno": 406,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "hard",
-    "passage": "Having trained as astronauts for years,",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "August 2, 1991, was when space shuttle Atlantis took flight with five crew members aboard.",
-      "it was August 2, 1991, when five crew members took flight aboard space shuttle Atlantis.",
-      "five crew members took flight aboard space shuttle Atlantis on August 2, 1991.",
-      "space shuttle Atlantis took flight on August 2, 1991, with five crew members aboard."
-    ],
-    "correct": "C",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 407,
     "domain": "Standard English Conventions",
     "skill": "Form & sense",
@@ -7038,40 +6868,6 @@
     "prediction": false
   },
   {
-    "qno": 415,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "medium",
-    "passage": "and sociability in contemporary Brazil-specifically, how foods such as carne-de-sol (a) cured meat dish) and pé-de-moleque (a traditional peanut brittle candy) function as central mechanisms in building social relationships, values, and identities. On Guadalupe Peak, which an elevation of 8,751 feet, one can find the highest point in Texas. EliteХSẦ%",
-    "question_text": "tions of Standard Which choice completes the text so that it conto English? have studied studies re studying Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "reaches",
-      "reach",
-      "reaching",
-      "• to reach"
-    ],
-    "correct": "D",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 416,
-    "domain": "Standard English Conventions",
-    "skill": "Boundaries",
-    "difficulty": "medium",
-    "passage": "\"Coalition\" is the term for a group of male lions. and across the Greater Kruger National Park in South Africa. many coalitions vie for territory. Between 2010 and 2018, the lions of the Majingilane ______ including Dark Mane, Golden Mane, and Scar-Nose-thrived within a part of the park called the Londolozi Game Reserve.",
-    "question_text": "nadli ADC L Matk for Review Which choice completes the text so that it conforms to the conventions of Standard English3",
-    "options": [
-      "coalition",
-      "coalition.",
-      "coalition:",
-      "coalition—"
-    ],
-    "correct": "A",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 417,
     "domain": "Standard English Conventions",
     "skill": "Boundaries",
@@ -7106,57 +6902,6 @@
     "prediction": false
   },
   {
-    "qno": 419,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "medium",
-    "passage": "Henry Clay's image was printed on $50 US banknotes in 1869, making the former US _on US currency. secretary of state one of many nonpresidents ______ |",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "did appear",
-      "had appeared",
-      "appears El¡a",
-      "to appear"
-    ],
-    "correct": "D",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 420,
-    "domain": "Standard English Conventions",
-    "skill": "Boundaries",
-    "difficulty": "hard",
-    "passage": "the chromophore. The part of a compound that determines the compound's color is One example of a chromophore is hemoglobin, which gives human blood its red color:",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "called-",
-      "called;",
-      "called,",
-      "called"
-    ],
-    "correct": "B",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 421,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "hard",
-    "passage": "In his 2011 book, historian Sebouh David Aslanian quantifles the reading patterns of early modern Armenian merchants from New Julfa. Aslanian's macroanalysis ______nearly 1.000 book titles published between 1512 and 1800 shows not only the steady popularity of religious texts but also a broadening interest in secular books, especially those on history and geography. |",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "• had examined",
-      "1 examining",
-      "•Ahmadli",
-      "• examined"
-    ],
-    "correct": "B",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 422,
     "domain": "Standard English Conventions",
     "skill": "Boundaries",
@@ -7174,23 +6919,6 @@
     "prediction": false
   },
   {
-    "qno": 423,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "hard",
-    "passage": "ction 1, Module 1: Reading and Writing ections v associated with the Black Arts movementsuch as Often anthologized alongside the Gwendolyn Brooks and Jayne Cortez-bell hooks's poem \"Appalachian Elegy (Sections 1-6)\" stands out for its memorable last lines: \"the covenant / between us / can never be broken / vows to live and let live.\"",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "work's of other writer's",
-      "works of other writers",
-      "work's of other writers",
-      "works of other writer's"
-    ],
-    "correct": "B",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 424,
     "domain": "Standard English Conventions",
     "skill": "Form & sense",
@@ -7204,23 +6932,6 @@
       "had examined"
     ],
     "correct": "B",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 425,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "hard",
-    "passage": "52868563 Water boils at around 212°F at sea level, but in Questa, New Mexico (elevation: 7,461 feet above sea level), it boils at around 198°F. Food writer J. Kenji López-Alt, who explores the that lower boiling points at higher elevations \"can wreak all science behind cooking, sorts of havoc on recipes.\"",
-    "question_text": "98% ED 20 Highlights & Notes More 21 Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "explains",
-      "are explaining",
-      "explain",
-      "have explained"
-    ],
-    "correct": "A",
     "explanation": "",
     "prediction": false
   },
@@ -7259,108 +6970,6 @@
     "prediction": false
   },
   {
-    "qno": 428,
-    "domain": "Standard English Conventions",
-    "skill": "Boundaries",
-    "difficulty": "medium",
-    "passage": "Each year, the Nobel Prize in Literature is given to an author who has, in the words of its founder Alfred Nobel, \"produced the most outstanding ______ in 1912, for instance, judges recognized Gerhart work in an idealistic ______ Johann Robert Hauptmann\"[for] his fruitful, varied and outstanding production in the realm of dramatic art.\"",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "direction\"",
-      "direction\" and,",
-      "direction\";",
-      "direction,\""
-    ],
-    "correct": "A",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 429,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "medium",
-    "passage": "West Virginia, 4,623 feet in elevation, reaches its highest point at Spruce Knob.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "spanning",
-      "span",
-      "Eljar",
-      "spanned"
-    ],
-    "correct": "B",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 430,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "medium",
-    "passage": "In her work, Bay of Quinte Mohawk artist Hannah Claus uses suspended sculptural installations to explore themes such as time, place, and nature. The Eiteljorg Museum counts pieces by Claus in impressive collection of Native artworks.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "her",
-      "B it's",
-      "C its",
-      "their"
-    ],
-    "correct": "C",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 431,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "medium",
-    "passage": "The Globe Theatre in London is a reconstruction of the famed venue where many of during a Shakespeare's plays were first performed. In 1613, a prop cannon performance and ignited the Globe's thatched roof. No one was hurt, but in two hours the original Globe was gone.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "A has malfunctioned",
-      "malfunctioned",
-      "malfunctions",
-      "will malfunction"
-    ],
-    "correct": "C",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 432,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "medium",
-    "passage": "The human shoulder contains the infraspinatus, a skeletal muscle that is this muscle plays a role in rotating the upper arm. attached to the ______",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "scapula,",
-      "scapula;",
-      "• scapula",
-      "scapula that"
-    ],
-    "correct": "D",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 433,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "medium",
-    "passage": "Georgics is an epic poem that______ a beautiful, heroic story. Originally composed in Latin in the 1st century BCE. the poem has since been translated into many languages, allowing it to reach readers in all corners of the world.",
-    "question_text": "adli APC Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "were telling",
-      "tells",
-      "tell",
-      "• have told"
-    ],
-    "correct": "D",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 434,
     "domain": "Standard English Conventions",
     "skill": "Form & sense",
@@ -7372,91 +6981,6 @@
       "Pennsylvania had officially become",
       "Pennsylvania officially became",
       "Pennsylvania, having officially become"
-    ],
-    "correct": "D",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 435,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "medium",
-    "passage": "Several advantages-the ability to react strongly with chip components. to avoid interference from other waves. and to be confined within tiny circuits-______ acoustic waves as a promising alternative to electrical waves for transmitting data on computer. chips; as a result, researchers are invested in developing more acoustic wave-based chips.",
-    "question_text": "adli Which choice completes the text so that it conforms to the conventions of Standard Englishe",
-    "options": [
-      "having positioned",
-      "positioning",
-      "by positioning",
-      "have positioned"
-    ],
-    "correct": "C",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 436,
-    "domain": "Standard English Conventions",
-    "skill": "Boundaries",
-    "difficulty": "medium",
-    "passage": "In 1997, veteran actor Keith David voiced the character Apollo the Sun God and in the film Hercules. Throughout his career, David has acted in more. However; he gets the most recognition for his voice acting.",
-    "question_text": "~ Mark fon Review Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "movies, commercials Broadway musicals,",
-      "movies, commercials, Broadway musicals,",
-      "movies commercials Broadway musicals",
-      "movies; commercials; Broadway musicals;"
-    ],
-    "correct": "C",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 437,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "medium",
-    "passage": "In the twentieth century, many countries developed secret codes. These codes were used",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "to communicate",
-      "communicates",
-      "communicate",
-      "have communicated"
-    ],
-    "correct": "A",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 438,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "medium",
-    "passage": "Like much scientific research, a noted 2021 study of moon jellyfish published in Proceedings of the Royal Society B reflects the combined efforts and expertise of multiple ______ Brad Gemmell is listed first, Kevin Du Clos, Kelly Sutherland, and other coauthors also made important contributions to the study.",
-    "question_text": "L'ul nadli 21 Which cholee completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "researchers: while",
-      "rescarchers;",
-      "› researchers, while |",
-      "researchers."
-    ],
-    "correct": "B",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 439,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "hard",
-    "passage": "Included in What Absence Is Made Of, a 2017 group exhibition at the Hirshhorn Museum and Sculpture Garden in Washington. DC, was the work of artist Lorna Simpson, who is best known for her multimedia artworks that juxtapose images of African American women with text fragments. Her work challenges _she is credited with conventional notions of race, gender, history, and expanding the horizons of conceptual photographic art.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of standard English?",
-    "options": [
-      "(A) > memory and",
-      "1 memory.",
-      "n Ahmadi memory, and",
-      "• memory"
     ],
     "correct": "D",
     "explanation": "",
@@ -7480,57 +7004,6 @@
     "prediction": false
   },
   {
-    "qno": 441,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "medium",
-    "passage": "At 4,900 years old, Prometheus, a Great Basin bristlecone pine (Pinus longaeva) located in the United States, was one of the oldest known trees in the world. With almost five _Valerie millennia of climate data in its tree rings, a single tree like this, claims Trouet, can tell the history of the world.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "dendrochronologist,",
-      "B dendrochronologist-",
-      "• dendrochronologist",
-      "dendrochronologist:"
-    ],
-    "correct": "D",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 442,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "medium",
-    "passage": "During the 20th century, Montana, New Jersey, and Colorado each selected from a dinosaur from a different genus for its state fossil: Montana the genus Maiasaura; New Jersey, from Hadrosaurus; and Colorado, from Stegosaurus.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "is choosing",
-      "will choose",
-      "chooses",
-      "chose"
-    ],
-    "correct": "D",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 443,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "medium",
-    "passage": "In a 2023 study, researchers documented a fascinating behavior in the aquatic plant Elodea densa. When exposed to low levels of light, the ______ the cellular organs that generate energy from light- plant's ______ reshuffled to form a tightly packed, glass-like surface ideal for collecting more light. Textile artist Amber Joy Greenidge-Sabral wanted to avoid using harsh synthetic dyes that could be damaging to the environment. she began experimenting with more environmentally friendly natural dye methods, using organic materials like prairie parsley and weld herb for their natural red and yellow colors. Within a given ecosystem, energy tends to transfer across what ęХSAT ecologists, such as Michelle Evans-White, call trophic levels. primary producers, like plants, at the first trophic level provide energy (i.e., food) for herbivores, like deer, at the second level; those at the second level provide energy for carnivores and omnivores, like coyotes, at the third; and so on, up the food chain.",
-    "question_text": "frequency, for example, frequency, for example; frequency, for example. frequency. For example, Which choice completes the text so that it conforms to the conventions of Standard English? chloroplasts, chloroplasts— chloroplasts! chloroplasts;",
-    "options": [
-      "Which choice completes the text with the most logical transition? With this in mind,",
-      "To sum up. Nevertheless,",
-      "In actuality, 23 Which choice completes the text with the most logical transition? A By contrast, Likewise, However,",
-      "For example,"
-    ],
-    "correct": "C",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 444,
     "domain": "Standard English Conventions",
     "skill": "Boundaries",
@@ -7544,40 +7017,6 @@
       "pristine, though."
     ],
     "correct": "C",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 445,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "medium",
-    "passage": "works of art. In her prints, tan sweatpants take on the form of a camel as they dangle from - the red handles of a pair of pliers become the thongs of flip flops-flip flops made of nails. This \"household surrealism.\" Stentzel says. \"Is about finding magic in the mundane.\"",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "clothesline.",
-      "othesline",
-      "n'Ahmadli clothesline-",
-      "clothesline:"
-    ],
-    "correct": "B",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 446,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "medium",
-    "passage": "______ Interestingly. it was invented by an author. It first appears in Where - the novel The Sands of Mars by English author Arthur C. Clarke.",
-    "question_text": "ARL: Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "the word \"beep\" come from.",
-      "did the word \"beep\" come from.",
-      "the word \"beep\" did come from?",
-      "• did the word \"heep\" come from?"
-    ],
-    "correct": "A",
     "explanation": "",
     "prediction": false
   },
@@ -7599,23 +7038,6 @@
     "prediction": false
   },
   {
-    "qno": 448,
-    "domain": "Standard English Conventions",
-    "skill": "Boundaries",
-    "difficulty": "medium",
-    "passage": "Included in Serial Intent, a 2017 group exhibition at the Akron Art Museum in Ohio, was the work of artist Lorna Simpson, who is best known for her multimedia artworks that ______ images of African American women with text fragments. Her work is credited with expanding the horizons of conceptual photographic art, and it challenges conventional notions of race, gender, history, and memory.",
-    "question_text": "APL Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "juxtapose—",
-      "1 juxtapose,",
-      "juxtapose:",
-      "juxtapose"
-    ],
-    "correct": "D",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 449,
     "domain": "Standard English Conventions",
     "skill": "Boundaries",
@@ -7629,40 +7051,6 @@
       "windows, transitional"
     ],
     "correct": "C",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 450,
-    "domain": "Standard English Conventions",
-    "skill": "Boundaries",
-    "difficulty": "medium",
-    "passage": "Increasing the heat on an uncovered boiling pot of water does not increase the temperature of the water. What increases is the rate at which the water turns to. ______ a pressure cooker pot, though, an airtigh seal traps the vapor in the pot, creating pressure that allows the temperature of the water to increase past its boiling point.",
-    "question_text": "APL Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "vapor. With",
-      "vapor and with",
-      "vapor, with",
-      "vapor with"
-    ],
-    "correct": "D",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 451,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "hard",
-    "passage": "52868563 On the other hand, Kansas City International Airport, which located in Kansas City, Missouri, saw an overall increase in departing passengers over the same time period, from 4,891,704 total passengers to 5,759,138.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "is",
-      "are",
-      "were",
-      "heve been"
-    ],
-    "correct": "B",
     "explanation": "",
     "prediction": false
   },
@@ -7701,74 +7089,6 @@
     "prediction": false
   },
   {
-    "qno": 454,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "medium",
-    "passage": "In the periodic table, an element's atomic number indicates how many protons there are in 2 protons. Professor Raymond an atom of the element. For example, a helium atom . Chang explains this concept in more detail in the textbook Chemistry.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "1 has had",
-      "• has",
-      "is having",
-      "• had"
-    ],
-    "correct": "A",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 455,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "hard",
-    "passage": "Included in Second Sight: the Paradox of Vision in Contemporary Art, a 2018 group exhibition at the Bowdoin College Museum of Art in Brunswick, Maine, was the work of artist Lorna Simpson, who is best known for her multimedia artworks that juxtapose images of African American women with text fragments. Her work challenges conventional notions of race, gender, history, and she is credited with expanding the horizons of conceptual photographic art.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "A memory.",
-      "B memory",
-      "memory; and",
-      "|ym hmadli"
-    ],
-    "correct": "B",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 456,
-    "domain": "Standard English Conventions",
-    "skill": "Boundaries",
-    "difficulty": "medium",
-    "passage": "Kati Horna's 1938 photograph \"Stairway to the Cathedral\" is collected in the works by artists from 2021 exhibition The New-Noman Behind the. over twenty countries, the exhibition showcases the diverse, innovative, often aesthetically daring work of female photographers from the 1920s through the 1950s.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "Camera, featuring",
-      "Camera. Featuring",
-      "Camera featuring",
-      "D Camera and featuring"
-    ],
-    "correct": "A",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 457,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "medium",
-    "passage": "in 1557, her painting can now be Italian Renaissance artist Sofonisba Anguissola. found at the Walters Art Museum in Baltimore.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "Will complete",
-      "Completec",
-      "CAhmadli",
-      "Was completed"
-    ],
-    "correct": "A",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 458,
     "domain": "Standard English Conventions",
     "skill": "Boundaries",
@@ -7782,74 +7102,6 @@
       "influence and"
     ],
     "correct": "D",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 459,
-    "domain": "Standard English Conventions",
-    "skill": "Boundaries",
-    "difficulty": "medium",
-    "passage": "The Organisation for Economic Co-operation and Development (OECD) tracks comparative price list data for its thirty-eight member countries. According to this data, in July 2021, a \"basket\" of goods and services priced at 100 US dollars (USD) in the United States would have cost 106 USD in fellow OECD member",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "nation, Sweden.",
-      "nation-Sweden.",
-      "nation Sweden.",
-      "nation: Sweden."
-    ],
-    "correct": "B",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 460,
-    "domain": "Standard English Conventions",
-    "skill": "Boundaries",
-    "difficulty": "medium",
-    "passage": "For the past 20 million years, Earth's magnetic poles in the far north and far south have remained roughly where they are today. This has not always been the throughout geologic history, Earth's magnetic poles have swapped places several times through a process called polar wandering.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "case. though.",
-      "case, though;",
-      "Ahmadli case, though",
-      "case; though,"
-    ],
-    "correct": "B",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 461,
-    "domain": "Standard English Conventions",
-    "skill": "Boundaries",
-    "difficulty": "medium",
-    "passage": "Julia Saltz is a biologist at Rice",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "University. She",
-      "University she",
-      "University, she",
-      "University. Where she"
-    ],
-    "correct": "A",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 462,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "hard",
-    "passage": "rections v -carries high When a given industry-water and electricity are two well-known examples of just infrastructural start-up costs and other barriers that discourage competition, one or two suppliers per municipality. Such industries are known as natural monopolies.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "it often consists",
-      "they often consist",
-      "these often consist",
-      "this often consists"
-    ],
-    "correct": "B",
     "explanation": "",
     "prediction": false
   },
@@ -7871,193 +7123,6 @@
     "prediction": false
   },
   {
-    "qno": 464,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "medium",
-    "passage": "Today, the Michelin Guide is widely known as the arbiter of fine dining. but when it was created in 1900. it was little more than a marketine gimmick brothers Andre ano Edouard Michelin sought to increase profits for their tire company by encouraging their customers to drive across France, visiting the guide's recommended hotels and restaurants along the way. Nevertheless, the guide soon grew in scope and ______ modest French eateries were replaced with some of the most esteemed restaurants from around the world, including Quintessence in Tokyo and Gaon in Seoul. found In their 2022 study of Indo-Pacific bottlenose dolphins (Tursiops aduncus), that the dolphins' tendency to rub their heads against corals with antimicrobial properties may confer health benefits. Just as the state of Texas has a designated state flower, tree, and bird, it also has a state soil: Houston Black soil. Houston Black is a fitting choice for state soil, in large part because it can be found in abundance across the state. ______ it plays an important role in Texas's agricultural industry and is used to grow a variety of crops, like cotton and sorghum. Elite Generally, sleek vehicles are more aerodynamic than bulkier ones. The streamlined nose of the T-45 Goshawk jet, _helps it glide through wind with relative ease, while a boxy pickup truck encounters more wind resistance, making it less aerodynamic.",
-    "question_text": "is integrating © integrating has integrated nforms to the conventions of Standardl Which choice completes the text so that it English? influence, influence and influence, and influence 21 Mark for Rogen Which choice completes the text so that it conforms to the conventions of Standard English? German biologist, Gertrud Morlock, and colleagues, German biologist Gertrud Morlock, and colleagues German biologist, Gertrud Morlock, and colleagues German biologist Gertrud Morlock and colleagues Which choice completes the text with the most logical transition? Additionally, At that time,",
-    "options": [
-      "By contrast,",
-      "Alternatively.",
-      "Which choice completes the text with the most logical transition? meanwhile, however,",
-      "for instance,"
-    ],
-    "correct": "C",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 465,
-    "domain": "Standard English Conventions",
-    "skill": "Boundaries",
-    "difficulty": "hard",
-    "passage": "Recent analysis of 1999 OX3an outer solar system object orbiting the Sun between Jupiter and Neptune-has determined its color to be red, suggesting a _the object's red rocky composition. Such interpretations are ultimately . coloration may be an incidental effect of radiation, solar wind, or collisions with other objects rather than evidence of its physical makeup.",
-    "question_text": "BEL Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "speculative; though",
-      "speculative, though.",
-      "speculative, thoug! imadi",
-      "speculative, though:"
-    ],
-    "correct": "D",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 466,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "medium",
-    "passage": "Trade was vital to the Akkadian Empire, which reigned in Mesopotamia from around 2334 wool, grain, and clay to sell to neighboring societies. In BCE to 2154 BCE. Its people exchange, they received valuable items, such as wood, stone, and copper.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "A produce",
-      "produced",
-      "• will produce",
-      "• are producing"
-    ],
-    "correct": "B",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 467,
-    "domain": "Standard English Conventions",
-    "skill": "Boundaries",
-    "difficulty": "medium",
-    "passage": "______ the first woman to serve in that role in the state's Nebraska governor ______ history—took office on January 9, 1987.",
-    "question_text": "ASL Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "Kay A. Orr-",
-      "Kay A. Orr,",
-      "Kay A. Orr",
-      "Kay A. Orr:"
-    ],
-    "correct": "C",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 468,
-    "domain": "Standard English Conventions",
-    "skill": "Boundaries",
-    "difficulty": "medium",
-    "passage": "In 2013, veteran actor Keith David voiced the character Frog King in the film The Frog Kingdom. Throughout his career, David has acted in and more. However, he gets the most recognition for his voice acting.",
-    "question_text": "— Mark forRevjew Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "movies; commercials; Broadway musicals;",
-      "movies commercials Broadway musicals",
-      "movies, commercials Broadway musicals,",
-      "movies, commercials, Broadway musicals."
-    ],
-    "correct": "D",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 469,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "medium",
-    "passage": "The Austronesian language family comprises some 1,200 languages-including the Javanese and Bikol, which are spoken by 100 million and 4.6 million speakers, respectively -and accounts for one-fifth of the world's languages, making it of keen interest to linguists like Li Jen-kuei.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "A languages",
-      "B Janguages:",
-      "languages-",
-      "• Languages,"
-    ],
-    "correct": "D",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 470,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "medium",
-    "passage": "The Song of Roland is an epic poem that ______ - a beautiful, heroic story. Originally composed in Old Trench in the 11th century, the poem has since been translated into many languages, allowing it to reach readers in all corners of the world.",
-    "question_text": "16 [ Markрor ReHew- --- Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "were telling",
-      "have told",
-      "tells",
-      "tell •"
-    ],
-    "correct": "C",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 471,
-    "domain": "Standard English Conventions",
-    "skill": "Boundaries",
-    "difficulty": "hard",
-    "passage": "William Kittredge's short essay on \"krummholz,\" a word referring to twisted and stunted trees growing near the tree line, is included in the collection Home Ground: A Guide to the American Landscape. The book wasn't written solely by other authors, such as Linda Hogan and Barry Lopez, also contributed essays.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "Kittredge, however;",
-      "Kittredge; however,",
-      "Kittredge. However,",
-      "Kittredge, however,"
-    ],
-    "correct": "A",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 472,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "hard",
-    "passage": "In a US national election, one might expect major-party campaigns to focus on the most populous states. However. if polls and past voting data suggest that the outcome in a given state is a foregone conclusion, a campaign will not invest its resources there. Ultimately. a ______ its importance to state's voting record and polling data, not its population size. campaigns. |",
-    "question_text": "Which choice completes the text so that it c conforms to the conventions of Standard English?",
-    "options": [
-      "1 determines",
-      "1 has determined",
-      "G determining",
-      "an Ahmadli"
-    ],
-    "correct": "B",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 473,
-    "domain": "Standard English Conventions",
-    "skill": "Boundaries",
-    "difficulty": "medium",
-    "passage": "Sociologist Todd Gitlin co-opted the term \"recombinant,\" normally used in reference to genetic engineering, to describe serialized television shows of the 1980s. Gitlin's use of the term referenced TV studios' practice of even shows that repackaging successful narrative formulas as new varied only slightly from other shows still attracted sizeable audiences. |",
-    "question_text": "AEL Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "content, in that era,",
-      "content in that era,",
-      "content, in that era",
-      "content; in that era,"
-    ],
-    "correct": "B",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 474,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "medium",
-    "passage": "Geologist and scholar John Bostock joined with 55 other prominent British writers in 1837 to petition the US Congress for greater copyright protections. This cadre of renowned that American publishers' appropriation of their work caused, in the words of the petition, ideep and extensive injuries...on their reputation and property,\" helped sow the seeds for the",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "authors asserted",
-      "suthc e se insWaрA",
-      "authors, had asserted",
-      "authors, asserting"
-    ],
-    "correct": "D",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 475,
     "domain": "Standard English Conventions",
     "skill": "Boundaries",
@@ -8071,108 +7136,6 @@
       "linguist Sandra Chung"
     ],
     "correct": "C",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 476,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "medium",
-    "passage": "from investors. Economist Peter Blair Henry examined the economies of 11 countries that were part of the liberalization wave and found that, on average, companies based in those countries received significant increases in investment in the three years following liberalization, suggesting that Bounce and Tubarao are the unofficial names of two small yet notable rocks found on Mars by the Opportunity rover. After touching down _data on January 25, 2004, the rover spent over fourteen years while on the red planet. Pomo artist Susan Billy creates elaborate baskets. She typically them from willow and sedge. EliteXSA The algaita is a double reed wind instrument from West Africa. The A double reed reed of a wind instrument is the mouthpiece contains two pieces of cane that vibrate and produce sound as air passes between them.",
-    "question_text": "the Philippines. economists who held the standard view of liberalization failed to anticipate some serious negative effects of liberalization. companies did not benefit from liberalization until at least three years after liberalization occurred. empirical evidence was consistent with the scholarly consensus about the consequences of liberalization. Which choice completes the text so that it conforms to the conventions of Standard English? is collecting collecting were collecting collected Which choice completes the text so that it contorms to the conventions of Standard English? weaving weaves to weave",
-    "options": [
-      "to be weaving",
-      "forms to the Which choice completes the text so that it con conventions of Standard English? where is sound made.",
-      "where sound is made?",
-      "where sound is made."
-    ],
-    "correct": "C",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 477,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "medium",
-    "passage": "As a leader of the National Woman Suffrage Association in the late 1800s, Olympia Brown of an important role in the campaign to secure voting rights for US women.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "A Connecticut played",
-      "B Connecticut; played",
-      "Connecticut: played",
-      "• Connecticut. Played"
-    ],
-    "correct": "A",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 478,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "medium",
-    "passage": "If you had turned on the radio in the fall of 1964, there was a good chance that_",
-    "question_text": "Lal ARL 15 Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "you would have heard \"Little Marie\" by Chuck Berry.",
-      "would you have heard \"Little Marie\" by Chuck Berry.",
-      "you would have heard \"Little Marie\" by Chuck Berry?",
-      "would you have heard \"Little Marie\" by Chuck Berry?"
-    ],
-    "correct": "A",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 479,
-    "domain": "Standard English Conventions",
-    "skill": "Boundaries",
-    "difficulty": "medium",
-    "passage": "The 2020 documentary Without a Whisper-Konnon:Kwe was directed by Katsitsionni Fox. It explores how Indigenous Haudenosaunee culture shaped the ______ how the personal and woman suffrage movement in the early nineteenth political authority Haudenosaunee women had in their communities influenced the first suffragists in the US.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "century: revealing",
-      "century, revealing",
-      "1 Ahmadi ntury. Revealin",
-      "century revealing"
-    ],
-    "correct": "A",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 480,
-    "domain": "Standard English Conventions",
-    "skill": "Boundaries",
-    "difficulty": "medium",
-    "passage": "______ cucumber and Not all plants benefit equally or from the same kind of ______ marigold, for example, benefit from endomycorrhizal associations; many tree species, such as pine and oak, benefit from ectomycorrhizal associations; and plants in the Brassica family, such as rutabaga, don't benefit from mycorrhizae at all.",
-    "question_text": "APL Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "mycorrhizae:",
-      "mycorrhizae.",
-      "mycorrhizae",
-      "mycorrhizae:"
-    ],
-    "correct": "D",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 481,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "hard",
-    "passage": "52868563 In 1988, Arizona_ official fossil: the Araucarioxylon arizonicum, which is a Triassic period tree.",
-    "question_text": "15 Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "lawmakers designated the states",
-      "lawmakers designated the state's",
-      "lawmaker's designated the state's",
-      "• lawmaker's designated the states"
-    ],
-    "correct": "B",
     "explanation": "",
     "prediction": false
   },
@@ -8211,74 +7174,6 @@
     "prediction": false
   },
   {
-    "qno": 484,
-    "domain": "Standard English Conventions",
-    "skill": "Boundaries",
-    "difficulty": "medium",
-    "passage": "On December 2, 1992, the space shuttle Discovery blasted off into space, commencing Mission , seven days and seven nours, tne mission ended wnen ine snuue landed at Edwards Air Force Base in California.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "STS-53, lasting",
-      "STS-53, it lasted",
-      "STS-53 lasting",
-      "STS-53. Lasting"
-    ],
-    "correct": "C",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 485,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "medium",
-    "passage": "The Austronesian language family comprises some 1.200 languages-Including the . Madurese and Bikol, which are spoken by 14 million and 4.6 million speakers, respectively -and accounts for one-fifth of the world's languages, making it of keen interest to linguists like Diane Massam.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "1 languages",
-      "languages",
-      "G languages:",
-      "hanguages Anmadl"
-    ],
-    "correct": "C",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 486,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "medium",
-    "passage": "SkillSwapAcademy A portrait of Silas Wright, former governor of New York, appeared on the $50 gold certificate. This form of paper currency",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "having been",
-      "to be",
-      "was",
-      "being"
-    ],
-    "correct": "C",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 487,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "hard",
-    "passage": "Star actress Kiki Omeili, who has appeared in 47 Nollywood films, is one of numerous luminaries to be pictured in Nigerian portraitist Iké Udé's exhibition Nollywood Portraits. referred to Nollywood-Nigeria's $3 billion film industry-as \"Africa's vivid mirror par excellence,\" honors its legacy with his vivid classical portraits of Omeili and her peers.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "Ude has",
-      "Udé, having",
-      "Udé, has",
-      "Udé"
-    ],
-    "correct": "A",
-    "explanation": "",
-    "prediction": false
-  },
-  {
     "qno": 488,
     "domain": "Standard English Conventions",
     "skill": "Form & sense",
@@ -8290,91 +7185,6 @@
       "informing",
       "an Ahmadli › infori",
       "• having informed"
-    ],
-    "correct": "A",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 489,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "medium",
-    "passage": "Florence Esté and Lily Everett were among the 300 artists who exhibited at the 1913 Armory Show, a groundbreaking New York City art exhibition that introduced modernism to American audiences. Though shocking at the time, an abstract cubist painting exhibited by Marcel Duchamp-one of the Western art several works that received scorn from critics— canon more than a century later:",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "were entering",
-      "enter",
-      "has entered",
-      "have entered"
-    ],
-    "correct": "D",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 490,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "medium",
-    "passage": "The towns of Ayem, and Jamame are all located almost directly on the equator. However, they are each in different countries: Kenya, Gabon, and Somalia, respectively.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "A Maseno",
-      "B Maseno:",
-      "C Maseno;",
-      "Maseno,"
-    ],
-    "correct": "A",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 491,
-    "domain": "Standard English Conventions",
-    "skill": "Boundaries",
-    "difficulty": "medium",
-    "passage": "Named for the year in which it was detected by American astronomers, SN ______ in the 2020fqy was a supernova (the explosion of a massive ______ constellation Virgo, 60 million light-years from Earth, the transient yet powerful blast propelled particles and debris into space at extremely high speeds.",
-    "question_text": "LOI 18 Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "star) and occurring",
-      "star). Occurring",
-      "star) occurring",
-      "star), occurring"
-    ],
-    "correct": "A",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 492,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "medium",
-    "passage": "an elevation of 12.637 feet, one can find the highest On Humphreys Peak, which ______ point in Arizona.",
-    "question_text": "nadli Which cholee completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "reaches",
-      "reach",
-      "reaching",
-      "to reach"
-    ],
-    "correct": "B",
-    "explanation": "",
-    "prediction": false
-  },
-  {
-    "qno": 493,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "medium",
-    "passage": "During the 20th century, Colorado, South Dakota, and New Mexico each selected a dinosaur from a different genus for its state fossil: Colorado from the genus Stegosaurus; South Dakota, from Triceratops; and New Mexico, from Coelophysis.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "chose",
-      "1 is choosing",
-      "chooses",
-      "will choose"
     ],
     "correct": "A",
     "explanation": "",
@@ -8415,23 +7225,6 @@
     "prediction": false
   },
   {
-    "qno": 496,
-    "domain": "Standard English Conventions",
-    "skill": "Boundaries",
-    "difficulty": "medium",
-    "passage": "Trade with neighboring civilizations contributed to the success of the Roman Empire, which reigned in the Mediterranean from around 27 BCE to 476 CE. By supplying oil, grapes, and grain to societies that lacked these valuable ______ Roman Empire grew not",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "items; the",
-      "items, the",
-      "items the",
-      "items. The"
-    ],
-    "correct": "B",
-    "explanation": "A comma is required after the introductory prepositional phrase ending in \"these valuable items\" before the main clause begins.",
-    "prediction": false
-  },
-  {
     "qno": 497,
     "domain": "Standard English Conventions",
     "skill": "Form & sense",
@@ -8449,23 +7242,6 @@
     "prediction": false
   },
   {
-    "qno": 498,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "medium",
-    "passage": "The epic poem Theogony dates back to the 8th century BCE. Originally ______ in ancient",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "is written",
-      "had been written",
-      "written",
-      "was written"
-    ],
-    "correct": "C",
-    "explanation": "The past participle \"written\" forms a grammatical introductory modifier for the poem, whereas the other options contain finite verbs that lack a subject.",
-    "prediction": false
-  },
-  {
     "qno": 499,
     "domain": "Standard English Conventions",
     "skill": "Form & sense",
@@ -8480,23 +7256,6 @@
     ],
     "correct": "B",
     "explanation": "The singular pronoun \"it\" and singular verb \"becomes\" correctly agree with the singular antecedent \"a given term,\" ignoring the plural examples set off by em dashes.",
-    "prediction": false
-  },
-  {
-    "qno": 500,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "medium",
-    "passage": "NASA’s Opportunity rover first touched down on Mars on January 25, 2004. The rover spent over fourteen years gathering information about Mars’s rocky",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "named",
-      "is naming",
-      "has named",
-      "names"
-    ],
-    "correct": "A",
-    "explanation": "Because the sentence already has the main finite verb \"spent,\" it requires the past participle \"named\" to introduce a descriptive modifier rather than a finite verb.",
     "prediction": false
   },
   {
@@ -8531,23 +7290,6 @@
     ],
     "correct": "B",
     "explanation": "The past-time marker \"By 2023\" within a past-tense narrative calls for the past perfect \"had become\" to describe an achievement completed by that point.",
-    "prediction": false
-  },
-  {
-    "qno": 503,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "medium",
-    "passage": "In the Suzuki method, classical pieces like Franz Schubert’s “Wiegenlied” are taught to beginning music students as young as three, while students of",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "to begin learning",
-      "having begun to learn",
-      "beginning to learn",
-      "begin learning"
-    ],
-    "correct": "D",
-    "explanation": "After the subordinating conjunction \"while\" and subject \"students of...,\" a finite plural present-tense verb (\"begin learning\") is needed to complete the clause.",
     "prediction": false
   },
   {
@@ -8599,23 +7341,6 @@
     ],
     "correct": "D",
     "explanation": "Because the sentence's main verb is \"ensured,\" the participial form \"focusing\" is required to modify \"A plano-convex lens\" without creating a second finite verb.",
-    "prediction": false
-  },
-  {
-    "qno": 507,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "medium",
-    "passage": "Sunita Williams, a US astronaut, has gone on seven spacewalks. During ______ spacewalks, Williams performed important tasks outside the spacecraft, such as",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "that",
-      "these",
-      "this",
-      "one"
-    ],
-    "correct": "B",
-    "explanation": "The plural noun \"spacewalks\" requires the plural demonstrative determiner \"these.\"",
     "prediction": false
   },
   {
@@ -8721,23 +7446,6 @@
     "prediction": false
   },
   {
-    "qno": 514,
-    "domain": "Standard English Conventions",
-    "skill": "Boundaries",
-    "difficulty": "medium",
-    "passage": "The world’s many geothermal power plants leverage an array of ______ the Nga Awa Purua plant uses a flash steam system that transforms high-temperature geothermal fluid into steam; in Mexico, the Cerro Prieto plant’s dry steam system pumps superheated steam from a reservoir; and in the US, the Mammoth plant’s binary cycle system uses lower-temperature geothermal fluid in conjunction with a secondary fluid.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "technologies, in New Zealand,",
-      "technologies in New Zealand:",
-      "technologies in New Zealand;",
-      "technologies: in New Zealand,"
-    ],
-    "correct": "D",
-    "explanation": "A colon properly follows the independent clause ending in \"technologies\" to introduce the semicolon-separated list of examples, and a comma follows the introductory prepositional phrase \"in New Zealand.\"",
-    "prediction": false
-  },
-  {
     "qno": 515,
     "domain": "Standard English Conventions",
     "skill": "Form & sense",
@@ -8820,40 +7528,6 @@
     ],
     "correct": "A",
     "explanation": "No punctuation should separate \"currency\" from the essential prepositional phrase \"in favor of a direct trade system\" or separate \"system\" from the restrictive relative clause \"that requires...\"",
-    "prediction": false
-  },
-  {
-    "qno": 520,
-    "domain": "Standard English Conventions",
-    "skill": "Boundaries",
-    "difficulty": "hard",
-    "passage": "On most of the world's beaches, sand is a predictable cream or beige color. The sand at Talofofo Beach in Guam is an ______ sand gets its shade from deposits of gray- and tan-hued quartz and feldspar; deposits of crushed olivine crystal and other organic matter lend the sand at Talofofo Beach a colorful green tint.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "exception, though most",
-      "exception: though most",
-      "exception, though, most",
-      "exception, though. Most"
-    ],
-    "correct": "D",
-    "explanation": "Option D properly ends the sentence after \"though\" with a period before beginning the next sentence with \"Most\".",
-    "prediction": false
-  },
-  {
-    "qno": 521,
-    "domain": "Standard English Conventions",
-    "skill": "Boundaries",
-    "difficulty": "medium",
-    "passage": "The editors of Home Ground: A Guide to the American Landscape turned to Arturo Longoria, a nonfiction writer, to craft the entry for \"arroyo,\" a term referring to the bed of an intermittently dry stream or creek. For \"lek,\" however, the editors chose ______ the author of The Very Rich Hours.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "poet, Emily Hiestand,",
-      "poet, Emily Hiestand",
-      "poet Emily Hiestand",
-      "poet Emily Hiestand,"
-    ],
-    "correct": "D",
-    "explanation": "No comma separates the descriptive title \"poet\" from the name \"Emily Hiestand,\" while a comma after her name sets off the nonessential appositive \"the author of The Very Rich Hours.\"",
     "prediction": false
   },
   {
@@ -9024,23 +7698,6 @@
     ],
     "correct": "A",
     "explanation": "A colon is needed after 'Congress' to introduce the specific names of the two Black Americans mentioned in the preceding independent clause.",
-    "prediction": false
-  },
-  {
-    "qno": 532,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "medium",
-    "passage": "National Heritage Areas like the Oil Region National Heritage Area in Pennsylvania ______ officially designated by the United States Congress as being \"unique [and] nationally significant\" for their natural, cultural, and historical attributes.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "has been",
-      "is",
-      "was",
-      "are"
-    ],
-    "correct": "D",
-    "explanation": "The plural subject \"National Heritage Areas\" requires the plural verb \"are\".",
     "prediction": false
   },
   {
@@ -9469,23 +8126,6 @@
     "prediction": false
   },
   {
-    "qno": 558,
-    "domain": "Standard English Conventions",
-    "skill": "Boundaries",
-    "difficulty": "medium",
-    "passage": "Today, the Michelin Guide is widely known as the arbiter of fine dining, with its coveted 3-star rating being awarded to top restaurants like Jade Dragon in ______ when brothers Andre and Edouard Michelin created the guide in 1900, it was little more than a marketing gimmick—a way to increase profits for their tire company by encouraging their customers to drive across France, visiting the guide’s recommended hotels and restaurants along the way.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "Macau,",
-      "Macau; however,",
-      "Macau, however,",
-      "Macau"
-    ],
-    "correct": "B",
-    "explanation": "A semicolon is required before the conjunctive adverb \"however\" to join the two independent clauses without creating a comma splice or run-on.",
-    "prediction": false
-  },
-  {
     "qno": 559,
     "domain": "Standard English Conventions",
     "skill": "Boundaries",
@@ -9823,23 +8463,6 @@
     ],
     "correct": "C",
     "explanation": "A period is needed to separate the two independent clauses, and an opening em-dash pairs with the closing em-dash after \"roots\" to set off the parenthetical explanation.",
-    "prediction": false
-  },
-  {
-    "qno": 579,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "hard",
-    "passage": "Objects orbiting in the outer solar system between Jupiter and Neptune, such as 2010 BL4, a 16-kilometer-wide body first detected in 2010, ______ both asteroidal and comet-like characteristics, being closer in size and appearance to asteroids but traveling in an elliptical orbit more closely resembling that of comets.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "exhibits",
-      "exhibit",
-      "is exhibiting",
-      "has exhibited"
-    ],
-    "correct": "B",
-    "explanation": "The plural subject \"Objects\" requires the plural verb \"exhibit,\" regardless of the singular example \"2010 BL4\" inside the nonessential phrase.",
     "prediction": false
   },
   {
@@ -10200,23 +8823,6 @@
     "prediction": false
   },
   {
-    "qno": 601,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "medium",
-    "passage": "a paapanano on co aon catenon dnon a con toansto catatan e do cto ynoш au to sлauлeo au austes uм",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "tissue and smooth,",
-      "tissue; smooth,",
-      "tissue smooth,",
-      "tissue. Smooth"
-    ],
-    "correct": "B",
-    "explanation": "Among the four punctuation choices, \"tissue; smooth,\" uses a semicolon to separate complex list items or clauses with internal commas while retaining the comma needed before the following modifier or parenthetical.",
-    "prediction": false
-  },
-  {
     "qno": 602,
     "domain": "Standard English Conventions",
     "skill": "Boundaries",
@@ -10248,23 +8854,6 @@
     ],
     "correct": "A",
     "explanation": "The singular possessive \"island's\" modifies the plural noun \"residents,\" which serves as the subject of the verb \"adapted.\"",
-    "prediction": false
-  },
-  {
-    "qno": 604,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "hard",
-    "passage": "Trisyllabic words ______ as dactyls in English metrical verse, such as \"article\" and \"sleepier,\" consist of one stressed syllable followed by two unstressed syllables.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "have been classified",
-      "are classified",
-      "can be classified",
-      "classified"
-    ],
-    "correct": "D",
-    "explanation": "Because \"consist\" is already the sentence's main verb, the past participle \"classified\" is needed to introduce a modifying phrase describing \"Trisyllabic words.\"",
     "prediction": false
   },
   {
@@ -10418,23 +9007,6 @@
     ],
     "correct": "B",
     "explanation": "The singular subject \"analysis\" requires the singular verb \"identifies.\"",
-    "prediction": false
-  },
-  {
-    "qno": 614,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "hard",
-    "passage": "Not all plants benefit equally or from the same kind of ______ sweet gum and carrot, for example, benefit from endomycorrhizal associations; many tree species, such as pine and oak, benefit from ectomycorrhizal associations; and plants in the Ericaceae family, such as cranberry, don't benefit from mycorrhizae at all.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "mycorrhizae.",
-      "mycorrhizae:",
-      "an Ahmadli",
-      "mycorrhizae"
-    ],
-    "correct": "B",
-    "explanation": "A colon after \"mycorrhizae\" properly introduces the three semicolon-separated examples that illustrate the opening statement.",
     "prediction": false
   },
   {
@@ -11135,23 +9707,6 @@
     "prediction": false
   },
   {
-    "qno": 656,
-    "domain": "Standard English Conventions",
-    "skill": "Form & sense",
-    "difficulty": "hard",
-    "passage": "The Quadrantid meteor shower has a zenithal hourly rate (ZHR) of 110 meteors per hour, meaning that at the shower's peak, 110 meteors per hour could potentially be seen by a single observer—a calculation that assumes ideal viewing conditions. ______",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "[Question prompt fragment in source OCR]",
-      "there may be a considerable difference between the number of meteors an actual viewer observes in an hour and the ZHR.",
-      "the ZHR may differ considerably from the number of meteors an actual viewer observes in an hour.",
-      "[Option text obscured in source]"
-    ],
-    "correct": "C",
-    "explanation": "In the modifier structure beginning \"A calculation that assumes ideal viewing conditions, ______,\" \"the ZHR\" must immediately follow the comma as the subject that the opening phrase describes.",
-    "prediction": false
-  },
-  {
     "qno": 657,
     "domain": "Standard English Conventions",
     "skill": "Central ideas",
@@ -11387,23 +9942,6 @@
     ],
     "correct": "B",
     "explanation": "A colon properly joins two independent clauses where the second (Malika Ouattara) provides a specific example of the first.",
-    "prediction": false
-  },
-  {
-    "qno": 671,
-    "domain": "Standard English Conventions",
-    "skill": "Central ideas",
-    "difficulty": "hard",
-    "passage": "On most of the world's beaches, sand is a predictable cream or beige color. The sand at Cavendish Beach in Canada is a strikingly different ______ sand gets its shade from deposits of gray- and tan-hued quartz and feldspar, deposits of iron oxide and other organic matter lend the sand at Cavendish Beach a colorful red tint.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "shade, though most",
-      "shade: though most",
-      "shade, though, most",
-      "shade, though. Most"
-    ],
-    "correct": "B",
-    "explanation": "A colon properly joins the initial independent clause to the second independent clause (\"though most sand..., deposits of iron oxide... lend...\"), avoiding the comma splices in the other options.",
     "prediction": false
   },
   {
@@ -16286,23 +14824,6 @@
     "prediction": false
   },
   {
-    "qno": 959,
-    "domain": "Standard English Conventions",
-    "skill": "Boundaries",
-    "difficulty": "hard",
-    "passage": "The Limon technique, developed by Mexican-born dancer and choreographer José Limon, is known for its emphasis on breath control and its interplay of weight and ______ dancers may explore, for example, the moment of mid-air suspension at the top of a jump.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "weightlessness",
-      "weightlessness;",
-      "weightlessness which",
-      "weightlessness,"
-    ],
-    "correct": "B",
-    "explanation": "A semicolon is required after \"weightlessness\" to join the two closely related independent clauses without creating a comma splice or run-on sentence.",
-    "prediction": false
-  },
-  {
     "qno": 960,
     "domain": "Standard English Conventions",
     "skill": "Form & sense",
@@ -16473,23 +14994,6 @@
     "prediction": false
   },
   {
-    "qno": 970,
-    "domain": "Standard English Conventions",
-    "skill": "Boundaries",
-    "difficulty": "hard",
-    "passage": "The human body has three types of muscle ______ cardiac, and skeletal. The levator anguli oris is a skeletal muscle—of which the body contains more than six hundred—and it helps with raising the corners of the mouth.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "tissue and smooth,",
-      "tissue: smooth,",
-      "tissue smooth,",
-      "tissue. Smooth"
-    ],
-    "correct": "B",
-    "explanation": "A colon is used after the independent clause \"The human body has three types of muscle tissue\" to introduce the list of the three muscle types: smooth, cardiac, and skeletal.",
-    "prediction": false
-  },
-  {
     "qno": 971,
     "domain": "Standard English Conventions",
     "skill": "Form & sense",
@@ -16521,23 +15025,6 @@
     ],
     "correct": "D",
     "explanation": "A semicolon is needed to separate the two independent clauses, followed by a comma after the introductory phrase \"in that era.\"",
-    "prediction": false
-  },
-  {
-    "qno": 973,
-    "domain": "Standard English Conventions",
-    "skill": "Boundaries",
-    "difficulty": "hard",
-    "passage": "The editors of Home Ground: A Guide to the American Landscape turned to Pamela Frierson, an essayist, to craft the entry for “pahoehoe,” a term referring to a form of lava with a smooth or ropy surface. For “arroyo,” however, the editors chose the nonfiction ______ author of Adios to the Brushlands.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "writer Arturo Longoria",
-      "writer, Arturo Longoria,",
-      "writer, Arturo Longoria",
-      "writer Arturo Longoria,"
-    ],
-    "correct": "D",
-    "explanation": "No comma separates the descriptor \"the nonfiction writer\" from the essential name \"Arturo Longoria,\" while a comma is needed afterward before the nonessential appositive \"author of Adios to the Brushlands.\"",
     "prediction": false
   },
   {
@@ -16997,23 +15484,6 @@
     ],
     "correct": "D",
     "explanation": "A period after \"goods\" separates the two independent sentences, and \"That Bermuda relies on manufactured goods for the majority of its exports\" functions as a noun-clause subject for the verb \"places\".",
-    "prediction": false
-  },
-  {
-    "qno": 1001,
-    "domain": "Standard English Conventions",
-    "skill": "Boundaries",
-    "difficulty": "hard",
-    "passage": "All member nations of the North Atlantic Treaty Organization, or NATO—including Iceland, which joined in 1949; Hungary, which joined in 1999; and Bulgaria, which joined in ______ are committed to NATO's principle of collective defense, each member pledging to defend all others.",
-    "question_text": "Which choice completes the text so that it conforms to the conventions of Standard English?",
-    "options": [
-      "2004",
-      "2004—",
-      "2004;",
-      "2004,"
-    ],
-    "correct": "B",
-    "explanation": "An em-dash is required after \"2004\" to close the parenthetical list opened by the em-dash after \"NATO.\"",
     "prediction": false
   },
   {
