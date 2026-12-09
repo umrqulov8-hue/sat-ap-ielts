@@ -454,7 +454,7 @@
     var key = written ? Ufq.tex(q.explanation || '') : '';
     var sp = q.image_url ? Ufq.figNote(q.question_text) : { stem: q.question_text, note: '' };
     return {
-      id: q.id, subjectId: q.subject_id, subject: sub.title || 'Math', note: sp.note,
+      id: q.id, subjectId: q.subject_id, slug: sub.slug || '', subject: sub.title || 'Math', note: sp.note,
       english: english, passage: Ufq.paragraphs(show(q.passage || '')),
       stem: Ufq.tex(sp.stem), written: written, key: key,
       stemRaw: show(sp.stem || ''), optsRaw: written ? null : options.map(show), explRaw: q.explanation || '',
