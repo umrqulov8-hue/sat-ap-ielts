@@ -206,16 +206,32 @@
         link('btn', 'Practice ' + info.name + ' →', practiceUrl(sec, slug, info.skill, '', 10)));
       add(wrap, empty);
     } else {
-      var grid = el('div', 'lh-vids');
+      var groups = [], byTag = {};
       list.forEach(function (v) {
-        var card = nav('vcard sr fly', null, 'video/' + v.id);
-        var shot = el('div', 'lh-shot');
-        var thumb = v.thumbnail_url || U.ytThumb(v.video_url) || '';
-        if (thumb) { var img = el('img'); img.src = thumb; img.alt = ''; img.loading = 'lazy'; add(shot, img); } else add(shot, el('span', 'srf', 'Ufq.'));
-        add(shot, el('i', '', done['video:' + v.id] ? '✓' : '▶'));
-        var body = el('div', 'lh-vbody');
-        add(body, el('span', 'cap', v.topic_tag || info.name), el('span', 'srf lh-vtitle', v.title), v.description ? el('span', 'lh-desc', v.description) : null);
-        add(card, shot, body); add(grid, card);
+        var key = v.topic_tag || info.name;
+        if (!byTag[key]) { byTag[key] = { name: key, items: [] }; groups.push(byTag[key]); }
+        byTag[key].items.push(v);
+      });
+      var grid = el('div', 'lh-course');
+      groups.forEach(function (g, gi) {
+        var part = el('section', 'lh-unit');
+        if (groups.length > 1) {
+          var head = el('div', 'lh-unith');
+          add(head, el('i', 'srf', String(gi + 1)), el('h2', 'srf', g.name), el('small', '', count(g.items.length, 'video') + ' · watch in order'));
+          add(part, head);
+        }
+        var row = el('div', 'lh-vids');
+        g.items.forEach(function (v, vi) {
+          var card = nav('vcard sr fly', null, 'video/' + v.id);
+          var shot = el('div', 'lh-shot');
+          var thumb = v.thumbnail_url || U.ytThumb(v.video_url) || '';
+          if (thumb) { var img = el('img'); img.src = thumb; img.alt = ''; img.loading = 'lazy'; add(shot, img); } else add(shot, el('span', 'srf', 'Ufq.'));
+          add(shot, el('i', '', done['video:' + v.id] ? '✓' : '▶'), el('b', 'lh-partno', 'Part ' + (vi + 1)));
+          var body = el('div', 'lh-vbody');
+          add(body, el('span', 'cap', 'Part ' + (vi + 1) + ' of ' + g.items.length), el('span', 'srf lh-vtitle', v.title), v.description ? el('span', 'lh-desc', v.description) : null);
+          add(card, shot, body); add(row, card);
+        });
+        add(part, row); add(grid, part);
       });
       add(wrap, grid, link('lh-pill lh-self', 'Practice ' + info.name + ' →', practiceUrl(sec, slug, info.skill, '', 10)));
     }
@@ -429,16 +445,59 @@
   }
 
   /* ---------------- Articles ---------------- */
-  function minutes(text) { return Math.max(1, Math.round(String(text || '').split(/\s+/).length / 200)) + ' min read'; }
+  /* Article text is plain text with a little markup, drawn as elements (never as HTML):
+       ## Heading     ### Smaller heading     - bullet     1. numbered     > highlighted note
+       ![caption](/learn/picture.svg)     **bold**
+     A picture must come from /learn/ on this site or from an https address. */
+  function plain(body) {
+    return String(body || '').replace(/!\[[^\]]*\]\([^)]*\)/g, ' ').replace(/^(#{2,3}\s+|>\s+|[-*]\s+|\d+\.\s+)/gm, '').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
+  }
+  function minutes(text) { return Math.max(1, Math.round(plain(text).split(/\s+/).length / 200)) + ' min read'; }
+  function coverOf(body) {
+    var m = /!\[[^\]]*\]\(((?:\/learn\/[\w\-.\/]+|https:\/\/[^\s)]+))\)/.exec(String(body || ''));
+    return m ? m[1] : '';
+  }
+  function inline(parent, text) {
+    String(text).split(/(\*\*[^*]+\*\*)/).forEach(function (part) {
+      if (!part) return;
+      if (part.slice(0, 2) === '**' && part.slice(-2) === '**') add(parent, el('strong', '', part.slice(2, -2)));
+      else parent.appendChild(document.createTextNode(part));
+    });
+    return parent;
+  }
+  function richText(host, body) {
+    var list = null, kind = '';
+    function close() { list = null; kind = ''; }
+    String(body || '').split(/\r?\n/).forEach(function (raw) {
+      var line = raw.trim(), m;
+      if (!line) { close(); return; }
+      if ((m = /^(#{2,3})\s+(.+)$/.exec(line))) { close(); add(host, inline(el(m[1].length === 2 ? 'h2' : 'h3', 'sr srf lh-h'), m[2])); return; }
+      if ((m = /^!\[([^\]]*)\]\(((?:\/learn\/[\w\-.\/]+|https:\/\/[^\s)]+))\)$/.exec(line))) {
+        close();
+        var fig = el('figure', 'sr lh-figure'), img = el('img');
+        img.src = m[2]; img.alt = m[1]; img.loading = 'lazy'; img.decoding = 'async';
+        add(fig, img, m[1] ? el('figcaption', '', m[1]) : null); add(host, fig); return;
+      }
+      if ((m = /^>\s+(.+)$/.exec(line))) { close(); add(host, inline(el('p', 'sr lh-call'), m[1])); return; }
+      if ((m = /^(?:([-*])|(\d+)\.)\s+(.+)$/.exec(line))) {
+        var want = m[1] ? 'ul' : 'ol';
+        if (!list || kind !== want) { list = el(want, 'sr lh-list'); kind = want; add(host, list); }
+        add(list, inline(el('li'), m[3])); return;
+      }
+      close(); add(host, inline(el('p', 'sr'), line));
+    });
+  }
   function articles(p) {
     var box = el('div', 'lh-grid'); add(p, box);
     add(box, el('p', 'lh-quiet', 'Loading articles…'));
-    p.ready = U.rest('/rest/v1/articles?select=id,title,source_name,body,created_at&published=eq.true&order=created_at.desc&limit=200').then(function (rows) {
+    p.ready = U.rest('/rest/v1/articles?select=id,title,source_name,source_url,body,created_at&published=eq.true&order=created_at.desc&limit=200').then(function (rows) {
       box.textContent = '';
       if (!rows.length) { add(box, el('p', 'lh-quiet', 'No articles yet. New reading will appear here.')); return; }
       rows.forEach(function (a) {
-        var b = nav('lh-box lh-tap sr fly', null, 'articles/' + a.id);
-        add(b, el('span', 'cap', (done['article:' + a.id] ? '✓ Read · ' : '') + minutes(a.body)), el('span', 'lh-name srf', a.title), el('span', 'lh-desc', String(a.body || '').slice(0, 140) + '…'), a.source_name ? el('small', 'lh-meta', a.source_name) : null);
+        var b = nav('lh-box lh-tap lh-acard sr fly', null, 'articles/' + a.id);
+        var cov = coverOf(a.body), shot = null;
+        if (cov) { shot = el('span', 'lh-cover'); var im = el('img'); im.src = cov; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; add(shot, im); }
+        add(b, shot, el('span', 'cap', (done['article:' + a.id] ? '✓ Read · ' : '') + (a.source_url ? 'Article · ' + (a.source_name || 'web') : minutes(a.body))), el('span', 'lh-name srf', a.title), el('span', 'lh-desc', plain(a.body).slice(0, 150) + '…'), a.source_name ? el('small', 'lh-meta', a.source_name) : null);
         add(box, b);
       });
       reveal(box);
@@ -454,16 +513,16 @@
       var a = rows && rows[0];
       if (!a) { add(body, el('p', 'lh-quiet', 'This article is no longer here.')); return; }
       writeState({ last: { hash: 'articles/' + a.id, label: 'Article · ' + a.title } });
-      add(body, el('span', 'cap lh-eye', minutes(a.body) + ' · select a word to add it to your vocabulary'), el('h1', 'srf', a.title));
+      add(body, el('span', 'cap lh-eye', (a.source_url ? 'Article from ' + (a.source_name || 'the web') : minutes(a.body) + ' · select a word to add it to your vocabulary')), el('h1', 'srf', a.title));
       var text = el('div', 'lh-text');
-      String(a.body || '').split(/\n\s*\n/).forEach(function (par) { if (par.trim()) add(text, el('p', 'sr', par.trim())); });
+      richText(text, a.body);
       add(body, text);
-      if (a.source_name || a.source_url) {
-        var src = el('p', 'lh-quiet', 'Source: ');
-        if (/^https?:\/\//.test(a.source_url || '')) { var s = link('', a.source_name || a.source_url, a.source_url); s.target = '_blank'; s.rel = 'noopener noreferrer'; add(src, s); }
-        else add(src, document.createTextNode(a.source_name || ''));
-        add(body, src);
-      }
+      if (/^https:\/\//.test(a.source_url || '')) {
+        var full = link('btn lh-self', 'Read the full article on ' + (a.source_name || 'the original site') + ' →', a.source_url);
+        full.target = '_blank'; full.rel = 'noopener noreferrer';
+        var src = el('p', 'lh-quiet', 'Preview of an article by ' + (a.source_name || 'the original site') + '. The full text, examples and practice sets stay on their site.');
+        add(body, full, src);
+      } else if (a.source_name) add(body, el('p', 'lh-quiet', 'Source: ' + a.source_name));
       add(body, btn('btn navy lh-back', done['article:' + a.id] ? 'Read ✓' : 'Mark as read', function (e) { markDone('article', a.id); e.target.textContent = 'Read ✓'; }));
       selectable(text, a.title);
       reveal(text);
