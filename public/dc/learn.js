@@ -226,7 +226,7 @@
           var shot = el('div', 'lh-shot');
           var thumb = v.thumbnail_url || U.ytThumb(v.video_url) || '';
           if (thumb) { var img = el('img'); img.src = thumb; img.alt = ''; img.loading = 'lazy'; add(shot, img); } else add(shot, el('span', 'srf', 'Ufq.'));
-          add(shot, el('i', '', done['video:' + v.id] ? '✓' : '▶'), el('b', 'lh-partno', 'Part ' + (vi + 1)));
+          add(shot, el('i', '', done['video:' + v.id] ? '✓' : '▶'), el('span', 'lh-partno', 'Part ' + (vi + 1)));
           var body = el('div', 'lh-vbody');
           add(body, el('span', 'cap', 'Part ' + (vi + 1) + ' of ' + g.items.length), el('span', 'srf lh-vtitle', v.title), v.description ? el('span', 'lh-desc', v.description) : null);
           add(card, shot, body); add(row, card);
@@ -452,6 +452,10 @@
   function plain(body) {
     return String(body || '').replace(/!\[[^\]]*\]\([^)]*\)/g, ' ').replace(/^(#{2,3}\s+|>\s+|[-*]\s+|\d+\.\s+)/gm, '').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
   }
+  function teaser(body) {
+    var lines = String(body || '').split(/\r?\n/).map(function (x) { return x.trim(); }).filter(function (x) { return x && !/^(!\[|#|>|[-*]\s)/.test(x); });
+    var t = plain(lines[0] || body); return t.length > 150 ? t.slice(0, 147).replace(/\s+\S*$/, '') + '…' : t;
+  }
   function minutes(text) { return Math.max(1, Math.round(plain(text).split(/\s+/).length / 200)) + ' min read'; }
   function coverOf(body) {
     var m = /!\[[^\]]*\]\(((?:\/learn\/[\w\-.\/]+|https:\/\/[^\s)]+))\)/.exec(String(body || ''));
@@ -497,7 +501,7 @@
         var b = nav('lh-box lh-tap lh-acard sr fly', null, 'articles/' + a.id);
         var cov = coverOf(a.body), shot = null;
         if (cov) { shot = el('span', 'lh-cover'); var im = el('img'); im.src = cov; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; add(shot, im); }
-        add(b, shot, el('span', 'cap', (done['article:' + a.id] ? '✓ Read · ' : '') + (a.source_url ? 'Article · ' + (a.source_name || 'web') : minutes(a.body))), el('span', 'lh-name srf', a.title), el('span', 'lh-desc', plain(a.body).slice(0, 150) + '…'), a.source_name ? el('small', 'lh-meta', a.source_name) : null);
+        add(b, shot, el('span', 'cap', (done['article:' + a.id] ? '✓ Read · ' : '') + (a.source_url ? 'Article · ' + (a.source_name || 'web') : minutes(a.body))), el('span', 'lh-name srf', a.title), el('span', 'lh-desc', teaser(a.body)), a.source_name ? el('small', 'lh-meta', a.source_name) : null);
         add(box, b);
       });
       reveal(box);
