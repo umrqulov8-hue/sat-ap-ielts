@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<link rel="stylesheet" href="/dc/fonts.css"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/Newsreader-normal-latin.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/Newsreader-italic-latin.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/InterTight-normal-latin.woff2"><script src="/dc/config.js"></script><script src="/dc/bridge.js"></script>
+<link rel="stylesheet" href="/dc/fonts.css"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/Newsreader-normal-latin.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/Newsreader-italic-latin.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/InterTight-normal-latin.woff2"><script src="/dc/config.js"></script><script src="/dc/bridge.js"></script><script src="/dc/universities-data.js"></script>
 <style>html{scroll-behavior:smooth}html,body{margin:0;background:#FFFFFF}</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -75,8 +75,14 @@ a{color:#003049}
 <a class="nv" href="/mistakes"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9M12 7v5l3 2M17 3h4v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>Mistakes</a>
 <a class="nv" href="/mock-tests"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="1.8"></circle><path d="M12 9v4l2 2M10 2h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>Mock tests</a>
 <a class="nv" href="/universities" aria-current="page"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 18h18M2 21h20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>Universities</a>
-<a class="nv" href="/statement"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>Statement</a>
+<a class="nv" href="/games"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9v4M5 11h4M15 10.5h.01M18 12.5h.01M8 6h8a5 5 0 0 1 5 5v2.5a3.5 3.5 0 0 1-6.3 2.1L13.5 14h-3l-1.2 1.6A3.5 3.5 0 0 1 3 13.5V11a5 5 0 0 1 5-5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>Games</a>
+<a class="nv" href="/community"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.2-4.4A8 8 0 1 1 21 12z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path><path d="M8.5 11h7M8.5 14.5h4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>Community</a>
+<a class="nv" href="/music"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>Music</a>
+<a class="nv" href="/theater"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM10 9l5 3-5 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>Theater</a>
+<a class="nv" href="/meet"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="13" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"></rect><path d="M15 10l6-3.5v11L15 14z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg>UFQ Meet</a>
+<a class="nv" href="/games/friends"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>Friends</a>
 <a class="nv" href="/report"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>Report</a>
+<a class="nv" href="/history"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4M12 8v4l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>History</a>
 <a class="nv" href="/admin"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>Admin<span class="ownb">Owner</span></a>
 <div class="sideExtra" style="margin-top: auto; display: flex; flex-direction: column; gap: 12px">
 <a class="nv" href="/help"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"></circle><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.2v.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>Help</a>
@@ -101,8 +107,8 @@ a{color:#003049}
 
 <div class="tabs" role="tablist" aria-label="University sections">
 <button type="button" role="tab" class="tab" aria-selected="{{tabExploreOn}}" onClick="{{openExplore}}">Database</button>
-<button type="button" role="tab" class="tab" aria-selected="{{tabSavedOn}}" onClick="{{openSaved}}">Saved &amp; Chances ({{savedCount}})</button>
-<button type="button" role="tab" class="tab" aria-selected="{{tabDeadlinesOn}}" onClick="{{openDeadlines}}">Deadlines ({{deadlineCount}})</button>
+<button type="button" role="tab" class="tab" aria-selected="{{tabSavedOn}}" onClick="{{openSaved}}">{{savedTabLabel}}</button>
+<button type="button" role="tab" class="tab" aria-selected="{{tabDeadlinesOn}}" onClick="{{openDeadlines}}">{{deadlineTabLabel}}</button>
 <button type="button" role="tab" class="tab" aria-selected="{{tabAidOn}}" onClick="{{openAid}}">Financial Aid</button>
 </div>
 
@@ -113,7 +119,7 @@ a{color:#003049}
 <div class="fgrid">
 <label style="display: flex; flex-direction: column; gap: 5px; grid-column: span 2">
 <span class="cap" style="color: #669BBC">Name or city</span>
-<input type="text" class="inp" value="{{q}}" onInput="{{setQ}}" placeholder="e.g. Stanford, Boston, Oxford">
+<input type="text" class="inp" value="{{q}}" onInput="{{setQ}}" placeholder="e.g. Stanford, Boston">
 </label>
 <label style="display: flex; flex-direction: column; gap: 5px">
 <span class="cap" style="color: #669BBC">SAT min</span>
@@ -124,7 +130,7 @@ a{color:#003049}
 <input type="number" class="inp" min="400" max="1600" step="10" value="{{satMax}}" onInput="{{setSatMax}}" placeholder="1600">
 </label>
 <label style="display: flex; flex-direction: column; gap: 5px">
-<span class="cap" style="color: #669BBC">Max adm. rate</span>
+<span class="cap" style="color: #669BBC">Adm. rate</span>
 <select class="inp" value="{{admMax}}" onChange="{{setAdmMax}}">
 <option value="">Any</option>
 <option value="0.15">Under 15%</option>
@@ -135,7 +141,7 @@ a{color:#003049}
 </label>
 <label style="display: flex; flex-direction: column; gap: 5px">
 <span class="cap" style="color: #669BBC">State</span>
-<input type="text" class="inp" maxlength="20" value="{{stateFilter}}" onInput="{{setStateFilter}}" placeholder="e.g. CA, NY">
+<select class="inp" value="{{stateFilter}}" onChange="{{setStateFilter}}"><option value="">Any state</option><option value="AL">Alabama</option><option value="AK">Alaska</option><option value="AZ">Arizona</option><option value="AR">Arkansas</option><option value="CA">California</option><option value="CO">Colorado</option><option value="CT">Connecticut</option><option value="DE">Delaware</option><option value="DC">District of Columbia</option><option value="FL">Florida</option><option value="GA">Georgia</option><option value="HI">Hawaii</option><option value="ID">Idaho</option><option value="IL">Illinois</option><option value="IN">Indiana</option><option value="IA">Iowa</option><option value="KS">Kansas</option><option value="KY">Kentucky</option><option value="LA">Louisiana</option><option value="ME">Maine</option><option value="MD">Maryland</option><option value="MA">Massachusetts</option><option value="MI">Michigan</option><option value="MN">Minnesota</option><option value="MS">Mississippi</option><option value="MO">Missouri</option><option value="MT">Montana</option><option value="NE">Nebraska</option><option value="NV">Nevada</option><option value="NH">New Hampshire</option><option value="NJ">New Jersey</option><option value="NM">New Mexico</option><option value="NY">New York</option><option value="NC">North Carolina</option><option value="ND">North Dakota</option><option value="OH">Ohio</option><option value="OK">Oklahoma</option><option value="OR">Oregon</option><option value="PA">Pennsylvania</option><option value="RI">Rhode Island</option><option value="SC">South Carolina</option><option value="SD">South Dakota</option><option value="TN">Tennessee</option><option value="TX">Texas</option><option value="UT">Utah</option><option value="VT">Vermont</option><option value="VA">Virginia</option><option value="WA">Washington</option><option value="WV">West Virginia</option><option value="WI">Wisconsin</option><option value="WY">Wyoming</option></select>
 </label>
 </div>
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
@@ -148,6 +154,17 @@ a{color:#003049}
 <option value="large">Large (15,000+)</option>
 </select>
 </label>
+<label style="display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: rgba(0,48,73,.78)">
+<span class="cap" style="color: #669BBC">Sort</span>
+<select class="inp" style="width: auto; min-width: 170px" value="{{sortKey}}" onChange="{{setSortKey}}">
+<option value="">Most selective first</option>
+<option value="name_asc">Name A–Z</option>
+<option value="sat_desc">SAT, high to low</option>
+<option value="adm_asc">Admission rate, low to high</option>
+<option value="cost_asc">Cost, low to high</option>
+<option value="size_desc">Size, large to small</option>
+</select>
+</label>
 <div style="display: flex; gap: 8px; flex-wrap: wrap">
 <button type="button" class="ghost" onClick="{{resetFilters}}">Reset</button>
 <button type="submit" class="btn">{{searchLabel}}</button>
@@ -157,7 +174,7 @@ a{color:#003049}
 
 <sc-if value="{{scorecardMissingKey}}" hint-placeholder-val="{{ false }}">
 <div class="ucard" style="background: #F4F6F8; box-shadow: none">
-<span style="font-size: 14px; color: #003049; font-weight: 500">College Scorecard API key not configured — showing curated universities.</span>
+<span style="font-size: 13.5px; color: #003049; font-weight: 500">Showing our built-in list of {{catalogCount}} universities. Figures are rounded and approximate (public schools list the out-of-state price) — always confirm on the official website.</span>
 </div>
 </sc-if>
 
@@ -491,12 +508,13 @@ function normalizeUni(raw, source) {
   const state = raw.state || (raw.school && raw.school.state) || '';
   const country = raw.country || (state ? 'US' : '');
   const admRaw = raw.admission_rate != null ? raw.admission_rate
+    : raw.admissionRate != null ? raw.admissionRate
     : (raw.latest && raw.latest.admissions && raw.latest.admissions.admission_rate ? raw.latest.admissions.admission_rate.overall : null);
   const satObj = raw.latest && raw.latest.admissions && raw.latest.admissions.sat_scores;
-  const rw25 = raw.sat_rw_25 != null ? raw.sat_rw_25 : (satObj && satObj['25th_percentile'] ? satObj['25th_percentile'].critical_reading : null);
-  const rw75 = raw.sat_rw_75 != null ? raw.sat_rw_75 : (satObj && satObj['75th_percentile'] ? satObj['75th_percentile'].critical_reading : null);
-  const m25 = raw.sat_math_25 != null ? raw.sat_math_25 : (satObj && satObj['25th_percentile'] ? satObj['25th_percentile'].math : null);
-  const m75 = raw.sat_math_75 != null ? raw.sat_math_75 : (satObj && satObj['75th_percentile'] ? satObj['75th_percentile'].math : null);
+  const rw25 = raw.sat_rw_25 != null ? raw.sat_rw_25 : raw.satRw25 != null ? raw.satRw25 : (satObj && satObj['25th_percentile'] ? satObj['25th_percentile'].critical_reading : null);
+  const rw75 = raw.sat_rw_75 != null ? raw.sat_rw_75 : raw.satRw75 != null ? raw.satRw75 : (satObj && satObj['75th_percentile'] ? satObj['75th_percentile'].critical_reading : null);
+  const m25 = raw.sat_math_25 != null ? raw.sat_math_25 : raw.satMath25 != null ? raw.satMath25 : (satObj && satObj['25th_percentile'] ? satObj['25th_percentile'].math : null);
+  const m75 = raw.sat_math_75 != null ? raw.sat_math_75 : raw.satMath75 != null ? raw.satMath75 : (satObj && satObj['75th_percentile'] ? satObj['75th_percentile'].math : null);
   const costRaw = raw.cost != null ? raw.cost
     : (raw.latest && raw.latest.cost && raw.latest.cost.attendance ? raw.latest.cost.attendance.academic_year : null);
   const sizeRaw = raw.size != null ? raw.size
@@ -509,17 +527,31 @@ function normalizeUni(raw, source) {
     city: String(city),
     state: String(state),
     country: String(country),
-    admission_rate: admRaw != null && admRaw !== '' ? Number(admRaw) : null,
-    sat_rw_25: rw25 != null && rw25 !== '' ? Number(rw25) : null,
-    sat_rw_75: rw75 != null && rw75 !== '' ? Number(rw75) : null,
-    sat_math_25: m25 != null && m25 !== '' ? Number(m25) : null,
-    sat_math_75: m75 != null && m75 !== '' ? Number(m75) : null,
-    cost: costRaw != null && costRaw !== '' ? Number(costRaw) : null,
-    size: sizeRaw != null && sizeRaw !== '' ? Number(sizeRaw) : null,
+    admission_rate: numOrNull(admRaw),
+    sat_rw_25: numOrNull(rw25),
+    sat_rw_75: numOrNull(rw75),
+    sat_math_25: numOrNull(m25),
+    sat_math_75: numOrNull(m75),
+    cost: numOrNull(costRaw),
+    size: numOrNull(sizeRaw),
+    sat_avg: raw.satAvg != null && raw.satAvg !== '' ? Number(raw.satAvg) : (raw.sat_avg != null ? Number(raw.sat_avg) : null),
     website: safeUrl(webRaw),
     source: source
   };
 }
+
+function numOrNull(v) { return v != null && v !== '' && Number.isFinite(Number(v)) ? Number(v) : null; }
+
+function builtinUnis() {
+  const rows = Array.isArray(window.UFQ_UNIS) ? window.UFQ_UNIS : [];
+  return rows.map((r) => ({
+    id: 'b:' + r[0], name: r[1], city: r[2], state: r[3], country: 'US',
+    admission_rate: r[4] / 100, sat_rw_25: r[5], sat_rw_75: r[6], sat_math_25: r[7], sat_math_75: r[8],
+    sat_avg: Math.round((r[5] + r[6] + r[7] + r[8]) / 2), cost: r[9], size: r[10], website: safeUrl(r[11]), source: 'builtin'
+  }));
+}
+
+const PAGE_SIZE = 12;
 
 function satRangeOf(u) {
   if (u.sat_rw_25 != null && u.sat_math_25 != null && u.sat_rw_75 != null && u.sat_math_75 != null) {
@@ -540,12 +572,15 @@ class Component extends DCLogic {
       admMax: '',
       stateFilter: '',
       sizeFilter: '',
+      sortKey: '',
       page: 0,
       hasMore: false,
       uniLoading: true,
       uniError: '',
       scorecardMissingKey: false,
       scorecardUnis: [],
+      scorecardOn: false,
+      builtinUnis: builtinUnis(),
       extraUnis: [],
       savedRows: [],
       deadlines: [],
@@ -593,47 +628,48 @@ class Component extends DCLogic {
 
   searchScorecard(page) {
     const p = page != null ? page : this.state.page;
+    const st = this.state;
     const params = new URLSearchParams();
     params.set('op', 'uni');
-    if (this.state.q.trim()) params.set('q', this.state.q.trim());
-    if (this.state.satMin) params.set('sat_min', this.state.satMin);
-    if (this.state.satMax) params.set('sat_max', this.state.satMax);
-    if (this.state.admMax) params.set('adm_max', this.state.admMax);
-    if (this.state.stateFilter.trim()) params.set('state', this.state.stateFilter.trim().toUpperCase());
-    if (this.state.sizeFilter) params.set('size', this.state.sizeFilter);
+    if (st.q.trim()) params.set('q', st.q.trim());
+    if (st.satMin) params.set('sat_min', st.satMin);
+    if (st.satMax) params.set('sat_max', st.satMax);
+    if (st.admMax) params.set('adm_max', st.admMax);
+    if (st.stateFilter) params.set('state', st.stateFilter);
+    if (st.sizeFilter === 'small') params.set('size_max', '4999');
+    if (st.sizeFilter === 'medium') { params.set('size_min', '5000'); params.set('size_max', '14999'); }
+    if (st.sizeFilter === 'large') params.set('size_min', '15000');
+    params.set('sort', st.sortKey || 'adm_asc');
     params.set('page', String(p));
+    params.set('per_page', String(PAGE_SIZE));
 
+    const token = (this._searchToken = (this._searchToken || 0) + 1);
     this.setState({ uniLoading: true, uniError: '', page: p });
     fetch('/api/admin?' + params.toString(), { headers: { Accept: 'application/json' } })
       .then(async (res) => {
         let data = null;
         try { data = await res.json(); } catch (e) {}
+        if (token !== this._searchToken) return; /* a newer search is in flight */
         if (!res.ok) {
           const msg = (data && (data.error || data.message)) || ('HTTP ' + res.status);
-          if (res.status === 404 || res.status === 501 || res.status === 503 || /SCORECARD|not configured|missing key/i.test(msg)) {
-            this.setState({ uniLoading: false, scorecardMissingKey: true, scorecardUnis: [], hasMore: false });
-            return;
-          }
-          throw new Error(msg);
-        }
-        if (data && (data.configured === false || data.unconfigured === true || /SCORECARD_API_KEY|not configured/i.test(String(data.error || data.notice || '')))) {
-          this.setState({ uniLoading: false, scorecardMissingKey: true, scorecardUnis: [], hasMore: false });
+          /* the live search is optional: fall back to the built-in list instead of showing an error */
+          this.setState({ uniLoading: false, scorecardOn: false, scorecardUnis: [], hasMore: false });
           return;
         }
-        const rawList = Array.isArray(data && data.results) ? data.results : (Array.isArray(data && data.items) ? data.items : (Array.isArray(data) ? data : []));
-        const norm = rawList.map((r) => normalizeUni(r, 'scorecard')).filter(Boolean);
-        const total = data && data.metadata && data.metadata.total != null ? Number(data.metadata.total) : null;
-        const perPage = (data && data.metadata && Number(data.metadata.per_page)) || 20;
-        const hasMore = total != null ? ((p + 1) * perPage < total) : (norm.length >= 20);
-        this.setState({ uniLoading: false, scorecardMissingKey: false, scorecardUnis: norm, hasMore: hasMore });
-      })
-      .catch((err) => {
-        const msg = String((err && err.message) || err || '');
-        if (/SCORECARD|not configured/i.test(msg)) {
-          this.setState({ uniLoading: false, scorecardMissingKey: true, scorecardUnis: [], hasMore: false });
-        } else {
-          this.setState({ uniLoading: false, uniError: msg || 'Could not reach university search API.', scorecardUnis: [] });
+        if (!data || data.configured !== true) {
+          this.setState({ uniLoading: false, scorecardOn: false, scorecardUnis: [], hasMore: false });
+          return;
         }
+        const rawList = Array.isArray(data.results) ? data.results : [];
+        const norm = rawList.map((r) => normalizeUni(r, 'scorecard')).filter(Boolean);
+        const total = numOrNull(data.total);
+        const perPage = numOrNull(data.perPage) || PAGE_SIZE;
+        const hasMore = total != null ? ((p + 1) * perPage < total) : (norm.length >= perPage);
+        this.setState({ uniLoading: false, scorecardOn: true, scorecardUnis: norm, hasMore: hasMore });
+      })
+      .catch(() => {
+        if (token !== this._searchToken) return;
+        this.setState({ uniLoading: false, scorecardOn: false, scorecardUnis: [], hasMore: false });
       });
   }
 
@@ -662,7 +698,8 @@ class Component extends DCLogic {
     if (!u || !u.id) return;
     window.Ufq.rest('/rest/v1/practice_tests?select=score,total,subject,taken_at&user_id=eq.' + encodeURIComponent(u.id) + '&order=taken_at.desc&limit=100')
       .then((rows) => {
-        const valid = (Array.isArray(rows) ? rows : []).filter((r) => Number(r.total) >= 1);
+        /* only full SAT mock tests count; a 5-question practice set must not look like a 1600 */
+        const valid = (Array.isArray(rows) ? rows : []).filter((r) => String(r.subject || '').toUpperCase() === 'SAT' && Number(r.total) >= 20);
         if (!valid.length) { this.setState({ bestSat: null, bestSatCount: 0 }); return; }
         let best = 0;
         valid.forEach((r) => {
@@ -728,16 +765,32 @@ class Component extends DCLogic {
     const sz = this.state.sizeFilter;
     return list.filter((u) => {
       if (q && (u.name + ' ' + u.city + ' ' + u.country).toLowerCase().indexOf(q) === -1) return false;
-      if (st && (u.state + ' ' + u.country).toLowerCase().indexOf(st) === -1) return false;
+      if (st && String(u.state || '').toLowerCase() !== st) return false;
       if (aMax != null && (u.admission_rate == null || u.admission_rate > aMax)) return false;
       const sr = satRangeOf(u);
       if (sMin != null && (!sr || sr[1] < sMin)) return false;
       if (sMax != null && (!sr || sr[0] > sMax)) return false;
       if (sz === 'small' && (u.size == null || u.size >= 5000)) return false;
-      if (sz === 'medium' && (u.size == null || u.size < 5000 || u.size > 15000)) return false;
-      if (sz === 'large' && (u.size == null || u.size <= 15000)) return false;
+      if (sz === 'medium' && (u.size == null || u.size < 5000 || u.size >= 15000)) return false;
+      if (sz === 'large' && (u.size == null || u.size < 15000)) return false;
       return true;
     });
+  }
+
+  sortList(list, key) {
+    const mid = (u) => { const r = satRangeOf(u); return r ? (r[0] + r[1]) / 2 : (u.sat_avg != null ? u.sat_avg : null); };
+    const by = (get, dir) => (a, b) => {
+      const x = get(a), y = get(b);
+      if (x == null && y == null) return a.name.localeCompare(b.name);
+      if (x == null) return 1;
+      if (y == null) return -1;
+      return x === y ? a.name.localeCompare(b.name) : (x - y) * dir;
+    };
+    if (key === 'name_asc') return list.slice().sort((a, b) => a.name.localeCompare(b.name));
+    if (key === 'sat_desc') return list.slice().sort(by(mid, -1));
+    if (key === 'cost_asc') return list.slice().sort(by((u) => u.cost, 1));
+    if (key === 'size_desc') return list.slice().sort(by((u) => u.size, -1));
+    return list.slice().sort(by((u) => u.admission_rate, 1));
   }
 
   renderVals() {
@@ -745,13 +798,25 @@ class Component extends DCLogic {
     const savedSet = {};
     s.savedRows.forEach((r) => { savedSet[r.uni_id] = true; });
 
-    const filteredExtra = this.filterExtra(s.extraUnis);
     const seen = {};
-    const merged = [];
-    s.scorecardUnis.concat(filteredExtra).forEach((u) => {
-      const k = u.id;
-      if (!seen[k]) { seen[k] = true; merged.push(u); }
-    });
+    let merged = [];
+    let hasMoreNow = false;
+    let pageIdx = s.page;
+    if (s.scorecardOn) {
+      const extras = s.page === 0 ? this.sortList(this.filterExtra(s.extraUnis), s.sortKey) : [];
+      extras.concat(s.scorecardUnis).forEach((u) => {
+        if (!seen[u.id]) { seen[u.id] = true; merged.push(u); }
+      });
+      hasMoreNow = s.hasMore;
+    } else {
+      const byName = {};
+      this.filterExtra(s.builtinUnis.concat(s.extraUnis)).forEach((u) => { byName[u.name.toLowerCase()] = u; });
+      const all = this.sortList(Object.keys(byName).map((k) => byName[k]), s.sortKey);
+      const last = Math.max(0, Math.ceil(all.length / PAGE_SIZE) - 1);
+      pageIdx = Math.min(s.page, last);
+      merged = all.slice(pageIdx * PAGE_SIZE, (pageIdx + 1) * PAGE_SIZE);
+      hasMoreNow = pageIdx < last;
+    }
 
     const uniCards = merged.map((u) => {
       const isSaved = !!savedSet[u.id];
@@ -762,11 +827,11 @@ class Component extends DCLogic {
       return {
         name: u.name,
         location: locParts.join(', ') || 'Location not reported',
-        sourceLabel: u.source === 'curated' ? 'Curated' : 'Scorecard',
+        sourceLabel: u.source === 'scorecard' ? 'Scorecard' : (u.source === 'curated' ? 'Curated' : 'Built-in'),
         saveLabel: isSaved ? 'Saved' : 'Save',
         saveBtnClass: isSaved ? 'btn navy' : 'ghost',
         admText: u.admission_rate != null ? Math.round(u.admission_rate * 100) + '%' : '—',
-        satTotalText: sr ? (sr[0] + '–' + sr[1]) : '—',
+        satTotalText: sr ? (sr[0] + '–' + sr[1]) : (u.sat_avg != null ? ('avg ' + u.sat_avg) : '—'),
         costText: u.cost != null ? ('$' + Number(u.cost).toLocaleString('en-US')) : '—',
         sizeText: u.size != null ? Number(u.size).toLocaleString('en-US') : '—',
         satBreakdownText: [rwText, mathText].filter(Boolean).join(' · ') || 'SAT breakdown not reported',
@@ -786,7 +851,7 @@ class Component extends DCLogic {
       let chanceDetail = 'This university has no reported 25th–75th SAT range.';
       if (sr && s.bestSat == null) {
         chanceLabel = 'No score yet';
-        chanceDetail = 'Take a practice test to compare your estimated SAT against ' + sr[0] + '–' + sr[1] + '.';
+        chanceDetail = 'Take a SAT mock test to compare your estimated SAT against ' + sr[0] + '–' + sr[1] + '.';
       } else if (sr && s.bestSat != null) {
         if (s.bestSat >= sr[1]) {
           chanceLabel = 'Likely';
@@ -826,7 +891,8 @@ class Component extends DCLogic {
       RD: ['#F4F6F8', '#003049'],
       Scholarship: ['#F6DDB0', '#003049']
     };
-    const todayIso = new Date().toISOString().slice(0, 10);
+    const nowD = new Date();
+    const todayIso = nowD.getFullYear() + '-' + String(nowD.getMonth() + 1).padStart(2, '0') + '-' + String(nowD.getDate()).padStart(2, '0');
     const todayMs = new Date(todayIso + 'T00:00:00').getTime();
 
     const deadlineItems = s.deadlines.map((d) => {
@@ -905,8 +971,8 @@ class Component extends DCLogic {
       openSaved: () => this.setState({ tab: 'saved' }),
       openDeadlines: () => this.setState({ tab: 'deadlines' }),
       openAid: () => this.setState({ tab: 'aid' }),
-      savedCount: String(s.savedRows.length),
-      deadlineCount: String(s.deadlines.length),
+      savedTabLabel: 'Saved & Chances (' + s.savedRows.length + ')',
+      deadlineTabLabel: 'Deadlines (' + s.deadlines.length + ')',
 
       q: s.q,
       satMin: s.satMin,
@@ -914,31 +980,34 @@ class Component extends DCLogic {
       admMax: s.admMax,
       stateFilter: s.stateFilter,
       sizeFilter: s.sizeFilter,
-      setQ: (e) => this.setState({ q: e.target.value }),
+      setQ: (e) => this.setState({ q: e.target.value, page: 0 }),
       setSatMin: (e) => this.setState({ satMin: e.target.value }),
       setSatMax: (e) => this.setState({ satMax: e.target.value }),
       setAdmMax: (e) => this.setState({ admMax: e.target.value }),
-      setStateFilter: (e) => this.setState({ stateFilter: e.target.value }),
-      setSizeFilter: (e) => this.setState({ sizeFilter: e.target.value }),
+      setStateFilter: (e) => this.setState({ stateFilter: e.target.value, page: 0 }),
+      sortKey: s.sortKey,
+      setSortKey: (e) => this.setState({ sortKey: e.target.value, page: 0 }, () => this.searchScorecard(0)),
+      setSizeFilter: (e) => this.setState({ sizeFilter: e.target.value, page: 0 }),
       resetFilters: () => {
-        this.setState({ q: '', satMin: '', satMax: '', admMax: '', stateFilter: '', sizeFilter: '' }, () => this.searchScorecard(0));
+        this.setState({ q: '', satMin: '', satMax: '', admMax: '', stateFilter: '', sizeFilter: '', sortKey: '', page: 0 }, () => this.searchScorecard(0));
       },
       runSearch: (e) => { if (e && e.preventDefault) e.preventDefault(); this.searchScorecard(0); },
       searchLabel: s.uniLoading ? 'Searching…' : 'Search',
-      scorecardMissingKey: s.scorecardMissingKey,
+      scorecardMissingKey: !s.scorecardOn && !s.uniLoading,
       uniError: !!s.uniError,
       uniErrorText: s.uniError,
-      uniLoading: s.uniLoading,
+      uniLoading: s.uniLoading && s.scorecardOn,
       noUniResults: !s.uniLoading && !uniCards.length,
+      catalogCount: String(s.builtinUnis.length + s.extraUnis.length),
       uniCards: uniCards,
-      hasMorePages: s.hasMore || s.page > 0,
-      isFirstPage: s.page === 0,
-      pageNum: String(s.page + 1),
-      prevPage: () => { if (s.page > 0) this.searchScorecard(s.page - 1); },
-      nextPage: () => { if (s.hasMore) this.searchScorecard(s.page + 1); },
+      hasMorePages: hasMoreNow || pageIdx > 0,
+      isFirstPage: pageIdx === 0,
+      pageNum: String(pageIdx + 1),
+      prevPage: () => { if (pageIdx > 0) { if (s.scorecardOn) this.searchScorecard(pageIdx - 1); else this.setState({ page: pageIdx - 1 }); } },
+      nextPage: () => { if (hasMoreNow) { if (s.scorecardOn) this.searchScorecard(pageIdx + 1); else this.setState({ page: pageIdx + 1 }); } },
 
       bestSatDisplay: s.bestSat != null ? String(s.bestSat) : '—',
-      bestSatNote: s.bestSat != null ? ('Best estimate across ' + s.bestSatCount + ' practice test' + (s.bestSatCount === 1 ? '' : 's')) : 'No practice tests recorded yet',
+      bestSatNote: s.bestSat != null ? ('Best estimate across ' + s.bestSatCount + ' SAT mock test' + (s.bestSatCount === 1 ? '' : 's')) : 'No SAT mock tests recorded yet',
       noSavedUnis: !savedCards.length,
       savedCards: savedCards,
 
