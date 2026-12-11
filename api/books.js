@@ -324,129 +324,99 @@ async function wpBook(id) {
   return remember('wp:' + id, { title: pg.title, author: 'Wikipedia', body }, 30 * 60 * 1000);
 }
 
-/* ---------- Nature Scientific Reports (Open Access, CC BY 4.0) ---------- */
-const NR_ID_RE = /^s\d{5}-\d{3}-\d{4,6}-[\dxX]$/;
-const NR_SKIP = /^(inline recommendations|references|acknowledgements|funding|author information|ethics declarations|additional information|rights and permissions|about this article)$/i;
-function nrCards(html, note) {
-  const out = [], seen = {};
-  const re = /<article\b[^>]*>([\s\S]*?)<\/article>/gi;
-  let m;
-  while ((m = re.exec(html)) && out.length < 16) {
-    const block = m[1];
-    const lm = /href="(?:https?:\/\/www\.nature\.com)?\/articles\/(s\d{5}-\d{3}-\d{4,6}-[\dxX]+)"[^>]*>([\s\S]*?)<\/a>/i.exec(block);
-    if (!lm) continue;
-    const id = lm[1];
-    if (seen[id]) continue;
-    seen[id] = 1;
-    const title = plain(lm[2]);
-    if (!title) continue;
-    const imgM = /<img[^>]+src="(https:\/\/media\.springernature\.com\/[^"]+)"/i.exec(block);
-    const authors = [];
-    const authRe = /<li[^>]+itemprop="creator"[^>]*>([\s\S]*?)<\/li>/gi;
-    let am;
-    while ((am = authRe.exec(block)) && authors.length < 3) {
-      const name = plain(am[1]);
-      if (name) authors.push(name);
-    }
-    const ym = /<time[^>]+datetime="(\d{4})/i.exec(block);
-    const sumM = /<div[^>]+data-test="article-description"[^>]*>([\s\S]*?)<\/div>/i.exec(block);
-    out.push({
-      src: 'nr',
-      id,
-      title,
-      author: authors.join(', ') + (authors.length >= 3 ? ' et al.' : ''),
-      year: ym ? ym[1] : '',
-      cover: imgM ? decode(imgM[1]) : '',
-      lang: 'en',
-      note: note || 'Scientific Reports · Open Access',
-      summary: sumM ? plain(sumM[1]) : ''
-    });
-  }
-  return out;
+/* ---------- Nature Scientific Reports via Europe PMC (Open Access, CC BY 4.0) ---------- */
+const NR_ID_RE = /^PMC\d{4,12}$/;
+const EPMC = 'https://www.ebi.ac.uk/europepmc/webservices/rest';
+function nrCard(r, note) {
+  const doi = r.doi || '';
+  const slug = doi.replace(/^10\.1038\//, '');
+  return {
+    src: 'nr',
+    id: r.pmcid,
+    title: decode(r.title || '').replace(/<[^>]+>/g, '').trim(),
+    author: String(r.authorString || '').replace(/\.$/, ''),
+    year: String(r.pubYear || ''),
+    cover: '',
+    lang: 'en',
+    note: note || 'Scientific Reports · Open Access',
+    summary: decode(r.abstractText || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(),
+    _slug: slug
+  };
+}
+async function nrQuery(query, sort) {
+  const params = new URLSearchParams({ query, format: 'json', pageSize: '12', resultType: 'core' });
+  if (sort) params.set('sort', sort);
+  const j = JSON.parse(await fetchText(EPMC + '/search?' + params.toString(), 9000));
+  return ((j.resultList && j.resultList.result) || []).filter((r) => r.pmcid && NR_ID_RE.test(r.pmcid));
 }
 async function nrPopular() {
   const hit = recall('nrpop');
   if (hit) return hit;
-  const hub = await fetchText('https://www.nature.com/srep/highlights/top-articles', 9000);
-  const cols = [], seen = {};
-  const colRe = /href="(?:https?:\/\/www\.nature\.com)?(\/collections\/[a-z0-9]+)\/?/gi;
-  let m;
-  while ((m = colRe.exec(hub)) && cols.length < 2) {
-    if (!seen[m[1]]) { seen[m[1]] = 1; cols.push(m[1]); }
-  }
-  if (!cols.length) cols.push('/collections/afjdaicdhg');
-  const pages = await Promise.all(cols.map((p) => fetchText('https://www.nature.com' + p, 9000).catch(() => '')));
-  const list = [], idSeen = {};
-  for (const html of pages) {
-    for (const c of nrCards(html, 'Scientific Reports · Top Articles')) {
-      if (!idSeen[c.id]) { idSeen[c.id] = 1; list.push(c); }
-    }
-  }
-  return remember('nrpop', list.slice(0, 16), 6 * 3600 * 1000);
+  const rows = await nrQuery('JOURNAL:"Scientific Reports" AND OPEN_ACCESS:Y', 'CITED desc');
+  const list = rows.map((r) => nrCard(r, 'Scientific Reports · Top Cited'));
+  return remember('nrpop', list, 6 * 3600 * 1000);
 }
 async function nrSearch(text) {
-  const html = await fetchText('https://www.nature.com/search?' + new URLSearchParams({ journal: 'srep', q: text }).toString(), 9000);
-  return nrCards(html, 'Scientific Reports · Open Access').slice(0, 12);
-}
-function nrMetas(html, name) {
-  const out = [];
-  const re = new RegExp('<meta[^>]+name="' + name + '"[^>]+content="([^"]*)"', 'gi');
-  let m;
-  while ((m = re.exec(html))) out.push(decode(m[1]).trim());
-  return out;
+  const q = text.replace(/["()]/g, ' ').trim();
+  const rows = await nrQuery('JOURNAL:"Scientific Reports" AND OPEN_ACCESS:Y AND (' + q + ')');
+  return rows.map((r) => nrCard(r, 'Scientific Reports · Open Access'));
 }
 async function nrInfo(id) {
   if (!NR_ID_RE.test(id)) return null;
-  const html = await fetchText('https://www.nature.com/articles/' + id, 10000);
-  const title = nrMetas(html, 'citation_title')[0] || plain((/<h1[^>]*>([\s\S]*?)<\/h1>/i.exec(html) || [])[1] || '');
-  if (!title) return null;
-  const authors = nrMetas(html, 'citation_author');
-  const author = authors.slice(0, 3).join(', ') + (authors.length > 3 ? ' et al.' : '');
-  const pubDate = nrMetas(html, 'citation_publication_date')[0] || '';
-  const absM = /<div[^>]+id="Abs1-content"[^>]*>([\s\S]*?)<\/div>/i.exec(html);
-  const desc = absM ? plain(absM[1]) : (nrMetas(html, 'description')[0] || '');
+  const rows = await nrQuery('PMCID:' + id);
+  const r = rows[0];
+  if (!r) return null;
+  const c = nrCard(r);
+  const natureUrl = c._slug ? 'https://www.nature.com/articles/' + encodeURIComponent(c._slug) : 'https://europepmc.org/article/PMC/' + id.replace(/^PMC/, '');
   return {
     src: 'nr',
     id,
-    title,
-    author: author || 'Scientific Reports',
-    year: pubDate.slice(0, 4),
+    title: c.title,
+    author: c.author || 'Scientific Reports',
+    year: c.year,
     cover: '',
     language: 'English',
-    summary: desc,
-    subjects: ['Scientific Reports', 'Research'],
+    summary: c.summary,
+    subjects: ['Scientific Reports', 'Open Access'],
     license: 'CC BY 4.0',
-    source: 'https://www.nature.com/articles/' + id
+    source: natureUrl
   };
 }
 async function nrBook(id) {
   const hit = recall('nr:' + id);
   if (hit) return hit;
   if (!NR_ID_RE.test(id)) throw new Error('missing');
-  const html = await fetchText('https://www.nature.com/articles/' + id, 12000);
-  const title = nrMetas(html, 'citation_title')[0] || plain((/<h1[^>]*>([\s\S]*?)<\/h1>/i.exec(html) || [])[1] || '');
-  const authors = nrMetas(html, 'citation_author');
-  const author = (authors.slice(0, 3).join(', ') + (authors.length > 3 ? ' et al.' : '')) || 'Scientific Reports';
+  const [info, xml] = await Promise.all([
+    nrInfo(id),
+    fetchText(EPMC + '/' + id + '/fullTextXML', 12000)
+  ]);
+  const cleaned = String(xml || '')
+    .replace(/<table-wrap[\s\S]*?<\/table-wrap>/gi, '')
+    .replace(/<fig[\s\S]*?<\/fig>/gi, '')
+    .replace(/<ref-list[\s\S]*?<\/ref-list>/gi, '')
+    .replace(/<ack[\s\S]*?<\/ack>/gi, '')
+    .replace(/<fn-group[\s\S]*?<\/fn-group>/gi, '');
   const out = [];
-  const secRe = /<section[^>]+data-title="([^"]+)"[^>]*>([\s\S]*?)<\/section>/gi;
-  let m;
-  while ((m = secRe.exec(html))) {
-    const secTitle = decode(m[1]).trim();
-    if (NR_SKIP.test(secTitle)) continue;
-    out.push('§ ' + secTitle);
-    const secHtml = m[2];
-    const blkRe = /<(h3|h4|p)[^>]*>([\s\S]*?)<\/\1>/gi;
-    let bm;
-    while ((bm = blkRe.exec(secHtml))) {
-      const txt = plain(bm[2]).replace(/\s+/g, ' ').trim();
+  const absM = /<abstract[^>]*>([\s\S]*?)<\/abstract>/i.exec(cleaned);
+  if (absM) {
+    out.push('§ Abstract');
+    const absText = plain(absM[1].replace(/<\/p>/gi, '\n\n')).replace(/\s+/g, ' ').trim();
+    if (absText) out.push(absText);
+  }
+  const bodyM = /<body[^>]*>([\s\S]*?)<\/body>/i.exec(cleaned);
+  if (bodyM) {
+    const tokRe = /<(title|p)\b[^>]*>([\s\S]*?)<\/\1>/gi;
+    let m;
+    while ((m = tokRe.exec(bodyM[1]))) {
+      const txt = decode(m[2].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
       if (!txt) continue;
-      if (bm[1].toLowerCase() === 'h3' || bm[1].toLowerCase() === 'h4') out.push('§ ' + txt);
+      if (m[1].toLowerCase() === 'title') out.push('§ ' + txt);
       else out.push(txt);
     }
   }
   const body = out.join('\n\n');
   if (body.length < 60) throw new Error('empty');
-  return remember('nr:' + id, { title: title || id, author, body }, 30 * 60 * 1000);
+  return remember('nr:' + id, { title: (info && info.title) || id, author: (info && info.author) || 'Scientific Reports', body }, 30 * 60 * 1000);
 }
 
 /* ---------- Manga (MangaDex): information pages only, with links to read it on MangaDex or at the official publisher ---------- */
