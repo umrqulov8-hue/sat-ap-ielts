@@ -801,13 +801,27 @@
   })();
   /* remove the design's sample-only areas and fix role-based links */
   var hideAdmin = document.createElement('style'); hideAdmin.textContent = 'a.nv[href="/admin"]{display:none!important}.drawer,.dlg,.dlg *{scrollbar-width:none}.drawer::-webkit-scrollbar,.dlg::-webkit-scrollbar,.dlg *::-webkit-scrollbar{display:none}'; (document.head || document.documentElement).appendChild(hideAdmin);
-  function showAdminLink(role) {
-    if (role !== 'admin' && role !== 'owner' && role !== 'teacher' && role !== 'editor') return false;
-    var st2 = document.createElement('style');
-    st2.textContent = 'a.nv[href="/admin"]{display:flex!important}';
-    document.head.appendChild(st2);
-    return true;
+  /* The role is remembered, so the Admin entry is in the side menu from the first paint instead of
+     popping in after the profile request on every page. The request below still has the last word. */
+  var adminStyle = null;
+  function setAdminLink(on) {
+    if (on && !adminStyle) {
+      adminStyle = document.createElement('style');
+      adminStyle.textContent = 'a.nv[href="/admin"]{display:flex!important}';
+      (document.head || document.documentElement).appendChild(adminStyle);
+    } else if (!on && adminStyle) { adminStyle.remove(); adminStyle = null; }
   }
+  var STAFF = { admin: 1, owner: 1, teacher: 1, editor: 1 };
+  function showAdminLink(role) {
+    var ok = !!STAFF[role];
+    try { localStorage.setItem('ufq_role', JSON.stringify({ id: (Ufq.user() || {}).id || '', role: ok ? role : '' })); } catch (e) { /* storage blocked */ }
+    setAdminLink(ok);
+    return ok;
+  }
+  try {
+    var cr = JSON.parse(localStorage.getItem('ufq_role') || 'null');
+    if (cr && cr.id && Ufq.user() && cr.id === Ufq.user().id && STAFF[cr.role]) setAdminLink(true);
+  } catch (e) { /* no remembered role */ }
   if (Ufq.isSignedIn()) {
     /* app pages ask once, below, together with the suspended flag */
     if (!page || PUBLIC[page]) {
@@ -1071,7 +1085,9 @@
     return { cur: cur, usedThisWeek: !!used[weekOf(new Date())] };
   };
   /* sidebar: real target line, initial, streak-freeze count */
+  var decR = null, decObs = null;
   Ufq.decorate = function (R) {
+    if (R) decR = R;
     var g = Ufq.goal();
     var line = 'Target ' + g.target + (g.date ? ' · ' + g.date.replace(/ \d{4}$/, '') : '');
     var init = ((Ufq.displayName() || 'U').trim()[0] || 'U').toUpperCase();
@@ -1081,14 +1097,17 @@
         if (spans[0] && spans[0].textContent !== init) spans[0].textContent = init;
         spans.forEach(function (sp) { if (/^Target \d+/.test(sp.textContent) && sp.textContent !== line) sp.textContent = line; });
       });
-      if (R && R.days) {
-        var left = (Ufq.freezeStreak(R.days).usedThisWeek ? 0 : 1) + ' left';
+      if (decR && decR.days) {
+        var left = (Ufq.freezeStreak(decR.days).usedThisWeek ? 0 : 1) + ' left';
         document.querySelectorAll('[data-ufq="freeze"]').forEach(function (fr) { if (fr.textContent !== left) fr.textContent = left; });
       }
     };
-    apply(); new MutationObserver(apply).observe(document.body || document.documentElement, { childList: true, subtree: true, characterData: true });
+    apply();
+    if (!decObs) { decObs = new MutationObserver(apply); decObs.observe(document.documentElement, { childList: true, subtree: true, characterData: true }); }
   };
   if (Ufq.isSignedIn() && page && !PUBLIC[page]) {
+    /* the initial and the target line need no request: draw them at once, the sign-in days follow */
+    Ufq.decorate(null);
     /* the side menu only needs the sign-in days, not the whole dashboard */
     Ufq.rest('/rest/v1/login_streaks?select=login_date&order=login_date.desc&limit=500').then(function (rows) {
       var days = {}, join = Ufq.today(); (rows || []).forEach(function (x) { days[x.login_date] = 1; if (x.login_date < join) join = x.login_date; });
