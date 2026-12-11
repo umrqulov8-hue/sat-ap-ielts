@@ -481,7 +481,7 @@
   function bookCard(b) {
     var card = nav('lh-bcard sr fly', null, 'books/' + bookKey(b));
     var tags = el('span', 'lh-btags');
-    if (b.src === 'md' || b.src === 'wc' || b.src === 'ck') add(tags, el('i', '', 'Manga'));
+    if (b.src === 'md' || b.src === 'wc' || b.src === 'ck' || b.src === 'mk') add(tags, el('i', '', 'Manga'));
     else if (b.src === 'pc') add(tags, el('i', '', 'Comic'), el('i', '', 'Read'));
     else add(tags, el('i', '', 'Read'), el('i', '', 'PDF'));
     if (b.src === 'pg') add(tags, el('i', '', 'EPUB'));
@@ -556,7 +556,10 @@
       if (shelf.popular[ck]) return shelfOf(title, shelf.popular[ck], hint);
       skeleton();
       var t = ++shelf.token;
-      booksApi('popular', { lang: lang, kind: shelf.kind }).then(function (j) { shelf.popular[ck] = j.results || []; if (t === shelf.token && out.isConnected && !input.value.trim()) shelfOf(title, shelf.popular[ck], hint); })
+      var popP = shelf.kind === 'manga'
+        ? fetch('/api/manga?op=popular').then(function (r) { return r.json(); })
+        : booksApi('popular', { lang: lang, kind: shelf.kind });
+      popP.then(function (j) { shelf.popular[ck] = j.results || []; if (t === shelf.token && out.isConnected && !input.value.trim()) shelfOf(title, shelf.popular[ck], hint); })
         .catch(function () { if (t === shelf.token) say('The library is busy. Try the search above in a moment.'); });
     }
     function run(q) {
@@ -589,7 +592,7 @@
   function bookInfo(src, id) {
     var key = src + '-' + id;
     if (!bookMemo[key]) {
-      var p = (src === 'wc' || src === 'ck')
+      var p = (src === 'wc' || src === 'ck' || src === 'mk')
         ? fetch('/api/manga/info?src=' + encodeURIComponent(src) + '&id=' + encodeURIComponent(id)).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j && j.error) || 'Not found.'); return j; }); })
         : booksApi('info', { src: src, id: id });
       bookMemo[key] = p.catch(function (e) { delete bookMemo[key]; throw e; });
@@ -604,18 +607,18 @@
     var wrap = el('section', 'lh-panel lh-books lh-bookpage');
     var bar = el('div', 'lh-bar'); add(bar, nav('lh-pill', '← Book Box', 'books'));
     var body = el('div', 'lh-bookbody'); add(wrap, bar, body);
-    if (!ids || (ids.src !== 'pg' && ids.src !== 'ia' && ids.src !== 'ws' && ids.src !== 'wp' && ids.src !== 'md' && ids.src !== 'wc' && ids.src !== 'ck' && ids.src !== 'pc')) { add(body, el('p', 'lh-quiet', 'This book is not here.')); return wrap; }
+    if (!ids || (ids.src !== 'pg' && ids.src !== 'ia' && ids.src !== 'ws' && ids.src !== 'wp' && ids.src !== 'md' && ids.src !== 'wc' && ids.src !== 'ck' && ids.src !== 'mk' && ids.src !== 'pc')) { add(body, el('p', 'lh-quiet', 'This book is not here.')); return wrap; }
     add(body, el('p', 'lh-quiet', 'Opening the book…'));
     wrap.ready = bookInfo(ids.src, ids.id).then(function (b) {
       body.textContent = '';
       if (mode === 'read' && b.src === 'pc') { bar.firstChild.replaceWith(nav('lh-pill', '← ' + b.title.slice(0, 30), 'books/' + ref)); return readComic(wrap, body, b); }
-      if (mode === 'read' && (b.src === 'md' || b.src === 'wc' || b.src === 'ck')) { bar.firstChild.replaceWith(nav('lh-pill', '← ' + b.title.slice(0, 30), 'books/' + ref)); return readManga(wrap, body, b); }
+      if (mode === 'read' && (b.src === 'md' || b.src === 'wc' || b.src === 'ck' || b.src === 'mk')) { bar.firstChild.replaceWith(nav('lh-pill', '← ' + b.title.slice(0, 30), 'books/' + ref)); return readManga(wrap, body, b); }
       if (mode === 'read') { bar.firstChild.replaceWith(nav('lh-pill', '← ' + b.title.slice(0, 30), 'books/' + ref)); return readBook(wrap, bar, body, b); }
       writeState({ last: { hash: 'books/' + ref, label: 'Book · ' + b.title } });
       var left = el('div', 'lh-bleft'); add(left, bookCover(b, true));
       var right = el('div', 'lh-bright');
-      var from = b.src === 'pg' ? 'Project Gutenberg · public domain' : b.src === 'ws' ? 'Uzbek Wikisource · public domain' : b.src === 'wp' ? 'Wikipedia · CC BY-SA 4.0' : (b.src === 'md' || b.src === 'wc' || b.src === 'ck') ? 'Manga · English' : b.src === 'pc' ? 'Free comic · CC BY 4.0' : 'Internet Archive · open scan';
-      add(right, el('span', 'cap', from), el('h1', 'srf', b.title), el('p', 'lh-bauthor', b.src === 'wp' ? 'Encyclopedia article' : (b.author || ((b.src === 'md' || b.src === 'wc' || b.src === 'ck') ? ' ' : 'Unknown author'))));
+      var from = b.src === 'pg' ? 'Project Gutenberg · public domain' : b.src === 'ws' ? 'Uzbek Wikisource · public domain' : b.src === 'wp' ? 'Wikipedia · CC BY-SA 4.0' : (b.src === 'md' || b.src === 'wc' || b.src === 'ck' || b.src === 'mk') ? 'Manga · English' : b.src === 'pc' ? 'Free comic · CC BY 4.0' : 'Internet Archive · open scan';
+      add(right, el('span', 'cap', from), el('h1', 'srf', b.title), el('p', 'lh-bauthor', b.src === 'wp' ? 'Encyclopedia article' : (b.author || ((b.src === 'md' || b.src === 'wc' || b.src === 'ck' || b.src === 'mk') ? ' ' : 'Unknown author'))));
       var facts = el('div', 'lh-bfacts');
       if (b.year) add(facts, el('i', '', String(b.year)));
       if (b.language) add(facts, el('i', '', b.language));
@@ -632,7 +635,7 @@
       if (b.src === 'pc') {
         add(acts, nav('btn', 'Read now →', 'books/' + ref + '/read'));
         add(acts, extLink('lh-pill', b.sourceLabel, b.source));
-      } else if (b.src === 'md' || b.src === 'wc' || b.src === 'ck') {
+      } else if (b.src === 'md' || b.src === 'wc' || b.src === 'ck' || b.src === 'mk') {
         add(acts, nav('btn', 'Read now →', 'books/' + ref + '/read'));
       } else if (b.src === 'pg' || b.src === 'ws' || b.src === 'wp') {
         add(acts, nav('btn', 'Read now →', 'books/' + ref + '/read'));

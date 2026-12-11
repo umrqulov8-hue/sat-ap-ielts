@@ -197,6 +197,69 @@ async function wcChaptersByTitle(title, directId) {
   return res;
 }
 
+async function mkSearch(text) {
+  const searchUrl = `https://mangakatana.com/?search=${encodeURIComponent(text)}&search_by=book_name`;
+  const ctrl = new AbortController();
+  const tid = setTimeout(() => ctrl.abort(), 8000);
+  let r, html = '';
+  try {
+    r = await fetch(searchUrl, { headers: { 'User-Agent': UA }, signal: ctrl.signal, redirect: 'follow' });
+    if (!r.ok) return [];
+    html = await r.text();
+  } finally { clearTimeout(tid); }
+
+  if (r.url && /mangakatana\.com\/manga\/[^/?#]+/.test(r.url)) {
+    const u = r.url.split('?')[0].replace(/\/+$/, '');
+    const tM = /<h1[^>]*class="heading"[^>]*>([^<]+)<\/h1>/i.exec(html) || /<h1[^>]*>([^<]+)<\/h1>/i.exec(html);
+    const imgM = /<div class="cover"[\s\S]*?<img[^>]+src="([^"]+)"/i.exec(html);
+    return [{
+      src: 'mk',
+      id: u,
+      title: (tM ? tM[1].trim() : text),
+      cover: imgM ? proxyImgUrl(imgM[1], 'https://mangakatana.com/') : '',
+      lang: 'en',
+      note: 'MangaKatana · EN'
+    }];
+  }
+
+  const out = [];
+  const blockRe = /<div class="item"[\s\S]*?<div class="wrap_img"[\s\S]*?<img[^>]+src="([^"]+)"[\s\S]*?<h3 class="title"[\s\S]*?<a href="(https:\/\/mangakatana\.com\/manga\/[^"]+)"[^>]*>([^<]+)<\/a>/gi;
+  let m;
+  while ((m = blockRe.exec(html))) {
+    out.push({
+      src: 'mk',
+      id: m[2].split('?')[0].replace(/\/+$/, ''),
+      title: m[3].trim(),
+      cover: proxyImgUrl(m[1], 'https://mangakatana.com/'),
+      lang: 'en',
+      note: 'MangaKatana · EN'
+    });
+    if (out.length >= 16) break;
+  }
+  return out;
+}
+
+async function mkInfo(seriesUrl) {
+  const html = await fetchText(seriesUrl, {}, 9000);
+  const tM = /<h1[^>]*class="heading"[^>]*>([^<]+)<\/h1>/i.exec(html) || /<h1[^>]*>([^<]+)<\/h1>/i.exec(html);
+  const imgM = /<div class="cover"[\s\S]*?<img[^>]+src="([^"]+)"/i.exec(html);
+  const sumM = /<div class="summary"[\s\S]*?<p>([\s\S]*?)<\/p>/i.exec(html);
+  const authM = /class="author"[^>]*>([^<]+)</i.exec(html);
+  const stM = /class="value status[^"]*"[^>]*>([^<]+)</i.exec(html);
+  const genres = [...html.matchAll(/href="https:\/\/mangakatana\.com\/genre\/[^"]+"[^>]*>([^<]+)<\/a>/gi)].map((x) => x[1].trim()).slice(0, 10);
+  return {
+    src: 'mk',
+    id: seriesUrl,
+    title: tM ? tM[1].trim() : 'Untitled',
+    author: authM ? authM[1].trim() : '',
+    cover: imgM ? proxyImgUrl(imgM[1], 'https://mangakatana.com/') : '',
+    language: 'English',
+    summary: sumM ? sumM[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() : '',
+    subjects: genres,
+    facts: stM ? [stM[1].trim()] : []
+  };
+}
+
 async function mkChaptersByTitle(title, directUrl) {
   const ckey = 'mkch:' + (directUrl || normTitle(title));
   const hit = recall(ckey);
@@ -395,6 +458,37 @@ export default async function handler(req, res) {
   const op = String(q.op || '').trim();
 
   try {
+    if (op === 'popular') {
+      const ckey = 'mpop:all';
+      const hit = recall(ckey);
+      if (hit) return sendJson(res, 200, { results: hit }, 3600);
+      const [mdPop, mkPop] = await Promise.all([
+        fetchJson(`${MD}/manga?limit=24&hasAvailableChapters=true&${MD_OK}&order%5BfollowedCount%5D=desc`, 8000)
+          .then((j) => (j.data || []).map((m) => {
+            const a = m.attributes || {};
+            return { src: 'md', id: m.id, title: mdText(a.title) || 'Untitled', cover: mdCover(m), lang: 'en', note: [a.year || '', a.status || ''].filter(Boolean).join(' · ') };
+          })).catch(() => []),
+        fetchText('https://mangakatana.com/manga', {}, 8000).then((html) => {
+          const out = [];
+          const blockRe = /<div class="item"[\s\S]*?<div class="wrap_img"[\s\S]*?<img[^>]+src="([^"]+)"[\s\S]*?<h3 class="title"[\s\S]*?<a href="(https:\/\/mangakatana\.com\/manga\/[^"]+)"[^>]*>([^<]+)<\/a>/gi;
+          let m;
+          while ((m = blockRe.exec(html))) {
+            out.push({ src: 'mk', id: m[2].split('?')[0].replace(/\/+$/, ''), title: m[3].trim(), cover: proxyImgUrl(m[1], 'https://mangakatana.com/'), lang: 'en', note: 'MangaKatana · EN' });
+            if (out.length >= 20) break;
+          }
+          return out;
+        }).catch(() => [])
+      ]);
+      const seen = new Set(), merged = [];
+      for (const item of mdPop.concat(mkPop)) {
+        const k = normTitle(item.title);
+        if (!k || seen.has(k)) continue;
+        seen.add(k);
+        merged.push(item);
+      }
+      return sendJson(res, 200, { results: remember(ckey, merged, 3600 * 1000) }, 3600);
+    }
+
     if (op === 'search') {
       const text = String(q.q || '').replace(/\s+/g, ' ').trim().slice(0, 100);
       if (text.length < 2) return sendJson(res, 200, { results: [] }, 300);
@@ -403,20 +497,21 @@ export default async function handler(req, res) {
       if (hit) return sendJson(res, 200, { results: hit }, 3600);
 
       const wc = new MANGA.WeebCentral();
-      const [mdRes, wcRes] = await Promise.all([
-        fetchJson(`${MD}/manga?limit=15&title=${encodeURIComponent(text)}&${MD_OK}&order%5Brelevance%5D=desc`, 8000)
+      const [mkRes, mdRes, wcRes] = await Promise.all([
+        mkSearch(text).catch(() => []),
+        fetchJson(`${MD}/manga?limit=18&title=${encodeURIComponent(text)}&${MD_OK}&order%5Brelevance%5D=desc`, 8000)
           .then((j) => (j.data || []).map((m) => {
             const a = m.attributes || {};
             return { src: 'md', id: m.id, title: mdText(a.title) || 'Untitled', cover: mdCover(m), lang: 'en', note: [a.year || '', a.status || ''].filter(Boolean).join(' · ') };
           })).catch(() => []),
         Promise.race([wc.search(text), new Promise((_, rej) => setTimeout(() => rej(new Error('wc timeout')), 7000))])
-          .then((r) => ((r && r.results) || []).slice(0, 10).map((m) => ({
+          .then((r) => ((r && r.results) || []).slice(0, 12).map((m) => ({
             src: 'wc', id: m.id, title: m.title || 'Untitled', cover: m.image ? proxyImgUrl(m.image, 'https://weebcentral.com') : '', lang: 'en', note: 'WeebCentral · EN'
           }))).catch(() => [])
       ]);
       const seen = new Set();
       const merged = [];
-      for (const item of mdRes.concat(wcRes)) {
+      for (const item of mkRes.concat(mdRes, wcRes)) {
         const k = normTitle(item.title);
         if (!k || seen.has(k)) continue;
         seen.add(k);
@@ -432,6 +527,11 @@ export default async function handler(req, res) {
       const ckey = `minfo:${src}:${id}`;
       const hit = recall(ckey);
       if (hit) return sendJson(res, 200, hit, 3600);
+
+      if (src === 'mk' && /^https:\/\/mangakatana\.com\/manga\//i.test(id)) {
+        const out = await mkInfo(id);
+        return sendJson(res, 200, remember(ckey, out, 3600 * 1000), 3600);
+      }
 
       if (src === 'wc') {
         const wc = new MANGA.WeebCentral();

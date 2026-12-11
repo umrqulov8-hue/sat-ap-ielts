@@ -266,7 +266,7 @@ html[data-calc-side] .split .divider{display:none!important}
 <section class="rcard rgrid" style="display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(20px, 4vw, 48px); align-items: center; padding: clamp(22px, 3vw, 36px)">
 <div style="position: relative; width: 170px; height: 170px; margin: 0 auto">
 <svg viewBox="0 0 120 120" width="170" height="170" aria-hidden="true" style="transform: rotate(-90deg)"><circle cx="60" cy="60" r="50" fill="none" stroke="#EEF2F5" stroke-width="10"></circle><circle cx="60" cy="60" r="50" fill="none" stroke="{{ringC}}" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="{{ringOff}}"></circle></svg>
-<div style="position: absolute; inset: 0; display: grid; place-items: center; text-align: center"><div style="display: flex; flex-direction: column; line-height: 1"><span class="srf" style="font-size: 54px">{{satScore}}</span><span class="cap" style="color: #669BBC; margin-top: 6px; font-size: 11px">out of {{satScaleMax}}</span></div></div>
+<div style="position: absolute; inset: 0; display: grid; place-items: center; text-align: center"><div style="display: flex; flex-direction: column; line-height: 1"><span class="srf" style="font-size: 54px">{{satScore}}</span><span class="cap" style="color: #669BBC; margin-top: 6px; font-size: 11px">{{satScaleLabel}}</span></div></div>
 </div>
 <div style="display: flex; flex-direction: column; gap: 14px">
 <span class="cap" style="color: #669BBC">{{subName}}</span>
@@ -602,8 +602,9 @@ const calcSecScore = (ok, len, variant) => {
   return Math.max(200, Math.min(800, 200 + Math.round(Math.pow(r, 0.90) * 60) * 10));
 };
 const logs = this._modLogs || [];
+const isPctPractice = !this._mock && total < 20;
 const isFullMock = !!(this._mock && this._mockSec === 'both' && logs.length >= 4);
-let satScore, satScaleMax = 800, satPct, statTiles, mockSubNote = '';
+let satScore, satScaleMax = 800, satScaleLabel = 'out of 800', satPct, statTiles, mockSubNote = '';
 if (this._mock && logs.length >= 2) {
   const rwLogs = logs.filter(l => l.section === 'english');
   const mathLogs = logs.filter(l => l.section === 'math');
@@ -615,6 +616,7 @@ if (this._mock && logs.length >= 2) {
   if (isFullMock) {
     satScore = rwScore + mathScore;
     satScaleMax = 1600;
+    satScaleLabel = 'out of 1600';
     satPct = Math.round(((satScore - 400) / 1200) * 100);
     statTiles = [
       { v: rwScore + '/800', l: 'R&W (' + rwOk + '/' + rwTot + ' · M2 ' + rwVar + ')' },
@@ -637,6 +639,11 @@ if (this._mock && logs.length >= 2) {
     ];
     mockSubNote = (rwTot ? 'Reading & Writing' : 'Math') + ' · Module 2 was ' + (secVar === 'hard' ? 'harder' : 'easier') + ' (' + m1.wrong + ' missed in M1)';
   }
+} else if (isPctPractice) {
+  satScore = accN + '%';
+  satScaleLabel = correctN + ' of ' + total + ' correct';
+  satPct = accN;
+  statTiles = [{ v: correctN + '/' + total, l: 'raw score (' + accN + '%)' }, { v: fmt(totalT), l: 'total time' }, { v: Math.round(totalT / total) + ' s', l: 'per question · target 95' }, { v: String(TM.filter(t => t > 95).length), l: 'over the pace target' }];
 } else {
   satScore = Math.max(200, Math.min(800, 200 + Math.round(Math.pow(correctN / Math.max(1, total), 0.92) * 60) * 10));
   satPct = Math.round(((satScore - 200) / 600) * 100);
@@ -648,7 +655,7 @@ const missed = rows.filter(r => r.kind !== 'ok');
 const why = missed.length === 0 ? [{ tag: 'Clean', bg: '#E6EEF3', fg: '#003049', text: 'No points lost. Try a harder set next.' }] : missed.map(r => ({ tag: r.tag, bg: r.tagBg, fg: r.tagFg, text: 'Q' + r.n + ' · ' + ({ skip: 'Left blank. If time is short, guess — there is no penalty.', trap: 'You picked the answer built to look right (' + TL[+r.n - 1] + '). Check what the question actually asks for.', concept: 'The method was off. Re-read the steps in the review, then redo it.' })[r.kind] }));
 const weak = skills.filter(k => k.f < 1).map(k => k.name);
 const best = skills.filter(k => k.f === 1).map(k => k.name);
-const insight = missed.length === 0 ? 'Every question right — ' + satScore + '/' + satScaleMax + ' at about ' + Math.round(totalT / total) + ' seconds each.' : (best.length ? 'Solid on ' + best.join(' and ').toLowerCase() + '. ' : '') + 'Points left on ' + (weak.join(' and ').toLowerCase() || 'a few questions') + '. Open each miss below to review.';
+const insight = missed.length === 0 ? 'Every question right — ' + (isPctPractice ? accN + '%' : satScore + '/' + satScaleMax) + ' at about ' + Math.round(totalT / total) + ' seconds each.' : (best.length ? 'Solid on ' + best.join(' and ').toLowerCase() + '. ' : '') + 'Points left on ' + (weak.join(' and ').toLowerCase() || 'a few questions') + '. Open each miss below to review.';
 const R = s.rev !== null ? Q[s.rev] : Q[0];
 const ry = s.rev !== null ? s.ans[s.rev] : undefined;
 const rvOpts = R.opts.map((v, i) => {
@@ -762,7 +769,7 @@ if (this._mock && t.fsGate) { this._modStart = Date.now(); this._qt = Date.now()
 this.setState({ done: true, review: false, fsGate: false });
 if (document.fullscreenElement && document.exitFullscreen) { try { document.exitFullscreen(); } catch (e) {} }
 },
-correctCount: String(correctN), rows, shownRows: s.rf === 'miss' ? missed : rows, rfAll: s.rf !== 'miss' ? 'true' : 'false', rfMiss: s.rf === 'miss' ? 'true' : 'false', setRfAll: () => this.setState({ rf: 'all' }), setRfMiss: () => this.setState({ rf: 'miss' }), skills, why, insight, statTiles, satScore: String(satScore), satScaleMax: String(satScaleMax), accPct: accN + '%', ringOff: String(100 - satPct), ringC: (satScaleMax === 1600 ? satScore >= 1400 : satScore >= 700) ? '#003049' : (satScaleMax === 1600 ? satScore >= 1050 : satScore >= 520) ? '#669BBC' : '#C1121F', headA: satScore === satScaleMax ? 'Perfect' : (satScaleMax === 1600 ? satScore >= 1400 : satScore >= 700) ? 'Strong' : (satScaleMax === 1600 ? satScore >= 1050 : satScore >= 520) ? 'Getting' : 'Keep', headB: satScore === satScaleMax ? satScaleMax + '.' : (satScaleMax === 1600 ? satScore >= 1400 : satScore >= 700) ? 'score.' : (satScaleMax === 1600 ? satScore >= 1050 : satScore >= 520) ? 'there.' : 'building.', missN: String(missed.length), nextTopic: weak.length ? weak[0] + ' · set 2' : 'Circles · set 2',
+correctCount: String(correctN), rows, shownRows: s.rf === 'miss' ? missed : rows, rfAll: s.rf !== 'miss' ? 'true' : 'false', rfMiss: s.rf === 'miss' ? 'true' : 'false', setRfAll: () => this.setState({ rf: 'all' }), setRfMiss: () => this.setState({ rf: 'miss' }), skills, why, insight, statTiles, satScore: String(satScore), satScaleMax: String(satScaleMax), satScaleLabel, accPct: accN + '%', ringOff: String(100 - satPct), ringC: isPctPractice ? (accN >= 80 ? '#003049' : accN >= 50 ? '#669BBC' : '#C1121F') : (satScaleMax === 1600 ? satScore >= 1400 : satScore >= 700) ? '#003049' : (satScaleMax === 1600 ? satScore >= 1050 : satScore >= 520) ? '#669BBC' : '#C1121F', headA: isPctPractice ? (accN === 100 ? 'Perfect' : accN >= 80 ? 'Strong' : accN >= 50 ? 'Getting' : 'Keep') : satScore === satScaleMax ? 'Perfect' : (satScaleMax === 1600 ? satScore >= 1400 : satScore >= 700) ? 'Strong' : (satScaleMax === 1600 ? satScore >= 1050 : satScore >= 520) ? 'Getting' : 'Keep', headB: isPctPractice ? (accN === 100 ? '100%.' : accN >= 80 ? 'score.' : accN >= 50 ? 'there.' : 'building.') : satScore === satScaleMax ? satScaleMax + '.' : (satScaleMax === 1600 ? satScore >= 1400 : satScore >= 700) ? 'score.' : (satScaleMax === 1600 ? satScore >= 1050 : satScore >= 520) ? 'there.' : 'building.', missN: String(missed.length), nextTopic: weak.length ? weak[0] + ' · set 2' : 'Circles · set 2',
 showTools: mode !== 'done' && mode !== 'rev',
 showFsGate: !!(this._mock && s.fsGate && testing),
 showFsBtn: !!(this._mock && testing && !s.fsGate && !(document.fullscreenElement || document.webkitFullscreenElement)),
