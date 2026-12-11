@@ -472,6 +472,7 @@
     return s.split(/\n\s*\n/).map(function (p) { return '<p>' + p.replace(/\n/g, '<br>') + '</p>'; }).join('');
   };
   function toQuestion(q, sub) {
+    if (q.hidden === true) return null; /* an admin hid this question */
     var written = q.question_type === 'written';
     var english = !!ENGLISH[sub.slug];
     var show = english ? money : function (x) { return x; };

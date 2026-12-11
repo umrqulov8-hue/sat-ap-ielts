@@ -87,10 +87,13 @@
 
   window.UfqAdminStories = { mount: mount };
 
-  function boot() {
+  /* the tab's pane only exists while the tab is open: mount whenever it appears */
+  var mounted = null;
+  function watch() {
     var el = document.getElementById('ufq-admin-stories');
-    if (el) mount(el);
+    if (el && el !== mounted) { mounted = el; mount(el); }
+    else if (!el) mounted = null;
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-  else boot();
+  new MutationObserver(watch).observe(document.documentElement, { childList: true, subtree: true });
+  watch();
 })();

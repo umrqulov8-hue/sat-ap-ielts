@@ -256,7 +256,7 @@ export default function MeetPage({ miniOnly = false }) {
 
   function handleCreate() {
     const id = genRoomId();
-    try { sessionStorage.setItem('ufq_meet_host_' + id, '1'); } catch {}
+    try { sessionStorage.setItem('ufq_meet_host_' + id, '1'); } catch { /* storage blocked: the room still opens */ }
     const q = new URLSearchParams();
     if (roomVis === 'private') q.set('v', 'private');
     if (studyRoom) q.set('study', '1');

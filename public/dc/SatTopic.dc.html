@@ -183,7 +183,7 @@ class Component extends DCLogic {
       this.setState({ loading: false, samples: [] });
       return;
     }
-    const url = cfg.url + '/rest/v1/questions?select=id,stem,choices,domain,skill&public_sample=eq.true&limit=2';
+    const url = cfg.url + '/rest/v1/questions?select=id,question_text,options,skill&public_sample=eq.true&hidden=eq.false&limit=2';
     fetch(url, {
       headers: { apikey: cfg.key, Authorization: 'Bearer ' + cfg.key }
     })
@@ -197,10 +197,10 @@ class Component extends DCLogic {
   renderVals() {
     const s = this.state;
     const samples = (s.samples || []).slice(0, 2).map((q) => {
-      const ch = Array.isArray(q.choices) ? q.choices.map((c) => (typeof c === 'string' ? c : (c && c.text) || '')) : [];
+      const ch = Array.isArray(q.options) ? q.options.map((c) => (typeof c === 'string' ? c : (c && c.text) || '')) : [];
       return {
-        meta: [q.domain, q.skill].filter(Boolean).join(' · ') || s.meta.domain,
-        stem: q.stem || '',
+        meta: [s.meta.domain, q.skill].filter(Boolean).join(' · '),
+        stem: q.question_text || '',
         hasChoices: ch.length > 0,
         choices: ch
       };

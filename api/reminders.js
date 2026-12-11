@@ -337,6 +337,39 @@ ${errListHtml}
   return { ok: true, op: 'admin-digest', recipients: adminEmails.length, newUsersCount, activeUsers, mocksCount }
 }
 
+// Weekly summary email to a parent, only when the student made the link and switched the email on.
+// The link in the email can switch it off again (/parent?token=...&unsub=1).
+async function sendParentWeekly(db, brevo, from, weekAgo) {
+  const links = (await db('/rest/v1/parent_links?select=token,user_id,parent_email&weekly_email=eq.true&revoked=eq.false&limit=200')) || []
+  let sent = 0
+  for (const l of links) {
+    if (sent >= 100) break
+    const email = String(l.parent_email || '').trim()
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) continue
+    const [prof, attempts] = await Promise.all([
+      db(`/rest/v1/profiles?select=display_name&id=eq.${encodeURIComponent(l.user_id)}`).catch(() => []),
+      db(`/rest/v1/practice_tests?select=score,total&user_id=eq.${encodeURIComponent(l.user_id)}&taken_at=gte.${weekAgo}`).catch(() => []),
+    ])
+    const name = escHtml((prof && prof[0] && prof[0].display_name) || 'Your child')
+    const total = attempts.reduce((t, a) => t + (a.total || 0), 0)
+    const right = attempts.reduce((t, a) => t + (a.score || 0), 0)
+    const line = total
+      ? `${name} finished ${attempts.length} practice set(s) this week: ${total} questions, ${Math.round((right / total) * 100)}% correct.`
+      : `${name} has no saved practice this week.`
+    const token = encodeURIComponent(l.token)
+    const html = `<div style="font-family:Arial,sans-serif;color:#003049;max-width:480px;margin:auto;padding:24px">
+<p style="font-size:28px;font-style:italic;margin:0 0 18px">Ufq.</p>
+<h2 style="margin:0 0 10px;font-size:22px">${name}’s week</h2>
+<p style="font-size:15px;line-height:1.55">${line}</p>
+<p><a href="${SITE}/parent?token=${token}" style="display:inline-block;background:#C1121F;color:#fff;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:bold">See the full summary</a></p>
+<p style="font-size:12px;color:#7a8a96;margin-top:26px">You get this because ${name} shared a progress link with you. <a href="${SITE}/parent?token=${token}&unsub=1" style="color:#7a8a96">Stop these weekly emails</a>.</p></div>`
+    const r = await sendBrevo(brevo, from, [email], `${name}’s week on Ufq`, html)
+    if (r.ok) sent++
+    else console.error('brevo parent send failed:', r.status)
+  }
+  return sent
+}
+
 export default async function handler(request, response) {
   const op = String(request.query?.op || '').trim()
 
@@ -486,8 +519,13 @@ export default async function handler(request, response) {
       }
     }
 
+    // Sunday: the weekly summary for parents who were given a read-only link with the weekly email on
+    let parentSent = 0
+    if (sunday) {
+      try { parentSent = await sendParentWeekly(db, brevo, from, weekAgo) } catch (error) { console.error('parent weekly failed:', error?.message || 'Error') }
+    }
     const push = await sendPushBatch(db, now).catch((err) => ({ error: err?.message || 'Push failed' }))
-    console.log('reminders done: optedIn', people.length, 'sent', sent, 'failed', failed, 'push', push)
+    console.log('reminders done: optedIn', people.length, 'sent', sent, 'failed', failed, 'parents', parentSent, 'push', push)
     return response.status(200).json({ optedIn: people.length, sent, failed, push })
   } catch (error) {
     console.error('reminders failed:', error?.message || 'Error', '| database key type:', kind)

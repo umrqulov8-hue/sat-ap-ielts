@@ -47,6 +47,7 @@ a{color:#003049}
 
 <sc-if value="{{ready}}" hint-placeholder-val="{{ false }}">
 <div style="display:flex;flex-direction:column;gap:20px">
+<sc-if value="{{unsubDone}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin:0;padding:12px 16px;border-radius:14px;background:#F6DDB0;color:#003049;font-size:14px">The weekly email is switched off. You can still open this page any time.</p></sc-if>
 <div>
 <span class="cap" style="color:#669BBC">Progress summary</span>
 <h1 class="srf" style="margin:6px 0 0;font-size:clamp(34px,4vw,52px);line-height:1.05">{{studentName}}</h1>
@@ -95,7 +96,7 @@ a{color:#003049}
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { loading: true, invalid: false, data: null };
+    this.state = { loading: true, invalid: false, data: null, unsubDone: false };
     this.load();
   }
   load() {
@@ -105,6 +106,14 @@ class Component extends DCLogic {
     if (!token || !cfg.url || !cfg.key) {
       this.setState({ loading: false, invalid: true });
       return;
+    }
+    /* the link in the weekly email: ?unsub=1 switches that email off (no sign-in needed) */
+    if (params.get('unsub') === '1') {
+      fetch(cfg.url + '/rest/v1/rpc/parent_unsubscribe', {
+        method: 'POST',
+        headers: { apikey: cfg.key, Authorization: 'Bearer ' + cfg.key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_token: token })
+      }).then((r) => { if (r.ok) this.setState({ unsubDone: true }); }).catch(() => {});
     }
     fetch(cfg.url + '/rest/v1/rpc/parent_summary', {
       method: 'POST',
@@ -139,6 +148,7 @@ class Component extends DCLogic {
       loading: s.loading,
       invalid: !s.loading && s.invalid,
       ready: !s.loading && !s.invalid && !!s.data,
+      unsubDone: !!s.unsubDone,
       studentName: d.student_name || 'Student',
       loginDays: String(d.login_days != null ? d.login_days : 0),
       testCount: String(tests.length),

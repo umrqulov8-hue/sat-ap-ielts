@@ -21,6 +21,7 @@
 <script src="/dc/admin-quality.js" defer></script>
 <script src="/dc/admin-ai-queue.js" defer></script>
 <script src="/dc/admin-stories.js" defer></script>
+<script src="/dc/admin-checkpoints.js" defer></script>
 <script src="/dc/admin-livemock.js" defer></script>
 <link rel="stylesheet" href="/dc/katex/katex.min.css">
 <link rel="stylesheet" href="/dc/katex/ufq-math.css">
@@ -453,6 +454,10 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <button type="button" class="ib" onClick="{{bulkSetDom}}" disabled="{{bulkBusy}}">Set domain</button>
 <button type="button" class="ib" onClick="{{bulkPredOn}}" disabled="{{bulkBusy}}">Prediction ON</button>
 <button type="button" class="ib" onClick="{{bulkPredOff}}" disabled="{{bulkBusy}}">Prediction OFF</button>
+<button type="button" class="ib" onClick="{{bulkSampleOn}}" disabled="{{bulkBusy}}">Public sample ON</button>
+<button type="button" class="ib" onClick="{{bulkSampleOff}}" disabled="{{bulkBusy}}">Public sample OFF</button>
+<button type="button" class="ib" onClick="{{bulkHide}}" disabled="{{bulkBusy}}">Hide</button>
+<button type="button" class="ib" onClick="{{bulkUnhide}}" disabled="{{bulkBusy}}">Unhide</button>
 <sc-if value="{{isOwner}}" hint-placeholder-val="{{ false }}"><button type="button" class="ib" onClick="{{askBulkDel}}" disabled="{{bulkBusy}}" style="color: #C1121F; border-color: rgba(193,18,31,.35)">Delete selected</button></sc-if>
 </sc-if>
 </div>
@@ -496,6 +501,7 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <sc-if value="{{pQuality}}" hint-placeholder-val="{{ false }}"><div class="pane"><div id="ufq-admin-quality"></div></div></sc-if>
 <sc-if value="{{pAiQueue}}" hint-placeholder-val="{{ false }}"><div class="pane"><div id="ufq-admin-ai-queue"></div></div></sc-if>
 <sc-if value="{{pStories}}" hint-placeholder-val="{{ false }}"><div class="pane"><div id="ufq-admin-stories"></div></div></sc-if>
+<sc-if value="{{pCheckpoints}}" hint-placeholder-val="{{ false }}"><div class="pane"><div id="ufq-admin-checkpoints"></div></div></sc-if>
 <sc-if value="{{pVocab}}" hint-placeholder-val="{{ false }}"><div class="pane"><div id="ufq-admin-vocab"></div></div></sc-if>
 <sc-if value="{{pReports}}" hint-placeholder-val="{{ false }}"><div class="pane"><div id="ufq-admin-reports"></div></div></sc-if>
 <sc-if value="{{pFlags}}" hint-placeholder-val="{{ false }}"><div class="pane"><div id="ufq-admin-flags"></div></div></sc-if>
@@ -1054,8 +1060,8 @@ const rk = (r) => r.toLowerCase();
 const stC = (st) => (st === 'Online' || st === 'Active') ? '#16A34A' : st === 'Suspended' ? RED : st === 'Invited' ? '#F6DDB0' : '#94A3B8';
 const av = (u) => u.r === 'Owner' ? ['#780000', '#F6DDB0'] : u.r === 'Admin' ? [NAVY, '#FFFFFF'] : u.r === 'Teacher' ? [BLUE, '#FFFFFF'] : u.r === 'Editor' ? ['#F6DDB0', '#780000'] : ['#EEF2F5', NAVY];
 const nFlag = 0;
-const ALL_T = [['overview', 'Overview'], ['users', 'Users'], ['questions', 'Questions'], ['quality', 'Question quality'], ['aiqueue', 'AI queue'], ['tests', 'Tests'], ['livemock', 'Live mocks'], ['videos', 'Videos'], ['books', 'Book Box'], ['vocab', 'Vocabulary'], ['reports', 'Reports'], ['flags', 'Flags'], ['feedback', 'Feedback'], ['announce', 'Announcements'], ['stories', 'Stories'], ['analytics', 'Analytics'], ['health', 'System'], ['errors', 'Errors'], ['settings', 'Settings'], ['roles', 'Roles'], ['activity', 'Activity']];
-const T = isTeacher ? ALL_T.filter(([k]) => ['overview', 'users', 'reports', 'analytics'].indexOf(k) >= 0) : isEditor ? ALL_T.filter(([k]) => ['questions', 'tests', 'videos', 'books', 'vocab', 'quality', 'aiqueue'].indexOf(k) >= 0) : ALL_T;
+const ALL_T = [['overview', 'Overview'], ['users', 'Users'], ['questions', 'Questions'], ['quality', 'Question quality'], ['aiqueue', 'AI queue'], ['tests', 'Tests'], ['livemock', 'Live mocks'], ['videos', 'Videos'], ['checkpoints', 'Checkpoints'], ['books', 'Book Box'], ['vocab', 'Vocabulary'], ['reports', 'Reports'], ['flags', 'Flags'], ['feedback', 'Feedback'], ['announce', 'Announcements'], ['stories', 'Stories'], ['analytics', 'Analytics'], ['health', 'System'], ['errors', 'Errors'], ['settings', 'Settings'], ['roles', 'Roles'], ['activity', 'Activity']];
+const T = isTeacher ? ALL_T.filter(([k]) => ['overview', 'users', 'reports', 'analytics'].indexOf(k) >= 0) : isEditor ? ALL_T.filter(([k]) => ['questions', 'tests', 'videos', 'checkpoints', 'books', 'vocab', 'quality', 'aiqueue'].indexOf(k) >= 0) : ALL_T;
 const tabs = T.map(([k, label]) => ({ label, on: s.tab === k ? 'true' : 'false', badge: k === 'questions' && nFlag ? String(nFlag) : k === 'reports' && s.nReports ? String(s.nReports) : k === 'feedback' && s.nFeedback ? String(s.nFeedback) : '', pick: () => this.setState({ tab: k, sel: 0 }) }));
 const go = (k) => () => this.setState({ tab: k });
 /* overview */
@@ -1213,6 +1219,10 @@ const bulkSetDom = () => {
 };
 const bulkPredOn = () => runBulkPatch({ is_prediction: true }, 'marked Prediction ON', { pred: true });
 const bulkPredOff = () => runBulkPatch({ is_prediction: false }, 'marked Prediction OFF', { pred: false });
+const bulkSampleOn = () => runBulkPatch({ public_sample: true }, 'marked Public sample ON (shown on the public SEO pages)');
+const bulkSampleOff = () => runBulkPatch({ public_sample: false }, 'marked Public sample OFF');
+const bulkHide = () => runBulkPatch({ hidden: true }, 'hid');
+const bulkUnhide = () => runBulkPatch({ hidden: false }, 'unhid');
 const askBulkDel = () => { if (isOwner && selIds.length) this.setState({ dlg: 'bulkdel', conf: '' }); };
 const qMore = qf.length > s.qlim;
 /* editor */
@@ -1420,8 +1430,8 @@ const audSegs = AF.map(a => ({ l: a, on: s.af === a ? 'true' : 'false', pick: ()
 const audAll = s.aud.filter(a => s.af === 'All' || a.k === s.af).map(audMap);
 return {
 meRole: me.r, meRoleK: rk(me.r), tabs, canManageUsers,
-pOverview: s.tab === 'overview', pUsers: s.tab === 'users', pQuestions: s.tab === 'questions', pQuality: s.tab === 'quality', pAiQueue: s.tab === 'aiqueue', pTests: s.tab === 'tests', pLiveMock: s.tab === 'livemock', pVideos: s.tab === 'videos', pBooks: s.tab === 'books', pVocab: s.tab === 'vocab', pReports: s.tab === 'reports', pFlags: s.tab === 'flags', pFeedback: s.tab === 'feedback', pAnnounce: s.tab === 'announce', pStories: s.tab === 'stories', pHealth: s.tab === 'health', pErrors: s.tab === 'errors', pSettings: s.tab === 'settings',
-isOwner, hasQSel: selIds.length > 0, bulkCount: String(selIds.length), bulkBusy: !!s.bulkBusy, selectAllInFilter, selectAllLabel: allFilterSelected ? 'Clear selection' : 'Select all in filter', bulkDom: s.bulkDom || bulkDomOpts[0], setBulkDom: (ev) => this.setState({ bulkDom: ev.target.value }), bulkDomOpts, bulkDiffEasy, bulkDiffMed, bulkDiffHard, bulkSetDom, bulkPredOn, bulkPredOff, askBulkDel,
+pOverview: s.tab === 'overview', pUsers: s.tab === 'users', pQuestions: s.tab === 'questions', pQuality: s.tab === 'quality', pAiQueue: s.tab === 'aiqueue', pTests: s.tab === 'tests', pLiveMock: s.tab === 'livemock', pCheckpoints: s.tab === 'checkpoints', pVideos: s.tab === 'videos', pBooks: s.tab === 'books', pVocab: s.tab === 'vocab', pReports: s.tab === 'reports', pFlags: s.tab === 'flags', pFeedback: s.tab === 'feedback', pAnnounce: s.tab === 'announce', pStories: s.tab === 'stories', pHealth: s.tab === 'health', pErrors: s.tab === 'errors', pSettings: s.tab === 'settings',
+isOwner, hasQSel: selIds.length > 0, bulkCount: String(selIds.length), bulkBusy: !!s.bulkBusy, selectAllInFilter, selectAllLabel: allFilterSelected ? 'Clear selection' : 'Select all in filter', bulkDom: s.bulkDom || bulkDomOpts[0], setBulkDom: (ev) => this.setState({ bulkDom: ev.target.value }), bulkDomOpts, bulkDiffEasy, bulkDiffMed, bulkDiffHard, bulkSetDom, bulkPredOn, bulkPredOff, bulkSampleOn, bulkSampleOff, bulkHide, bulkUnhide, askBulkDel,
 hasChanges: (s.changes || []).length > 0,
 changeRows: (s.changes || []).map((c) => {
   const actionKind = c.before === null ? 'created' : c.after === null ? 'deleted' : 'updated';

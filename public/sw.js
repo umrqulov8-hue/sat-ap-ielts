@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ufq-shell-v1'
+const CACHE_NAME = 'ufq-shell-v2'
 const OFFLINE_URL = '/offline.html'
 
 const APP_SHELL = [
@@ -129,12 +129,12 @@ self.addEventListener('fetch', function (event) {
     return
   }
 
-  // App shell static assets: cache-first, falling back to network
+  // App shell static assets: network first, so a new deploy reaches people at once;
+  // the saved copy is used only when the network is down (offline use).
   if (isShellAsset(url)) {
     event.respondWith(
-      caches.match(req).then(function (cached) {
-        if (cached) return cached
-        return fetch(req).then(function (res) {
+      fetch(req)
+        .then(function (res) {
           if (res && res.ok) {
             const copy = res.clone()
             caches.open(CACHE_NAME).then(function (cache) {
@@ -143,7 +143,11 @@ self.addEventListener('fetch', function (event) {
           }
           return res
         })
-      })
+        .catch(function () {
+          return caches.match(req).then(function (cached) {
+            return cached || Response.error()
+          })
+        })
     )
   }
 })

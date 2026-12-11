@@ -107,7 +107,7 @@
             '<div style="font-size:12.5px;color:rgba(0,48,73,.65)">' + esc(due) + (a.spec && a.spec.note ? ' · ' + esc(a.spec.note) : '') + '</div></div>' +
             (isDone
               ? '<span style="font-size:12px;font-weight:600;color:#0F766E">Done</span>'
-              : '<button type="button" data-done="' + esc(a.id) + '" style="background:#003049;color:#fff;border:0;border-radius:999px;padding:6px 14px;font:600 12.5px Inter Tight,sans-serif;cursor:pointer">Mark done</button>') +
+              : '<button type="button" data-done="' + esc(a.id) + '" style="background:#003049;color:#fff;border:0;border-radius:999px;padding:6px 14px;font:600 12.5px Inter Tight,sans-serif;cursor:pointer">Check &amp; mark done</button>') +
             '</div>';
         });
         if (notes.length) {
@@ -123,14 +123,28 @@
         el.querySelectorAll('[data-done]').forEach(function (b) {
           b.addEventListener('click', function () {
             var aid = b.getAttribute('data-done');
-            window.Ufq.rest('/rest/v1/assignment_status?on_conflict=assignment_id,user_id', {
+            b.disabled = true;
+            window.Ufq.rest('/rest/v1/rpc/complete_assignment', {
               method: 'POST',
-              headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
-              body: JSON.stringify({ assignment_id: aid, user_id: u.id })
+              body: JSON.stringify({ p_id: aid })
             }).then(function () {
               window.Ufq.toast('Homework marked complete!', 'ok');
               load();
-            }).catch(function () { window.Ufq.toast('Could not update homework.'); });
+            }).catch(function (err) {
+              b.disabled = false;
+              var msg = String((err && err.message) || '');
+              if (/PGRST202|404|Could not find/i.test(msg)) {
+                /* the new SQL has not been run yet: keep the old behaviour until it is */
+                window.Ufq.rest('/rest/v1/assignment_status?on_conflict=assignment_id,user_id', {
+                  method: 'POST',
+                  headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+                  body: JSON.stringify({ assignment_id: aid, user_id: u.id })
+                }).then(function () { window.Ufq.toast('Homework marked complete!', 'ok'); load(); })
+                  .catch(function () { window.Ufq.toast('Could not update homework.'); });
+                return;
+              }
+              window.Ufq.toast(msg.replace(/^.*?:\s*/, '') || 'We did not find finished work for this homework yet.');
+            });
           });
         });
       });

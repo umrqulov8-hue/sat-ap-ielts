@@ -91,7 +91,7 @@
         comments.forEach(function (c) {
           var voted = !!myVotes[c.id];
           var when = c.created_at ? new Date(c.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
-          var count = (c.upvotes || 0) + (voted ? 1 : 0);
+          var count = c.upvotes || 0; /* the server counts the votes */
           html += '<div style="padding:12px 14px;border-radius:14px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(0,48,73,.1);display:flex;flex-direction:column;gap:6px">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;color:rgba(0,48,73,.65)">' +
             '<b style="color:#003049">' + esc(c.author_name || 'Student') + '</b>' +
@@ -122,7 +122,6 @@
             body: JSON.stringify({
               question_id: questionId,
               user_id: u.id,
-              author_name: (U.displayName && U.displayName()) || 'Student',
               body: body
             })
           }).then(function () {
@@ -146,7 +145,7 @@
           req.then(function () {
             if (isVoted) delete myVotes[cid];
             else myVotes[cid] = true;
-            render();
+            load();
           }).catch(function () { U.toast('Could not update vote.'); });
         });
       });

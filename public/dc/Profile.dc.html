@@ -313,7 +313,9 @@ _loadMotivation() {
   const uid = encodeURIComponent(me.id);
   Promise.all([
     U.rest('/rest/v1/xp_events?select=amount&user_id=eq.' + uid).catch(() => []),
-    U.rest('/rest/v1/certificates?select=id,code,recipient_name,milestone,issued_at&user_id=eq.' + uid + '&order=issued_at.desc').catch(() => []),
+    /* the server checks the real results and issues any certificate that was earned; before the SQL is run this just reads */
+    U.rest('/rest/v1/rpc/issue_certificates', { method: 'POST', body: '{}' }).catch(() => null)
+      .then(() => U.rest('/rest/v1/certificates?select=id,code,recipient_name,milestone,issued_at&user_id=eq.' + uid + '&order=issued_at.desc')).catch(() => []),
     U.rest('/rest/v1/profiles?select=streak_freezes&id=eq.' + uid).catch(() => []),
     U.rest('/rest/v1/friendships?select=user_id,friend_id&status=eq.accepted&or=(user_id.eq.' + uid + ',friend_id.eq.' + uid + ')').catch(() => [])
   ]).then(([xpRows, certs, profRows, fRows]) => {

@@ -1,0 +1,64 @@
+// Guards for bugs found in the v4 review. They read source files, so they run in milliseconds and need no browser.
+import { test, expect } from '@playwright/test'
+import fs from 'node:fs'
+import path from 'node:path'
+
+const root = path.resolve(import.meta.dirname, '..', '..')
+const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8')
+
+test('service worker serves the app shell network-first, so deploys reach people at once', () => {
+  const sw = read('public/sw.js')
+  expect(sw).toContain("'ufq-shell-v2'")
+  expect(sw).not.toMatch(/cache-first/i)
+  const shellBranch = sw.slice(sw.indexOf('if (isShellAsset(url))'))
+  expect(shellBranch.indexOf('fetch(req)')).toBeGreaterThan(-1)
+  expect(shellBranch.indexOf('fetch(req)')).toBeLessThan(shellBranch.indexOf('caches.match(req)'))
+})
+
+test('every admin tab script mounts when its pane appears (the Stories tab once never did)', () => {
+  const files = fs.readdirSync(path.join(root, 'public/dc')).filter((f) => /^admin-.+\.js$/.test(f))
+  expect(files.length).toBeGreaterThan(10)
+  for (const f of files) expect(read('public/dc/' + f), f).toContain('MutationObserver')
+})
+
+test('every admin pane has a script and a tab entry', () => {
+  const admin = read('public/dc/Admin.dc.html')
+  const panes = [...admin.matchAll(/id="(ufq-admin-[a-z-]+)"/g)].map((m) => m[1])
+  expect(panes.length).toBeGreaterThan(10)
+  for (const id of panes) {
+    const owner = fs.readdirSync(path.join(root, 'public/dc')).filter((f) => /^admin-.+\.js$/.test(f)).find((f) => read('public/dc/' + f).includes(id))
+    expect(owner, 'no script mounts ' + id).toBeTruthy()
+    expect(admin, 'script not loaded for ' + id).toContain('/dc/' + owner)
+  }
+})
+
+test('the public SEO page asks only for columns that exist on questions', () => {
+  const page = read('public/dc/SatTopic.dc.html')
+  const select = page.match(/questions\?select=([a-z_,]+)/)[1].split(',')
+  const real = ['id', 'question_text', 'options', 'skill', 'public_sample', 'hidden']
+  for (const c of select) expect(real, c).toContain(c)
+})
+
+test('scheduled jobs that the code defines are on a schedule', () => {
+  const cron = JSON.parse(read('vercel.json')).crons.map((c) => c.path)
+  for (const p of ['/api/reminders?op=leagues', '/api/reminders?op=spam', '/api/reminders?op=admin-digest', '/api/admin?op=calibrate', '/api/admin?op=backup', '/api/reminders']) {
+    expect(cron, p).toContain(p)
+  }
+})
+
+test('fix migration locks the doors the review found open', () => {
+  const sql = read('supabase/migrations/20261219_v4_fixes.sql')
+  const xp = sql.slice(sql.indexOf('function public.xp_award'), sql.indexOf('-- 2. Certificates'))
+  expect(xp).not.toMatch(/when 'referral'/)
+  expect(sql).toMatch(/revoke insert, update, delete on public\.certificates/)
+  expect(sql).toMatch(/revoke insert, update on public\.league_members/)
+  expect(sql).toMatch(/revoke insert, update, delete on public\.assignment_status/)
+  expect(sql).toMatch(/function public\.issue_certificates/)
+  expect(sql).toMatch(/function public\.complete_assignment/)
+  expect(sql).not.toMatch(/updated_at\s*=\s*now\(\)\s*\n\s*where id = p_id/) // feedback has no updated_at column
+})
+
+test('feedback_reply no longer writes a column that does not exist', () => {
+  const sql = read('supabase/migrations/20261214_feedback_reply_fix.sql').replace(/^--.*$/gm, '')
+  expect(sql).not.toMatch(/updated_at/)
+})
