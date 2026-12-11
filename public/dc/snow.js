@@ -20,6 +20,8 @@
 
   var root = document.documentElement;
   if (off) root.classList.add('ufq-snow-off');
+  /* entrance animations of the decorations play on the first page of a visit only */
+  try { if (sessionStorage.getItem('ufq_snow_seen') === '1') root.classList.add('ufq-snow-seen'); else sessionStorage.setItem('ufq_snow_seen', '1'); } catch (e) { /* storage blocked */ }
 
   /* ---------------- 1. Styles for Flush Snow Caps, Adaptive Corner Frost & Pill ---------------- */
   var style = document.createElement('style');
@@ -51,7 +53,9 @@
     '.ufq-snow-frost .ufq-f-bl{left:0;bottom:0}',
     '.ufq-snow-frost .ufq-f-br{right:0;bottom:0;transform:scaleX(-1);--fx:26px;animation-delay:.18s}',
     '.ufq-snow-frost .ufq-f-tr{right:0;top:0;transform:scale(-1,-1);opacity:.5;--fx:26px;--fy:-20px;animation-delay:.36s}',
-    'html.ufq-snow-off .ufq-snow-cap,html.ufq-snow-off .ufq-snow-frost{opacity:0!important;transform:translateY(-3px)}'
+    'html.ufq-snow-off .ufq-snow-cap,html.ufq-snow-off .ufq-snow-frost{opacity:0!important;transform:translateY(-3px)}',
+    /* the side menu is on every page: its frost must not play its entrance again on each navigation */
+    '.side .ufq-snow-cap,.side .ufq-snow-frost svg,html.ufq-snow-seen .ufq-snow-cap,html.ufq-snow-seen .ufq-snow-frost svg{animation:none!important}'
   ].join('');
   (document.head || document.documentElement).appendChild(style);
 
@@ -232,9 +236,11 @@
     var fall = document.createElement('div');
     fall.className = 'ufq-snow-fall';
     fall.style.animationDuration = (TILE / d.speed).toFixed(2) + 's';
+    fall.style.animationDelay = '-' + (Math.random() * TILE / d.speed).toFixed(2) + 's';
+    if (!root.classList.contains('ufq-snow-seen')) { fall.style.opacity = '0'; fall.style.transition = 'opacity .5s ease'; }
     sway.appendChild(fall);
     sky.appendChild(sway);
-    paintTile(d, function (url) { fall.style.backgroundImage = 'url(' + url + ')'; });
+    paintTile(d, function (url) { fall.style.backgroundImage = 'url(' + url + ')'; fall.style.opacity = '1'; });
   });
 
   /* ---------------- 4. Flush Snow Caps & Fine Corner Frost on Cards ---------------- */
