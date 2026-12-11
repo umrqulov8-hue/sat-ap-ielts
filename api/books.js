@@ -256,6 +256,74 @@ async function wsBook(title) {
   return remember('ws:' + title, { title: info.title, author: info.author, body }, 30 * 60 * 1000);
 }
 
+/* ---------- Wikipedia articles (English and Uzbek, CC BY-SA) ---------- */
+const WP_LANGS = { en: 'English', uz: 'O‘zbek' };
+async function wpApi(lang, params) {
+  return JSON.parse(await fetchText('https://' + lang + '.wikipedia.org/w/api.php?format=json&formatversion=2&' + new URLSearchParams(params).toString(), 9000));
+}
+function wpCard(lang, pg) {
+  const sum = decode(pg.extract || '').replace(/\s+/g, ' ').trim();
+  return { src: 'wp', id: lang + ':' + pg.title, title: pg.title, author: '', year: '', cover: (pg.thumbnail && pg.thumbnail.source) || '', lang,
+    note: 'Wikipedia · ' + WP_LANGS[lang], summary: sum };
+}
+const WP_CARD = { prop: 'extracts|pageimages', exintro: '1', explaintext: '1', exsentences: '2', exlimit: 'max', piprop: 'thumbnail', pithumbsize: '320' };
+async function wpSearch(lang, text) {
+  const j = await wpApi(lang, Object.assign({ action: 'query', generator: 'search', gsrsearch: text, gsrlimit: '12', gsrnamespace: '0' }, WP_CARD));
+  return ((j.query || {}).pages || []).sort((a, b) => (a.index || 0) - (b.index || 0)).map((pg) => wpCard(lang, pg));
+}
+const WP_SHELF = {
+  en: ['Photosynthesis', 'French Revolution', 'Black hole', 'Industrial Revolution', 'Great Depression', 'Climate change', 'Artificial intelligence', 'William Shakespeare', 'Mitochondrion', 'Silk Road'],
+  uz: ['Amir Temur', 'Alisher Navoiy', 'Toshkent', 'Oʻzbekiston', 'Fotosintez', 'Quyosh tizimi', 'Abu Rayhon Beruniy', 'Mirzo Ulugʻbek', 'Zahiriddin Muhammad Bobur', 'Buxoro']
+};
+async function wpPopular(lang) {
+  const hit = recall('wppop:' + lang);
+  if (hit) return hit;
+  const j = await wpApi(lang, Object.assign({ action: 'query', titles: WP_SHELF[lang].join('|'), redirects: '1' }, WP_CARD));
+  const byTitle = {};
+  for (const pg of (j.query || {}).pages || []) if (!pg.missing) byTitle[pg.title] = pg;
+  const moved = {};
+  for (const r of (j.query || {}).redirects || []) moved[r.from] = r.to;
+  for (const n of (j.query || {}).normalized || []) moved[n.from] = moved[n.to] || n.to;
+  const list = WP_SHELF[lang].map((t) => byTitle[moved[t] || t]).filter(Boolean).map((pg) => wpCard(lang, pg));
+  return remember('wppop:' + lang, list, 6 * 3600 * 1000);
+}
+function wpRef(id) {
+  const m = /^(en|uz):(.{1,200})$/.exec(String(id));
+  return m && !/[\n|<>{}\[\]#]/.test(m[2]) ? { lang: m[1], title: m[2] } : null;
+}
+async function wpInfo(id) {
+  const ref = wpRef(id);
+  if (!ref) return null;
+  const j = await wpApi(ref.lang, Object.assign({ action: 'query', titles: ref.title, redirects: '1', inprop: 'url' }, WP_CARD, { exsentences: '5' }));
+  const pg = ((j.query || {}).pages || [])[0];
+  if (!pg || pg.missing) return null;
+  const card = wpCard(ref.lang, pg);
+  return { src: 'wp', id: ref.lang + ':' + pg.title, title: pg.title, author: 'Wikipedia', year: '', cover: card.cover, language: WP_LANGS[ref.lang],
+    summary: card.summary, subjects: [], license: 'CC BY-SA 4.0', source: 'https://' + ref.lang + '.wikipedia.org/wiki/' + encodeURIComponent(pg.title.replace(/ /g, '_')) };
+}
+const WP_TAIL = /^(references|external links|see also|notes|further reading|bibliography|sources|footnotes|citations|manbalar|havolalar|izohlar|adabiyotlar|qoʻshimcha oʻqish|ham qarang|tashqi havolalar|ilovalar|adabiyot)$/i;
+async function wpBook(id) {
+  const hit = recall('wp:' + id);
+  if (hit) return hit;
+  const ref = wpRef(id);
+  if (!ref) throw new Error('missing');
+  const j = await wpApi(ref.lang, { action: 'query', prop: 'extracts', explaintext: '1', exsectionformat: 'wiki', titles: ref.title, redirects: '1' });
+  const pg = ((j.query || {}).pages || [])[0];
+  if (!pg || pg.missing || !pg.extract) throw new Error('missing');
+  const out = [];
+  let skip = false;
+  for (const raw of String(pg.extract).split('\n')) {
+    const line = raw.trim();
+    if (!line) continue;
+    const h = /^(=+)\s*(.+?)\s*=+$/.exec(line);
+    if (h) { skip = h[1].length === 2 && WP_TAIL.test(h[2]) ? true : (h[1].length === 2 ? false : skip); if (!skip) out.push('§ ' + h[2]); continue; }
+    if (!skip) out.push(line);
+  }
+  const body = out.join('\n\n');
+  if (body.length < 40) throw new Error('empty');
+  return remember('wp:' + id, { title: pg.title, author: 'Wikipedia', body }, 30 * 60 * 1000);
+}
+
 /* ---------- search across all shelves ---------- */
 async function enSearch(text) {
   const [pg, ia] = await Promise.all([pgSearch(text).catch(() => []), olSearch(text).catch(() => [])]);
@@ -294,12 +362,21 @@ export default async function handler(req, res) {
     if (op === 'search') {
       const text = String(q.q || '').replace(/\s+/g, ' ').trim().slice(0, 100);
       if (text.length < 2) return send(res, 200, { results: [] });
+      if (q.kind === 'articles') {
+        const [e, u] = await Promise.all([lang === 'uz' ? [] : wpSearch('en', text).catch(() => []), lang === 'en' ? [] : wpSearch('uz', text).catch(() => [])]);
+        const results = lang === 'all' ? e.slice(0, 8).concat(u.slice(0, 8)) : e.concat(u);
+        return send(res, 200, { results }, CACHE);
+      }
       const [en, uz] = await Promise.all([lang === 'uz' ? null : enSearch(text), lang === 'en' ? null : uzSearch(text)]);
       let results = [];
       if (en && uz) results = en.pg.slice(0, 10).concat(uz.ws.slice(0, 6), uz.ia.slice(0, 6), en.ia.slice(0, 4));
       else if (en) results = en.pg.slice(0, 18).concat(en.ia.slice(0, 10));
       else results = uz.ws.slice(0, 14).concat(uz.ia.slice(0, 14));
       return send(res, 200, { results }, CACHE);
+    }
+    if (op === 'popular' && q.kind === 'articles') {
+      const [e, u] = await Promise.all([lang === 'uz' ? [] : wpPopular('en').catch(() => []), lang === 'en' ? [] : wpPopular('uz').catch(() => [])]);
+      return send(res, 200, { results: lang === 'all' ? e.slice(0, 6).concat(u.slice(0, 6)) : e.concat(u) }, CACHE);
     }
     if (op === 'popular') return send(res, 200, { results: lang === 'uz' ? await uzPopular() : await pgPopular() }, CACHE);
     if (op === 'info') {
@@ -313,11 +390,16 @@ export default async function handler(req, res) {
         delete b._chapters;
         return send(res, 200, b, CACHE);
       }
+      if (src === 'wp') { const b = await wpInfo(id); return b ? send(res, 200, b, CACHE) : send(res, 404, { error: 'Article not found.' }); }
       return send(res, 400, { error: 'Unknown book.' });
     }
     if (op === 'text') {
       const id = String(q.id || '');
       const offset = Math.max(0, Math.min(20000000, parseInt(q.offset, 10) || 0));
+      if (String(q.src || 'pg') === 'wp') {
+        if (!wpRef(id)) return send(res, 400, { error: 'Unknown article.' });
+        return send(res, 200, slice(await wpBook(id), offset), CACHE);
+      }
       if (String(q.src || 'pg') === 'ws') {
         if (!/^[^\n|<>{}\[\]#]{1,150}$/.test(id)) return send(res, 400, { error: 'Unknown book.' });
         return send(res, 200, slice(await wsBook(id), offset), CACHE);

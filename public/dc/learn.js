@@ -11,7 +11,7 @@
     english: { name: 'English', glyph: 'Aa', kicker: 'SAT Reading & Writing', line: 'Video lessons for all four domains', tail: 'lessons.' },
     math: { name: 'Math', glyph: 'x²', kicker: 'SAT Math', line: 'Four domains, Desmos and Prediction', tail: 'lessons.' },
     vocab: { name: 'Vocabulary', glyph: '“”', kicker: 'Words that score', line: 'Units, review and your own words', tail: 'units.' },
-    books: { name: 'Book Box', glyph: 'Bb', kicker: 'Goodindex · free books', line: 'Search a book, read it here or keep it as a PDF', tail: 'library.' }
+    books: { name: 'Book Box', glyph: 'Bb', kicker: 'Goodindex · free books & articles', line: 'Search a book or an article, read it here or keep it as a PDF', tail: 'library.' }
   };
   var ORDER = ['english', 'math', 'vocab', 'books'];
   var MATH = [
@@ -448,10 +448,11 @@
   /* Free books only: Project Gutenberg and openly readable Internet Archive scans, asked through /api/books.
      A book is named "pg-1342" (Gutenberg) or "ia-<id>" (Internet Archive) in the address. Everything from
      outside is set as text, never as HTML. */
-  var shelf = { q: '', lang: 'all', results: null, popular: {}, token: 0 };
+  var shelf = { q: '', lang: 'all', kind: 'books', results: null, popular: {}, token: 0 };
   var TINTS = ['#780000', '#003049', '#0B4A6B', '#7A4B00', '#2F4F3A', '#5A2A4A'];
   var BOOKS_NOTE = 'Book Box lists free books only: public-domain titles from Project Gutenberg, Uzbek Wikisource and openly readable texts from the Internet Archive. Books still under copyright are not offered.';
   var UZ_NOTE = 'Uzbek shelf: Uzbek Wikisource holds classics, poems and articles (a few full novels), and the Internet Archive adds Uzbek texts uploaded by libraries and readers, so quality varies. A book you cannot find here may still be under copyright.';
+  var ARTICLES_NOTE = 'Articles come from Wikipedia, in English and in Uzbek. They are free to read and share under the CC BY-SA licence, so the full text opens here and every PDF names its source.';
   function booksApi(op, params) {
     var url = '/api/books?op=' + op;
     Object.keys(params || {}).forEach(function (k) { url += '&' + k + '=' + encodeURIComponent(params[k]); });
@@ -490,26 +491,35 @@
     input.setAttribute('aria-label', 'Search books'); input.value = shelf.q;
     var go1 = el('button', 'btn', 'Search'); go1.type = 'submit';
     add(form, input, go1);
+    var kinds = el('div', 'lh-btabs lh-bkinds'), kindBtns = {};
+    [['books', 'Books'], ['articles', 'Articles']].forEach(function (t) {
+      var kb = btn('lh-tab', t[1], function () { if (shelf.kind === t[0]) return; shelf.kind = t[0]; shelf.results = null; paint(); run(input.value); });
+      kb.type = 'button'; kindBtns[t[0]] = kb; add(kinds, kb);
+    });
     var tabs = el('div', 'lh-btabs'), tabBtns = {};
     [['all', 'All'], ['en', 'English'], ['uz', 'O‘zbek']].forEach(function (t) {
       var tb = btn('lh-tab', t[1], function () { if (shelf.lang === t[0]) return; shelf.lang = t[0]; shelf.results = null; paint(); run(input.value); });
       tb.type = 'button'; tabBtns[t[0]] = tb; add(tabs, tb);
     });
     var chips = el('div', 'lh-bchips');
+    var ART_NAMES = { en: ['Photosynthesis', 'French Revolution', 'Black hole', 'Climate change', 'Great Depression', 'Mitochondrion', 'Silk Road', 'Shakespeare'],
+      uz: ['Amir Temur', 'Fotosintez', 'Toshkent', 'Alisher Navoiy', 'Buxoro', 'Quyosh tizimi', 'Bobur', 'Oʻzbekiston'] };
     var NAMES = { en: ['Pride and Prejudice', 'Sherlock Holmes', 'Frankenstein', 'Jane Austen', 'Charles Dickens', 'Great Expectations', 'Shakespeare', 'Mark Twain'],
       uz: ['O\'tkan kunlar', 'Kecha va kunduz', 'Navoiy', 'Cho‘lpon', 'Abdulla Qodiriy', 'Bobur', 'Fitrat', 'Behbudiy'] };
     var note = el('p', 'lh-bnote');
     function paint() {
+      Object.keys(kindBtns).forEach(function (k) { kindBtns[k].classList.toggle('on', shelf.kind === k); kindBtns[k].setAttribute('aria-pressed', shelf.kind === k ? 'true' : 'false'); });
       Object.keys(tabBtns).forEach(function (k) { tabBtns[k].classList.toggle('on', shelf.lang === k); tabBtns[k].setAttribute('aria-pressed', shelf.lang === k ? 'true' : 'false'); });
       chips.textContent = '';
-      (shelf.lang === 'uz' ? NAMES.uz : shelf.lang === 'en' ? NAMES.en : NAMES.en.slice(0, 4).concat(NAMES.uz.slice(0, 4))).forEach(function (name) {
+      var N = shelf.kind === 'articles' ? ART_NAMES : NAMES;
+      (shelf.lang === 'uz' ? N.uz : shelf.lang === 'en' ? N.en : N.en.slice(0, 4).concat(N.uz.slice(0, 4))).forEach(function (name) {
         add(chips, btn('lh-chip', name, function () { input.value = name; run(name); }));
       });
-      note.textContent = shelf.lang === 'en' ? BOOKS_NOTE : shelf.lang === 'uz' ? UZ_NOTE : BOOKS_NOTE;
-      input.placeholder = shelf.lang === 'uz' ? 'Kitob yoki muallifni qidiring…' : 'Search a book or an author…';
+      note.textContent = shelf.kind === 'articles' ? ARTICLES_NOTE : shelf.lang === 'uz' ? UZ_NOTE : BOOKS_NOTE;
+      input.placeholder = shelf.kind === 'articles' ? (shelf.lang === 'uz' ? 'Maqola mavzusini qidiring…' : 'Search an article topic…') : shelf.lang === 'uz' ? 'Kitob yoki muallifni qidiring…' : 'Search a book or an author…';
     }
     var out = el('div', 'lh-bout');
-    add(p, form, tabs, chips, out, note);
+    add(p, form, kinds, tabs, chips, out, note);
     paint();
 
     function shelfOf(title, list, hint) {
@@ -531,12 +541,12 @@
       add(out, grid);
     }
     function popular() {
-      var lang = shelf.lang === 'uz' ? 'uz' : 'en';
-      var title = lang === 'uz' ? 'Uzbek classics' : 'Most read right now', hint = lang === 'uz' ? 'Uzbek Wikisource · public domain' : 'Project Gutenberg · free';
-      if (shelf.popular[lang]) return shelfOf(title, shelf.popular[lang], hint);
+      var art = shelf.kind === 'articles', lang = art ? shelf.lang : (shelf.lang === 'uz' ? 'uz' : 'en'), ck = shelf.kind + lang;
+      var title = art ? 'Good places to start' : lang === 'uz' ? 'Uzbek classics' : 'Most read right now', hint = art ? 'Wikipedia · free to read' : lang === 'uz' ? 'Uzbek Wikisource · public domain' : 'Project Gutenberg · free';
+      if (shelf.popular[ck]) return shelfOf(title, shelf.popular[ck], hint);
       skeleton();
       var t = ++shelf.token;
-      booksApi('popular', { lang: lang }).then(function (j) { shelf.popular[lang] = j.results || []; if (t === shelf.token && out.isConnected && !input.value.trim()) shelfOf(title, shelf.popular[lang], hint); })
+      booksApi('popular', { lang: lang, kind: shelf.kind }).then(function (j) { shelf.popular[ck] = j.results || []; if (t === shelf.token && out.isConnected && !input.value.trim()) shelfOf(title, shelf.popular[ck], hint); })
         .catch(function () { if (t === shelf.token) say('The library is busy. Try the search above in a moment.'); });
     }
     function run(q) {
@@ -545,11 +555,11 @@
       if (q.length < 2) { shelf.results = null; popular(); return; }
       var t = ++shelf.token;
       skeleton();
-      booksApi('search', { q: q, lang: shelf.lang }).then(function (j) {
+      booksApi('search', { q: q, lang: shelf.lang, kind: shelf.kind }).then(function (j) {
         if (t !== shelf.token || !out.isConnected) return;
         shelf.results = j.results || [];
-        if (!shelf.results.length) say(shelf.lang === 'uz' ? 'No free Uzbek copy of “' + q + '” was found. Try the author’s name or another spelling (o‘, g‘ and ’ are matched loosely). Books that are still under copyright cannot be offered here.' : 'No free copy of “' + q + '” was found. Books that are still under copyright cannot be offered here, but you may be able to borrow one.', shelf.lang === 'uz' ? ['Search Uzbek Wikisource →', 'https://wikisource.org/w/index.php?search=' + encodeURIComponent(q)] : ['Look on Open Library →', 'https://openlibrary.org/search?q=' + encodeURIComponent(q)]);
-        else shelfOf(count(shelf.results.length, 'book') + ' for “' + q + '”', shelf.results, 'Free to read and download');
+        if (!shelf.results.length) say(shelf.kind === 'articles' ? 'No Wikipedia article for “' + q + '” was found. Try a shorter or different word.' : shelf.lang === 'uz' ? 'No free Uzbek copy of “' + q + '” was found. Try the author’s name or another spelling (o‘, g‘ and ’ are matched loosely). Books that are still under copyright cannot be offered here.' : 'No free copy of “' + q + '” was found. Books that are still under copyright cannot be offered here, but you may be able to borrow one.', shelf.lang === 'uz' ? ['Search Uzbek Wikisource →', 'https://wikisource.org/w/index.php?search=' + encodeURIComponent(q)] : ['Look on Open Library →', 'https://openlibrary.org/search?q=' + encodeURIComponent(q)]);
+        else shelfOf(count(shelf.results.length, shelf.kind === 'articles' ? 'article' : 'book') + ' for “' + q + '”', shelf.results, 'Free to read and download');
       }).catch(function () {
         if (t === shelf.token && out.isConnected) say('The library did not answer. Please search again.');
       });
@@ -557,7 +567,7 @@
     form.onsubmit = function (e) { e.preventDefault(); input.blur(); run(input.value); };
     var timer = 0;
     input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { if (input.isConnected && input.value.trim().length >= 3) run(input.value); else if (input.isConnected && !input.value.trim()) run(''); }, 550); });
-    if (shelf.results && shelf.q) shelfOf(count(shelf.results.length, 'book') + ' for “' + shelf.q + '”', shelf.results, 'Free to read and download');
+    if (shelf.results && shelf.q) shelfOf(count(shelf.results.length, shelf.kind === 'articles' ? 'article' : 'book') + ' for “' + shelf.q + '”', shelf.results, 'Free to read and download');
     else popular();
   }
 
@@ -576,7 +586,7 @@
     var wrap = el('section', 'lh-panel lh-books lh-bookpage');
     var bar = el('div', 'lh-bar'); add(bar, nav('lh-pill', '← Book Box', 'books'));
     var body = el('div', 'lh-bookbody'); add(wrap, bar, body);
-    if (!ids || (ids.src !== 'pg' && ids.src !== 'ia' && ids.src !== 'ws')) { add(body, el('p', 'lh-quiet', 'This book is not here.')); return wrap; }
+    if (!ids || (ids.src !== 'pg' && ids.src !== 'ia' && ids.src !== 'ws' && ids.src !== 'wp')) { add(body, el('p', 'lh-quiet', 'This book is not here.')); return wrap; }
     add(body, el('p', 'lh-quiet', 'Opening the book…'));
     wrap.ready = bookInfo(ids.src, ids.id).then(function (b) {
       body.textContent = '';
@@ -584,8 +594,8 @@
       writeState({ last: { hash: 'books/' + ref, label: 'Book · ' + b.title } });
       var left = el('div', 'lh-bleft'); add(left, bookCover(b, true));
       var right = el('div', 'lh-bright');
-      var from = b.src === 'pg' ? 'Project Gutenberg · public domain' : b.src === 'ws' ? 'Uzbek Wikisource · public domain' : 'Internet Archive · open scan';
-      add(right, el('span', 'cap', from), el('h1', 'srf', b.title), el('p', 'lh-bauthor', b.author || 'Unknown author'));
+      var from = b.src === 'pg' ? 'Project Gutenberg · public domain' : b.src === 'ws' ? 'Uzbek Wikisource · public domain' : b.src === 'wp' ? 'Wikipedia · CC BY-SA 4.0' : 'Internet Archive · open scan';
+      add(right, el('span', 'cap', from), el('h1', 'srf', b.title), el('p', 'lh-bauthor', b.src === 'wp' ? 'Encyclopedia article' : (b.author || 'Unknown author')));
       var facts = el('div', 'lh-bfacts');
       if (b.year) add(facts, el('i', '', String(b.year)));
       if (b.language) add(facts, el('i', '', b.language));
@@ -596,14 +606,14 @@
       var acts = el('div', 'lh-bacts');
       add(acts, nav('btn', 'Read now →', 'books/' + ref + '/read'));
       var status = el('span', 'lh-bstatus');
-      if (b.src === 'pg' || b.src === 'ws') {
+      if (b.src === 'pg' || b.src === 'ws' || b.src === 'wp') {
         var pdfBtn = btn('btn navy', 'Download PDF', function () { makePdf(b, pdfBtn, status); });
         add(acts, pdfBtn);
       } else if (b.pdf) {
         add(acts, extLink('btn navy', 'Download PDF' + (b.pdfSize ? ' · ' + fmtSize(b.pdfSize) : ''), b.pdf));
       } else add(acts, extLink('btn navy', 'Open on Internet Archive', 'https://archive.org/details/' + encodeURIComponent(b.id)));
       add(right, acts, status);
-      if (b.src === 'ws' && b.source) { var mw = el('div', 'lh-bmore'); add(mw, el('span', 'cap', 'Source'), extLink('lh-pill', 'Open on Wikisource', b.source)); add(right, mw); }
+      if ((b.src === 'ws' || b.src === 'wp') && b.source) { var mw = el('div', 'lh-bmore'); add(mw, el('span', 'cap', 'Source'), extLink('lh-pill', b.src === 'wp' ? 'Open on Wikipedia' : 'Open on Wikisource', b.source)); add(right, mw); }
       if (b.formats) {
         var more = el('div', 'lh-bmore'); add(more, el('span', 'cap', 'Other formats'));
         [['EPUB', b.formats.epub], ['Kindle', b.formats.kindle], ['Plain text', b.formats.txt], ['Web page', b.formats.html]].forEach(function (f) { add(more, extLink('lh-pill', f[0], f[1])); });
@@ -684,7 +694,7 @@
         var sec = el('section', 'lh-chunk'); sec.setAttribute('data-off', j.offset); sec.setAttribute('data-len', j.text.length);
         paragraphs(sec, j.text); add(text, sec); chunks.push(sec);
         loading = false;
-        if (j.next === null) { ended = true; tail.textContent = ''; add(tail, el('b', 'srf', 'The end.'), nav('lh-pill', '← Back to ' + b.title.slice(0, 28), 'books/' + key)); }
+        if (j.next === null) { ended = true; tail.textContent = ''; add(tail, el('b', 'srf', 'The end.'), b.src === 'wp' && b.source ? extLink('lh-pill', 'Wikipedia · CC BY-SA 4.0', b.source) : null, nav('lh-pill', '← Back to ' + b.title.slice(0, 28), 'books/' + key)); }
         else { sec._next = j.next; tail._next = j.next; }
         return j;
       }).catch(function () { loading = false; tail.textContent = ''; add(tail, btn('lh-pill', 'Could not load more. Tap to retry', function () { tail.textContent = 'Loading…'; loadNext(tail._next || startOff); })); });
@@ -791,7 +801,7 @@
       var tl = doc.splitTextToSize(safe(b.title), width); doc.text(tl, W / 2, H * 0.3, { align: 'center' });
       doc.setFontSize(14); doc.setFont(FONT, 'normal');
       doc.text(safe(b.author || ''), W / 2, H * 0.3 + tl.length * 30 + 16, { align: 'center' });
-      doc.setFontSize(9); doc.text((b.src === 'ws' ? 'Public-domain text from Uzbek Wikisource' : 'Public-domain text from Project Gutenberg') + ' · Book Box', W / 2, H - 50, { align: 'center' });
+      doc.setFontSize(9); doc.text((b.src === 'ws' ? 'Public-domain text from Uzbek Wikisource' : b.src === 'wp' ? 'Text from Wikipedia, CC BY-SA 4.0 · wikipedia.org' : 'Public-domain text from Project Gutenberg') + ' · Book Box', W / 2, H - 50, { align: 'center' });
       doc.addPage(); doc.setFontSize(11);
       var paras = pieces.join('').split(/\n{2,}/), i = 0;
       function newPage() { doc.addPage(); y = M; }
