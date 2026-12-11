@@ -370,7 +370,49 @@ async function mdInfo(id) {
     links, source: 'https://mangadex.org/title/' + m.id, sourceLabel: 'Read on MangaDex', credit: 'Manga data and covers from MangaDex. Chapters are read on MangaDex, where translation groups are credited.' };
 }
 
-/* ---------- Comics you may read here: Pepper&Carrot by David Revoy (CC BY 4.0), every episode in many languages ---------- */
+async function mdChapters(id) {
+  const hit = recall('mdch:' + id);
+  if (hit) return hit;
+  const u = MD + '/manga/' + id + '/feed?limit=100&order%5Bchapter%5D=asc&contentRating%5B%5D=safe&contentRating%5B%5D=suggestive&includeExternalUrl=0';
+  const j = JSON.parse(await fetchText(u, 9000));
+  const seen = new Set();
+  const list = (j.data || []).filter((c) => {
+    const a = c.attributes || {};
+    return !a.externalUrl && Number(a.pages || 0) > 0;
+  }).map((c) => {
+    const a = c.attributes || {};
+    return {
+      id: c.id,
+      ch: a.chapter || '',
+      vol: a.volume || '',
+      title: a.title || '',
+      lang: a.translatedLanguage || 'en',
+      pages: Number(a.pages || 0)
+    };
+  }).filter((c) => {
+    const k = c.lang + ':' + c.ch;
+    if (c.ch && seen.has(k)) return false;
+    if (c.ch) seen.add(k);
+    return true;
+  });
+  return remember('mdch:' + id, list, 3600 * 1000);
+}
+async function mdPages(cid) {
+  const hit = recall('mdpg:' + cid);
+  if (hit) return hit;
+  const j = JSON.parse(await fetchText(MD + '/at-home/server/' + cid, 9000));
+  const base = String(j.baseUrl || '');
+  const ch = j.chapter || {};
+  const hash = String(ch.hash || '');
+  const useSaver = Array.isArray(ch.dataSaver) && ch.dataSaver.length > 0;
+  const files = useSaver ? ch.dataSaver : (ch.data || []);
+  const mode = useSaver ? 'data-saver' : 'data';
+  if (!/^https:\/\/[a-z0-9.-]+/i.test(base) || !/^[a-zA-Z0-9_-]{8,80}$/.test(hash)) return [];
+  const pages = files.filter((f) => /^[\w.-]+$/.test(f)).map((f) =>
+    '/api/books?op=mdimg&b=' + encodeURIComponent(base) + '&m=' + mode + '&h=' + encodeURIComponent(hash) + '&f=' + encodeURIComponent(f)
+  );
+  return remember('mdpg:' + cid, pages, 900 * 1000);
+}
 const PC = 'https://www.peppercarrot.com';
 async function pcEpisodes() {
   const hit = recall('pc');
@@ -466,6 +508,33 @@ export default async function handler(req, res) {
         const buf = Buffer.from(await r.arrayBuffer());
         res.setHeader('Content-Type', type);
         res.setHeader('Cache-Control', 'public, s-maxage=604800, max-age=86400, stale-while-revalidate=86400');
+        return res.status(200).send(buf);
+      } finally { clearTimeout(timer); }
+    }
+    if (op === 'mdchapters') {
+      const id = String(q.id || '');
+      if (!/^[0-9a-f-]{36}$/.test(id)) return send(res, 400, { error: 'Unknown manga.' });
+      return send(res, 200, { chapters: await mdChapters(id) }, CACHE);
+    }
+    if (op === 'mdpages') {
+      const cid = String(q.cid || '');
+      if (!/^[0-9a-f-]{36}$/.test(cid)) return send(res, 400, { error: 'Unknown chapter.' });
+      return send(res, 200, { pages: await mdPages(cid) });
+    }
+    if (op === 'mdimg') {
+      const b = String(q.b || ''), m = q.m === 'data' ? 'data' : 'data-saver', h = String(q.h || ''), f = String(q.f || '');
+      if (!/^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(b) || !/^[a-zA-Z0-9_-]{8,80}$/.test(h) || !/^[\w.-]{3,120}$/.test(f)) {
+        return send(res, 400, { error: 'Bad page request.' });
+      }
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 12000);
+      try {
+        const r = await fetch(b + '/' + m + '/' + h + '/' + f, { headers: { 'User-Agent': UA }, signal: ctrl.signal });
+        const type = r.headers.get('content-type') || '';
+        if (!r.ok || !/^image\//.test(type)) return send(res, 404, { error: 'No page.' });
+        const buf = Buffer.from(await r.arrayBuffer());
+        res.setHeader('Content-Type', type);
+        res.setHeader('Cache-Control', 'public, s-maxage=86400, max-age=3600');
         return res.status(200).send(buf);
       } finally { clearTimeout(timer); }
     }
