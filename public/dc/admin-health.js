@@ -14,6 +14,7 @@
     backups: [],
     backupsError: '',
     downloading: '',
+    restore: null,
   };
 
   function el(tag, cls, text) {
@@ -134,6 +135,119 @@
       .catch(function (err) {
         state.downloading = '';
         state.backupsError = (err && err.message) || 'Could not generate download link.';
+        draw();
+      });
+  }
+
+  function adminFetch(url, opts) {
+    var token = getToken();
+    if (!token) return Promise.reject(new Error('Missing auth token'));
+    var headers = Object.assign({ Authorization: 'Bearer ' + token }, (opts && opts.headers) || {});
+    return fetch(url, Object.assign({}, opts || {}, { headers: headers })).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) throw new Error((j && j.error) || ('Request failed (' + r.status + ')'));
+        return j;
+      });
+    });
+  }
+
+  function openRestorePreview(folder) {
+    if (!folder || state.role !== 'owner') return;
+    state.restore = {
+      folder: folder,
+      tablesLoading: true,
+      tables: [],
+      table: '',
+      diffLoading: false,
+      diff: null,
+      selected: {},
+      confirmText: '',
+      applying: false,
+      error: '',
+      notice: '',
+    };
+    draw();
+
+    adminFetch('/api/admin?op=restore-preview&date=' + encodeURIComponent(folder), { method: 'GET' })
+      .then(function (data) {
+        if (!state.restore || state.restore.folder !== folder) return;
+        state.restore.tablesLoading = false;
+        state.restore.tables = Array.isArray(data && data.tables) ? data.tables : [];
+        draw();
+      })
+      .catch(function (err) {
+        if (!state.restore || state.restore.folder !== folder) return;
+        state.restore.tablesLoading = false;
+        state.restore.error = (err && err.message) || 'Could not load backup tables.';
+        draw();
+      });
+  }
+
+  function loadTableDiff(tableName) {
+    var rs = state.restore;
+    if (!rs || !tableName) return;
+    rs.table = tableName;
+    rs.diffLoading = true;
+    rs.diff = null;
+    rs.selected = {};
+    rs.error = '';
+    rs.notice = '';
+    draw();
+
+    adminFetch(
+      '/api/admin?op=restore-preview&date=' + encodeURIComponent(rs.folder) + '&table=' + encodeURIComponent(tableName),
+      { method: 'GET' }
+    )
+      .then(function (data) {
+        if (!state.restore || state.restore.folder !== rs.folder || state.restore.table !== tableName) return;
+        state.restore.diffLoading = false;
+        state.restore.diff = data;
+        draw();
+      })
+      .catch(function (err) {
+        if (!state.restore || state.restore.folder !== rs.folder || state.restore.table !== tableName) return;
+        state.restore.diffLoading = false;
+        state.restore.error = (err && err.message) || 'Could not diff table.';
+        draw();
+      });
+  }
+
+  function applyRestoreRows() {
+    var rs = state.restore;
+    if (!rs || rs.applying || !rs.table) return;
+    var ids = Object.keys(rs.selected).filter(function (k) { return rs.selected[k]; });
+    if (!ids.length || rs.confirmText !== 'RESTORE') return;
+
+    rs.applying = true;
+    rs.error = '';
+    rs.notice = '';
+    draw();
+
+    adminFetch('/api/admin?op=restore-apply', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        date: rs.folder,
+        table: rs.table,
+        ids: ids,
+        confirm: rs.confirmText,
+      }),
+    })
+      .then(function (data) {
+        if (!state.restore) return;
+        state.restore.applying = false;
+        state.restore.confirmText = '';
+        state.restore.selected = {};
+        state.restore.notice = 'Restored ' + (data.applied || ids.length) + ' row(s) into ' + rs.table + '.';
+        if (window.Ufq && typeof window.Ufq.toast === 'function') {
+          window.Ufq.toast(state.restore.notice, 'ok');
+        }
+        loadTableDiff(rs.table);
+      })
+      .catch(function (err) {
+        if (!state.restore) return;
+        state.restore.applying = false;
+        state.restore.error = (err && err.message) || 'Restore failed.';
         draw();
       });
   }
@@ -319,19 +433,200 @@
       left.appendChild(dateEl);
       left.appendChild(infoEl);
 
+      var btnGroup = el('div');
+      btnGroup.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap';
+
+      var previewBtn = el('button', 'btn ghost', 'Restore preview');
+      previewBtn.type = 'button';
+      previewBtn.style.cssText = 'min-height:36px;padding:0 14px;font-size:13px';
+      previewBtn.onclick = function () { openRestorePreview(item.folder); };
+
       var dlBtn = el('button', 'btn navy', state.downloading === item.folder ? 'Preparing…' : 'Download');
       dlBtn.type = 'button';
       dlBtn.disabled = !!state.downloading;
       dlBtn.style.cssText = 'min-height:36px;padding:0 14px;font-size:13px';
       dlBtn.onclick = function () { downloadBackup(item.folder); };
 
+      btnGroup.appendChild(previewBtn);
+      btnGroup.appendChild(dlBtn);
+
       row.appendChild(left);
-      row.appendChild(dlBtn);
+      row.appendChild(btnGroup);
       list.appendChild(row);
     });
 
     card.appendChild(list);
+
+    if (state.restore) {
+      card.appendChild(renderRestorePanel());
+    }
     return card;
+  }
+
+  function renderRestorePanel() {
+    var rs = state.restore;
+    var box = el('div');
+    box.style.cssText =
+      'margin-top:8px;padding:14px 16px;border-radius:14px;background:#F8FAFC;' +
+      'border:1px solid rgba(0,48,73,.16);display:flex;flex-direction:column;gap:12px';
+
+    var top = el('div');
+    top.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap';
+    var heading = el('b', '', 'Restore preview · ' + rs.folder);
+    heading.style.color = '#003049';
+    var closeBtn = el('button', 'btn ghost', 'Close');
+    closeBtn.type = 'button';
+    closeBtn.style.cssText = 'min-height:32px;padding:0 12px;font-size:12px';
+    closeBtn.onclick = function () { state.restore = null; draw(); };
+    top.appendChild(heading);
+    top.appendChild(closeBtn);
+    box.appendChild(top);
+
+    if (rs.error) {
+      var errP = el('p', '', rs.error);
+      errP.style.cssText = 'margin:0;color:#C1121F;font-size:13px;font-weight:600';
+      box.appendChild(errP);
+    }
+    if (rs.notice) {
+      var okP = el('p', '', rs.notice);
+      okP.style.cssText = 'margin:0;color:#166534;font-size:13px;font-weight:600';
+      box.appendChild(okP);
+    }
+
+    if (rs.tablesLoading) {
+      var tLoad = el('p', '', 'Reading backup archive…');
+      tLoad.style.cssText = 'margin:0;font-size:13px;color:rgba(0,48,73,.7)';
+      box.appendChild(tLoad);
+      return box;
+    }
+
+    var pickRow = el('div');
+    pickRow.style.cssText = 'display:flex;align-items:center;gap:10px;flex-wrap:wrap';
+    var sel = el('select', 'ainp');
+    sel.style.cssText = 'min-width:220px;min-height:38px;padding:6px 10px;border-radius:10px;border:1px solid rgba(0,48,73,.2);background:#FFFFFF;color:#003049;font-size:13px';
+    var ph = el('option', '', 'Choose a table…');
+    ph.value = '';
+    sel.appendChild(ph);
+    rs.tables.forEach(function (t) {
+      var opt = el('option', '', t.name + ' (' + t.backupCount + ' rows)');
+      opt.value = t.name;
+      if (rs.table === t.name) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    sel.onchange = function () {
+      if (sel.value) loadTableDiff(sel.value);
+    };
+    pickRow.appendChild(sel);
+    box.appendChild(pickRow);
+
+    if (rs.diffLoading) {
+      var dLoad = el('p', '', 'Comparing backup against live table…');
+      dLoad.style.cssText = 'margin:0;font-size:13px;color:rgba(0,48,73,.7)';
+      box.appendChild(dLoad);
+      return box;
+    }
+
+    if (!rs.diff) return box;
+
+    var d = rs.diff;
+    var sum = d.summary || {};
+    var sumLine = el(
+      'div',
+      '',
+      'Backup: ' + d.backupCount + ' · Live: ' + d.liveCount +
+      ' · Only in backup: ' + (sum.only_backup || 0) +
+      ' · Only in live: ' + (sum.only_live || 0) +
+      ' · Changed: ' + (sum.changed || 0) +
+      ' · Unchanged: ' + (sum.unchanged || 0)
+    );
+    sumLine.style.cssText = 'font-size:13px;font-weight:600;color:#003049';
+    box.appendChild(sumLine);
+
+    var candidates = [];
+    (d.only_backup || []).forEach(function (item) {
+      candidates.push({ id: item.id, kind: 'only_backup', detail: JSON.stringify(item.row).slice(0, 140) });
+    });
+    (d.changed || []).forEach(function (item) {
+      candidates.push({
+        id: item.id,
+        kind: 'changed',
+        detail: 'Fields: ' + (item.changedFields || []).join(', '),
+      });
+    });
+
+    if (!candidates.length) {
+      var sameMsg = el('p', '', 'No missing or changed rows to restore for this table.');
+      sameMsg.style.cssText = 'margin:0;font-size:13px;color:rgba(0,48,73,.7)';
+      box.appendChild(sameMsg);
+      return box;
+    }
+
+    var selActions = el('div');
+    selActions.style.cssText = 'display:flex;gap:8px;align-items:center;flex-wrap:wrap';
+    var selAllBtn = el('button', 'btn ghost', 'Select all (' + candidates.length + ')');
+    selAllBtn.type = 'button';
+    selAllBtn.style.cssText = 'min-height:30px;padding:0 10px;font-size:12px';
+    selAllBtn.onclick = function () {
+      candidates.forEach(function (c) { rs.selected[c.id] = true; });
+      draw();
+    };
+    var clearBtn = el('button', 'btn ghost', 'Clear');
+    clearBtn.type = 'button';
+    clearBtn.style.cssText = 'min-height:30px;padding:0 10px;font-size:12px';
+    clearBtn.onclick = function () {
+      rs.selected = {};
+      draw();
+    };
+    selActions.appendChild(selAllBtn);
+    selActions.appendChild(clearBtn);
+    box.appendChild(selActions);
+
+    var rowsBox = el('div');
+    rowsBox.style.cssText = 'max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:4px 0';
+    candidates.forEach(function (c) {
+      var lbl = el('label');
+      lbl.style.cssText =
+        'display:flex;align-items:flex-start;gap:8px;padding:6px 8px;border-radius:8px;' +
+        'background:#FFFFFF;border:1px solid rgba(0,48,73,.1);font-size:12.5px;cursor:pointer';
+      var cb = el('input');
+      cb.type = 'checkbox';
+      cb.checked = !!rs.selected[c.id];
+      cb.onchange = function () {
+        rs.selected[c.id] = cb.checked;
+        draw();
+      };
+      var txt = el('span', '', '[' + c.kind + '] ' + c.id + ' — ' + c.detail);
+      txt.style.cssText = 'color:#003049;word-break:break-word';
+      lbl.appendChild(cb);
+      lbl.appendChild(txt);
+      rowsBox.appendChild(lbl);
+    });
+    box.appendChild(rowsBox);
+
+    var selectedCount = Object.keys(rs.selected).filter(function (k) { return rs.selected[k]; }).length;
+    var applyBar = el('div');
+    applyBar.style.cssText = 'display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:4px';
+
+    var confInp = el('input');
+    confInp.type = 'text';
+    confInp.placeholder = 'Type RESTORE to confirm';
+    confInp.value = rs.confirmText;
+    confInp.style.cssText = 'min-height:36px;padding:6px 10px;border-radius:10px;border:1px solid rgba(0,48,73,.22);font-size:13px;color:#003049;background:#FFFFFF';
+    confInp.oninput = function () {
+      rs.confirmText = confInp.value;
+      applyBtn.disabled = rs.applying || !selectedCount || rs.confirmText !== 'RESTORE';
+    };
+
+    var applyBtn = el('button', 'btn', rs.applying ? 'Restoring…' : ('Apply selected rows (' + selectedCount + ')'));
+    applyBtn.type = 'button';
+    applyBtn.disabled = rs.applying || !selectedCount || rs.confirmText !== 'RESTORE';
+    applyBtn.style.cssText = 'min-height:36px;padding:0 14px;font-size:13px;background:#C1121F;color:#FFFFFF';
+    applyBtn.onclick = applyRestoreRows;
+
+    applyBar.appendChild(confInp);
+    applyBar.appendChild(applyBtn);
+    box.appendChild(applyBar);
+    return box;
   }
 
   function draw() {

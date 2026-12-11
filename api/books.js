@@ -567,6 +567,107 @@ function slice(book, offset) {
   return { title: book.title, author: book.author, total: body.length, offset, text: body.slice(offset, end), next: end < body.length ? end : null };
 }
 
+/* ---------- LibriVox: public-domain audiobooks ---------- */
+const LV = 'https://librivox.org/api/feed/audiobooks/';
+function lvAuthors(b) {
+  if (!Array.isArray(b && b.authors)) return '';
+  return b.authors.map((a) => [a.first_name, a.last_name].filter(Boolean).join(' ').trim()).filter(Boolean).join(', ');
+}
+function lvCard(b) {
+  return {
+    src: 'lv',
+    id: String(b.id),
+    title: decode(b.title || ''),
+    author: lvAuthors(b),
+    cover: b.coverart_jpg || b.coverart_thumbnail || '',
+    language: b.language || 'English',
+    year: b.copyright_year || '',
+    totaltime: b.totaltime || ''
+  };
+}
+async function lvPopular() {
+  const hit = recall('lv:popular');
+  if (hit) return hit;
+  const j = JSON.parse(await fetchText(LV + '?format=json&extended=1&limit=24', 9000));
+  const list = (Array.isArray(j && j.books) ? j.books : []).map(lvCard).filter((x) => x.id && x.title);
+  return remember('lv:popular', list, 6 * 3600 * 1000);
+}
+async function lvSearch(text) {
+  const q = String(text || '').trim();
+  const key = 'lv:search:' + q.toLowerCase();
+  const hit = recall(key);
+  if (hit) return hit;
+  const j = JSON.parse(await fetchText(LV + '?format=json&extended=1&limit=24&title=' + encodeURIComponent('^' + q), 9000));
+  const list = (Array.isArray(j && j.books) ? j.books : []).map(lvCard).filter((x) => x.id && x.title);
+  return remember(key, list, 3600 * 1000);
+}
+async function lvInfo(id) {
+  const key = 'lv:info:' + id;
+  const hit = recall(key);
+  if (hit) return hit;
+  const j = JSON.parse(await fetchText(LV + '?format=json&extended=1&id=' + encodeURIComponent(id), 9000));
+  const b = Array.isArray(j && j.books) ? j.books[0] : null;
+  if (!b || !b.id) return null;
+  const readerSet = new Set();
+  const chapters = (Array.isArray(b.sections) ? b.sections : []).map((s, idx) => {
+    const readers = (Array.isArray(s.readers) ? s.readers : []).map((r) => decode(r && r.display_name)).filter(Boolean);
+    readers.forEach((name) => readerSet.add(name));
+    return {
+      n: Number(s.section_number) || (idx + 1),
+      title: decode(s.title || ('Section ' + (idx + 1))),
+      url: String(s.listen_url || '').replace(/^http:\/\//i, 'https://'),
+      playtime: String(s.playtime || ''),
+      readers
+    };
+  }).filter((c) => /^https?:\/\//i.test(c.url));
+  const readers = [...readerSet];
+  const info = {
+    src: 'lv',
+    id: String(b.id),
+    title: decode(b.title || ''),
+    author: lvAuthors(b),
+    summary: decode(b.description || ''),
+    language: b.language || 'English',
+    year: b.copyright_year || '',
+    totaltime: b.totaltime || '',
+    cover: b.coverart_jpg || b.coverart_thumbnail || '',
+    source: b.url_librivox || '',
+    readers,
+    credit: 'Public-domain recording by LibriVox' + (readers.length ? ' · Read by ' + readers.join(', ') : ''),
+    chapters
+  };
+  return remember(key, info, 6 * 3600 * 1000);
+}
+
+/* ---------- Dictionary API: word pronunciation MP3 ---------- */
+async function pronAudio(rawWord) {
+  const w = String(rawWord || '').trim().toLowerCase();
+  if (!/^[a-z-]{1,50}$/.test(w)) return { audio: '' };
+  const key = 'pron:' + w;
+  const hit = recall(key);
+  if (hit !== undefined) return hit;
+  try {
+    const j = JSON.parse(await fetchText('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(w), 6000));
+    let audio = '';
+    if (Array.isArray(j)) {
+      for (const entry of j) {
+        const phonetics = Array.isArray(entry && entry.phonetics) ? entry.phonetics : [];
+        for (const p of phonetics) {
+          const u = String((p && p.audio) || '').trim();
+          if (u) {
+            audio = u.startsWith('//') ? 'https:' + u : u.replace(/^http:\/\//i, 'https://');
+            break;
+          }
+        }
+        if (audio) break;
+      }
+    }
+    return remember(key, { audio }, 24 * 3600 * 1000);
+  } catch (e) {
+    return remember(key, { audio: '' }, 3600 * 1000);
+  }
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'GET') return send(res, 405, { error: 'Use GET.' });
   const q = req.query || {};
@@ -574,9 +675,13 @@ export default async function handler(req, res) {
   const lang = q.lang === 'uz' || q.lang === 'en' ? q.lang : 'all';
   const CACHE = 'public, s-maxage=3600, stale-while-revalidate=86400';
   try {
+    if (op === 'pron') {
+      return send(res, 200, await pronAudio(q.word), CACHE);
+    }
     if (op === 'search') {
       const text = String(q.q || '').replace(/\s+/g, ' ').trim().slice(0, 100);
       if (text.length < 2) return send(res, 200, { results: [] });
+      if (q.kind === 'audio') return send(res, 200, { results: await lvSearch(text) }, CACHE);
       if (q.kind === 'manga') return send(res, 200, { results: await mdSearch(text) }, CACHE);
       if (q.kind === 'comics') return send(res, 200, { results: await pcSearch(text) }, CACHE);
       if (q.kind === 'articles') {
@@ -638,6 +743,7 @@ export default async function handler(req, res) {
         return res.status(200).send(buf);
       } finally { clearTimeout(timer); }
     }
+    if (op === 'popular' && q.kind === 'audio') return send(res, 200, { results: await lvPopular() }, CACHE);
     if (op === 'popular' && q.kind === 'comics') return send(res, 200, { results: (await pcEpisodes()).map(pcCard) }, CACHE);
     if (op === 'popular' && q.kind === 'manga') return send(res, 200, { results: await mdPopular() }, CACHE);
     if (op === 'popular' && q.kind === 'articles') {
@@ -665,6 +771,7 @@ export default async function handler(req, res) {
       if (src === 'md' && /^[0-9a-f-]{36}$/.test(id)) { const b = await mdInfo(id); return b ? send(res, 200, b, CACHE) : send(res, 404, { error: 'Not found.' }); }
       if (src === 'wp') { const b = await wpInfo(id); return b ? send(res, 200, b, CACHE) : send(res, 404, { error: 'Article not found.' }); }
       if (src === 'nr') { const b = await nrInfo(id); return b ? send(res, 200, b, CACHE) : send(res, 404, { error: 'Article not found.' }); }
+      if (src === 'lv' && /^\d{1,8}$/.test(id)) { const b = await lvInfo(id); return b ? send(res, 200, b, CACHE) : send(res, 404, { error: 'Audiobook not found.' }); }
       return send(res, 400, { error: 'Unknown book.' });
     }
     if (op === 'text') {

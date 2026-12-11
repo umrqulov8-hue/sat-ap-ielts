@@ -12,6 +12,7 @@
 <script src="/dc/admin-books.js" defer></script>
 <script src="/dc/admin-vocab.js" defer></script>
 <script src="/dc/admin-reports.js" defer></script>
+<script src="/dc/admin-flags.js" defer></script>
 <script src="/dc/admin-feedback.js" defer></script>
 <script src="/dc/admin-announce.js" defer></script>
 <script src="/dc/admin-health.js" defer></script>
@@ -497,6 +498,7 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <sc-if value="{{pStories}}" hint-placeholder-val="{{ false }}"><div class="pane"><div id="ufq-admin-stories"></div></div></sc-if>
 <sc-if value="{{pVocab}}" hint-placeholder-val="{{ false }}"><div class="pane"><div id="ufq-admin-vocab"></div></div></sc-if>
 <sc-if value="{{pReports}}" hint-placeholder-val="{{ false }}"><div class="pane"><div id="ufq-admin-reports"></div></div></sc-if>
+<sc-if value="{{pFlags}}" hint-placeholder-val="{{ false }}"><div class="pane"><div id="ufq-admin-flags"></div></div></sc-if>
 <sc-if value="{{pFeedback}}" hint-placeholder-val="{{ false }}"><div class="pane"><div id="ufq-admin-feedback"></div></div></sc-if>
 <sc-if value="{{pAnnounce}}" hint-placeholder-val="{{ false }}"><div class="pane"><div id="ufq-admin-announce"></div></div></sc-if>
 <sc-if value="{{pHealth}}" hint-placeholder-val="{{ false }}"><div class="pane"><div id="ufq-admin-health"></div></div></sc-if>
@@ -1052,7 +1054,7 @@ const rk = (r) => r.toLowerCase();
 const stC = (st) => (st === 'Online' || st === 'Active') ? '#16A34A' : st === 'Suspended' ? RED : st === 'Invited' ? '#F6DDB0' : '#94A3B8';
 const av = (u) => u.r === 'Owner' ? ['#780000', '#F6DDB0'] : u.r === 'Admin' ? [NAVY, '#FFFFFF'] : u.r === 'Teacher' ? [BLUE, '#FFFFFF'] : u.r === 'Editor' ? ['#F6DDB0', '#780000'] : ['#EEF2F5', NAVY];
 const nFlag = 0;
-const ALL_T = [['overview', 'Overview'], ['users', 'Users'], ['questions', 'Questions'], ['quality', 'Question quality'], ['aiqueue', 'AI queue'], ['tests', 'Tests'], ['livemock', 'Live mocks'], ['videos', 'Videos'], ['books', 'Book Box'], ['vocab', 'Vocabulary'], ['reports', 'Reports'], ['feedback', 'Feedback'], ['announce', 'Announcements'], ['stories', 'Stories'], ['analytics', 'Analytics'], ['health', 'System'], ['errors', 'Errors'], ['settings', 'Settings'], ['roles', 'Roles'], ['activity', 'Activity']];
+const ALL_T = [['overview', 'Overview'], ['users', 'Users'], ['questions', 'Questions'], ['quality', 'Question quality'], ['aiqueue', 'AI queue'], ['tests', 'Tests'], ['livemock', 'Live mocks'], ['videos', 'Videos'], ['books', 'Book Box'], ['vocab', 'Vocabulary'], ['reports', 'Reports'], ['flags', 'Flags'], ['feedback', 'Feedback'], ['announce', 'Announcements'], ['stories', 'Stories'], ['analytics', 'Analytics'], ['health', 'System'], ['errors', 'Errors'], ['settings', 'Settings'], ['roles', 'Roles'], ['activity', 'Activity']];
 const T = isTeacher ? ALL_T.filter(([k]) => ['overview', 'users', 'reports', 'analytics'].indexOf(k) >= 0) : isEditor ? ALL_T.filter(([k]) => ['questions', 'tests', 'videos', 'books', 'vocab', 'quality', 'aiqueue'].indexOf(k) >= 0) : ALL_T;
 const tabs = T.map(([k, label]) => ({ label, on: s.tab === k ? 'true' : 'false', badge: k === 'questions' && nFlag ? String(nFlag) : k === 'reports' && s.nReports ? String(s.nReports) : k === 'feedback' && s.nFeedback ? String(s.nFeedback) : '', pick: () => this.setState({ tab: k, sel: 0 }) }));
 const go = (k) => () => this.setState({ tab: k });
@@ -1418,7 +1420,7 @@ const audSegs = AF.map(a => ({ l: a, on: s.af === a ? 'true' : 'false', pick: ()
 const audAll = s.aud.filter(a => s.af === 'All' || a.k === s.af).map(audMap);
 return {
 meRole: me.r, meRoleK: rk(me.r), tabs, canManageUsers,
-pOverview: s.tab === 'overview', pUsers: s.tab === 'users', pQuestions: s.tab === 'questions', pQuality: s.tab === 'quality', pAiQueue: s.tab === 'aiqueue', pTests: s.tab === 'tests', pLiveMock: s.tab === 'livemock', pVideos: s.tab === 'videos', pBooks: s.tab === 'books', pVocab: s.tab === 'vocab', pReports: s.tab === 'reports', pFeedback: s.tab === 'feedback', pAnnounce: s.tab === 'announce', pStories: s.tab === 'stories', pHealth: s.tab === 'health', pErrors: s.tab === 'errors', pSettings: s.tab === 'settings',
+pOverview: s.tab === 'overview', pUsers: s.tab === 'users', pQuestions: s.tab === 'questions', pQuality: s.tab === 'quality', pAiQueue: s.tab === 'aiqueue', pTests: s.tab === 'tests', pLiveMock: s.tab === 'livemock', pVideos: s.tab === 'videos', pBooks: s.tab === 'books', pVocab: s.tab === 'vocab', pReports: s.tab === 'reports', pFlags: s.tab === 'flags', pFeedback: s.tab === 'feedback', pAnnounce: s.tab === 'announce', pStories: s.tab === 'stories', pHealth: s.tab === 'health', pErrors: s.tab === 'errors', pSettings: s.tab === 'settings',
 isOwner, hasQSel: selIds.length > 0, bulkCount: String(selIds.length), bulkBusy: !!s.bulkBusy, selectAllInFilter, selectAllLabel: allFilterSelected ? 'Clear selection' : 'Select all in filter', bulkDom: s.bulkDom || bulkDomOpts[0], setBulkDom: (ev) => this.setState({ bulkDom: ev.target.value }), bulkDomOpts, bulkDiffEasy, bulkDiffMed, bulkDiffHard, bulkSetDom, bulkPredOn, bulkPredOff, askBulkDel,
 hasChanges: (s.changes || []).length > 0,
 changeRows: (s.changes || []).map((c) => {

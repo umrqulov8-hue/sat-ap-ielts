@@ -1,11 +1,15 @@
-/* Admin API: system health checks, weekly backups, and backup downloads.
+/* Admin API: system health checks, weekly backups, restore, calibration, and university proxy.
+   GET /api/admin?op=uni&...            — public, 24h cache, College Scorecard proxy.
    GET /api/admin?op=health[&refresh=1] — requires admin or owner role.
    GET /api/admin?op=backup              — requires CRON_SECRET Bearer token.
    GET /api/admin?op=backups             — requires owner role.
    GET /api/admin?op=backup-url&path=... — requires owner role.
+   GET /api/admin?op=restore-preview     — requires owner role.
+   POST /api/admin?op=restore-stage      — requires owner role.
+   POST /api/admin?op=restore-apply      — requires owner role.
    GET|POST /api/admin?op=calibrate      — requires owner role or CRON_SECRET Bearer token. */
 
-import { gzipSync } from 'node:zlib';
+import { gunzipSync, gzipSync } from 'node:zlib';
 
 export const config = { maxDuration: 60 };
 
@@ -14,6 +18,35 @@ const CACHE_TTL_MS = 60_000;
 const PING_TIMEOUT_MS = 6_000;
 const BACKUP_TIMEOUT_MS = 20_000;
 const BACKUP_KEEP_COUNT = 8;
+const UNI_CACHE_TTL_MS = 86_400_000;
+const UNI_TIMEOUT_MS = 10_000;
+const UNI_FIELDS = [
+  'id',
+  'school.name',
+  'school.city',
+  'school.state',
+  'school.school_url',
+  'latest.admissions.admission_rate.overall',
+  'latest.admissions.sat_scores.25th_percentile.critical_reading',
+  'latest.admissions.sat_scores.75th_percentile.critical_reading',
+  'latest.admissions.sat_scores.25th_percentile.math',
+  'latest.admissions.sat_scores.75th_percentile.math',
+  'latest.admissions.sat_scores.average.overall',
+  'latest.cost.tuition.out_of_state',
+  'latest.cost.tuition.in_state',
+  'latest.cost.attendance.academic_year',
+  'latest.aid.pell_grant_rate',
+  'latest.aid.federal_loan_rate',
+  'latest.student.size',
+].join(',');
+const UNI_SORT_MAP = {
+  sat_desc: 'latest.admissions.sat_scores.average.overall:desc',
+  adm_asc: 'latest.admissions.admission_rate.overall:asc',
+  name_asc: 'school.name:asc',
+  size_desc: 'latest.student.size:desc',
+  cost_asc: 'latest.cost.attendance.academic_year:asc',
+};
+const uniCache = new Map();
 
 const BACKUP_TABLES = [
   { name: 'profiles', select: '*' },
@@ -345,7 +378,7 @@ async function verifyAdminRole(supabaseUrl, anonKey, token) {
     return { status: 403, error: 'Admin or owner role required' };
   }
 
-  return { status: 200, role };
+  return { status: 200, role, uid, email: user?.email || '' };
 }
 
 async function handleHealth(req, res, supabaseUrl, anonKey) {
@@ -605,18 +638,386 @@ async function handleCalibrate(res, supabaseUrl) {
   });
 }
 
+function parseBoundedNum(raw, min, max) {
+  if (raw === undefined || raw === null || raw === '') return null;
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n < min || n > max) return NaN;
+  return n;
+}
+
+async function handleUni(req, res) {
+  const apiKey = (process.env.SCORECARD_API_KEY || '').trim();
+  if (!apiKey) {
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    return res.status(200).json({ configured: false, results: [] });
+  }
+
+  const q = typeof req.query?.q === 'string' ? req.query.q.trim().slice(0, 100) : '';
+  const rawState = typeof req.query?.state === 'string' ? req.query.state.trim().toUpperCase() : '';
+  if (rawState && !/^[A-Z]{2}$/.test(rawState)) {
+    return res.status(400).json({ error: 'Invalid state code' });
+  }
+
+  const satMin = parseBoundedNum(req.query?.sat_min, 400, 1600);
+  const satMax = parseBoundedNum(req.query?.sat_max, 400, 1600);
+  if (Number.isNaN(satMin) || Number.isNaN(satMax)) {
+    return res.status(400).json({ error: 'Invalid SAT range' });
+  }
+
+  let admMin = parseBoundedNum(req.query?.adm_min, 0, 100);
+  let admMax = parseBoundedNum(req.query?.adm_max, 0, 100);
+  if (Number.isNaN(admMin) || Number.isNaN(admMax)) {
+    return res.status(400).json({ error: 'Invalid admission rate range' });
+  }
+  if (admMin !== null && admMin > 1) admMin /= 100;
+  if (admMax !== null && admMax > 1) admMax /= 100;
+
+  const sizeMin = parseBoundedNum(req.query?.size_min, 0, 500_000);
+  const sizeMax = parseBoundedNum(req.query?.size_max, 0, 500_000);
+  if (Number.isNaN(sizeMin) || Number.isNaN(sizeMax)) {
+    return res.status(400).json({ error: 'Invalid size range' });
+  }
+
+  const page = parseBoundedNum(req.query?.page, 0, 100);
+  const perPage = parseBoundedNum(req.query?.per_page, 1, 50);
+  if (Number.isNaN(page) || Number.isNaN(perPage)) {
+    return res.status(400).json({ error: 'Invalid pagination parameters' });
+  }
+
+  const sortKey = typeof req.query?.sort === 'string' ? req.query.sort.trim() : '';
+  if (sortKey && !UNI_SORT_MAP[sortKey]) {
+    return res.status(400).json({ error: 'Invalid sort option' });
+  }
+
+  const params = new URLSearchParams({
+    api_key: apiKey,
+    fields: UNI_FIELDS,
+    page: String(page === null ? 0 : Math.floor(page)),
+    per_page: String(perPage === null ? 20 : Math.floor(perPage)),
+    'school.operating': '1',
+  });
+  if (q) params.set('school.name', q);
+  if (rawState) params.set('school.state', rawState);
+  if (satMin !== null || satMax !== null) {
+    params.set(
+      'latest.admissions.sat_scores.average.overall__range',
+      `${satMin !== null ? Math.floor(satMin) : 400}..${satMax !== null ? Math.floor(satMax) : 1600}`
+    );
+  }
+  if (admMin !== null || admMax !== null) {
+    params.set(
+      'latest.admissions.admission_rate.overall__range',
+      `${admMin !== null ? admMin : 0}..${admMax !== null ? admMax : 1}`
+    );
+  }
+  if (sizeMin !== null || sizeMax !== null) {
+    params.set(
+      'latest.student.size__range',
+      `${sizeMin !== null ? Math.floor(sizeMin) : 0}..${sizeMax !== null ? Math.floor(sizeMax) : ''}`
+    );
+  }
+  if (sortKey) params.set('sort', UNI_SORT_MAP[sortKey]);
+
+  const cacheParams = new URLSearchParams(params);
+  cacheParams.delete('api_key');
+  const cacheKey = cacheParams.toString();
+  const cached = uniCache.get(cacheKey);
+  if (cached && Date.now() < cached.expiresAt) {
+    res.setHeader('Cache-Control', 'public, s-maxage=86400, max-age=3600, stale-while-revalidate=86400');
+    return res.status(200).json(cached.data);
+  }
+
+  const upstream = await fetch(
+    `https://api.data.gov/ed/collegescorecard/v1/schools?${params.toString()}`,
+    {
+      method: 'GET',
+      headers: { 'User-Agent': UA },
+      signal: AbortSignal.timeout(UNI_TIMEOUT_MS),
+    }
+  );
+  if (!upstream.ok) {
+    return res.status(502).json({ error: `College Scorecard error (${upstream.status})` });
+  }
+
+  const raw = await upstream.json();
+  const rows = Array.isArray(raw?.results) ? raw.results : [];
+  const results = rows.map((r) => ({
+    id: r.id != null ? String(r.id) : '',
+    name: r['school.name'] || '',
+    city: r['school.city'] || '',
+    state: r['school.state'] || '',
+    website: r['school.school_url'] || '',
+    admissionRate: r['latest.admissions.admission_rate.overall'] ?? null,
+    satRw25: r['latest.admissions.sat_scores.25th_percentile.critical_reading'] ?? null,
+    satRw75: r['latest.admissions.sat_scores.75th_percentile.critical_reading'] ?? null,
+    satMath25: r['latest.admissions.sat_scores.25th_percentile.math'] ?? null,
+    satMath75: r['latest.admissions.sat_scores.75th_percentile.math'] ?? null,
+    satAvg: r['latest.admissions.sat_scores.average.overall'] ?? null,
+    cost: r['latest.cost.attendance.academic_year'] ?? null,
+    tuitionInState: r['latest.cost.tuition.in_state'] ?? null,
+    tuitionOutOfState: r['latest.cost.tuition.out_of_state'] ?? null,
+    pellRate: r['latest.aid.pell_grant_rate'] ?? null,
+    loanRate: r['latest.aid.federal_loan_rate'] ?? null,
+    size: r['latest.student.size'] ?? null,
+  }));
+
+  const payload = {
+    configured: true,
+    total: raw?.metadata?.total ?? results.length,
+    page: raw?.metadata?.page ?? 0,
+    perPage: raw?.metadata?.per_page ?? results.length,
+    results,
+  };
+
+  if (uniCache.size >= 200) {
+    uniCache.delete(uniCache.keys().next().value);
+  }
+  uniCache.set(cacheKey, { data: payload, expiresAt: Date.now() + UNI_CACHE_TTL_MS });
+  res.setHeader('Cache-Control', 'public, s-maxage=86400, max-age=3600, stale-while-revalidate=86400');
+  return res.status(200).json(payload);
+}
+
+function readBody(req) {
+  if (!req.body) return {};
+  if (typeof req.body === 'string') {
+    try { return JSON.parse(req.body); } catch { return {}; }
+  }
+  return typeof req.body === 'object' ? req.body : {};
+}
+
+function detectKeyColumn(rows) {
+  if (!Array.isArray(rows) || rows.length === 0) return 'id';
+  const sample = rows[0] || {};
+  for (const col of ['id', 'slug', 'book_key', 'user_id']) {
+    if (sample[col] !== undefined && sample[col] !== null) return col;
+  }
+  return '';
+}
+
+function getRowKey(row, keyCol) {
+  if (keyCol && row && row[keyCol] !== undefined && row[keyCol] !== null) {
+    return String(row[keyCol]);
+  }
+  return JSON.stringify(row);
+}
+
+function stableStringify(val) {
+  if (val === null || typeof val !== 'object') return JSON.stringify(val);
+  if (Array.isArray(val)) return '[' + val.map(stableStringify).join(',') + ']';
+  const keys = Object.keys(val).sort();
+  return '{' + keys.map((k) => JSON.stringify(k) + ':' + stableStringify(val[k])).join(',') + '}';
+}
+
+async function loadBackupArchive(supabaseUrl, serviceKey, date) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    throw Object.assign(new Error('Invalid backup date (expected YYYY-MM-DD)'), { statusCode: 400 });
+  }
+  const dbHeaders = serviceHeaders(serviceKey);
+  const res = await fetch(`${supabaseUrl}/storage/v1/object/backups/${date}/db.json.gz`, {
+    method: 'GET',
+    headers: dbHeaders,
+    signal: AbortSignal.timeout(BACKUP_TIMEOUT_MS),
+  });
+  if (!res.ok) {
+    throw Object.assign(new Error(`Backup archive not found (${res.status})`), { statusCode: res.status === 404 ? 404 : 502 });
+  }
+  const buf = Buffer.from(await res.arrayBuffer());
+  const parsed = JSON.parse(gunzipSync(buf).toString('utf8'));
+  return { dbHeaders, archive: parsed };
+}
+
+async function handleRestorePreview(req, res, supabaseUrl) {
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+  if (!serviceKey) return res.status(503).json({ error: 'Backup storage is not configured' });
+
+  const date = String(req.query?.date || '').trim();
+  const table = String(req.query?.table || '').trim();
+  const { dbHeaders, archive } = await loadBackupArchive(supabaseUrl, serviceKey, date);
+  const tablesObj = archive?.tables || {};
+
+  if (!table) {
+    const tables = Object.entries(tablesObj).map(([name, rows]) => ({
+      name,
+      backupCount: Array.isArray(rows) ? rows.length : 0,
+    }));
+    return res.status(200).json({ ok: true, date, createdAt: archive?.createdAt || null, tables });
+  }
+
+  const tableSpec = BACKUP_TABLES.find((t) => t.name === table);
+  if (!tableSpec) return res.status(400).json({ error: 'Unknown backup table' });
+
+  const backupRows = Array.isArray(tablesObj[table]) ? tablesObj[table] : [];
+  const { rows: liveRows } = await exportTable(supabaseUrl, dbHeaders, table, tableSpec.select);
+  const keyCol = detectKeyColumn(backupRows.length ? backupRows : liveRows);
+
+  const backupMap = new Map();
+  for (const r of backupRows) backupMap.set(getRowKey(r, keyCol), r);
+  const liveMap = new Map();
+  for (const r of liveRows) liveMap.set(getRowKey(r, keyCol), r);
+
+  const onlyBackup = [];
+  const onlyLive = [];
+  const changed = [];
+  let unchanged = 0;
+
+  for (const [k, bRow] of backupMap.entries()) {
+    if (!liveMap.has(k)) {
+      onlyBackup.push({ id: k, row: bRow });
+    } else {
+      const lRow = liveMap.get(k);
+      if (stableStringify(bRow) === stableStringify(lRow)) {
+        unchanged += 1;
+      } else {
+        const fields = Array.from(new Set([...Object.keys(bRow || {}), ...Object.keys(lRow || {})]))
+          .filter((f) => stableStringify(bRow?.[f]) !== stableStringify(lRow?.[f]));
+        changed.push({ id: k, changedFields: fields, backup: bRow, live: lRow });
+      }
+    }
+  }
+  for (const [k, lRow] of liveMap.entries()) {
+    if (!backupMap.has(k)) onlyLive.push({ id: k, row: lRow });
+  }
+
+  const MAX_ITEMS = 250;
+  return res.status(200).json({
+    ok: true,
+    date,
+    table,
+    keyColumn: keyCol || null,
+    backupCount: backupRows.length,
+    liveCount: liveRows.length,
+    summary: {
+      only_backup: onlyBackup.length,
+      only_live: onlyLive.length,
+      changed: changed.length,
+      unchanged,
+    },
+    only_backup: onlyBackup.slice(0, MAX_ITEMS),
+    only_live: onlyLive.slice(0, MAX_ITEMS),
+    changed: changed.slice(0, MAX_ITEMS),
+    truncated: onlyBackup.length > MAX_ITEMS || onlyLive.length > MAX_ITEMS || changed.length > MAX_ITEMS,
+  });
+}
+
+async function handleRestoreStage(req, res, supabaseUrl) {
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+  if (!serviceKey) return res.status(503).json({ error: 'Backup storage is not configured' });
+
+  const body = readBody(req);
+  const date = String(body.date || req.query?.date || '').trim();
+  const table = String(body.table || req.query?.table || '').trim();
+  if (!BACKUP_TABLES.some((t) => t.name === table)) {
+    return res.status(400).json({ error: 'Unknown backup table' });
+  }
+
+  const { archive } = await loadBackupArchive(supabaseUrl, serviceKey, date);
+  const backupRows = Array.isArray(archive?.tables?.[table]) ? archive.tables[table] : [];
+  const stagingTable = `restore_${table}_${date.replace(/-/g, '_')}`;
+
+  return res.status(200).json({
+    ok: true,
+    staged: false,
+    mode: 'preview',
+    stagingTable,
+    rowCount: backupRows.length,
+    message: 'DDL is not exposed over Supabase REST; returning staged preview.',
+    rows: backupRows.slice(0, 200),
+  });
+}
+
+async function handleRestoreApply(req, res, supabaseUrl, auth) {
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+  if (!serviceKey) return res.status(503).json({ error: 'Backup storage is not configured' });
+
+  const body = readBody(req);
+  const date = String(body.date || '').trim();
+  const table = String(body.table || '').trim();
+  const ids = Array.isArray(body.ids) ? body.ids.map(String) : [];
+  const confirm = String(body.confirm || '').trim();
+
+  if (confirm !== 'RESTORE') {
+    return res.status(400).json({ error: 'Typed confirmation "RESTORE" is required' });
+  }
+  if (!BACKUP_TABLES.some((t) => t.name === table)) {
+    return res.status(400).json({ error: 'Unknown backup table' });
+  }
+  if (ids.length === 0) {
+    return res.status(400).json({ error: 'Select at least one row to restore' });
+  }
+
+  const { dbHeaders, archive } = await loadBackupArchive(supabaseUrl, serviceKey, date);
+  const backupRows = Array.isArray(archive?.tables?.[table]) ? archive.tables[table] : [];
+  const keyCol = detectKeyColumn(backupRows);
+  const idSet = new Set(ids);
+  const selectedRows = backupRows.filter((r) => idSet.has(getRowKey(r, keyCol)));
+  if (selectedRows.length === 0) {
+    return res.status(404).json({ error: 'No matching backup rows found for selected IDs' });
+  }
+
+  const CHUNK = 100;
+  let applied = 0;
+  const conflictQuery = keyCol ? `?on_conflict=${encodeURIComponent(keyCol)}` : '';
+  for (let i = 0; i < selectedRows.length; i += CHUNK) {
+    const batch = selectedRows.slice(i, i + CHUNK);
+    const upRes = await fetch(`${supabaseUrl}/rest/v1/${encodeURIComponent(table)}${conflictQuery}`, {
+      method: 'POST',
+      headers: {
+        ...dbHeaders,
+        'Content-Type': 'application/json',
+        Prefer: 'resolution=merge-duplicates,return=minimal',
+      },
+      body: JSON.stringify(batch),
+      signal: AbortSignal.timeout(BACKUP_TIMEOUT_MS),
+    });
+    if (!upRes.ok) {
+      const errTxt = await upRes.text().catch(() => '');
+      return res.status(502).json({ error: `Restore upsert failed (${upRes.status}): ${errTxt.slice(0, 200)}` });
+    }
+    applied += batch.length;
+  }
+
+  await fetch(`${supabaseUrl}/rest/v1/admin_audit`, {
+    method: 'POST',
+    headers: {
+      ...dbHeaders,
+      'Content-Type': 'application/json',
+      Prefer: 'return=minimal',
+    },
+    body: JSON.stringify({
+      who: auth.uid || null,
+      who_name: auth.email || 'Owner',
+      action: `restored ${applied} row(s) into ${table} from ${date}`,
+      kind: 'Settings',
+    }),
+    signal: AbortSignal.timeout(PING_TIMEOUT_MS),
+  }).catch(() => {});
+
+  return res.status(200).json({ ok: true, table, date, applied });
+}
+
 export default async function handler(req, res) {
   const op = req.query?.op;
-  if (req.method && req.method !== 'GET' && !(op === 'calibrate' && req.method === 'POST')) {
-    res.setHeader('Allow', op === 'calibrate' ? 'GET, POST' : 'GET');
+  const postAllowed = op === 'calibrate' || op === 'restore-stage' || op === 'restore-apply';
+  const getAllowed = op !== 'restore-apply';
+  if (req.method && !((req.method === 'GET' && getAllowed) || (req.method === 'POST' && postAllowed))) {
+    res.setHeader('Allow', op === 'restore-apply' ? 'POST' : postAllowed ? 'GET, POST' : 'GET');
     return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  if (op === 'uni') {
+    try {
+      return await handleUni(req, res);
+    } catch (err) {
+      return res.status(500).json({ error: err?.message || 'University lookup failed' });
+    }
   }
 
   if (op === 'backup') {
     return handleBackup(req, res);
   }
 
-  if (op !== 'health' && op !== 'backups' && op !== 'backup-url' && op !== 'calibrate') {
+  const validOps = ['health', 'backups', 'backup-url', 'calibrate', 'restore-preview', 'restore-stage', 'restore-apply'];
+  if (!validOps.includes(op)) {
     return res.status(400).json({ error: 'Unknown or missing op' });
   }
 
@@ -662,8 +1063,20 @@ export default async function handler(req, res) {
       return await handleBackupsList(res, supabaseUrl);
     }
 
+    if (op === 'restore-preview') {
+      return await handleRestorePreview(req, res, supabaseUrl);
+    }
+
+    if (op === 'restore-stage') {
+      return await handleRestoreStage(req, res, supabaseUrl);
+    }
+
+    if (op === 'restore-apply') {
+      return await handleRestoreApply(req, res, supabaseUrl, auth);
+    }
+
     return await handleBackupUrl(req, res, supabaseUrl);
   } catch (err) {
-    return res.status(500).json({ error: err?.message || 'Admin request failed' });
+    return res.status(err?.statusCode || 500).json({ error: err?.message || 'Admin request failed' });
   }
 }

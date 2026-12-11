@@ -277,4 +277,29 @@ test.describe('Signed-in routes & API stubs', () => {
     expect(pageErrors).toEqual([]);
     expect(consoleErrors).toEqual([]);
   });
+
+  test('Wave 4 pages (/universities, /word-games, /sat/algebra/linear-equations, /blog), dark mode & manifest', async ({ page, request }) => {
+    await mockSupabase(page);
+    const { pageErrors, consoleErrors } = attachErrorCollectors(page);
+
+    const mf = await request.get('/manifest.webmanifest');
+    expect(mf.status()).toBe(200);
+
+    for (const p of ['/universities', '/word-games', '/sat/algebra/linear-equations', '/blog']) {
+      const res = await page.goto(p, { waitUntil: 'domcontentloaded' });
+      if (res) expect(res.status()).toBe(200);
+      await page.waitForLoadState('networkidle', { timeout: 3000 }).catch(() => {});
+      const txt = await page.evaluate(() => (document.body ? document.body.innerText.trim() : ''));
+      expect(txt.length).toBeGreaterThan(0);
+    }
+
+    await page.evaluate(() => {
+      if (window.UfqTheme) window.UfqTheme.apply('dark');
+    });
+    const themeAttr = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
+    expect(themeAttr).toBe('dark');
+
+    expect(pageErrors).toEqual([]);
+    expect(consoleErrors).toEqual([]);
+  });
 });

@@ -1,5 +1,9 @@
 User-agent: *
 Allow: /
+Allow: /stories
+Allow: /universities
+Allow: /blog
+Allow: /sat/
 Disallow: /admin
 Disallow: /profile
 Disallow: /settings

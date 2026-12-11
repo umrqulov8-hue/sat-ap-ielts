@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="/dc/fonts.css"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/Newsreader-normal-latin.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/Newsreader-italic-latin.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/InterTight-normal-latin.woff2"><script src="/dc/config.js"></script><script src="/dc/bridge.js"></script>
+<style>html{scroll-behavior:smooth}html,body{margin:0;background:#FFFFFF}</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ufq — SAT Topic Guide</title>
+<meta name="description" content="Concise SAT topic explanations and sample practice questions on Ufq.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Ufq — SAT Topic Guide">
+<meta property="og:description" content="Concise SAT topic explanations and sample practice questions on Ufq.">
+<link rel="stylesheet" href="/dc/katex/katex.min.css">
+<link rel="stylesheet" href="/dc/katex/ufq-math.css">
+<script src="/dc/_runtime/react.js"></script>
+<script src="/dc/_runtime/react-dom.js"></script>
+<script src="/dc/_runtime/support.js"></script>
+<script src="/dc/math.js" defer></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+*{box-sizing:border-box}
+::selection{background:#C1121F;color:#FFFFFF}
+a{color:#003049}
+.srf{font-family:'Newsreader','Times New Roman',serif;font-optical-sizing:auto;font-weight:400;letter-spacing:-0.025em}
+.cap{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:0 22px;border-radius:999px;background:#C1121F;color:#FFFFFF!important;text-decoration:none;font:600 14.5px 'Inter Tight',sans-serif;border:0;cursor:pointer}
+.btn.navy{background:#003049}
+.scard{border-radius:22px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(0,48,73,.14);padding:22px;display:flex;flex-direction:column;gap:12px}
+.pill{display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;background:#F4F6F8;font-size:13px;font-weight:600;text-decoration:none;color:#003049}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="min-height:100vh;background:#FFFFFF;color:#003049;font-family:'Inter Tight','Helvetica Neue',Arial,sans-serif;padding:clamp(24px,4vw,52px) clamp(18px,4vw,48px)">
+<div style="max-width:920px;margin:0 auto;display:flex;flex-direction:column;gap:26px">
+<header style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+<a href="/" class="srf" style="text-decoration:none;font-size:32px;font-style:italic;color:#003049">Ufq.</a>
+<nav style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+<a href="/" style="font-size:14px;font-weight:600;text-decoration:none">Home</a>
+<a href="/blog" style="font-size:14px;font-weight:600;text-decoration:none">Blog</a>
+<a href="/stories" style="font-size:14px;font-weight:600;text-decoration:none">Stories</a>
+<a href="/auth" class="btn navy" style="min-height:38px;padding:0 16px;font-size:13.5px">Start practicing</a>
+</nav>
+</header>
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<span class="cap" style="color:#669BBC">{{domainLabel}}</span>
+<h1 class="srf" style="margin:0;font-size:clamp(36px,5vw,58px);line-height:1.04">{{skillTitle}}</h1>
+<p style="margin:0;max-width:65ch;color:rgba(0,48,73,.8);font-size:16px;line-height:1.6">{{explanation}}</p>
+</div>
+
+<section class="scard" style="background:#F4F6F8;box-shadow:none">
+<span class="cap" style="color:#669BBC">Key strategy</span>
+<p style="margin:0;font-size:15px;line-height:1.6;color:#003049">{{strategy}}</p>
+</section>
+
+<div style="display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap">
+<h2 class="srf" style="margin:0;font-size:28px">Sample questions</h2>
+<span style="font-size:13px;color:rgba(0,48,73,.65)">Showing up to 2 public samples</span>
+</div>
+
+<sc-if value="{{loading}}" hint-placeholder-val="{{ true }}">
+<div class="scard" style="background:#F4F6F8;box-shadow:none">Loading sample questions…</div>
+</sc-if>
+
+<sc-if value="{{hasSamples}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:14px">
+<sc-for list="{{samples}}" as="q" hint-placeholder-count="2">
+<article class="scard">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+<span class="cap" style="color:#669BBC">{{q.meta}}</span>
+</div>
+<div style="font-size:16px;line-height:1.6;color:#003049"><ufq-math text="{{q.stem}}"></ufq-math></div>
+<sc-if value="{{q.hasChoices}}" hint-placeholder-val="{{ false }}">
+<ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14.5px;color:rgba(0,48,73,.85)">
+<sc-for list="{{q.choices}}" as="c" hint-placeholder-count="4">
+<li><ufq-math text="{{c}}"></ufq-math></li>
+</sc-for>
+</ul>
+</sc-if>
+</article>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{noSamples}}" hint-placeholder-val="{{ false }}">
+<div class="scard" style="background:#F4F6F8;box-shadow:none">
+<p style="margin:0;font-size:15px;color:rgba(0,48,73,.75)">Sign in to practice full timed sets and adaptive mocks for {{skillTitle}}.</p>
+</div>
+</sc-if>
+</div>
+
+<section class="scard" style="background:#003049;color:#FFFFFF;box-shadow:none">
+<h2 class="srf" style="margin:0;font-size:28px;color:#FFFFFF">Ready for the full question bank?</h2>
+<p style="margin:0;color:rgba(255,255,255,.82);font-size:15px">Get adaptive SAT practice, step-by-step explanations, and mistake tracking.</p>
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+<a href="/auth" class="btn">Create free account</a>
+</div>
+</section>
+
+<div style="display:flex;flex-direction:column;gap:10px">
+<span class="cap" style="color:#669BBC">More SAT topics</span>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<a class="pill" href="/sat/algebra/linear-equations">Algebra · Linear equations</a>
+<a class="pill" href="/sat/advanced-math/quadratics">Advanced Math · Quadratics</a>
+<a class="pill" href="/sat/problem-solving/ratios">Problem Solving · Ratios</a>
+<a class="pill" href="/sat/geometry/triangles">Geometry · Triangles</a>
+<a class="pill" href="/sat/reading-writing/craft-and-structure">Reading & Writing · Craft & Structure</a>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":900}}'>
+const TOPICS = {
+  'algebra/linear-equations': {
+    domain: 'SAT Math · Algebra',
+    title: 'Linear Equations & Inequalities',
+    explanation: 'Linear equations and inequalities test how fluently you can isolate a variable, interpret slope and y-intercept in context, and solve systems of two equations.',
+    strategy: 'Check whether the question asks for x or a related expression like 2x + 1 before choosing your answer.'
+  },
+  'advanced-math/quadratics': {
+    domain: 'SAT Math · Advanced Math',
+    title: 'Quadratics & Nonlinear Functions',
+    explanation: 'Quadratic and exponential functions appear frequently in Module 2. You will convert between standard, vertex, and factored forms and interpret zeros or extrema.',
+    strategy: 'Use the vertex form a(x - h)^2 + k to read maximums and minimums directly without expanding.'
+  },
+  'problem-solving/ratios': {
+    domain: 'SAT Math · Problem-Solving & Data Analysis',
+    title: 'Ratios, Percentages & Data',
+    explanation: 'These problems ask you to compare rates, compute percent change, and read two-way tables, scatterplots, and margin-of-error statements.',
+    strategy: 'Always identify the reference base ("percent of what?") before dividing.'
+  },
+  'geometry/triangles': {
+    domain: 'SAT Math · Geometry & Trigonometry',
+    title: 'Triangles, Circles & Trigonometry',
+    explanation: 'SAT Geometry focuses on similar triangles, the Pythagorean theorem, circle equations, arc length, and right-triangle sine/cosine relationships.',
+    strategy: 'Remember complementary angles: sin(x) = cos(90° - x) shows up on almost every test.'
+  },
+  'reading-writing/craft-and-structure': {
+    domain: 'SAT Reading & Writing · Craft & Structure',
+    title: 'Words in Context & Text Structure',
+    explanation: 'Craft and Structure questions test precise vocabulary in short passages, the purpose of a sentence, and how two short texts relate to each other.',
+    strategy: 'Predict your own word for the blank from the surrounding clue words before looking at the four choices.'
+  }
+};
+
+function titleize(slug) {
+  return String(slug || '').replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()).trim();
+}
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const parts = (typeof window !== 'undefined' ? window.location.pathname : '').split('/').filter(Boolean);
+    const domainSlug = (parts[1] || 'algebra').toLowerCase();
+    const skillSlug = (parts[2] || 'linear-equations').toLowerCase();
+    const key = domainSlug + '/' + skillSlug;
+    const meta = TOPICS[key] || {
+      domain: 'SAT · ' + titleize(domainSlug),
+      title: titleize(skillSlug),
+      explanation: 'Build accuracy and speed on ' + titleize(skillSlug) + ' with targeted SAT practice and clear explanations.',
+      strategy: 'Read the question stem carefully, eliminate clearly wrong choices, and verify units or constraints.'
+    };
+    if (typeof document !== 'undefined') {
+      document.title = 'Ufq — ' + meta.title;
+    }
+    this.state = {
+      loading: true,
+      samples: [],
+      domainSlug,
+      skillSlug,
+      meta
+    };
+    this.load();
+  }
+  load() {
+    const cfg = window.UFQ_CONFIG || {};
+    if (!cfg.url || !cfg.key) {
+      this.setState({ loading: false, samples: [] });
+      return;
+    }
+    const url = cfg.url + '/rest/v1/questions?select=id,stem,choices,domain,skill&public_sample=eq.true&limit=2';
+    fetch(url, {
+      headers: { apikey: cfg.key, Authorization: 'Bearer ' + cfg.key }
+    })
+      .then((r) => (r.ok ? r.json() : []))
+      .then((rows) => {
+        const list = Array.isArray(rows) ? rows.slice(0, 2) : [];
+        this.setState({ loading: false, samples: list });
+      })
+      .catch(() => this.setState({ loading: false, samples: [] }));
+  }
+  renderVals() {
+    const s = this.state;
+    const samples = (s.samples || []).slice(0, 2).map((q) => {
+      const ch = Array.isArray(q.choices) ? q.choices.map((c) => (typeof c === 'string' ? c : (c && c.text) || '')) : [];
+      return {
+        meta: [q.domain, q.skill].filter(Boolean).join(' · ') || s.meta.domain,
+        stem: q.stem || '',
+        hasChoices: ch.length > 0,
+        choices: ch
+      };
+    });
+    return {
+      domainLabel: s.meta.domain,
+      skillTitle: s.meta.title,
+      explanation: s.meta.explanation,
+      strategy: s.meta.strategy,
+      loading: s.loading,
+      hasSamples: !s.loading && samples.length > 0,
+      noSamples: !s.loading && samples.length === 0,
+      samples
+    };
+  }
+}
+</script>
+</body>
+</html>

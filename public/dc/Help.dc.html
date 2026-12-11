@@ -6,6 +6,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ufq — Help</title>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type": "Question", "name": "How is my plan made?", "acceptedAnswer": {"@type": "Answer", "text": "From your target score and test date. Ufq counts the weeks you have, puts your weakest domains first and schedules a mock test every few weeks. After each mock, the next weeks adjust."}},
+    {"@type": "Question", "name": "How is the mock test score estimated?", "acceptedAnswer": {"@type": "Answer", "text": "We map your correct answers on a full-length mock to the 200-800 Math scale. It is an estimate, not an official College Board score, but it moves the same way the real one does."}},
+    {"@type": "Question", "name": "When does a mistake leave the log?", "acceptedAnswer": {"@type": "Answer", "text": "When you answer that question — or one just like it — correctly twice in a row. Until then it comes back in your daily sessions."}},
+    {"@type": "Question", "name": "What is a streak freeze?", "acceptedAnswer": {"@type": "Answer", "text": "If you miss a day, one freeze keeps your streak alive. You get one each week."}},
+    {"@type": "Question", "name": "Can I use a calculator?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, on every question — just like the digital SAT. Open it from the top bar in any practice set or mock test. The reference sheet is there too."}},
+    {"@type": "Question", "name": "Can I change my target or test date?", "acceptedAnswer": {"@type": "Answer", "text": "Any time, in Profile. Your plan rebuilds around the new numbers."}},
+    {"@type": "Question", "name": "How do I delete my account?", "acceptedAnswer": {"@type": "Answer", "text": "Settings -> Account -> Delete account. It removes your plan, results and mistake log for good."}}
+  ]
+}
+</script>
 <script src="/dc/_runtime/react.js"></script>
 <script src="/dc/_runtime/react-dom.js"></script>
 <script src="/dc/_runtime/support.js"></script>
@@ -200,6 +215,11 @@ textarea.inp{height:auto;min-height:120px;padding:14px 16px;resize:vertical;font
 </sc-for>
 </section>
 <div style="display: flex; flex-direction: column; gap: 22px">
+<section class="card ti" style="animation-delay: .06s; gap: 12px">
+<span class="cap" style="color: #669BBC">Guided tour</span>
+<span style="font-size: 15px; color: rgba(0,48,73,.75)">Want a quick walkthrough of Dashboard, Practice, Mistakes, Mock tests, and Learning?</span>
+<button type="button" class="ghost" onClick="{{replayTour}}" style="align-self: flex-start">Replay onboarding tour</button>
+</section>
 <section class="card ti" style="animation-delay: .08s; background: #F4F6F8; box-shadow: none; gap: 12px">
 <span class="cap" style="color: #669BBC">Test shortcuts</span>
 <sc-for list="{{keys}}" as="k" hint-placeholder-count="5"><div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 15px"><span>{{k.t}}</span><span style="display: inline-flex; gap: 4px"><sc-for list="{{k.ks}}" as="x"><span class="kbd">{{x.k}}</span></sc-for></span></div></sc-for>
@@ -355,7 +375,7 @@ fbBtnLabel: s.fbBusy ? 'Sending…' : 'Send feedback',
 openFb: () => this.setState({ fbOpen: true, fbSent: false, fbErr: '' }),
 closeFb: () => this.setState({ fbOpen: false, fbErr: '' }),
 resetFb: () => this.setState({ fbOpen: true, fbSent: false, fbMsg: '', fbErr: '' }),
-sendFb, hasMyFb: myFb.length > 0, myFb };
+sendFb, hasMyFb: myFb.length > 0, myFb, replayTour: () => { if (window.UfqTour && window.UfqTour.replay) window.UfqTour.replay(); else location.href = '/dashboard?tour=1'; } };
 }
 }
 </script>

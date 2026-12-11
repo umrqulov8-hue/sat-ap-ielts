@@ -203,7 +203,8 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <sc-if value="{{tNotif}}" hint-placeholder-val="{{ false }}">
 <section class="card swap">
 <span class="cap" style="color: #669BBC">Notifications</span>
-<sc-if value="{{needPerm}}" hint-placeholder-val="{{ false }}"><div class="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Allow notifications</span><span style="font-size: 14px; color: rgba(0,48,73,.62)">{{permText}}</span></div><button type="button" class="ghost" onClick="{{askPerm}}">Allow</button></div></sc-if>
+<sc-if value="{{needPerm}}" hint-placeholder-val="{{ false }}"><div class="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Allow notifications</span><span style="font-size: 14px; color: rgba(0,48,73,.62)">{{permText}}</span></div><button type="button" class="ghost" onClick="{{askPerm}}">Allow notifications</button></div></sc-if>
+<sc-if value="{{pushReady}}" hint-placeholder-val="{{ false }}"><div class="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Web Push notifications</span><span style="font-size: 14px; color: rgba(0,48,73,.62)">{{pushText}}</span></div><button type="button" class="ghost" onClick="{{enablePush}}">{{pushBtnLabel}}</button></div></sc-if>
 <div class="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Email me a daily reminder</span><span style="font-size: 14px; color: rgba(0,48,73,.62)">Around 18:00 Tashkent, only on days you haven’t practised.</span></div><button type="button" role="switch" class="sw" aria-checked="{{emailRemind}}" onClick="{{t_emailRemind}}" aria-label="Email me a daily reminder"><i></i></button></div>
 <div class="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Email me a weekly report</span><span style="font-size: 14px; color: rgba(0,48,73,.62)">Sunday evening.</span></div><button type="button" role="switch" class="sw" aria-checked="{{emailWeekly}}" onClick="{{t_emailWeekly}}" aria-label="Email me a weekly report"><i></i></button></div>
 <div class="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Daily reminder</span><span style="font-size: 14px; color: rgba(0,48,73,.62)">A browser notification at your study time, while Ufq is open.</span></div><button type="button" role="switch" class="sw" aria-checked="{{remind}}" onClick="{{t_remind}}" aria-label="Daily reminder"></button></div>
@@ -216,6 +217,7 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <sc-if value="{{tAccess}}" hint-placeholder-val="{{ false }}">
 <section class="card swap">
 <span class="cap" style="color: #669BBC">Accessibility</span>
+<div class="row" style="flex-wrap: wrap"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Theme</span><span style="font-size: 14px; color: rgba(0,48,73,.62)">Light, dark navy, or match your device setting.</span></div><div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{themes}}" as="th" hint-placeholder-count="3"><button type="button" class="chipb" aria-pressed="{{th.on}}" onClick="{{th.pick}}">{{th.label}}</button></sc-for></div></div>
 <div class="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Reduce motion</span><span style="font-size: 14px; color: rgba(0,48,73,.62)">Fewer animations, and no falling snow.</span></div><button type="button" role="switch" class="sw" aria-checked="{{motion}}" onClick="{{t_motion}}" aria-label="Reduce motion"></button></div>
 <div class="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Larger text in tests</span><span style="font-size: 14px; color: rgba(0,48,73,.62)">Bumps question text up one size.</span></div><button type="button" role="switch" class="sw" aria-checked="{{big}}" onClick="{{t_big}}" aria-label="Larger text in tests"></button></div>
 <div class="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">High-contrast answers</span><span style="font-size: 14px; color: rgba(0,48,73,.62)">Thicker borders on answer choices.</span></div><button type="button" role="switch" class="sw" aria-checked="{{contrast}}" onClick="{{t_contrast}}" aria-label="High-contrast answers"></button></div>
@@ -227,6 +229,7 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <span class="cap" style="color: #669BBC">Account</span>
 <div class="row" style="flex-wrap: wrap"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Name</span><span style="font-size: 14px; color: rgba(0,48,73,.62)">Your profile, friends, games and meetings all show this name.</span></div>
 <form onSubmit="{{saveNm}}" style="display: flex; gap: 8px; flex-wrap: wrap; flex: 1; max-width: 420px"><input class="inp" type="text" value="{{nm}}" onInput="{{setNm}}" aria-label="Your name" maxlength="36" autocomplete="nickname" style="flex: 1; min-width: 180px; width: auto"><button type="submit" class="ghost">{{nmLabel}}</button></form></div>
+<sc-if value="{{canInstall}}" hint-placeholder-val="{{ false }}"><div class="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Install app</span><span style="font-size: 14px; color: rgba(0,48,73,.62)">Add Ufq to your home screen for fast offline access.</span></div><button type="button" class="ghost" onClick="{{installApp}}">Install app</button></div></sc-if>
 <div class="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Google account</span><span style="font-size: 14px; color: rgba(0,48,73,.62); overflow-wrap: anywhere">{{googleLine}}</span></div><button type="button" class="ghost" onClick="{{switchGoogle}}">{{switchLabel}}</button></div>
 <div class="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Download my data</span><span style="font-size: 14px; color: rgba(0,48,73,.62)">Every test, answer and plan as a file.</span></div><button type="button" class="ghost" onClick="{{reqData}}" style="opacity: {{reqOp}}">{{reqLabel}}</button></div>
 <div class="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Send feedback</span><span style="font-size: 14px; color: rgba(0,48,73,.62)">Report a bug, content issue, or idea.</span></div><button type="button" class="ghost" onClick="{{openFb}}">Send feedback</button></div>
@@ -353,14 +356,26 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
 class Component extends DCLogic {
-constructor(props) { super(props); this.state = { del: false, delText: '', req: false, fbOpen: false, fbKind: 'bug', fbMsg: '', fbBusy: false, fbErr: '', myFb: [], parentLink: null, parentEmail: '', parentWeekly: false, tab: 'study', min: 1, days: { 0: true, 1: true, 2: true, 3: true, 5: true }, lang: 0, time: 1, timer: true, hard: false, gloss: true, remind: true, weekly: true, mock: true, motion: false, big: false, contrast: false, snow: true };
+constructor(props) { super(props); this.state = { del: false, delText: '', req: false, fbOpen: false, fbKind: 'bug', fbMsg: '', fbBusy: false, fbErr: '', myFb: [], parentLink: null, parentEmail: '', parentWeekly: false, tab: 'study', min: 1, days: { 0: true, 1: true, 2: true, 3: true, 5: true }, lang: 0, time: 1, timer: true, hard: false, gloss: true, remind: true, weekly: true, mock: true, motion: false, big: false, contrast: false, snow: true, theme: 'light', canInstall: !!(window.UfqPWA && window.UfqPWA.canInstall()), pushSubscribed: false, pushBusy: false };
 try { const sv = JSON.parse(localStorage.getItem('ufq_settings') || 'null'); if (sv) Object.assign(this.state, sv); } catch (e) {}
 try { this.state.snow = localStorage.getItem('ufq_snow_off') !== '1'; } catch (e) {}
 delete this.state.nm; delete this.state.nmBusy; delete this.state.myFb; this.state.myFb = []; if (location.hash === '#nickname') this.state.tab = 'account';
 const baseSet = this.setState.bind(this);
-this.setState = (p, cb) => { baseSet(p, cb); try { const st = Object.assign({}, this.state, typeof p === 'object' && p ? p : {}); delete st.del; delete st.delText; delete st.req; delete st.fbOpen; delete st.fbKind; delete st.fbMsg; delete st.fbBusy; delete st.fbErr; delete st.myFb; delete st.tab; delete st.nm; delete st.nmBusy; delete st.parentLink; delete st.parentEmail; delete st.parentWeekly; localStorage.setItem('ufq_settings', JSON.stringify(st)); } catch (e) {} if (p && p.motion !== undefined && window.Ufq) window.Ufq.applyPrefs(); };
+this.setState = (p, cb) => { baseSet(p, cb); try { const st = Object.assign({}, this.state, typeof p === 'object' && p ? p : {}); delete st.del; delete st.delText; delete st.req; delete st.fbOpen; delete st.fbKind; delete st.fbMsg; delete st.fbBusy; delete st.fbErr; delete st.myFb; delete st.tab; delete st.nm; delete st.nmBusy; delete st.parentLink; delete st.parentEmail; delete st.parentWeekly; delete st.canInstall; delete st.pushSubscribed; delete st.pushBusy; localStorage.setItem('ufq_settings', JSON.stringify(st)); } catch (e) {} if (p && p.motion !== undefined && window.Ufq) window.Ufq.applyPrefs(); if (p && p.theme !== undefined && window.UfqTheme) window.UfqTheme.set(p.theme); };
 }
-componentDidMount() { this.loadMyFb(); this.loadParentLink(); }
+componentDidMount() {
+this.loadMyFb();
+this.loadParentLink();
+this._onInstallable = () => this.setState({ canInstall: true });
+this._onInstalled = () => this.setState({ canInstall: false });
+window.addEventListener('ufq-installable', this._onInstallable);
+window.addEventListener('ufq-installed', this._onInstalled);
+if (window.UfqPush) window.UfqPush.isSubscribed().then((on) => this.setState({ pushSubscribed: !!on })).catch(() => {});
+}
+componentWillUnmount() {
+if (this._onInstallable) window.removeEventListener('ufq-installable', this._onInstallable);
+if (this._onInstalled) window.removeEventListener('ufq-installed', this._onInstalled);
+}
 loadParentLink() {
 const U = window.Ufq;
 const u = U && U.user ? U.user() : null;
@@ -406,7 +421,14 @@ mins: pickList(['20 min', '40 min', '60 min', '90 min'], 'min'),
 times: pickList(['07:00', '18:00', '21:00'], 'time'),
 emailRemind: (window.Ufq.user() || {}).user_metadata?.email_remind === true ? 'true' : 'false', emailWeekly: (window.Ufq.user() || {}).user_metadata?.email_weekly === true ? 'true' : 'false',
 t_emailRemind: () => this.setEmail('email_remind'), t_emailWeekly: () => this.setEmail('email_weekly'),
-needPerm: 'Notification' in window && Notification.permission !== 'granted', permText: 'Notification' in window && Notification.permission === 'denied' ? 'Blocked in your browser — allow it in the site settings of the address bar.' : 'Needed for the reminders below.', askPerm: () => { if (!('Notification' in window)) return; Notification.requestPermission().then(() => { this.setState({ tick: Date.now() }); window.Ufq.reminders(); }); },
+needPerm: 'Notification' in window && Notification.permission !== 'granted', permText: 'Notification' in window && Notification.permission === 'denied' ? 'Blocked in your browser — allow it in the site settings of the address bar.' : 'Needed for the reminders below.', askPerm: () => { if (window.UfqPush) { this.setState({ pushBusy: true }); window.UfqPush.subscribe().then(() => { this.setState({ pushBusy: false, pushSubscribed: true, tick: Date.now() }); window.Ufq.toast('Push notifications enabled.', 'ok'); if (window.Ufq.reminders) window.Ufq.reminders(); }).catch((err) => { this.setState({ pushBusy: false, tick: Date.now() }); window.Ufq.toast((err && err.message) || 'Could not enable notifications.'); }); return; } if (!('Notification' in window)) return; Notification.requestPermission().then(() => { this.setState({ tick: Date.now() }); window.Ufq.reminders(); }); },
+pushReady: 'Notification' in window && Notification.permission === 'granted' && 'PushManager' in window,
+pushText: s.pushSubscribed ? 'This device is subscribed to background push reminders.' : 'Subscribe this device so reminders arrive even when Ufq is closed.',
+pushBtnLabel: s.pushBusy ? 'Subscribing…' : (s.pushSubscribed ? 'Subscribed' : 'Allow notifications'),
+enablePush: () => { if (!window.UfqPush || s.pushBusy) return; this.setState({ pushBusy: true }); window.UfqPush.subscribe().then(() => { this.setState({ pushBusy: false, pushSubscribed: true }); window.Ufq.toast('Push notifications enabled.', 'ok'); }).catch((err) => { this.setState({ pushBusy: false }); window.Ufq.toast((err && err.message) || 'Could not subscribe.'); }); },
+themes: [['light', 'Light'], ['dark', 'Dark'], ['system', 'System']].map(([id, label]) => ({ label, on: (s.theme || 'light') === id ? 'true' : 'false', pick: () => this.setState({ theme: id }) })),
+canInstall: !!s.canInstall,
+installApp: () => { if (!window.UfqPWA) return; window.UfqPWA.promptInstall().then((r) => { if (r && r.outcome === 'accepted') this.setState({ canInstall: false }); }); },
 days: ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((label, i) => ({ label, on: s.days[i] ? 'true' : 'false', pick: () => this.setState({ days: Object.assign({}, this.state.days, { [i]: !this.state.days[i] }) }) }))
 };
 ['timer', 'hard', 'gloss', 'remind', 'weekly', 'mock', 'motion', 'big', 'contrast'].forEach(k => { v[k] = s[k] ? 'true' : 'false'; v['t_' + k] = () => this.setState({ [k]: !this.state[k] }); });

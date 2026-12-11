@@ -1,0 +1,1024 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="/dc/fonts.css"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/Newsreader-normal-latin.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/Newsreader-italic-latin.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/InterTight-normal-latin.woff2"><script src="/dc/config.js"></script><script src="/dc/bridge.js"></script>
+<style>html{scroll-behavior:smooth}html,body{margin:0;background:#FFFFFF}</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ufq — Universities</title>
+<script src="/dc/_runtime/react.js"></script>
+<script src="/dc/_runtime/react-dom.js"></script>
+<script src="/dc/_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+*{box-sizing:border-box}
+::selection{background:#C1121F;color:#FFFFFF}
+a{color:#003049}
+.srf{font-family:'Newsreader','Times New Roman',serif;font-optical-sizing:auto;font-weight:400;letter-spacing:-0.025em}
+.cap{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.mask{display:block;overflow:hidden;padding:.06em 0 .14em;margin:-.06em 0 -.14em}
+.mask>span{display:block}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:0 20px;border-radius:999px;background:#C1121F;color:#FFFFFF!important;text-decoration:none;font:600 14px 'Inter Tight',sans-serif;border:0;cursor:pointer;position:relative;overflow:hidden;isolation:isolate;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.btn::before{content:"";position:absolute;inset:0;background:#780000;transform:scaleX(0);transform-origin:right;transition:transform .35s cubic-bezier(.16,1,.3,1);z-index:-1}
+.btn:hover::before{transform:scaleX(1);transform-origin:left}
+.btn:active{transform:scale(.98)}
+.btn.navy{background:#003049}.btn.navy::before{background:#0B4A6B}
+.ghost{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 15px;border-radius:999px;border:0;background:transparent;box-shadow:inset 0 0 0 1px rgba(0,48,73,.28);color:#003049;font:600 13.5px 'Inter Tight',sans-serif;cursor:pointer;text-decoration:none;transition:box-shadow .25s,background .25s}
+.ghost:hover{box-shadow:inset 0 0 0 1px #003049;background:#F4F6F8}
+@keyframes rise{from{transform:translateY(110%)}to{transform:none}}
+.ld>span{animation:rise 1s cubic-bezier(.16,1,.3,1) both}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+.side a.nv{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 14px;border-radius:12px;text-decoration:none;font-weight:500;font-size:15px;color:rgba(0,48,73,.72);transition:background .3s,color .3s}
+.side a.nv:hover{background:#F4F6F8;color:#003049}
+.side a.nv[aria-current="page"]{background:#003049;color:#FFFFFF}
+.side a.nv svg{flex:none}
+.side.dk{background:#003049;color:#FFFFFF;border-right:0!important;overflow:hidden;isolation:isolate}
+.side.dk>.sbg{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.side.dk .srf{color:#FFFFFF}
+.side.dk a.nv{color:rgba(255,255,255,.74)}
+.side.dk a.nv:hover{background:rgba(255,255,255,.12);color:#FFFFFF}
+.side.dk a.nv[aria-current="page"]{background:#FFFFFF;color:#003049;box-shadow:0 10px 24px -14px rgba(0,0,0,.5)}
+.side.dk .acct{color:#FFFFFF}
+.side.dk .acct:hover{background:rgba(255,255,255,.12)}
+.side.dk .gear{color:rgba(255,255,255,.8)}
+.side.dk .gear:hover{background:#FFFFFF;color:#003049}
+.ownb{margin-left:auto;font:600 9px 'Inter Tight',sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:3px 7px;border-radius:999px;background:rgba(246,221,176,.22);color:#F6DDB0}
+.ucard{border-radius:18px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(0,48,73,.14);padding:18px;display:flex;flex-direction:column;gap:12px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{min-height:40px;padding:0 16px;border-radius:999px;border:0;background:#F4F6F8;color:#003049;font:600 14px 'Inter Tight',sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:background .2s,color .2s}
+.tab[aria-selected="true"]{background:#003049;color:#FFFFFF}
+.inp{width:100%;min-height:42px;padding:8px 12px;border-radius:12px;border:1px solid rgba(0,48,73,.22);background:#FFFFFF;color:#003049;font:500 14px 'Inter Tight',sans-serif}
+.fgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:end}
+.ugrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.calcell{min-height:74px;padding:6px;border-radius:12px;border:1px solid rgba(0,48,73,.12);background:#FFFFFF;display:flex;flex-direction:column;gap:4px;min-width:0}
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);gap:18px;align-items:start}
+@media (max-width: 1080px){.fgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width: 960px){.ugrid{grid-template-columns:1fr}.dgrid{grid-template-columns:1fr}}
+@media (max-width: 820px){.shell{grid-template-columns:1fr!important}.side{position:static!important;height:auto!important;flex-direction:row!important;overflow-x:auto;border-right:0!important;border-bottom:1px solid rgba(0,48,73,.1)}.side .sideExtra{display:none!important}.side a.nv{white-space:nowrap;flex:none;padding:0 11px!important;font-size:14px!important}.side{scrollbar-width:none}.side::-webkit-scrollbar{display:none}}
+@media (max-width: 560px){.fgrid{grid-template-columns:1fr 1fr}.mgrid{grid-template-columns:1fr 1fr}.calcell{min-height:54px;padding:4px}}
+@media (max-width: 420px){.ucard{padding:14px!important}.fgrid{grid-template-columns:1fr}}
+</style>
+</helmet>
+<div class="shell" style="background: #FFFFFF; color: #003049; font-family: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif; font-size: 16px; line-height: 1.5; min-height: 100vh; display: grid; grid-template-columns: 248px minmax(0, 1fr)">
+<aside class="side dk" style="position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 6px; padding: 22px 16px">
+<div class="sbg" aria-hidden="true"><div style="position: absolute; inset: 0; overflow: hidden"><div aria-hidden="true" style="position: absolute; left: -12%; right: -12%; top: 0; height: 100vh"><img src="/dc/assets/d30958deea0f2c30d185036d50b38dc8.webp" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 25% 50%; opacity: .9"></div><div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,48,73,.5) 0%, rgba(0,48,73,.7) 38%, rgba(0,48,73,.94) 100%)"></div></div></div>
+<a href="/" class="srf" style="text-decoration: none; font-size: 32px; font-style: italic; line-height: 1.1; padding: 0 14px 22px">Ufq.</a>
+<a class="nv" href="/dashboard"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg>Today</a>
+<a class="nv" href="/plan"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"></rect><path d="M3 10h18M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>Plan</a>
+<a class="nv" href="/learning"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>Learning</a>
+<a class="nv" href="/practice"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5a1 1 0 0 1 1-1h11l4 4v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM8 9h6M8 13h8M8 17h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>Practice</a>
+<a class="nv" href="/mistakes"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9M12 7v5l3 2M17 3h4v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>Mistakes</a>
+<a class="nv" href="/mock-tests"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="1.8"></circle><path d="M12 9v4l2 2M10 2h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>Mock tests</a>
+<a class="nv" href="/universities" aria-current="page"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 18h18M2 21h20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>Universities</a>
+<a class="nv" href="/statement"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>Statement</a>
+<a class="nv" href="/report"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>Report</a>
+<a class="nv" href="/admin"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>Admin<span class="ownb">Owner</span></a>
+<div class="sideExtra" style="margin-top: auto; display: flex; flex-direction: column; gap: 12px">
+<a class="nv" href="/help"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"></circle><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.2v.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>Help</a>
+<div style="display: flex; align-items: center; gap: 6px">
+<a href="/profile" class="acct" style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 8px 6px; border-radius: 14px; text-decoration: none"><span aria-hidden="true" style="flex: none; width: 38px; height: 38px; border-radius: 50%; background: #F6DDB0; color: #003049; display: grid; place-items: center; font-weight: 600">U</span><span style="display: flex; flex-direction: column; line-height: 1.25; min-width: 0"><span style="font-weight: 600; font-size: 14px">Profile</span></span></a>
+<a href="/settings" class="gear" aria-label="Settings" style="flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></a>
+</div>
+</div>
+</aside>
+
+<main style="padding: clamp(18px, 2.6vw, 36px); display: flex; flex-direction: column; gap: 20px; min-width: 0">
+<header style="display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; flex-wrap: wrap">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span class="cap" style="color: #669BBC">Admissions · Planning</span>
+<h1 class="srf" style="margin: 0; font-size: clamp(34px, 4.2vw, 56px); line-height: 1"><span class="mask ld"><span>University <em style="color: #C1121F">hub.</em></span></span></h1>
+</div>
+<div style="display: flex; gap: 10px; flex-wrap: wrap">
+<a href="/statement" class="ghost">Personal statement</a>
+<a href="/mock-tests" class="btn navy">Take a mock test</a>
+</div>
+</header>
+
+<div class="tabs" role="tablist" aria-label="University sections">
+<button type="button" role="tab" class="tab" aria-selected="{{tabExploreOn}}" onClick="{{openExplore}}">Database</button>
+<button type="button" role="tab" class="tab" aria-selected="{{tabSavedOn}}" onClick="{{openSaved}}">Saved &amp; Chances ({{savedCount}})</button>
+<button type="button" role="tab" class="tab" aria-selected="{{tabDeadlinesOn}}" onClick="{{openDeadlines}}">Deadlines ({{deadlineCount}})</button>
+<button type="button" role="tab" class="tab" aria-selected="{{tabAidOn}}" onClick="{{openAid}}">Financial Aid</button>
+</div>
+
+<!-- TAB 1: UNIVERSITY DATABASE (F44) -->
+<sc-if value="{{tabExplore}}" hint-placeholder-val="{{ true }}">
+<section style="display: flex; flex-direction: column; gap: 16px">
+<form class="ucard" onSubmit="{{runSearch}}">
+<div class="fgrid">
+<label style="display: flex; flex-direction: column; gap: 5px; grid-column: span 2">
+<span class="cap" style="color: #669BBC">Name or city</span>
+<input type="text" class="inp" value="{{q}}" onInput="{{setQ}}" placeholder="e.g. Stanford, Boston, Oxford">
+</label>
+<label style="display: flex; flex-direction: column; gap: 5px">
+<span class="cap" style="color: #669BBC">SAT min</span>
+<input type="number" class="inp" min="400" max="1600" step="10" value="{{satMin}}" onInput="{{setSatMin}}" placeholder="400">
+</label>
+<label style="display: flex; flex-direction: column; gap: 5px">
+<span class="cap" style="color: #669BBC">SAT max</span>
+<input type="number" class="inp" min="400" max="1600" step="10" value="{{satMax}}" onInput="{{setSatMax}}" placeholder="1600">
+</label>
+<label style="display: flex; flex-direction: column; gap: 5px">
+<span class="cap" style="color: #669BBC">Max adm. rate</span>
+<select class="inp" value="{{admMax}}" onChange="{{setAdmMax}}">
+<option value="">Any</option>
+<option value="0.15">Under 15%</option>
+<option value="0.30">Under 30%</option>
+<option value="0.50">Under 50%</option>
+<option value="0.75">Under 75%</option>
+</select>
+</label>
+<label style="display: flex; flex-direction: column; gap: 5px">
+<span class="cap" style="color: #669BBC">State</span>
+<input type="text" class="inp" maxlength="20" value="{{stateFilter}}" onInput="{{setStateFilter}}" placeholder="e.g. CA, NY">
+</label>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
+<label style="display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: rgba(0,48,73,.78)">
+<span class="cap" style="color: #669BBC">Size</span>
+<select class="inp" style="width: auto; min-width: 150px" value="{{sizeFilter}}" onChange="{{setSizeFilter}}">
+<option value="">Any size</option>
+<option value="small">Small (&lt; 5,000)</option>
+<option value="medium">Medium (5k–15k)</option>
+<option value="large">Large (15,000+)</option>
+</select>
+</label>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button type="button" class="ghost" onClick="{{resetFilters}}">Reset</button>
+<button type="submit" class="btn">{{searchLabel}}</button>
+</div>
+</div>
+</form>
+
+<sc-if value="{{scorecardMissingKey}}" hint-placeholder-val="{{ false }}">
+<div class="ucard" style="background: #F4F6F8; box-shadow: none">
+<span style="font-size: 14px; color: #003049; font-weight: 500">College Scorecard API key not configured — showing curated universities.</span>
+</div>
+</sc-if>
+
+<sc-if value="{{uniError}}" hint-placeholder-val="{{ false }}">
+<div class="ucard" style="background: #FCE9E6; box-shadow: none">
+<span style="font-size: 14px; color: #780000">{{uniErrorText}}</span>
+</div>
+</sc-if>
+
+<sc-if value="{{uniLoading}}" hint-placeholder-val="{{ false }}">
+<div class="ucard"><span style="font-size: 14px; color: rgba(0,48,73,.7)">Searching universities…</span></div>
+</sc-if>
+
+<sc-if value="{{noUniResults}}" hint-placeholder-val="{{ false }}">
+<div class="ucard">
+<span style="font-size: 14.5px; color: rgba(0,48,73,.75)">No universities match your current filters. Try clearing a filter or searching by another name.</span>
+</div>
+</sc-if>
+
+<div class="ugrid">
+<sc-for list="{{uniCards}}" as="u" hint-placeholder-count="4">
+<article class="ucard">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px">
+<div style="min-width: 0">
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+<h2 class="srf" style="margin: 0; font-size: 22px; line-height: 1.2">{{u.name}}</h2>
+<span style="font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #EEF2F5; color: #003049">{{u.sourceLabel}}</span>
+</div>
+<p style="margin: 4px 0 0; font-size: 13.5px; color: rgba(0,48,73,.7)">{{u.location}}</p>
+</div>
+<button type="button" class="{{u.saveBtnClass}}" onClick="{{u.toggleSave}}">{{u.saveLabel}}</button>
+</div>
+<div class="mgrid">
+<div style="padding: 10px; border-radius: 12px; background: #F4F6F8">
+<div class="cap" style="font-size: 10px; color: #669BBC">Admission</div>
+<div style="font-weight: 700; font-size: 15px; margin-top: 2px">{{u.admText}}</div>
+</div>
+<div style="padding: 10px; border-radius: 12px; background: #F4F6F8">
+<div class="cap" style="font-size: 10px; color: #669BBC">SAT 25–75</div>
+<div style="font-weight: 700; font-size: 15px; margin-top: 2px">{{u.satTotalText}}</div>
+</div>
+<div style="padding: 10px; border-radius: 12px; background: #F4F6F8">
+<div class="cap" style="font-size: 10px; color: #669BBC">Cost / yr</div>
+<div style="font-weight: 700; font-size: 15px; margin-top: 2px">{{u.costText}}</div>
+</div>
+<div style="padding: 10px; border-radius: 12px; background: #F4F6F8">
+<div class="cap" style="font-size: 10px; color: #669BBC">Size</div>
+<div style="font-weight: 700; font-size: 15px; margin-top: 2px">{{u.sizeText}}</div>
+</div>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: rgba(0,48,73,.7)">
+<span>{{u.satBreakdownText}}</span>
+<div style="display: flex; gap: 8px; align-items: center">
+<sc-if value="{{u.hasWebsite}}" hint-placeholder-val="{{ true }}">
+<a href="{{u.websiteUrl}}" target="_blank" rel="noopener noreferrer" style="font-weight: 600; text-decoration: none">Website &#8599;</a>
+</sc-if>
+<button type="button" class="ghost" style="min-height: 32px; padding: 0 12px; font-size: 12.5px" onClick="{{u.quickDeadline}}">+ Deadline</button>
+</div>
+</div>
+</article>
+</sc-for>
+</div>
+
+<sc-if value="{{hasMorePages}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; justify-content: center; gap: 10px; align-items: center">
+<button type="button" class="ghost" onClick="{{prevPage}}" disabled="{{isFirstPage}}">Previous</button>
+<span style="font-size: 13.5px; color: rgba(0,48,73,.7)">Page {{pageNum}}</span>
+<button type="button" class="ghost" onClick="{{nextPage}}">Next</button>
+</div>
+</sc-if>
+</section>
+</sc-if>
+
+<!-- TAB 2: SAVED & CHANCES (F44 + F46) -->
+<sc-if value="{{tabSaved}}" hint-placeholder-val="{{ false }}">
+<section style="display: flex; flex-direction: column; gap: 16px">
+<div class="ucard" style="background: #F4F6F8; box-shadow: none">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap">
+<div>
+<span class="cap" style="color: #669BBC">Your best estimated SAT</span>
+<div style="display: flex; align-items: baseline; gap: 12px; margin-top: 4px; flex-wrap: wrap">
+<span class="srf" style="font-size: 38px; line-height: 1; color: #003049">{{bestSatDisplay}}</span>
+<span style="font-size: 13.5px; color: rgba(0,48,73,.75)">{{bestSatNote}}</span>
+</div>
+</div>
+<a href="/mock-tests" class="ghost">Update with a mock test</a>
+</div>
+<p style="margin: 0; font-size: 13px; color: #780000; font-weight: 600">Based on SAT scores only — not an admission prediction.</p>
+</div>
+
+<sc-if value="{{noSavedUnis}}" hint-placeholder-val="{{ false }}">
+<div class="ucard">
+<p style="margin: 0; font-size: 14.5px; color: rgba(0,48,73,.75)">You haven't saved any universities yet. Open the Database tab to save schools to your list.</p>
+</div>
+</sc-if>
+
+<div class="ugrid">
+<sc-for list="{{savedCards}}" as="s" hint-placeholder-count="3">
+<article class="ucard">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px">
+<div style="min-width: 0">
+<h2 class="srf" style="margin: 0; font-size: 22px; line-height: 1.2">{{s.name}}</h2>
+<p style="margin: 4px 0 0; font-size: 13.5px; color: rgba(0,48,73,.7)">{{s.location}}</p>
+</div>
+<span style="font-size: 12px; font-weight: 700; padding: 4px 11px; border-radius: 999px; background: {{s.chanceBg}}; color: {{s.chanceFg}}; white-space: nowrap">{{s.chanceLabel}}</span>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: #F4F6F8; font-size: 13.5px; flex-wrap: wrap">
+<span>SAT 25th–75th: <strong>{{s.satRangeText}}</strong></span>
+<span>Adm. rate: <strong>{{s.admText}}</strong></span>
+</div>
+<p style="margin: 0; font-size: 13px; color: rgba(0,48,73,.72)">{{s.chanceDetail}}</p>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap">
+<button type="button" class="ghost" style="min-height: 34px; padding: 0 12px; font-size: 12.5px" onClick="{{s.addDeadline}}">+ Add deadline</button>
+<button type="button" class="ghost" style="min-height: 34px; padding: 0 12px; font-size: 12.5px; color: #C1121F" onClick="{{s.remove}}">Remove</button>
+</div>
+</article>
+</sc-for>
+</div>
+</section>
+</sc-if>
+
+<!-- TAB 3: DEADLINES CALENDAR (F45) -->
+<sc-if value="{{tabDeadlines}}" hint-placeholder-val="{{ false }}">
+<section class="dgrid">
+<form class="ucard" onSubmit="{{addDeadline}}">
+<span class="cap" style="color: #669BBC">Add personal deadline</span>
+<sc-if value="{{hasSavedForSelect}}" hint-placeholder-val="{{ true }}">
+<label style="display: flex; flex-direction: column; gap: 5px">
+<span style="font-size: 13px; font-weight: 600">Saved university</span>
+<select class="inp" value="{{dlUniId}}" onChange="{{setDlUniId}}">
+<option value="">Custom university name</option>
+<sc-for list="{{savedOptions}}" as="opt" hint-placeholder-count="2">
+<option value="{{opt.id}}">{{opt.name}}</option>
+</sc-for>
+</select>
+</label>
+</sc-if>
+<label style="display: flex; flex-direction: column; gap: 5px">
+<span style="font-size: 13px; font-weight: 600">University name</span>
+<input type="text" class="inp" value="{{dlUniName}}" onInput="{{setDlUniName}}" placeholder="e.g. MIT" required>
+</label>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+<label style="display: flex; flex-direction: column; gap: 5px">
+<span style="font-size: 13px; font-weight: 600">Type</span>
+<select class="inp" value="{{dlKind}}" onChange="{{setDlKind}}">
+<option value="ED">ED</option>
+<option value="EA">EA</option>
+<option value="RD">RD</option>
+<option value="Scholarship">Scholarship</option>
+</select>
+</label>
+<label style="display: flex; flex-direction: column; gap: 5px">
+<span style="font-size: 13px; font-weight: 600">Due date</span>
+<input type="date" class="inp" value="{{dlDate}}" onInput="{{setDlDate}}" required>
+</label>
+</div>
+<label style="display: flex; flex-direction: column; gap: 5px">
+<span style="font-size: 13px; font-weight: 600">Source URL (optional)</span>
+<input type="url" class="inp" value="{{dlSourceUrl}}" onInput="{{setDlSourceUrl}}" placeholder="https://admissions.example.edu/deadlines">
+</label>
+<label style="display: flex; flex-direction: column; gap: 5px">
+<span style="font-size: 13px; font-weight: 600">Note (optional)</span>
+<input type="text" class="inp" value="{{dlNote}}" onInput="{{setDlNote}}" placeholder="e.g. Submit CSS Profile + teacher rec">
+</label>
+<button type="submit" class="btn">{{dlSaveLabel}}</button>
+</form>
+
+<div class="ucard">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap">
+<span class="cap" style="color: #669BBC">Your deadlines</span>
+<div style="display: flex; gap: 6px">
+<button type="button" class="tab" style="min-height: 34px; padding: 0 12px; font-size: 13px" aria-selected="{{dlViewListOn}}" onClick="{{showDlList}}">Chronological</button>
+<button type="button" class="tab" style="min-height: 34px; padding: 0 12px; font-size: 13px" aria-selected="{{dlViewCalOn}}" onClick="{{showDlCal}}">Calendar</button>
+</div>
+</div>
+
+<sc-if value="{{dlViewList}}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{noDeadlines}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 14px; color: rgba(0,48,73,.7)">No deadlines added yet. Add your ED, EA, RD, or scholarship dates on the left.</p>
+</sc-if>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{deadlineItems}}" as="d" hint-placeholder-count="3">
+<div style="padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(0,48,73,.14); display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap">
+<div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+<span style="font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: {{d.kindBg}}; color: {{d.kindFg}}">{{d.kind}}</span>
+<strong style="font-size: 15px">{{d.uniName}}</strong>
+<span style="font-size: 12.5px; color: rgba(0,48,73,.65)">{{d.dateText}} · {{d.countdown}}</span>
+</div>
+<sc-if value="{{d.hasNote}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 13.5px; color: rgba(0,48,73,.8)">{{d.note}}</span>
+</sc-if>
+<sc-if value="{{d.hasSource}}" hint-placeholder-val="{{ false }}">
+<a href="{{d.sourceUrl}}" target="_blank" rel="noopener noreferrer" style="font-size: 12.5px; font-weight: 600; text-decoration: none">Official source &#8599;</a>
+</sc-if>
+</div>
+<button type="button" class="ghost" style="min-height: 32px; padding: 0 12px; font-size: 12.5px; color: #C1121F" onClick="{{d.remove}}">Delete</button>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{dlViewCal}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+<button type="button" class="ghost" style="min-height: 34px; padding: 0 12px" onClick="{{calPrev}}">&#8592;</button>
+<strong style="font-size: 16px">{{calMonthLabel}}</strong>
+<button type="button" class="ghost" style="min-height: 34px; padding: 0 12px" onClick="{{calNext}}">&#8594;</button>
+</div>
+<div class="calgrid" style="font-size: 11px; font-weight: 600; color: #669BBC; text-align: center">
+<span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+</div>
+<div class="calgrid">
+<sc-for list="{{calCells}}" as="c" hint-placeholder-count="35">
+<div class="calcell" style="background: {{c.bg}}; opacity: {{c.op}}">
+<span style="font-size: 12px; font-weight: 600">{{c.day}}</span>
+<sc-if value="{{c.hasEvents}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 10.5px; font-weight: 700; padding: 2px 5px; border-radius: 6px; background: #C1121F; color: #FFFFFF; overflow: hidden; text-overflow: ellipsis; white-space: nowrap" title="{{c.title}}">{{c.badge}}</span>
+</sc-if>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{hasCalMonthDeadlines}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px solid rgba(0,48,73,.1)">
+<span class="cap" style="color: #669BBC">In {{calMonthLabel}}</span>
+<sc-for list="{{calMonthDeadlines}}" as="m" hint-placeholder-count="2">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13.5px">
+<span><strong>{{m.dateText}}</strong> · {{m.kind}} — {{m.uniName}}</span>
+<button type="button" class="ghost" style="min-height: 28px; padding: 0 10px; font-size: 12px; color: #C1121F" onClick="{{m.remove}}">Delete</button>
+</div>
+</sc-for>
+</div>
+</sc-if>
+</sc-if>
+</div>
+</section>
+</sc-if>
+
+<!-- TAB 4: FINANCIAL AID GUIDE (F48) -->
+<sc-if value="{{tabAid}}" hint-placeholder-val="{{ false }}">
+<section style="display: flex; flex-direction: column; gap: 16px">
+<div class="ugrid">
+<a href="https://studentaid.gov" target="_blank" rel="noopener noreferrer" class="ucard" style="text-decoration: none; background: #003049; color: #FFFFFF">
+<span class="cap" style="color: #F6DDB0">Official US Federal Aid</span>
+<span class="srf" style="font-size: 26px; line-height: 1.15">FAFSA (studentaid.gov) &#8599;</span>
+<span style="font-size: 13.5px; color: rgba(255,255,255,.82)">Free Application for Federal Student Aid for US citizens and eligible non-citizens.</span>
+</a>
+<a href="https://cssprofile.collegeboard.org" target="_blank" rel="noopener noreferrer" class="ucard" style="text-decoration: none; background: #F4F6F8; color: #003049">
+<span class="cap" style="color: #669BBC">Institutional Aid</span>
+<span class="srf" style="font-size: 26px; line-height: 1.15">CSS Profile &#8599;</span>
+<span style="font-size: 13.5px; color: rgba(0,48,73,.78)">Used by ~250 private universities for institutional grants, including international applicants.</span>
+</a>
+</div>
+
+<article class="ucard">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap">
+<h2 class="srf" style="margin: 0; font-size: 28px">{{guideTitle}}</h2>
+<a href="/statement" class="btn navy">Open Personal Statement Helper</a>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{guideBlocks}}" as="b" hint-placeholder-count="8">
+<div>
+<sc-if value="{{b.isHeading}}" hint-placeholder-val="{{ false }}">
+<h3 class="srf" style="margin: 10px 0 2px; font-size: 21px; color: #003049">{{b.text}}</h3>
+</sc-if>
+<sc-if value="{{b.isBullet}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; padding-left: 14px; font-size: 15px; color: rgba(0,48,73,.88)">&#8226; <strong>{{b.lead}}</strong>{{b.rest}}</p>
+</sc-if>
+<sc-if value="{{b.isPara}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 15px; color: rgba(0,48,73,.88)">{{b.text}}</p>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</article>
+</section>
+</sc-if>
+</main>
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+const FALLBACK_GUIDE_TITLE = 'Financial Aid Guide (FAFSA & CSS Profile)';
+const FALLBACK_GUIDE_BODY = [
+  '## Overview',
+  'Applying for US financial aid as a domestic or international student centers on two forms and two institutional policies.',
+  '',
+  '## Key Forms',
+  '- **FAFSA** (studentaid.gov): Required for US citizens and eligible non-citizens for federal grants, loans, and work-study.',
+  '- **CSS Profile** (cssprofile.collegeboard.org): Used by ~250 private and selective universities for institutional need-based grants, including for international applicants.',
+  '',
+  '## Need-Blind vs. Need-Aware',
+  '- **Need-blind**: Admissions decisions do not consider your ability to pay.',
+  '- **Need-aware**: Financial need can be a factor in admissions, especially for international students.',
+  '',
+  '## Typical Documents',
+  '- Family tax returns or employer income statements',
+  '- Bank/asset statements',
+  '- Official translated documents if not in English'
+].join('\n');
+
+function safeUrl(u) {
+  const s = String(u || '').trim();
+  if (!s) return '';
+  if (/^https?:\/\//i.test(s)) return s;
+  if (/^[a-z0-9.-]+\.[a-z]{2,}/i.test(s)) return 'https://' + s;
+  return '';
+}
+
+function parseGuide(body) {
+  return String(body || '').split(/\r?\n/).map((raw) => raw.trim()).filter(Boolean).map((line) => {
+    if (line.indexOf('## ') === 0) {
+      return { isHeading: true, isBullet: false, isPara: false, text: line.slice(3).trim(), lead: '', rest: '' };
+    }
+    if (line.indexOf('- ') === 0) {
+      const clean = line.slice(2).trim();
+      const m = /^\*\*([^*]+)\*\*(.*)$/.exec(clean);
+      if (m) {
+        return { isHeading: false, isBullet: true, isPara: false, text: '', lead: m[1], rest: m[2].replace(/\*\*/g, '') };
+      }
+      return { isHeading: false, isBullet: true, isPara: false, text: '', lead: '', rest: clean.replace(/\*\*/g, '') };
+    }
+    return { isHeading: false, isBullet: false, isPara: true, text: line.replace(/\*\*/g, ''), lead: '', rest: '' };
+  });
+}
+
+function normalizeUni(raw, source) {
+  if (!raw || typeof raw !== 'object') return null;
+  const name = raw.name || (raw.school && raw.school.name) || '';
+  if (!name) return null;
+  const city = raw.city || (raw.school && raw.school.city) || '';
+  const state = raw.state || (raw.school && raw.school.state) || '';
+  const country = raw.country || (state ? 'US' : '');
+  const admRaw = raw.admission_rate != null ? raw.admission_rate
+    : (raw.latest && raw.latest.admissions && raw.latest.admissions.admission_rate ? raw.latest.admissions.admission_rate.overall : null);
+  const satObj = raw.latest && raw.latest.admissions && raw.latest.admissions.sat_scores;
+  const rw25 = raw.sat_rw_25 != null ? raw.sat_rw_25 : (satObj && satObj['25th_percentile'] ? satObj['25th_percentile'].critical_reading : null);
+  const rw75 = raw.sat_rw_75 != null ? raw.sat_rw_75 : (satObj && satObj['75th_percentile'] ? satObj['75th_percentile'].critical_reading : null);
+  const m25 = raw.sat_math_25 != null ? raw.sat_math_25 : (satObj && satObj['25th_percentile'] ? satObj['25th_percentile'].math : null);
+  const m75 = raw.sat_math_75 != null ? raw.sat_math_75 : (satObj && satObj['75th_percentile'] ? satObj['75th_percentile'].math : null);
+  const costRaw = raw.cost != null ? raw.cost
+    : (raw.latest && raw.latest.cost && raw.latest.cost.attendance ? raw.latest.cost.attendance.academic_year : null);
+  const sizeRaw = raw.size != null ? raw.size
+    : (raw.latest && raw.latest.student ? raw.latest.student.size : null);
+  const webRaw = raw.website || (raw.school && raw.school.school_url) || '';
+  const id = String(raw.id || (source + ':' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-')));
+  return {
+    id: id,
+    name: String(name),
+    city: String(city),
+    state: String(state),
+    country: String(country),
+    admission_rate: admRaw != null && admRaw !== '' ? Number(admRaw) : null,
+    sat_rw_25: rw25 != null && rw25 !== '' ? Number(rw25) : null,
+    sat_rw_75: rw75 != null && rw75 !== '' ? Number(rw75) : null,
+    sat_math_25: m25 != null && m25 !== '' ? Number(m25) : null,
+    sat_math_75: m75 != null && m75 !== '' ? Number(m75) : null,
+    cost: costRaw != null && costRaw !== '' ? Number(costRaw) : null,
+    size: sizeRaw != null && sizeRaw !== '' ? Number(sizeRaw) : null,
+    website: safeUrl(webRaw),
+    source: source
+  };
+}
+
+function satRangeOf(u) {
+  if (u.sat_rw_25 != null && u.sat_math_25 != null && u.sat_rw_75 != null && u.sat_math_75 != null) {
+    return [Number(u.sat_rw_25) + Number(u.sat_math_25), Number(u.sat_rw_75) + Number(u.sat_math_75)];
+  }
+  return null;
+}
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const now = new Date();
+    this.state = {
+      tab: 'explore',
+      q: '',
+      satMin: '',
+      satMax: '',
+      admMax: '',
+      stateFilter: '',
+      sizeFilter: '',
+      page: 0,
+      hasMore: false,
+      uniLoading: true,
+      uniError: '',
+      scorecardMissingKey: false,
+      scorecardUnis: [],
+      extraUnis: [],
+      savedRows: [],
+      deadlines: [],
+      dlView: 'list',
+      calYear: now.getFullYear(),
+      calMonth: now.getMonth(),
+      dlUniId: '',
+      dlUniName: '',
+      dlKind: 'RD',
+      dlDate: '',
+      dlSourceUrl: '',
+      dlNote: '',
+      dlSaving: false,
+      bestSat: null,
+      bestSatCount: 0,
+      guideTitle: FALLBACK_GUIDE_TITLE,
+      guideBody: FALLBACK_GUIDE_BODY
+    };
+    this.bootstrap();
+  }
+
+  isMissing(err) {
+    const msg = String((err && err.message) || err || '');
+    return (err && err.status === 404) || /PGRST20|42P01|relation.*does not exist/i.test(msg);
+  }
+
+  bootstrap() {
+    this.loadExtraUnis();
+    this.searchScorecard(0);
+    this.loadSaved();
+    this.loadDeadlines();
+    this.loadBestSat();
+    this.loadGuide();
+  }
+
+  loadExtraUnis() {
+    if (!window.Ufq || !window.Ufq.rest) return;
+    window.Ufq.rest('/rest/v1/universities_extra?select=*&order=name.asc&limit=200')
+      .then((rows) => {
+        const list = (Array.isArray(rows) ? rows : []).map((r) => normalizeUni(r, 'curated')).filter(Boolean);
+        this.setState({ extraUnis: list });
+      })
+      .catch(() => { /* table may not be migrated yet */ });
+  }
+
+  searchScorecard(page) {
+    const p = page != null ? page : this.state.page;
+    const params = new URLSearchParams();
+    params.set('op', 'uni');
+    if (this.state.q.trim()) params.set('q', this.state.q.trim());
+    if (this.state.satMin) params.set('sat_min', this.state.satMin);
+    if (this.state.satMax) params.set('sat_max', this.state.satMax);
+    if (this.state.admMax) params.set('adm_max', this.state.admMax);
+    if (this.state.stateFilter.trim()) params.set('state', this.state.stateFilter.trim().toUpperCase());
+    if (this.state.sizeFilter) params.set('size', this.state.sizeFilter);
+    params.set('page', String(p));
+
+    this.setState({ uniLoading: true, uniError: '', page: p });
+    fetch('/api/admin?' + params.toString(), { headers: { Accept: 'application/json' } })
+      .then(async (res) => {
+        let data = null;
+        try { data = await res.json(); } catch (e) {}
+        if (!res.ok) {
+          const msg = (data && (data.error || data.message)) || ('HTTP ' + res.status);
+          if (res.status === 404 || res.status === 501 || res.status === 503 || /SCORECARD|not configured|missing key/i.test(msg)) {
+            this.setState({ uniLoading: false, scorecardMissingKey: true, scorecardUnis: [], hasMore: false });
+            return;
+          }
+          throw new Error(msg);
+        }
+        if (data && (data.configured === false || data.unconfigured === true || /SCORECARD_API_KEY|not configured/i.test(String(data.error || data.notice || '')))) {
+          this.setState({ uniLoading: false, scorecardMissingKey: true, scorecardUnis: [], hasMore: false });
+          return;
+        }
+        const rawList = Array.isArray(data && data.results) ? data.results : (Array.isArray(data && data.items) ? data.items : (Array.isArray(data) ? data : []));
+        const norm = rawList.map((r) => normalizeUni(r, 'scorecard')).filter(Boolean);
+        const total = data && data.metadata && data.metadata.total != null ? Number(data.metadata.total) : null;
+        const perPage = (data && data.metadata && Number(data.metadata.per_page)) || 20;
+        const hasMore = total != null ? ((p + 1) * perPage < total) : (norm.length >= 20);
+        this.setState({ uniLoading: false, scorecardMissingKey: false, scorecardUnis: norm, hasMore: hasMore });
+      })
+      .catch((err) => {
+        const msg = String((err && err.message) || err || '');
+        if (/SCORECARD|not configured/i.test(msg)) {
+          this.setState({ uniLoading: false, scorecardMissingKey: true, scorecardUnis: [], hasMore: false });
+        } else {
+          this.setState({ uniLoading: false, uniError: msg || 'Could not reach university search API.', scorecardUnis: [] });
+        }
+      });
+  }
+
+  loadSaved() {
+    const u = window.Ufq && window.Ufq.user && window.Ufq.user();
+    if (!u || !u.id) return;
+    window.Ufq.rest('/rest/v1/saved_universities?select=*&user_id=eq.' + encodeURIComponent(u.id) + '&order=created_at.desc&limit=100')
+      .then((rows) => {
+        this.setState({ savedRows: Array.isArray(rows) ? rows : [] });
+      })
+      .catch(() => {});
+  }
+
+  loadDeadlines() {
+    const u = window.Ufq && window.Ufq.user && window.Ufq.user();
+    if (!u || !u.id) return;
+    window.Ufq.rest('/rest/v1/university_deadlines?select=*&user_id=eq.' + encodeURIComponent(u.id) + '&order=due_date.asc&limit=200')
+      .then((rows) => {
+        this.setState({ deadlines: Array.isArray(rows) ? rows : [] });
+      })
+      .catch(() => {});
+  }
+
+  loadBestSat() {
+    const u = window.Ufq && window.Ufq.user && window.Ufq.user();
+    if (!u || !u.id) return;
+    window.Ufq.rest('/rest/v1/practice_tests?select=score,total,subject,taken_at&user_id=eq.' + encodeURIComponent(u.id) + '&order=taken_at.desc&limit=100')
+      .then((rows) => {
+        const valid = (Array.isArray(rows) ? rows : []).filter((r) => Number(r.total) >= 1);
+        if (!valid.length) { this.setState({ bestSat: null, bestSatCount: 0 }); return; }
+        let best = 0;
+        valid.forEach((r) => {
+          const sc = Number(r.score || 0);
+          const tot = Number(r.total || 1);
+          const est = (sc >= 400 && sc <= 1600 && tot === 1600)
+            ? Math.round(sc)
+            : Math.round((400 + Math.min(1, Math.max(0, sc / tot)) * 1200) / 10) * 10;
+          if (est > best) best = est;
+        });
+        this.setState({ bestSat: best || null, bestSatCount: valid.length });
+      })
+      .catch(() => {});
+  }
+
+  loadGuide() {
+    if (!window.Ufq || !window.Ufq.rest) return;
+    window.Ufq.rest('/rest/v1/guides?slug=eq.financial-aid&select=slug,title,body&limit=1')
+      .then((rows) => {
+        const row = Array.isArray(rows) ? rows[0] : null;
+        if (row && row.body) {
+          this.setState({ guideTitle: row.title || FALLBACK_GUIDE_TITLE, guideBody: row.body });
+        }
+      })
+      .catch(() => { /* fallback guide already loaded */ });
+  }
+
+  toggleSaveUni(uni) {
+    const u = window.Ufq && window.Ufq.user && window.Ufq.user();
+    if (!u || !u.id) { window.Ufq && window.Ufq.toast('Sign in to save universities.'); return; }
+    const exists = this.state.savedRows.some((r) => r.uni_id === uni.id);
+    if (exists) {
+      window.Ufq.rest('/rest/v1/saved_universities?user_id=eq.' + encodeURIComponent(u.id) + '&uni_id=eq.' + encodeURIComponent(uni.id), {
+        method: 'DELETE'
+      }).then(() => {
+        this.setState({ savedRows: this.state.savedRows.filter((r) => r.uni_id !== uni.id) });
+        window.Ufq.toast('Removed from saved');
+      }).catch((err) => {
+        window.Ufq.toast((err && err.message) || 'Could not remove university.');
+      });
+    } else {
+      window.Ufq.rest('/rest/v1/saved_universities', {
+        method: 'POST',
+        headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
+        body: JSON.stringify({ user_id: u.id, uni_id: uni.id, name: uni.name, data: uni })
+      }).then((rows) => {
+        const row = Array.isArray(rows) ? rows[0] : rows;
+        const next = row ? [row].concat(this.state.savedRows.filter((r) => r.uni_id !== uni.id)) : this.state.savedRows;
+        this.setState({ savedRows: next });
+        window.Ufq.toast('Saved ' + uni.name, 'ok');
+      }).catch((err) => {
+        window.Ufq.toast(this.isMissing(err) ? 'Run Wave 4 SQL migration to save universities.' : ((err && err.message) || 'Could not save university.'));
+      });
+    }
+  }
+
+  filterExtra(list) {
+    const q = this.state.q.trim().toLowerCase();
+    const sMin = this.state.satMin ? Number(this.state.satMin) : null;
+    const sMax = this.state.satMax ? Number(this.state.satMax) : null;
+    const aMax = this.state.admMax ? Number(this.state.admMax) : null;
+    const st = this.state.stateFilter.trim().toLowerCase();
+    const sz = this.state.sizeFilter;
+    return list.filter((u) => {
+      if (q && (u.name + ' ' + u.city + ' ' + u.country).toLowerCase().indexOf(q) === -1) return false;
+      if (st && (u.state + ' ' + u.country).toLowerCase().indexOf(st) === -1) return false;
+      if (aMax != null && (u.admission_rate == null || u.admission_rate > aMax)) return false;
+      const sr = satRangeOf(u);
+      if (sMin != null && (!sr || sr[1] < sMin)) return false;
+      if (sMax != null && (!sr || sr[0] > sMax)) return false;
+      if (sz === 'small' && (u.size == null || u.size >= 5000)) return false;
+      if (sz === 'medium' && (u.size == null || u.size < 5000 || u.size > 15000)) return false;
+      if (sz === 'large' && (u.size == null || u.size <= 15000)) return false;
+      return true;
+    });
+  }
+
+  renderVals() {
+    const s = this.state;
+    const savedSet = {};
+    s.savedRows.forEach((r) => { savedSet[r.uni_id] = true; });
+
+    const filteredExtra = this.filterExtra(s.extraUnis);
+    const seen = {};
+    const merged = [];
+    s.scorecardUnis.concat(filteredExtra).forEach((u) => {
+      const k = u.id;
+      if (!seen[k]) { seen[k] = true; merged.push(u); }
+    });
+
+    const uniCards = merged.map((u) => {
+      const isSaved = !!savedSet[u.id];
+      const sr = satRangeOf(u);
+      const rwText = (u.sat_rw_25 != null && u.sat_rw_75 != null) ? ('R&W ' + u.sat_rw_25 + '–' + u.sat_rw_75) : '';
+      const mathText = (u.sat_math_25 != null && u.sat_math_75 != null) ? ('Math ' + u.sat_math_25 + '–' + u.sat_math_75) : '';
+      const locParts = [u.city, u.state, u.country && u.country !== 'US' ? u.country : ''].filter(Boolean);
+      return {
+        name: u.name,
+        location: locParts.join(', ') || 'Location not reported',
+        sourceLabel: u.source === 'curated' ? 'Curated' : 'Scorecard',
+        saveLabel: isSaved ? 'Saved' : 'Save',
+        saveBtnClass: isSaved ? 'btn navy' : 'ghost',
+        admText: u.admission_rate != null ? Math.round(u.admission_rate * 100) + '%' : '—',
+        satTotalText: sr ? (sr[0] + '–' + sr[1]) : '—',
+        costText: u.cost != null ? ('$' + Number(u.cost).toLocaleString('en-US')) : '—',
+        sizeText: u.size != null ? Number(u.size).toLocaleString('en-US') : '—',
+        satBreakdownText: [rwText, mathText].filter(Boolean).join(' · ') || 'SAT breakdown not reported',
+        hasWebsite: !!u.website,
+        websiteUrl: u.website || '#',
+        toggleSave: () => this.toggleSaveUni(u),
+        quickDeadline: () => this.setState({ tab: 'deadlines', dlUniId: u.id, dlUniName: u.name })
+      };
+    });
+
+    const savedCards = s.savedRows.map((row) => {
+      const u = normalizeUni(Object.assign({ id: row.uni_id, name: row.name }, row.data || {}), 'saved') || { id: row.uni_id, name: row.name };
+      const sr = satRangeOf(u);
+      let chanceLabel = 'No SAT data';
+      let chanceBg = '#EEF2F5';
+      let chanceFg = '#003049';
+      let chanceDetail = 'This university has no reported 25th–75th SAT range.';
+      if (sr && s.bestSat == null) {
+        chanceLabel = 'No score yet';
+        chanceDetail = 'Take a practice test to compare your estimated SAT against ' + sr[0] + '–' + sr[1] + '.';
+      } else if (sr && s.bestSat != null) {
+        if (s.bestSat >= sr[1]) {
+          chanceLabel = 'Likely';
+          chanceBg = '#E9F5EE';
+          chanceFg = '#1B6B46';
+          chanceDetail = 'Your estimated SAT (' + s.bestSat + ') is at or above the 75th percentile (' + sr[1] + ').';
+        } else if (s.bestSat >= sr[0]) {
+          chanceLabel = 'Target';
+          chanceBg = '#EEF2F5';
+          chanceFg = '#003049';
+          chanceDetail = 'Your estimated SAT (' + s.bestSat + ') sits inside the 25th–75th range (' + sr[0] + '–' + sr[1] + ').';
+        } else {
+          chanceLabel = 'Reach';
+          chanceBg = '#FCE9E6';
+          chanceFg = '#780000';
+          chanceDetail = 'Your estimated SAT (' + s.bestSat + ') is below the 25th percentile (' + sr[0] + ').';
+        }
+      }
+      const locParts = [u.city, u.state, u.country && u.country !== 'US' ? u.country : ''].filter(Boolean);
+      return {
+        name: u.name,
+        location: locParts.join(', ') || 'Saved university',
+        chanceLabel: chanceLabel,
+        chanceBg: chanceBg,
+        chanceFg: chanceFg,
+        chanceDetail: chanceDetail,
+        satRangeText: sr ? (sr[0] + '–' + sr[1]) : '—',
+        admText: u.admission_rate != null ? Math.round(u.admission_rate * 100) + '%' : '—',
+        addDeadline: () => this.setState({ tab: 'deadlines', dlUniId: u.id, dlUniName: u.name }),
+        remove: () => this.toggleSaveUni(u)
+      };
+    });
+
+    const kindColors = {
+      ED: ['#FCE9E6', '#780000'],
+      EA: ['#EEF2F5', '#003049'],
+      RD: ['#F4F6F8', '#003049'],
+      Scholarship: ['#F6DDB0', '#003049']
+    };
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const todayMs = new Date(todayIso + 'T00:00:00').getTime();
+
+    const deadlineItems = s.deadlines.map((d) => {
+      const kc = kindColors[d.kind] || ['#F4F6F8', '#003049'];
+      const dMs = new Date(d.due_date + 'T00:00:00').getTime();
+      const diff = Math.round((dMs - todayMs) / 86400000);
+      const countdown = diff === 0 ? 'Today' : (diff > 0 ? (diff + 'd left') : (Math.abs(diff) + 'd ago'));
+      return {
+        id: d.id,
+        uniName: d.uni_name,
+        kind: d.kind,
+        kindBg: kc[0],
+        kindFg: kc[1],
+        dueDate: d.due_date,
+        dateText: new Date(d.due_date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+        countdown: countdown,
+        hasNote: !!d.note,
+        note: d.note || '',
+        hasSource: !!safeUrl(d.source_url),
+        sourceUrl: safeUrl(d.source_url) || '#',
+        remove: () => {
+          const u = window.Ufq && window.Ufq.user && window.Ufq.user();
+          if (!u || !u.id) return;
+          window.Ufq.rest('/rest/v1/university_deadlines?id=eq.' + encodeURIComponent(d.id) + '&user_id=eq.' + encodeURIComponent(u.id), {
+            method: 'DELETE'
+          }).then(() => {
+            this.setState({ deadlines: this.state.deadlines.filter((x) => x.id !== d.id) });
+            window.Ufq.toast('Deadline deleted');
+          }).catch((err) => {
+            window.Ufq.toast((err && err.message) || 'Could not delete deadline.');
+          });
+        }
+      };
+    });
+
+    const firstDay = new Date(s.calYear, s.calMonth, 1);
+    const daysInMonth = new Date(s.calYear, s.calMonth + 1, 0).getDate();
+    const startDow = firstDay.getDay();
+    const monthPrefix = s.calYear + '-' + String(s.calMonth + 1).padStart(2, '0');
+    const byDay = {};
+    deadlineItems.forEach((d) => {
+      if (d.dueDate && d.dueDate.indexOf(monthPrefix) === 0) {
+        const dayNum = Number(d.dueDate.slice(8, 10));
+        byDay[dayNum] = byDay[dayNum] || [];
+        byDay[dayNum].push(d);
+      }
+    });
+    const calCells = [];
+    for (let i = 0; i < startDow; i++) {
+      calCells.push({ day: '', bg: '#FAFBFC', op: '0.45', hasEvents: false, badge: '', title: '' });
+    }
+    for (let day = 1; day <= daysInMonth; day++) {
+      const evs = byDay[day] || [];
+      const iso = monthPrefix + '-' + String(day).padStart(2, '0');
+      calCells.push({
+        day: String(day),
+        bg: iso === todayIso ? '#EEF2F5' : '#FFFFFF',
+        op: '1',
+        hasEvents: evs.length > 0,
+        badge: evs.length ? (evs.length === 1 ? (evs[0].kind + ' ' + evs[0].uniName) : (evs.length + ' due')) : '',
+        title: evs.map((e) => e.kind + ' · ' + e.uniName).join(', ')
+      });
+    }
+    const calMonthDeadlines = deadlineItems.filter((d) => d.dueDate && d.dueDate.indexOf(monthPrefix) === 0);
+
+    return {
+      tabExplore: s.tab === 'explore',
+      tabSaved: s.tab === 'saved',
+      tabDeadlines: s.tab === 'deadlines',
+      tabAid: s.tab === 'aid',
+      tabExploreOn: s.tab === 'explore' ? 'true' : 'false',
+      tabSavedOn: s.tab === 'saved' ? 'true' : 'false',
+      tabDeadlinesOn: s.tab === 'deadlines' ? 'true' : 'false',
+      tabAidOn: s.tab === 'aid' ? 'true' : 'false',
+      openExplore: () => this.setState({ tab: 'explore' }),
+      openSaved: () => this.setState({ tab: 'saved' }),
+      openDeadlines: () => this.setState({ tab: 'deadlines' }),
+      openAid: () => this.setState({ tab: 'aid' }),
+      savedCount: String(s.savedRows.length),
+      deadlineCount: String(s.deadlines.length),
+
+      q: s.q,
+      satMin: s.satMin,
+      satMax: s.satMax,
+      admMax: s.admMax,
+      stateFilter: s.stateFilter,
+      sizeFilter: s.sizeFilter,
+      setQ: (e) => this.setState({ q: e.target.value }),
+      setSatMin: (e) => this.setState({ satMin: e.target.value }),
+      setSatMax: (e) => this.setState({ satMax: e.target.value }),
+      setAdmMax: (e) => this.setState({ admMax: e.target.value }),
+      setStateFilter: (e) => this.setState({ stateFilter: e.target.value }),
+      setSizeFilter: (e) => this.setState({ sizeFilter: e.target.value }),
+      resetFilters: () => {
+        this.setState({ q: '', satMin: '', satMax: '', admMax: '', stateFilter: '', sizeFilter: '' }, () => this.searchScorecard(0));
+      },
+      runSearch: (e) => { if (e && e.preventDefault) e.preventDefault(); this.searchScorecard(0); },
+      searchLabel: s.uniLoading ? 'Searching…' : 'Search',
+      scorecardMissingKey: s.scorecardMissingKey,
+      uniError: !!s.uniError,
+      uniErrorText: s.uniError,
+      uniLoading: s.uniLoading,
+      noUniResults: !s.uniLoading && !uniCards.length,
+      uniCards: uniCards,
+      hasMorePages: s.hasMore || s.page > 0,
+      isFirstPage: s.page === 0,
+      pageNum: String(s.page + 1),
+      prevPage: () => { if (s.page > 0) this.searchScorecard(s.page - 1); },
+      nextPage: () => { if (s.hasMore) this.searchScorecard(s.page + 1); },
+
+      bestSatDisplay: s.bestSat != null ? String(s.bestSat) : '—',
+      bestSatNote: s.bestSat != null ? ('Best estimate across ' + s.bestSatCount + ' practice test' + (s.bestSatCount === 1 ? '' : 's')) : 'No practice tests recorded yet',
+      noSavedUnis: !savedCards.length,
+      savedCards: savedCards,
+
+      hasSavedForSelect: s.savedRows.length > 0,
+      savedOptions: s.savedRows.map((r) => ({ id: r.uni_id, name: r.name })),
+      dlUniId: s.dlUniId,
+      dlUniName: s.dlUniName,
+      dlKind: s.dlKind,
+      dlDate: s.dlDate,
+      dlSourceUrl: s.dlSourceUrl,
+      dlNote: s.dlNote,
+      dlSaveLabel: s.dlSaving ? 'Saving…' : 'Add deadline',
+      setDlUniId: (e) => {
+        const id = e.target.value;
+        const found = s.savedRows.find((r) => r.uni_id === id);
+        this.setState({ dlUniId: id, dlUniName: found ? found.name : s.dlUniName });
+      },
+      setDlUniName: (e) => this.setState({ dlUniName: e.target.value }),
+      setDlKind: (e) => this.setState({ dlKind: e.target.value }),
+      setDlDate: (e) => this.setState({ dlDate: e.target.value }),
+      setDlSourceUrl: (e) => this.setState({ dlSourceUrl: e.target.value }),
+      setDlNote: (e) => this.setState({ dlNote: e.target.value }),
+      addDeadline: (e) => {
+        if (e && e.preventDefault) e.preventDefault();
+        if (s.dlSaving) return;
+        const u = window.Ufq && window.Ufq.user && window.Ufq.user();
+        if (!u || !u.id) { window.Ufq && window.Ufq.toast('Sign in to save deadlines.'); return; }
+        if (!s.dlUniName.trim() || !s.dlDate) { window.Ufq && window.Ufq.toast('Enter a university name and due date.'); return; }
+        this.setState({ dlSaving: true });
+        window.Ufq.rest('/rest/v1/university_deadlines', {
+          method: 'POST',
+          headers: { Prefer: 'return=representation' },
+          body: JSON.stringify({
+            user_id: u.id,
+            uni_id: s.dlUniId || '',
+            uni_name: s.dlUniName.trim(),
+            kind: s.dlKind,
+            due_date: s.dlDate,
+            source_url: s.dlSourceUrl.trim(),
+            note: s.dlNote.trim()
+          })
+        }).then((rows) => {
+          const row = Array.isArray(rows) ? rows[0] : rows;
+          const next = (row ? s.deadlines.concat([row]) : s.deadlines).slice().sort((a, b) => String(a.due_date).localeCompare(String(b.due_date)));
+          this.setState({ dlSaving: false, deadlines: next, dlNote: '', dlSourceUrl: '' });
+          window.Ufq.toast('Deadline added', 'ok');
+        }).catch((err) => {
+          this.setState({ dlSaving: false });
+          window.Ufq.toast(this.isMissing(err) ? 'Run Wave 4 SQL migration to save deadlines.' : ((err && err.message) || 'Could not add deadline.'));
+        });
+      },
+
+      dlViewList: s.dlView === 'list',
+      dlViewCal: s.dlView === 'cal',
+      dlViewListOn: s.dlView === 'list' ? 'true' : 'false',
+      dlViewCalOn: s.dlView === 'cal' ? 'true' : 'false',
+      showDlList: () => this.setState({ dlView: 'list' }),
+      showDlCal: () => this.setState({ dlView: 'cal' }),
+      noDeadlines: !deadlineItems.length,
+      deadlineItems: deadlineItems,
+      calMonthLabel: firstDay.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
+      calPrev: () => {
+        const m = s.calMonth === 0 ? 11 : s.calMonth - 1;
+        const y = s.calMonth === 0 ? s.calYear - 1 : s.calYear;
+        this.setState({ calMonth: m, calYear: y });
+      },
+      calNext: () => {
+        const m = s.calMonth === 11 ? 0 : s.calMonth + 1;
+        const y = s.calMonth === 11 ? s.calYear + 1 : s.calYear;
+        this.setState({ calMonth: m, calYear: y });
+      },
+      calCells: calCells,
+      hasCalMonthDeadlines: calMonthDeadlines.length > 0,
+      calMonthDeadlines: calMonthDeadlines,
+
+      guideTitle: s.guideTitle,
+      guideBlocks: parseGuide(s.guideBody)
+    };
+  }
+}
+</script>
+</body>
+</html>

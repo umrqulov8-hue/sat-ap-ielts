@@ -113,6 +113,10 @@
       "destination": "/dc/Learning.dc.html"
     },
     {
+      "source": "/word-games",
+      "destination": "/dc/WordGames.dc.html"
+    },
+    {
       "source": "/theater",
       "destination": "/dc/Movies.dc.html"
     },
@@ -187,6 +191,26 @@
     {
       "source": "/stories",
       "destination": "/dc/Stories.dc.html"
+    },
+    {
+      "source": "/blog/:slug",
+      "destination": "/dc/Blog.dc.html"
+    },
+    {
+      "source": "/blog",
+      "destination": "/dc/Blog.dc.html"
+    },
+    {
+      "source": "/sat/:domain/:skill",
+      "destination": "/dc/SatTopic.dc.html"
+    },
+    {
+      "source": "/sat/:domain",
+      "destination": "/dc/SatTopic.dc.html"
+    },
+    {
+      "source": "/universities",
+      "destination": "/dc/Universities.dc.html"
     },
     {
       "source": "/((?!api/|assets/|dc/|sw\\.js|favicon|robots\\.txt|sitemap\\.xml).*)",

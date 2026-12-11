@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="/dc/fonts.css">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/Newsreader-normal-latin.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/InterTight-normal-latin.woff2">
+<script src="/dc/config.js"></script>
+<script src="/dc/bridge.js"></script>
+<script src="/dc/motivation.js" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ufq — Word Games</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#FFFFFF;color:#003049;font-family:'Inter Tight','Helvetica Neue',Arial,sans-serif;font-size:16px;line-height:1.5}
+.srf{font-family:'Newsreader','Times New Roman',serif;font-weight:400;letter-spacing:-0.025em}
+.cap{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#780000}
+.wg-shell{max-width:980px;margin:0 auto;padding:24px 18px 60px;display:flex;flex-direction:column;gap:20px}
+.wg-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.wg-back{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:999px;background:#EEF2F5;color:#003049;text-decoration:none;font-weight:600;font-size:14px}
+.wg-back:hover{background:#DCEAF3}
+.wg-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.wg-tab{min-height:42px;padding:0 20px;border-radius:999px;border:0;background:#EEF2F5;color:#003049;font:600 14px 'Inter Tight',sans-serif;cursor:pointer}
+.wg-tab.on{background:#003049;color:#FFFFFF}
+.wg-card{background:#F4F6F8;border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:18px;align-items:center}
+.wg-head{text-align:center}
+.wg-head h1{margin:4px 0 0;font-size:clamp(28px,4vw,40px);line-height:1.1}
+.wg-head p{margin:6px 0 0;color:rgba(0,48,73,.72);font-size:14px}
+/* Wordle-SAT */
+.wd-board{display:flex;flex-direction:column;gap:8px}
+.wd-row{display:flex;gap:8px;justify-content:center}
+.wd-cell{width:48px;height:48px;border-radius:10px;border:2px solid rgba(0,48,73,.2);background:#FFFFFF;color:#003049;display:grid;place-items:center;font-weight:700;font-size:22px;text-transform:uppercase;user-select:none}
+.wd-cell.filled{border-color:#003049}
+.wd-cell.exact{background:#2F6F4E;border-color:#2F6F4E;color:#FFFFFF}
+.wd-cell.present{background:#D9822B;border-color:#D9822B;color:#FFFFFF}
+.wd-cell.absent{background:#8D99AE;border-color:#8D99AE;color:#FFFFFF}
+.wd-kb{display:flex;flex-direction:column;gap:6px;width:100%;max-width:520px}
+.wd-krow{display:flex;gap:5px;justify-content:center}
+.wd-key{min-width:32px;height:44px;padding:0 8px;border:0;border-radius:8px;background:#DCEAF3;color:#003049;font:600 13px 'Inter Tight',sans-serif;cursor:pointer;flex:1;max-width:46px}
+.wd-key.wide{max-width:74px;font-size:12px}
+.wd-key.exact{background:#2F6F4E;color:#FFFFFF}
+.wd-key.present{background:#D9822B;color:#FFFFFF}
+.wd-key.absent{background:#8D99AE;color:#FFFFFF}
+.wg-msg{min-height:24px;font-weight:600;font-size:14px;color:#003049;text-align:center}
+.wg-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.wg-btn{min-height:42px;padding:0 20px;border-radius:999px;border:0;background:#003049;color:#FFFFFF;font:600 14px 'Inter Tight',sans-serif;cursor:pointer}
+.wg-btn.red{background:#C1121F}
+.wg-btn.ghost{background:#FFFFFF;color:#003049;box-shadow:inset 0 0 0 1px rgba(0,48,73,.24)}
+.wg-def{background:#FFFFFF;border-radius:16px;padding:14px 18px;max-width:520px;width:100%;text-align:center;font-size:14px}
+/* Crossword */
+.cw-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:24px;width:100%;align-items:start}
+.cw-grid{display:grid;gap:3px;background:#003049;padding:6px;border-radius:14px;justify-content:center;margin:0 auto}
+.cw-cell{position:relative;width:36px;height:36px;background:#003049}
+.cw-cell.open{background:#FFFFFF;border-radius:4px}
+.cw-cell.open.active{background:#F6DDB0}
+.cw-cell.open.ok{background:#E7F0F6}
+.cw-cell.open.bad{background:#FBE3E5}
+.cw-num{position:absolute;top:2px;left:3px;font-size:9px;font-weight:700;color:#003049;pointer-events:none;line-height:1}
+.cw-in{width:100%;height:100%;border:0;background:transparent;text-align:center;font:700 16px 'Inter Tight',sans-serif;color:#003049;text-transform:uppercase;padding-top:6px;outline:none}
+.cw-clues{background:#FFFFFF;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;max-height:480px;overflow-y:auto}
+.cw-clues h3{margin:0;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#780000}
+.cw-clue{padding:6px 8px;border-radius:8px;font-size:13.5px;cursor:pointer}
+.cw-clue:hover,.cw-clue.on{background:#E7F0F6}
+@media (max-width:760px){.cw-wrap{grid-template-columns:1fr}.wd-cell{width:40px;height:40px;font-size:19px}.cw-cell{width:30px;height:30px}.cw-in{font-size:14px}}
+</style>
+</head>
+<body>
+<div class="wg-shell">
+  <div class="wg-top">
+    <a class="wg-back" href="/learning#vocab">← Back to Learning Hub</a>
+    <div class="wg-tabs" role="tablist">
+      <button type="button" class="wg-tab on" data-tab="wordle" aria-selected="true">Wordle-SAT</button>
+      <button type="button" class="wg-tab" data-tab="crossword" aria-selected="false">Crossword</button>
+    </div>
+  </div>
+  <div id="wg-stage" class="wg-card">
+    <p class="wg-msg">Loading daily SAT vocabulary…</p>
+  </div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var stage = document.getElementById('wg-stage');
+  var tabBtns = document.querySelectorAll('.wg-tab');
+  var activeTab = 'wordle';
+  var vocabList = [];
+
+  function utcDateKey() {
+    return new Date().toISOString().slice(0, 10);
+  }
+  function hashStr(s) {
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+  function seededRng(seed) {
+    var x = seed || 123456789;
+    return function () {
+      x ^= x << 13; x ^= x >>> 17; x ^= x << 5;
+      return (x >>> 0) / 4294967296;
+    };
+  }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = text;
+    return e;
+  }
+
+  /* ---------------- Wordle-SAT ---------------- */
+  function renderWordle() {
+    var dateKey = utcDateKey();
+    var pool = vocabList.filter(function (x) { return /^[a-z]{5,7}$/.test(x[0]); });
+    if (!pool.length) { stage.textContent = 'No words available.'; return; }
+    var targetObj = pool[hashStr('wordle:' + dateKey) % pool.length];
+    var target = targetObj[0].toUpperCase();
+    var wordSet = {};
+    vocabList.forEach(function (x) { wordSet[x[0].toUpperCase()] = true; });
+    var len = target.length, maxRows = 6;
+    var storeKey = 'ufq_wordle_' + dateKey;
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(storeKey) || 'null'); } catch (e) {}
+    var guesses = (saved && Array.isArray(saved.guesses)) ? saved.guesses : [];
+    var current = '';
+    var done = !!(saved && saved.done);
+    var won = !!(saved && saved.won);
+
+    stage.textContent = '';
+    var head = el('div', 'wg-head');
+    head.appendChild(el('span', 'cap', 'Daily Wordle-SAT · ' + dateKey));
+    head.appendChild(el('h1', 'srf', len + '-letter SAT word'));
+    head.appendChild(el('p', '', 'Guess the daily SAT vocabulary word in 6 tries.'));
+    stage.appendChild(head);
+
+    var board = el('div', 'wg-board');
+    var msg = el('div', 'wg-msg', '');
+    var defBox = el('div', 'wg-def'); defBox.hidden = true;
+    var actBox = el('div', 'wg-actions');
+    var shareBtn = el('button', 'wg-btn', 'Share result');
+    shareBtn.type = 'button';
+    shareBtn.hidden = !done;
+    actBox.appendChild(shareBtn);
+
+    function evalGuess(g) {
+      var res = new Array(len).fill('absent');
+      var rem = target.split('');
+      for (var i = 0; i < len; i++) {
+        if (g[i] === target[i]) { res[i] = 'exact'; rem[i] = null; }
+      }
+      for (var j = 0; j < len; j++) {
+        if (res[j] === 'exact') continue;
+        var idx = rem.indexOf(g[j]);
+        if (idx !== -1) { res[j] = 'present'; rem[idx] = null; }
+      }
+      return res;
+    }
+
+    var kbRows = [
+      ['Q','W','E','R','T','Y','U','I','O','P'],
+      ['A','S','D','F','G','H','J','K','L'],
+      ['ENTER','Z','X','C','V','B','N','M','⌫']
+    ];
+    var kbMap = {};
+    var kb = el('div', 'wg-kb');
+    kbRows.forEach(function (row) {
+      var r = el('div', 'wg-krow');
+      row.forEach(function (k) {
+        var b = el('button', 'wd-key' + (k.length > 1 ? ' wide' : ''), k);
+        b.type = 'button';
+        b.onclick = function () { handleKey(k); };
+        kbMap[k] = b;
+        r.appendChild(b);
+      });
+      kb.appendChild(r);
+    });
+
+    function paint() {
+      board.textContent = '';
+      var keyState = {};
+      var rank = { absent: 1, present: 2, exact: 3 };
+      for (var r = 0; r < maxRows; r++) {
+        var rowEl = el('div', 'wd-row');
+        var g = guesses[r] || (r === guesses.length && !done ? current : '');
+        var ev = guesses[r] ? evalGuess(guesses[r]) : null;
+        for (var c = 0; c < len; c++) {
+          var ch = g[c] || '';
+          var cell = el('div', 'wd-cell' + (ch ? ' filled' : '') + (ev ? ' ' + ev[c] : ''), ch);
+          rowEl.appendChild(cell);
+          if (ev && ch) {
+            if (!keyState[ch] || rank[ev[c]] > rank[keyState[ch]]) keyState[ch] = ev[c];
+          }
+        }
+        board.appendChild(rowEl);
+      }
+      Object.keys(kbMap).forEach(function (k) {
+        kbMap[k].classList.remove('exact', 'present', 'absent');
+        if (keyState[k]) kbMap[k].classList.add(keyState[k]);
+      });
+      if (done) {
+        defBox.hidden = false;
+        defBox.innerHTML = '';
+        defBox.appendChild(el('strong', '', targetObj[0] + ': '));
+        defBox.appendChild(document.createTextNode(targetObj[1] || ''));
+        msg.textContent = won ? 'Solved in ' + guesses.length + '/6!' : 'The word was ' + target + '.';
+        shareBtn.hidden = false;
+      }
+    }
+
+    function submitGuess() {
+      if (done) return;
+      if (current.length < len) { msg.textContent = 'Enter ' + len + ' letters.'; return; }
+      guesses.push(current);
+      if (current === target) {
+        done = true; won = true;
+        if (window.UfqMotivate && typeof window.UfqMotivate.award === 'function') {
+          window.UfqMotivate.award('word_game', 'wordle:' + dateKey);
+        }
+      } else if (guesses.length >= maxRows) {
+        done = true; won = false;
+      } else {
+        msg.textContent = '';
+      }
+      current = '';
+      try { localStorage.setItem(storeKey, JSON.stringify({ guesses: guesses, done: done, won: won })); } catch (e) {}
+      paint();
+    }
+
+    function handleKey(k) {
+      if (done || activeTab !== 'wordle') return;
+      if (k === 'ENTER') return submitGuess();
+      if (k === '⌫' || k === 'BACKSPACE') { current = current.slice(0, -1); msg.textContent = ''; paint(); return; }
+      if (/^[A-Z]$/.test(k) && current.length < len) { current += k; msg.textContent = ''; paint(); }
+    }
+
+    shareBtn.onclick = function () {
+      var gridLines = guesses.map(function (g) {
+        return evalGuess(g).map(function (st) {
+          return st === 'exact' ? '🟩' : st === 'present' ? '🟨' : '⬜';
+        }).join('');
+      });
+      var txt = 'Ufq Wordle-SAT ' + dateKey + ' ' + (won ? guesses.length : 'X') + '/6\n\n' + gridLines.join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function () { msg.textContent = 'Result copied to clipboard!'; });
+      } else {
+        window.prompt('Copy your result:', txt);
+      }
+    };
+
+    stage.appendChild(board);
+    stage.appendChild(msg);
+    stage.appendChild(defBox);
+    stage.appendChild(actBox);
+    stage.appendChild(kb);
+    paint();
+
+    window._wgKeyHandler = function (e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'Enter') handleKey('ENTER');
+      else if (e.key === 'Backspace') handleKey('⌫');
+      else if (/^[a-zA-Z]$/.test(e.key)) handleKey(e.key.toUpperCase());
+    };
+  }
+
+  /* ---------------- Daily Crossword ---------------- */
+  function buildCrossword(dateKey) {
+    var rng = seededRng(hashStr('xword:' + dateKey));
+    var pool = vocabList.filter(function (x) { return /^[a-z]{4,8}$/.test(x[0]) && x[1]; }).slice();
+    for (var i = pool.length - 1; i > 0; i--) {
+      var j = Math.floor(rng() * (i + 1));
+      var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+    }
+    var SIZE = 11;
+    var grid = [];
+    for (var r = 0; r < SIZE; r++) grid.push(new Array(SIZE).fill(''));
+    var placed = [];
+
+    function canPlace(word, row, col, dir) {
+      var dr = dir === 'D' ? 1 : 0, dc = dir === 'A' ? 1 : 0;
+      if (row < 0 || col < 0 || row + dr * (word.length - 1) >= SIZE || col + dc * (word.length - 1) >= SIZE) return -1;
+      if (row - dr >= 0 && col - dc >= 0 && grid[row - dr][col - dc]) return -1;
+      var er = row + dr * word.length, ec = col + dc * word.length;
+      if (er < SIZE && ec < SIZE && grid[er][ec]) return -1;
+      var crosses = 0;
+      for (var k = 0; k < word.length; k++) {
+        var rr = row + dr * k, cc = col + dc * k, ch = word[k];
+        if (grid[rr][cc]) {
+          if (grid[rr][cc] !== ch) return -1;
+          crosses++;
+        } else {
+          if (dir === 'A') {
+            if ((rr > 0 && grid[rr - 1][cc]) || (rr < SIZE - 1 && grid[rr + 1][cc])) return -1;
+          } else {
+            if ((cc > 0 && grid[rr][cc - 1]) || (cc < SIZE - 1 && grid[rr][cc + 1])) return -1;
+          }
+        }
+      }
+      return crosses;
+    }
+
+    function place(entry, row, col, dir) {
+      var w = entry[0].toUpperCase();
+      var dr = dir === 'D' ? 1 : 0, dc = dir === 'A' ? 1 : 0;
+      for (var k = 0; k < w.length; k++) grid[row + dr * k][col + dc * k] = w[k];
+      placed.push({ word: w, clue: entry[1], row: row, col: col, dir: dir });
+    }
+
+    var first = pool[0];
+    place(first, 5, Math.max(0, Math.floor((SIZE - first[0].length) / 2)), 'A');
+
+    for (var p = 1; p < pool.length && placed.length < 7; p++) {
+      var cand = pool[p], w = cand[0].toUpperCase(), best = null;
+      for (var r0 = 0; r0 < SIZE; r0++) {
+        for (var c0 = 0; c0 < SIZE; c0++) {
+          ['A', 'D'].forEach(function (dir) {
+            var cr = canPlace(w, r0, c0, dir);
+            if (cr > 0 && (!best || cr > best.cr)) best = { r: r0, c: c0, dir: dir, cr: cr };
+          });
+        }
+      }
+      if (best) place(cand, best.r, best.c, best.dir);
+    }
+
+    var minR = SIZE, maxR = 0, minC = SIZE, maxC = 0;
+    for (var r2 = 0; r2 < SIZE; r2++) for (var c2 = 0; c2 < SIZE; c2++) if (grid[r2][c2]) {
+      if (r2 < minR) minR = r2; if (r2 > maxR) maxR = r2;
+      if (c2 < minC) minC = c2; if (c2 > maxC) maxC = c2;
+    }
+    var rows = maxR - minR + 1, cols = maxC - minC + 1;
+    var trimmed = [];
+    for (var rr = minR; rr <= maxR; rr++) trimmed.push(grid[rr].slice(minC, maxC + 1));
+    placed.forEach(function (pw) { pw.row -= minR; pw.col -= minC; });
+    placed.sort(function (a, b) { return a.row !== b.row ? a.row - b.row : a.col - b.col; });
+    var numMap = {}, nextNum = 1;
+    placed.forEach(function (pw) {
+      var k = pw.row + ',' + pw.col;
+      if (!numMap[k]) numMap[k] = nextNum++;
+      pw.num = numMap[k];
+    });
+    return { rows: rows, cols: cols, grid: trimmed, words: placed, numMap: numMap };
+  }
+
+  function renderCrossword() {
+    window._wgKeyHandler = null;
+    var dateKey = utcDateKey();
+    var puzzle = buildCrossword(dateKey);
+    var storeKey = 'ufq_xword_' + dateKey;
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem(storeKey) || '{}') || {}; } catch (e) {}
+    var solved = !!saved.solved;
+    var inputs = {};
+
+    stage.textContent = '';
+    var head = el('div', 'wg-head');
+    head.appendChild(el('span', 'cap', 'Daily SAT Crossword · ' + dateKey));
+    head.appendChild(el('h1', 'srf', 'Vocabulary Crossword'));
+    head.appendChild(el('p', '', 'Clues are SAT definitions. Fill all squares to earn XP.'));
+    stage.appendChild(head);
+
+    var wrap = el('div', 'cw-wrap');
+    var gridEl = el('div', 'cw-grid');
+    gridEl.style.gridTemplateColumns = 'repeat(' + puzzle.cols + ', auto)';
+    var msg = el('div', 'wg-msg', solved ? 'Puzzle solved!' : '');
+
+    function saveEntries() {
+      var data = { solved: solved, cells: {} };
+      Object.keys(inputs).forEach(function (k) { if (inputs[k].value) data.cells[k] = inputs[k].value.toUpperCase(); });
+      try { localStorage.setItem(storeKey, JSON.stringify(data)); } catch (e) {}
+    }
+
+    for (var r = 0; r < puzzle.rows; r++) {
+      for (var c = 0; c < puzzle.cols; c++) {
+        var sol = puzzle.grid[r][c];
+        var cell = el('div', 'cw-cell' + (sol ? ' open' : ''));
+        if (sol) {
+          var key = r + ',' + c;
+          if (puzzle.numMap[key]) cell.appendChild(el('span', 'cw-num', String(puzzle.numMap[key])));
+          var inp = document.createElement('input');
+          inp.className = 'cw-in'; inp.maxLength = 1; inp.setAttribute('aria-label', 'Row ' + (r + 1) + ' Column ' + (c + 1));
+          inp.value = (saved.cells && saved.cells[key]) || '';
+          (function (rr, cc, inpEl) {
+            inpEl.addEventListener('input', function () {
+              inpEl.value = inpEl.value.replace(/[^a-zA-Z]/g, '').slice(-1).toUpperCase();
+              saveEntries();
+              if (inpEl.value) {
+                var next = inputs[rr + ',' + (cc + 1)] || inputs[(rr + 1) + ',' + cc];
+                if (next) next.focus();
+              }
+            });
+            inpEl.addEventListener('keydown', function (e) {
+              if (e.key === 'Backspace' && !inpEl.value) {
+                var prev = inputs[rr + ',' + (cc - 1)] || inputs[(rr - 1) + ',' + cc];
+                if (prev) prev.focus();
+              }
+            });
+          })(r, c, inp);
+          inputs[key] = inp;
+          cell.appendChild(inp);
+        }
+        gridEl.appendChild(cell);
+      }
+    }
+
+    var cluesBox = el('div', 'cw-clues');
+    var across = puzzle.words.filter(function (w) { return w.dir === 'A'; });
+    var down = puzzle.words.filter(function (w) { return w.dir === 'D'; });
+    function addClueGroup(title, list) {
+      if (!list.length) return;
+      cluesBox.appendChild(el('h3', '', title));
+      list.forEach(function (w) {
+        var row = el('div', 'cw-clue', w.num + '. ' + w.clue + ' (' + w.word.length + ')');
+        row.onclick = function () {
+          var firstIn = inputs[w.row + ',' + w.col];
+          if (firstIn) firstIn.focus();
+        };
+        cluesBox.appendChild(row);
+      });
+    }
+    addClueGroup('Across', across);
+    addClueGroup('Down', down);
+
+    var leftCol = el('div', ''); leftCol.style.display = 'flex'; leftCol.style.flexDirection = 'column'; leftCol.style.gap = '14px'; leftCol.style.alignItems = 'center';
+    var acts = el('div', 'wg-actions');
+    var checkBtn = el('button', 'wg-btn', 'Check answers'); checkBtn.type = 'button';
+    checkBtn.onclick = function () {
+      var allOk = true;
+      Object.keys(inputs).forEach(function (k) {
+        var rc = k.split(',').map(Number);
+        var exp = puzzle.grid[rc[0]][rc[1]];
+        var got = (inputs[k].value || '').toUpperCase();
+        var parent = inputs[k].parentElement;
+        parent.classList.remove('ok', 'bad');
+        if (got === exp) parent.classList.add('ok');
+        else { parent.classList.add('bad'); allOk = false; }
+      });
+      if (allOk) {
+        solved = true;
+        saveEntries();
+        msg.textContent = 'Puzzle solved! +XP awarded.';
+        if (window.UfqMotivate && typeof window.UfqMotivate.award === 'function') {
+          window.UfqMotivate.award('word_game', 'crossword:' + dateKey);
+        }
+      } else {
+        msg.textContent = 'Some squares need another look.';
+      }
+    };
+    var revBtn = el('button', 'wg-btn ghost', 'Reveal'); revBtn.type = 'button';
+    revBtn.onclick = function () {
+      Object.keys(inputs).forEach(function (k) {
+        var rc = k.split(',').map(Number);
+        inputs[k].value = puzzle.grid[rc[0]][rc[1]];
+        inputs[k].parentElement.classList.remove('bad');
+        inputs[k].parentElement.classList.add('ok');
+      });
+      msg.textContent = 'Solution revealed.';
+    };
+    acts.appendChild(checkBtn); acts.appendChild(revBtn);
+    leftCol.appendChild(gridEl); leftCol.appendChild(acts); leftCol.appendChild(msg);
+    wrap.appendChild(leftCol); wrap.appendChild(cluesBox);
+    stage.appendChild(wrap);
+  }
+
+  function renderActive() {
+    tabBtns.forEach(function (b) {
+      var on = b.getAttribute('data-tab') === activeTab;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if (activeTab === 'wordle') renderWordle();
+    else renderCrossword();
+  }
+
+  tabBtns.forEach(function (b) {
+    b.onclick = function () {
+      activeTab = b.getAttribute('data-tab');
+      renderActive();
+    };
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (window._wgKeyHandler) window._wgKeyHandler(e);
+  });
+
+  fetch('/dc/vocab.json').then(function (r) { return r.json(); }).then(function (arr) {
+    vocabList = Array.isArray(arr) ? arr : [];
+    renderActive();
+  }).catch(function () {
+    stage.textContent = 'Could not load SAT vocabulary.';
+  });
+})();
+</script>
+</body>
+</html>

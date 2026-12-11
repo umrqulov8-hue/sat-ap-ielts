@@ -12,16 +12,16 @@
     Lesson: '/lesson', PracticeHub: '/practice', Practice: '/practice/session', MockTests: '/mock-tests',
     MockTest: '/mock-test', Plan: '/plan', Mistakes: '/mistakes', Report: '/report', History: '/history',
     Profile: '/profile', Settings: '/settings', Notifications: '/notifications', Help: '/help', Admin: '/admin', Games: '/games', SpeedRound: '/games/speed', Survival: '/games/survival', Leaderboard: '/games/leaderboard', Duel: '/games/duel', GameReview: '/games/review', Friends: '/games/friends', Community: '/community', Music: '/music', Movies: '/theater', Theater: '/theater', LiveChat: '/meet', Meet: '/meet', Learning: '/learning', Statement: '/statement',
-    NotFound: '/404', Verify: '/verify', Teacher: '/teacher', Parent: '/parent', Stories: '/stories',
+    NotFound: '/404', Verify: '/verify', Teacher: '/teacher', Parent: '/parent', Stories: '/stories', Universities: '/universities', WordGames: '/word-games', SatTopic: '/sat', Blog: '/blog',
   };
-  var PUBLIC = { Main: 1, Auth: 1, ResetPassword: 1, NotFound: 1, Help: 1, Verify: 1, Parent: 1, Stories: 1 };
+  var PUBLIC = { Main: 1, Auth: 1, ResetPassword: 1, NotFound: 1, Help: 1, Verify: 1, Parent: 1, Stories: 1, SatTopic: 1, Blog: 1 };
   var KEY = 'satap_session';
 
   var m = /\/([A-Za-z]+)\.dc\.html$/.exec(location.pathname);
   var BY_PATH = {};
   Object.keys(ROUTES).forEach(function (k) { BY_PATH[ROUTES[k]] = k; });
   var cleanPath = location.pathname.replace(/\/+$/, '') || '/';
-  var page = m ? m[1] : (BY_PATH[cleanPath] || (cleanPath.indexOf('/meet/') === 0 ? 'Meet' : (cleanPath.indexOf('/verify') === 0 ? 'Verify' : null)));
+  var page = m ? m[1] : (BY_PATH[cleanPath] || (cleanPath.indexOf('/meet/') === 0 ? 'Meet' : (cleanPath.indexOf('/verify') === 0 ? 'Verify' : (cleanPath.indexOf('/sat/') === 0 ? 'SatTopic' : (cleanPath.indexOf('/blog/') === 0 ? 'Blog' : null)))));
   var cfg = window.UFQ_CONFIG || { url: '', key: '' };
 
   /* the design runtime re-fetches the current page to refresh its template; on a normal page load
@@ -29,12 +29,28 @@
      browser's parser moves <sc-for> rows out of its tables, so it needs the page text as written */
   if (page !== 'Admin' && !window.__resources) window.__resources = {};
 
-  /* every design page forgot rel=icon, so the browser asked for /favicon.ico and logged a 404 */
+  /* every design page forgot rel=icon, manifest, dark-mode.css, and app-extras.js */
   try {
+    var headEl = document.head || document.documentElement;
     if (!document.querySelector('link[rel~="icon"]')) {
       var ico = document.createElement('link');
       ico.rel = 'icon'; ico.type = 'image/png'; ico.href = '/favicon-64.png';
-      (document.head || document.documentElement).appendChild(ico);
+      headEl.appendChild(ico);
+    }
+    if (!document.querySelector('link[rel="manifest"]')) {
+      var man = document.createElement('link');
+      man.rel = 'manifest'; man.href = '/manifest.webmanifest';
+      headEl.appendChild(man);
+    }
+    if (!document.querySelector('link[href*="/dc/dark-mode.css"]')) {
+      var dcss = document.createElement('link');
+      dcss.rel = 'stylesheet'; dcss.href = '/dc/dark-mode.css';
+      headEl.appendChild(dcss);
+    }
+    if (!document.querySelector('script[src*="/dc/app-extras.js"]')) {
+      var ext = document.createElement('script');
+      ext.src = '/dc/app-extras.js'; ext.defer = true;
+      headEl.appendChild(ext);
     }
   } catch (e) { /* ignore */ }
 

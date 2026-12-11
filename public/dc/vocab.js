@@ -179,11 +179,16 @@
     if (card) card.remove();
     var box = card = el('div', '', 'position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9600;width:min(360px,calc(100vw - 24px));background:#003049;color:#fff;border-radius:18px;padding:16px;box-shadow:0 24px 60px -20px rgba(0,0,0,.55);font:14px/1.45 "Inter Tight",system-ui,sans-serif');
     box.setAttribute('role', 'status');
-    var head = el('div', '', 'display:flex;justify-content:space-between;gap:12px;align-items:baseline');
+    var head = el('div', '', 'display:flex;justify-content:space-between;gap:12px;align-items:center');
+    var left = el('div', '', 'display:flex;align-items:center;gap:8px;min-width:0');
     var name = el('b', norm(word) || word, 'font:500 24px/1.1 Newsreader,Georgia,serif');
+    var spk = el('button', '🔊', 'border:0;background:rgba(255,255,255,.14);color:#fff;width:30px;height:30px;border-radius:999px;font-size:14px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none');
+    spk.type = 'button'; spk.setAttribute('aria-label', 'Pronounce word');
+    spk.onclick = function (e) { e.stopPropagation(); speak(name.textContent || word); };
+    left.appendChild(name); left.appendChild(spk);
     var x = el('button', '×', 'border:0;background:none;color:inherit;font-size:22px;line-height:1;cursor:pointer;padding:0 4px');
     x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.onclick = function () { box.remove(); };
-    head.appendChild(name); head.appendChild(x); box.appendChild(head);
+    head.appendChild(left); head.appendChild(x); box.appendChild(head);
     var note = el('div', 'Adding to your vocabulary…', 'margin-top:6px;opacity:.8'); box.appendChild(note);
     document.body.appendChild(box);
     var timer = 0;
@@ -217,10 +222,46 @@
     return text.slice(0, 300);
   }
 
+  /* ---------------- Pronunciation (F41 & F38) ---------------- */
+  var pronCache = {}, activeAudio = null;
+  function speakFallback(w) {
+    if (typeof speechSynthesis === 'undefined') return;
+    try {
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(w);
+      u.lang = 'en-US';
+      speechSynthesis.speak(u);
+    } catch (e) { /* ignore */ }
+  }
+  function speak(word) {
+    var w = norm(word);
+    if (!w) return Promise.resolve();
+    var single = w.split(' ')[0];
+    if (!pronCache[single]) {
+      pronCache[single] = fetch('/api/books?op=pron&word=' + encodeURIComponent(single))
+        .then(function (r) { return r.ok ? r.json() : { audio: '' }; })
+        .then(function (j) { return (j && j.audio) || ''; })
+        .catch(function () { return ''; });
+    }
+    return pronCache[single].then(function (url) {
+      if (url && w.indexOf(' ') === -1) {
+        try {
+          if (activeAudio) { activeAudio.pause(); activeAudio = null; }
+          var a = new Audio(url);
+          activeAudio = a;
+          var p = a.play();
+          if (p && typeof p.catch === 'function') p.catch(function () { speakFallback(w); });
+          return;
+        } catch (e) { /* fall through */ }
+      }
+      speakFallback(w);
+    });
+  }
+
   window.UfqVocab = {
     SIZE: SIZE, GAPS: GAPS, words: words, units: units, find: find, meaning: meaning, mine: mine, put: put, drop: drop, grade: grade, due: due,
     boxGrade: boxGrade, boxDue: boxDue,
-    add: add, showCard: showCard, sentenceAround: sentenceAround,
+    add: add, showCard: showCard, sentenceAround: sentenceAround, speak: speak,
     synced: function () { return remote; }
   };
 })();
