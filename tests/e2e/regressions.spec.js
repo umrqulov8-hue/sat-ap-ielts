@@ -98,3 +98,11 @@ test('snow holder in the side menu takes no auto margin (it lifted Profile off t
   const snow = read('public/dc/snow.js')
   expect(snow).not.toMatch(/'bottom:0;height:0;margin-top:auto/)
 })
+
+test('push_subscriptions repair migration adds the columns the code writes and reads', () => {
+  const sql = read('supabase/migrations/20261220_push_subscriptions_fix.sql')
+  expect(sql).toMatch(/add column if not exists endpoint/)
+  expect(sql).toMatch(/add column if not exists keys/)
+  expect(sql).toMatch(/create unique index if not exists push_subscriptions_endpoint_key/) // on_conflict=endpoint needs it
+  expect(read('public/dc/app-extras.js')).toContain('push_subscriptions?on_conflict=endpoint')
+})
