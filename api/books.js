@@ -324,48 +324,9 @@ async function wpBook(id) {
   return remember('wp:' + id, { title: pg.title, author: 'Wikipedia', body }, 30 * 60 * 1000);
 }
 
-/* ---------- Anime (AniList) and manga (MangaDex): information pages only, with links to the official places to watch or read ---------- */
-async function alQuery(query, variables) {
-  const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), 9000);
-  try {
-    const r = await fetch('https://graphql.anilist.co', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': UA }, body: JSON.stringify({ query, variables }), signal: ctrl.signal });
-    if (!r.ok) throw new Error('anilist ' + r.status);
-    const j = await r.json();
-    if (j.errors) throw new Error('anilist query');
-    return j.data;
-  } finally { clearTimeout(t); }
-}
+/* ---------- Manga (MangaDex): information pages only, with links to read it on MangaDex or at the official publisher ---------- */
 function plain(html) {
   return decode(String(html || '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '')).replace(/\n{3,}/g, '\n\n').trim();
-}
-const AL_CARD = 'id title{romaji english} coverImage{large} averageScore episodes format seasonYear status description(asHtml:false)';
-function alCard(m) {
-  const eps = m.episodes ? m.episodes + ' ep' : '';
-  const bits = [String(m.format || '').replace(/_/g, ' '), eps, m.averageScore ? '★ ' + m.averageScore : ''].filter(Boolean);
-  return { src: 'al', id: String(m.id), title: (m.title && (m.title.english || m.title.romaji)) || 'Untitled', author: '', year: m.seasonYear || '',
-    cover: (m.coverImage && m.coverImage.large) || '', lang: 'en', note: bits.join(' · '), summary: plain(m.description).slice(0, 240) };
-}
-async function alSearch(text) {
-  const d = await alQuery('query($s:String){Page(perPage:18){media(search:$s,type:ANIME,isAdult:false,sort:SEARCH_MATCH){' + AL_CARD + '}}}', { s: text });
-  return d.Page.media.map(alCard);
-}
-async function alPopular() {
-  const hit = recall('alpop');
-  if (hit) return hit;
-  const d = await alQuery('query{Page(perPage:18){media(type:ANIME,isAdult:false,sort:POPULARITY_DESC){' + AL_CARD + '}}}', {});
-  return remember('alpop', d.Page.media.map(alCard), 6 * 3600 * 1000);
-}
-async function alInfo(id) {
-  const d = await alQuery('query($id:Int){Media(id:$id,type:ANIME,isAdult:false){' + AL_CARD + ' bannerImage genres season studios(isMain:true){nodes{name}} trailer{id site} externalLinks{site url type language} siteUrl}}', { id: parseInt(id, 10) });
-  const m = d.Media;
-  if (!m) return null;
-  const c = alCard(m);
-  const links = (m.externalLinks || []).filter((l) => l.type === 'STREAMING' && /^https:\/\//.test(l.url)).filter((l, i, a) => a.findIndex((x) => x.site === l.site) === i).slice(0, 8).map((l) => ({ label: l.site, url: l.url }));
-  if (m.trailer && m.trailer.site === 'youtube' && /^[\w-]{6,20}$/.test(m.trailer.id)) links.push({ label: 'Trailer', url: 'https://www.youtube.com/watch?v=' + m.trailer.id });
-  return { src: 'al', id: c.id, title: c.title, author: (m.studios && m.studios.nodes[0] && m.studios.nodes[0].name) || '', year: m.seasonYear || '', cover: c.cover, language: 'English',
-    summary: plain(m.description), subjects: m.genres || [], facts: [String(m.format || '').replace(/_/g, ' '), m.episodes ? m.episodes + ' episodes' : '', m.averageScore ? 'Score ' + m.averageScore + '/100' : '', String(m.status || '').replace(/_/g, ' ').toLowerCase()].filter(Boolean),
-    links, source: m.siteUrl, sourceLabel: 'Open on AniList', credit: 'Anime data from AniList. Watch it through the official services above.' };
 }
 const MD = 'https://api.mangadex.org';
 function mdText(o) { return o ? (o.en || Object.values(o)[0] || '') : ''; }
@@ -447,7 +408,6 @@ export default async function handler(req, res) {
     if (op === 'search') {
       const text = String(q.q || '').replace(/\s+/g, ' ').trim().slice(0, 100);
       if (text.length < 2) return send(res, 200, { results: [] });
-      if (q.kind === 'anime') return send(res, 200, { results: await alSearch(text) }, CACHE);
       if (q.kind === 'manga') return send(res, 200, { results: await mdSearch(text) }, CACHE);
       if (q.kind === 'articles') {
         const [e, u] = await Promise.all([lang === 'uz' ? [] : wpSearch('en', text).catch(() => []), lang === 'en' ? [] : wpSearch('uz', text).catch(() => [])]);
@@ -476,7 +436,6 @@ export default async function handler(req, res) {
         return res.status(200).send(buf);
       } finally { clearTimeout(timer); }
     }
-    if (op === 'popular' && q.kind === 'anime') return send(res, 200, { results: await alPopular() }, CACHE);
     if (op === 'popular' && q.kind === 'manga') return send(res, 200, { results: await mdPopular() }, CACHE);
     if (op === 'popular' && q.kind === 'articles') {
       const [e, u] = await Promise.all([lang === 'uz' ? [] : wpPopular('en').catch(() => []), lang === 'en' ? [] : wpPopular('uz').catch(() => [])]);
@@ -494,7 +453,6 @@ export default async function handler(req, res) {
         delete b._chapters;
         return send(res, 200, b, CACHE);
       }
-      if (src === 'al' && /^\d{1,9}$/.test(id)) { const b = await alInfo(id); return b ? send(res, 200, b, CACHE) : send(res, 404, { error: 'Not found.' }); }
       if (src === 'md' && /^[0-9a-f-]{36}$/.test(id)) { const b = await mdInfo(id); return b ? send(res, 200, b, CACHE) : send(res, 404, { error: 'Not found.' }); }
       if (src === 'wp') { const b = await wpInfo(id); return b ? send(res, 200, b, CACHE) : send(res, 404, { error: 'Article not found.' }); }
       return send(res, 400, { error: 'Unknown book.' });
