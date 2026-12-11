@@ -1,12 +1,12 @@
 /* Book Box (Goodindex): one function for the whole book shelf.
-   Free books only: Project Gutenberg (public domain) and the Internet Archive's openly readable scans.
+   Free books only: Project Gutenberg (public domain), Uzbek Wikisource (public domain) and the Internet Archive's openly readable texts.
      /api/books?op=search&q=...       find books
      /api/books?op=popular            most read books on Project Gutenberg
      /api/books?op=info&src=pg&id=1342   one book (src: pg | ia)
      /api/books?op=text&id=1342&offset=0  the text of a Gutenberg book, one piece at a time
    Everything asked of other sites is built here from validated pieces, never from the raw request. */
 
-const UA = 'Mozilla/5.0 (compatible; SATAP-BookBox/1.0; +https://satap.vercel.app)';
+const UA = 'SATAP-BookBox/1.0 (https://satap.vercel.app; educational reading shelf)';
 const PG = 'https://www.gutenberg.org';
 const memory = new Map();
 
@@ -137,52 +137,193 @@ async function iaInfo(id) {
   };
 }
 
+/* ---------- Uzbek books: Uzbek Wikisource (public domain) and Uzbek texts at the Internet Archive ---------- */
+const WS = 'https://wikisource.org/w/api.php';
+async function wsApi(params) {
+  return JSON.parse(await fetchText(WS + '?format=json&formatversion=2&' + new URLSearchParams(params).toString(), 9000));
+}
+async function wsSearch(text) {
+  const j = await wsApi({ action: 'query', list: 'search', srsearch: text + ' incategory:"O‘zbek"', srnamespace: '0', srlimit: '30' });
+  const seen = new Set();
+  const out = [];
+  for (const x of (j.query || {}).search || []) {
+    const root = x.title.split('/')[0];
+    if (seen.has(root)) continue;
+    seen.add(root);
+    out.push({ src: 'ws', id: root, title: root, author: '', cover: '', lang: 'uz', note: 'Uzbek Wikisource' });
+  }
+  return out;
+}
+function firstOf(v) { return Array.isArray(v) ? v[0] : v; }
+async function iaUzSearch(text) {
+  const words = text.split(/\s+/).map((w) => w.replace(/[^\p{L}\p{N}‘’ʻʼ'`´]/gu, '')).filter((w) => w.length > 1).slice(0, 6)
+    .map((w) => w.replace(/[‘’ʻʼ'`´]/g, '?'));
+  if (!words.length) return [];
+  const all = words.join(' AND ');
+  const query = '(title:(' + all + ') OR creator:(' + all + ')) AND language:(uzb OR uz OR Uzbek OR uzbek) AND mediatype:texts AND -access-restricted-item:true';
+  const url = 'https://archive.org/advancedsearch.php?q=' + encodeURIComponent(query) +
+    '&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=creator&fl%5B%5D=year&rows=20&output=json&sort%5B%5D=downloads+desc';
+  const j = JSON.parse(await fetchText(url, 9000));
+  return ((j.response || {}).docs || []).filter((d) => d.identifier && /^[A-Za-z0-9._-]+$/.test(d.identifier) && d.title).map((d) => ({
+    src: 'ia', id: d.identifier, title: decode(firstOf(d.title)), author: decode(firstOf(d.creator) || ''), year: d.year || '',
+    cover: 'https://archive.org/services/img/' + d.identifier, lang: 'uz', note: 'Internet Archive'
+  }));
+}
+/* a hand-picked shelf: only titles that really exist on Uzbek Wikisource are shown */
+const UZ_SHELF = [
+  ["O'tkan kunlar", 'Abdulla Qodiriy'], ['Kecha va kunduz', 'Abdulhamid Cho‘lpon'], ['Padarkush', 'Mahmudxo‘ja Behbudiy'],
+  ['Baxtsiz kuyov', 'Abdulla Qodiriy'], ['Layli va Majnun (Abdulla Qodiriy)', 'Abdulla Qodiriy'], ['Navoiy uchun', ''],
+  ['Mehrobdan chayon', 'Abdulla Qodiriy'], ['Sinchalak', 'Abdulla Qodiriy'], ['Boburnoma', 'Zahiriddin Muhammad Bobur'], ['Qutadg‘u bilig', 'Yusuf Xos Hojib']
+];
+async function uzPopular() {
+  const hit = recall('uzpopular');
+  if (hit) return hit;
+  const j = await wsApi({ action: 'query', titles: UZ_SHELF.map((x) => x[0]).join('|') });
+  const alive = new Set(((j.query || {}).pages || []).filter((p) => !p.missing).map((p) => p.title));
+  const list = UZ_SHELF.filter((x) => alive.has(x[0])).map((x) => ({ src: 'ws', id: x[0], title: x[0], author: x[1], cover: '', lang: 'uz', note: 'Uzbek Wikisource' }));
+  return remember('uzpopular', list, 6 * 3600 * 1000);
+}
+async function wsInfo(title) {
+  const j = await wsApi({ action: 'parse', page: title, prop: 'text|categories|links', disabletoc: '1', redirects: '1' });
+  const p = j.parse;
+  if (!p) return null;
+  const html = String(p.text || '');
+  const seen = new Set();
+  const chapters = (p.links || []).filter((l) => l.ns === 0 && l.exists !== false && l.title.startsWith(p.title + '/') && !seen.has(l.title) && seen.add(l.title)).map((l) => l.title);
+  const authorLink = (p.links || []).find((l) => /^Author:/.test(l.title));
+  const author = decode((/id="ws-author">([\s\S]*?)<\/span>/.exec(html) || [])[1]) || (authorLink ? authorLink.title.replace(/^Author:/, '') : '');
+  const year = (/id="header-year-text">(\d{4})/.exec(html) || /id="ws-year">(\d{4})/.exec(html) || [])[1] || '';
+  const pd = (p.categories || []).some((c) => /^PD/i.test(c.category || ''));
+  return {
+    src: 'ws', id: p.title, title: p.title, author, year, cover: '', language: 'O‘zbek', chapters: chapters.length,
+    summary: chapters.length ? 'A novel or long work on Uzbek Wikisource, ' + chapters.length + ' chapters. The text belongs to the public domain.' : 'A text from Uzbek Wikisource, a library of public-domain writing.',
+    subjects: [], pd, _chapters: chapters,
+    source: 'https://wikisource.org/wiki/' + encodeURIComponent(p.title.replace(/ /g, '_'))
+  };
+}
+function stripBraces(s) {
+  let out = '', depth = 0;
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] === '{' && s[i + 1] === '{') { depth++; i++; continue; }
+    if (s[i] === '}' && s[i + 1] === '}' && depth) { depth--; i++; continue; }
+    if (!depth) out += s[i];
+  }
+  return out;
+}
+function entities(s) {
+  return s.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&#(\d+);/g, (m, n) => String.fromCharCode(Number(n)));
+}
+function wikiToText(wiki) {
+  let s = stripBraces(String(wiki).replace(/<!--[\s\S]*?-->/g, '')).replace(/\{\|[\s\S]*?\|\}/g, '');
+  s = s.replace(/<ref[^>]*>[\s\S]*?<\/ref>|<ref[^>]*\/>/gi, '')
+    .replace(/\[\[(?:File|Image|Category|Kategoriya|Fayl|Rasm)[^\]]*\]\]/gi, '')
+    .replace(/\[\[[^\]|]*\|([^\]]*)\]\]/g, '$1').replace(/\[\[([^\]]*)\]\]/g, '$1')
+    .replace(/\[https?:[^\s\]]+\s*([^\]]*)\]/g, '$1')
+    .replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '')
+    .replace(/'{2,}/g, '').replace(/^={2,}\s*(.+?)\s*={2,}\s*$/gm, '§ $1').replace(/^[*#:;]+\s*/gm, '');
+  s = entities(s).replace(/\r/g, '');
+  return s.split(/\n{2,}/).map((block) => {
+    const lines = block.split('\n').map((x) => x.trim()).filter(Boolean);
+    if (!lines.length) return '';
+    const avg = lines.join('').length / lines.length;
+    return lines.length > 1 && avg > 46 ? lines.join('\n\n') : lines.join('\n');
+  }).filter(Boolean).join('\n\n');
+}
+async function wsBook(title) {
+  const hit = recall('ws:' + title);
+  if (hit) return hit;
+  const info = await wsInfo(title);
+  if (!info) throw new Error('missing');
+  const titles = info._chapters.length ? info._chapters.slice(0, 400) : [info.title];
+  const parts = [];
+  for (let i = 0; i < titles.length; i += 40) {
+    const batch = titles.slice(i, i + 40);
+    const j = await wsApi({ action: 'query', prop: 'revisions', rvprop: 'content', rvslots: 'main', titles: batch.join('|') });
+    const moved = {};
+    for (const n of (j.query || {}).normalized || []) moved[n.from] = n.to;
+    const byTitle = {};
+    for (const pg of (j.query || {}).pages || []) byTitle[pg.title] = pg.revisions && pg.revisions[0] && pg.revisions[0].slots.main.content;
+    for (const t of batch) {
+      const wiki = byTitle[moved[t] || t] || '';
+      const section = (/\|\s*section\s*=\s*([^|\n}]+)/i.exec(wiki) || [])[1];
+      const text = wikiToText(wiki);
+      if (!text) continue;
+      parts.push(info._chapters.length ? '§ ' + (section ? section.trim() : t.split('/').pop()) + '\n\n' + text : text);
+    }
+  }
+  const body = parts.join('\n\n');
+  if (body.length < 20) throw new Error('empty');
+  return remember('ws:' + title, { title: info.title, author: info.author, body }, 30 * 60 * 1000);
+}
+
+/* ---------- search across all shelves ---------- */
+async function enSearch(text) {
+  const [pg, ia] = await Promise.all([pgSearch(text).catch(() => []), olSearch(text).catch(() => [])]);
+  const words = text.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2);
+  const related = (b) => { const hay = (b.title + ' ' + b.author).toLowerCase(); return words.every((w) => hay.includes(w)); };
+  const once = new Set();
+  const firsts = pg.filter((b) => { const k = norm(b.title) + '|' + norm(b.author); if (once.has(k)) return false; once.add(k); return true; });
+  const have = firsts.map((b) => norm(b.title));
+  const extra = ia.filter(related).filter((b) => { const t = norm(b.title); return t && !have.some((h) => h === t || h.startsWith(t) || t.startsWith(h)); });
+  return { pg: firsts, ia: extra };
+}
+async function uzSearch(text) {
+  const [ws, ia] = await Promise.all([wsSearch(text).catch(() => []), iaUzSearch(text).catch(() => [])]);
+  return { ws, ia };
+}
+
 function send(res, code, body, cache) {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.setHeader('Cache-Control', cache || 'no-store');
   res.status(code).send(JSON.stringify(body));
+}
+function slice(book, offset) {
+  const body = book.body;
+  let end = Math.min(body.length, offset + 60000);
+  if (end < body.length) { const cut = body.indexOf('\n\n', end); end = cut === -1 || cut - end > 4000 ? end : cut; }
+  return { title: book.title, author: book.author, total: body.length, offset, text: body.slice(offset, end), next: end < body.length ? end : null };
 }
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') return send(res, 405, { error: 'Use GET.' });
   const q = req.query || {};
   const op = String(q.op || '');
+  const lang = q.lang === 'uz' || q.lang === 'en' ? q.lang : 'all';
   const CACHE = 'public, s-maxage=3600, stale-while-revalidate=86400';
   try {
     if (op === 'search') {
       const text = String(q.q || '').replace(/\s+/g, ' ').trim().slice(0, 100);
       if (text.length < 2) return send(res, 200, { results: [] });
-      const [pg, ia] = await Promise.all([pgSearch(text).catch(() => []), olSearch(text).catch(() => [])]);
-      const words = text.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2);
-      const related = (b) => { const hay = (b.title + ' ' + b.author).toLowerCase(); return words.every((w) => hay.includes(w)); };
-      const once = new Set();
-      const firsts = pg.filter((b) => { const k = norm(b.title) + '|' + norm(b.author); if (once.has(k)) return false; once.add(k); return true; });
-      pg.length = 0; pg.push(...firsts);
-      ia.splice(0, ia.length, ...ia.filter(related));
-      const have = pg.map((b) => norm(b.title));
-      const extra = ia.filter((b) => { const t = norm(b.title); return t && !have.some((h) => h === t || h.startsWith(t) || t.startsWith(h)); });
-      return send(res, 200, { results: pg.slice(0, 18).concat(extra.slice(0, 10)) }, CACHE);
+      const [en, uz] = await Promise.all([lang === 'uz' ? null : enSearch(text), lang === 'en' ? null : uzSearch(text)]);
+      let results = [];
+      if (en && uz) results = en.pg.slice(0, 10).concat(uz.ws.slice(0, 6), uz.ia.slice(0, 6), en.ia.slice(0, 4));
+      else if (en) results = en.pg.slice(0, 18).concat(en.ia.slice(0, 10));
+      else results = uz.ws.slice(0, 14).concat(uz.ia.slice(0, 14));
+      return send(res, 200, { results }, CACHE);
     }
-    if (op === 'popular') return send(res, 200, { results: await pgPopular() }, CACHE);
+    if (op === 'popular') return send(res, 200, { results: lang === 'uz' ? await uzPopular() : await pgPopular() }, CACHE);
     if (op === 'info') {
       const id = String(q.id || '');
       const src = String(q.src || '');
       if (src === 'pg' && /^\d{1,7}$/.test(id)) { const b = await pgInfo(id); return b ? send(res, 200, b, CACHE) : send(res, 404, { error: 'Book not found.' }); }
       if (src === 'ia' && /^[A-Za-z0-9._-]{2,120}$/.test(id)) { const b = await iaInfo(id); return b ? send(res, 200, b, CACHE) : send(res, 404, { error: 'Book not found.' }); }
+      if (src === 'ws' && /^[^\n|<>{}\[\]#]{1,150}$/.test(id)) {
+        const b = await wsInfo(id);
+        if (!b) return send(res, 404, { error: 'Book not found.' });
+        delete b._chapters;
+        return send(res, 200, b, CACHE);
+      }
       return send(res, 400, { error: 'Unknown book.' });
     }
     if (op === 'text') {
       const id = String(q.id || '');
-      if (!/^\d{1,7}$/.test(id)) return send(res, 400, { error: 'Unknown book.' });
       const offset = Math.max(0, Math.min(20000000, parseInt(q.offset, 10) || 0));
-      const book = await pgText(id);
-      const body = book.body;
-      let end = Math.min(body.length, offset + 60000);
-      if (end < body.length) { const cut = body.indexOf('\n\n', end); end = cut === -1 || cut - end > 4000 ? end : cut; }
-      return send(res, 200, {
-        title: book.title, author: book.author, total: body.length, offset,
-        text: body.slice(offset, end), next: end < body.length ? end : null
-      }, CACHE);
+      if (String(q.src || 'pg') === 'ws') {
+        if (!/^[^\n|<>{}\[\]#]{1,150}$/.test(id)) return send(res, 400, { error: 'Unknown book.' });
+        return send(res, 200, slice(await wsBook(id), offset), CACHE);
+      }
+      if (!/^\d{1,7}$/.test(id)) return send(res, 400, { error: 'Unknown book.' });
+      return send(res, 200, slice(await pgText(id), offset), CACHE);
     }
     return send(res, 400, { error: 'Unknown request.' });
   } catch (e) {
