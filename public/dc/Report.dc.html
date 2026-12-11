@@ -168,7 +168,7 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <div class="bento" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
 <div class="tile ti"><span class="cap" style="color: #669BBC">Latest</span><span class="srf" style="font-size: 56px; line-height: .9; margin-top: auto">{{latest}}</span><span style="font-size: 14px; color: rgba(0,48,73,.7)">{{latestNote}}</span></div>
 <div class="tile ti" style="animation-delay: .05s"><span class="cap" style="color: #669BBC">Accuracy this month</span><span class="srf" style="font-size: 56px; line-height: .9; margin-top: auto; color: #003049">{{accMonth}}</span><span style="font-size: 14px; color: rgba(0,48,73,.7)">{{accNote}}</span></div>
-<div class="tile ti" style="animation-delay: .1s"><span class="cap" style="color: #669BBC">To target</span><span class="srf" style="font-size: 56px; line-height: .9; margin-top: auto; color: #C1121F">{{toTarget}}</span><span style="font-size: 14px; color: rgba(0,48,73,.7)">points to {{tgt}}</span></div>
+<div class="tile ti" style="animation-delay: .1s"><span class="cap" style="color: #669BBC">To target</span><span class="srf" style="font-size: 56px; line-height: .9; margin-top: auto; color: #C1121F">{{toTarget}}</span><span style="font-size: 14px; color: rgba(0,48,73,.7)">points to {{tgt}}</span><span style="font-size: 12.5px; font-weight: 600; color: #669BBC">{{forecastText}}</span></div>
 <div class="tile ti" style="animation-delay: .15s"><span class="cap" style="color: #669BBC">Tests taken</span><span class="srf" style="font-size: 56px; line-height: .9; margin-top: auto">{{taken}}</span><span style="font-size: 14px; color: rgba(0,48,73,.7)">attempts saved</span></div>
 
 <section class="tile ti" style="grid-column: span 2; grid-row: span 2; animation-delay: .2s; background: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(0,48,73,.1)">
@@ -247,7 +247,27 @@ const v = cur === null ? 0 : cur;
 return { name, w: (cur === null ? '—' : cur + '%'), c: v >= 75 ? '#003049' : v >= 60 ? '#669BBC' : '#C1121F', bar: v + '%', delta: cur !== null && prv !== null ? (cur - prv >= 0 ? '+' : '') + (cur - prv) : '', dc: '#669BBC' };
 });
 const secs = thisM.length ? Math.round(thisM.reduce((a, h) => a + h.min * 60, 0) / Math.max(1, thisM.reduce((a, h) => a + h.max, 0))) : null;
-return { bars, doms,
+const forecastText = (() => {
+  const pts = H.slice(0, 8).reverse();
+  if (pts.length < 2) return 'Not enough attempts yet';
+  if (sc(pts[pts.length - 1]) >= tgt) return 'Target ' + tgt + ' reached';
+  const t0 = pts[0].ts;
+  const xs = pts.map((h) => (h.ts - t0) / 86400000);
+  const ys = pts.map((h) => sc(h));
+  const nPts = pts.length;
+  const mx = xs.reduce((a, b) => a + b, 0) / nPts;
+  const my = ys.reduce((a, b) => a + b, 0) / nPts;
+  let num = 0, den = 0;
+  for (let i = 0; i < nPts; i++) { num += (xs[i] - mx) * (ys[i] - my); den += (xs[i] - mx) * (xs[i] - mx); }
+  const slope = den > 0 ? num / den : 0;
+  if (slope <= 0.05) return 'Not enough attempts yet';
+  const intercept = my - slope * mx;
+  const daysLeft = (tgt - intercept) / slope - xs[nPts - 1];
+  if (!isFinite(daysLeft) || daysLeft <= 0 || daysLeft > 365) return 'Not enough attempts yet';
+  const dt = new Date(Date.now() + daysLeft * 86400000);
+  return 'At this pace you reach ' + tgt + ' around ' + dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+})();
+return { bars, doms, forecastText,
 latest: last ? String(sc(last)) : '—', latestNote: last ? last.t + ', of 800' : 'No attempts yet',
 accMonth: accM === null ? '—' : accM + '%', accNote: accM === null ? 'no attempts this month' : accP === null ? 'first month of data' : (accM - accP >= 0 ? '+' : '') + (accM - accP) + ' points vs last month',
 toTarget: last ? String(Math.max(0, tgt - sc(last))) : String(tgt), tgt: String(tgt), tgtPct: ((tgt - 200) / 600 * 100).toFixed(1) + '%',

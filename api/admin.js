@@ -2,7 +2,8 @@
    GET /api/admin?op=health[&refresh=1] — requires admin or owner role.
    GET /api/admin?op=backup              — requires CRON_SECRET Bearer token.
    GET /api/admin?op=backups             — requires owner role.
-   GET /api/admin?op=backup-url&path=... — requires owner role. */
+   GET /api/admin?op=backup-url&path=... — requires owner role.
+   GET|POST /api/admin?op=calibrate      — requires owner role or CRON_SECRET Bearer token. */
 
 import { gzipSync } from 'node:zlib';
 
@@ -534,18 +535,88 @@ async function handleBackupUrl(req, res, supabaseUrl) {
   return res.status(200).json({ ok: true, url: fullUrl, expiresIn: 600 });
 }
 
+async function handleCalibrate(res, supabaseUrl) {
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+  if (!serviceKey) {
+    return res.status(503).json({ error: 'Service role key is not configured' });
+  }
+  const dbHeaders = serviceHeaders(serviceKey);
+  const { rows } = await exportTable(supabaseUrl, dbHeaders, 'practice_tests', 'answers');
+  const stats = Object.create(null);
+
+  for (const row of rows) {
+    const answers = Array.isArray(row?.answers) ? row.answers : [];
+    for (const a of answers) {
+      const qid = a?.question?.id || a?.question_id;
+      if (!qid || typeof a?.correct !== 'boolean') continue;
+      const cur = stats[qid] || (stats[qid] = { attempts: 0, correct: 0 });
+      cur.attempts += 1;
+      if (a.correct) cur.correct += 1;
+    }
+  }
+
+  const eligible = Object.entries(stats)
+    .filter(([, s]) => s.attempts >= 30)
+    .map(([id, s]) => ({ id, attempts: s.attempts, acc: s.correct / s.attempts }));
+
+  eligible.sort((a, b) => b.acc - a.acc);
+
+  const updates = eligible.map((item, idx) => {
+    let tier;
+    if (eligible.length < 3) {
+      tier = item.acc >= 0.75 ? 'easy' : item.acc >= 0.45 ? 'medium' : 'hard';
+    } else {
+      const pct = idx / eligible.length;
+      tier = pct < 1 / 3 ? 'easy' : pct < 2 / 3 ? 'medium' : 'hard';
+    }
+    return { id: item.id, tier };
+  });
+
+  let updated = 0;
+  const BATCH = 10;
+  for (let i = 0; i < updates.length; i += BATCH) {
+    const chunk = updates.slice(i, i + BATCH);
+    const results = await Promise.all(
+      chunk.map(async ({ id, tier }) => {
+        const pRes = await fetch(
+          `${supabaseUrl}/rest/v1/questions?id=eq.${encodeURIComponent(id)}`,
+          {
+            method: 'PATCH',
+            headers: {
+              ...dbHeaders,
+              'Content-Type': 'application/json',
+              Prefer: 'return=minimal',
+            },
+            body: JSON.stringify({ calibrated_difficulty: tier }),
+            signal: AbortSignal.timeout(PING_TIMEOUT_MS),
+          }
+        );
+        return pRes.ok ? 1 : 0;
+      })
+    );
+    updated += results.reduce((a, b) => a + b, 0);
+  }
+
+  return res.status(200).json({
+    ok: true,
+    scannedAttempts: rows.length,
+    eligible: eligible.length,
+    calibrated: updated,
+  });
+}
+
 export default async function handler(req, res) {
-  if (req.method && req.method !== 'GET') {
-    res.setHeader('Allow', 'GET');
+  const op = req.query?.op;
+  if (req.method && req.method !== 'GET' && !(op === 'calibrate' && req.method === 'POST')) {
+    res.setHeader('Allow', op === 'calibrate' ? 'GET, POST' : 'GET');
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const op = req.query?.op;
   if (op === 'backup') {
     return handleBackup(req, res);
   }
 
-  if (op !== 'health' && op !== 'backups' && op !== 'backup-url') {
+  if (op !== 'health' && op !== 'backups' && op !== 'backup-url' && op !== 'calibrate') {
     return res.status(400).json({ error: 'Unknown or missing op' });
   }
 
@@ -560,6 +631,15 @@ export default async function handler(req, res) {
     return res.status(401).json({ error: 'Missing Authorization Bearer token' });
   }
 
+  const cronSecret = process.env.CRON_SECRET || '';
+  if (op === 'calibrate' && cronSecret && token === cronSecret) {
+    try {
+      return await handleCalibrate(res, supabaseUrl);
+    } catch (err) {
+      return res.status(500).json({ error: err?.message || 'Calibration failed' });
+    }
+  }
+
   try {
     const auth = await verifyAdminRole(supabaseUrl, anonKey, token);
     if (auth.status !== 200) {
@@ -572,6 +652,10 @@ export default async function handler(req, res) {
 
     if (auth.role !== 'owner') {
       return res.status(403).json({ error: 'Owner role required' });
+    }
+
+    if (op === 'calibrate') {
+      return await handleCalibrate(res, supabaseUrl);
     }
 
     if (op === 'backups') {

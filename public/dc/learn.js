@@ -11,7 +11,9 @@
     english: { name: 'English', glyph: 'Aa', kicker: 'SAT Reading & Writing', line: 'Video lessons for all four domains', tail: 'lessons.' },
     math: { name: 'Math', glyph: 'x²', kicker: 'SAT Math', line: 'Four domains, Desmos and Prediction', tail: 'lessons.' },
     vocab: { name: 'Vocabulary', glyph: '“”', kicker: 'Words that score', line: 'Units, review and your own words', tail: 'units.' },
-    books: { name: 'Book Box', glyph: 'Bb', kicker: 'Goodindex · free books & articles', line: 'Search a book or an article, read it here or keep it as a PDF', tail: 'library.' }
+    books: { name: 'Book Box', glyph: 'Bb', kicker: 'Goodindex · free books & articles', line: 'Search a book or an article, read it here or keep it as a PDF', tail: 'library.' },
+    cheatsheets: { name: 'Cheat sheets', glyph: '§', kicker: 'Quick reference · Print or PDF', line: 'R&W Grammar rules & Math formulas (on vs. off the reference sheet)', tail: 'reference.' },
+    formulas: { name: 'Formula flashcards', glyph: '∑', kicker: 'SAT Math · 60 cards', line: 'Spaced-repetition deck for every formula you must memorize', tail: 'deck.' }
   };
   var ORDER = ['english', 'math', 'vocab', 'books'];
   var MATH = [
@@ -115,6 +117,22 @@
     });
     add(wrap, grid);
 
+    var tools = el('div', 'lh-tools');
+    var csCard = nav('lh-toolcard fly', null, 'cheatsheets');
+    var csText = el('div');
+    add(csText, el('span', 'cap', 'Quick reference · Print & PDF'), el('b', 'srf', 'Cheat sheets'), el('small', '', 'R&W Grammar rules & SAT Math formulas'));
+    add(csCard, csText, el('span', 'srf', '→'));
+    var fmCard = nav('lh-toolcard fly', null, 'formulas');
+    var fmText = el('div');
+    var fmSub = el('small', '', '60 Math formulas · spaced repetition');
+    add(fmText, el('span', 'cap', 'Math memory deck'), el('b', 'srf', 'Formula flashcards'), fmSub);
+    add(fmCard, fmText, el('span', 'srf', '→'));
+    add(tools, csCard, fmCard);
+    add(wrap, tools);
+
+    var fDue = formulaDueCount();
+    if (fDue > 0) fmSub.textContent = count(fDue, 'formula') + ' due for review · 60 total';
+
     /* where you stopped */
     var last = readState().last;
     if (last && last.hash) {
@@ -152,6 +170,9 @@
     return count(list.length, 'video') + (seen ? ' · ' + seen + ' watched' : '');
   }
   function english(p) {
+    var topActs = el('div', 'lh-acts');
+    add(topActs, nav('lh-pill', 'R&W Grammar cheat sheet →', 'cheatsheets/grammar'));
+    add(p, topActs);
     var grid = el('div', 'lh-grid');
     domains().forEach(function (d) {
       var slug = d.slugs[0];
@@ -167,6 +188,9 @@
     add(p, grid);
   }
   function math(p) {
+    var topActs = el('div', 'lh-acts');
+    add(topActs, nav('lh-pill', 'Math Formulas cheat sheet →', 'cheatsheets/math'), nav('lh-pill', 'Formula flashcards (60) →', 'formulas'));
+    add(p, topActs);
     var grid = el('div', 'lh-grid');
     MATH.forEach(function (t) {
       var b = nav('lh-box lh-tap sr fly', null, 'math/' + t.slug);
@@ -1176,9 +1200,406 @@
     document.addEventListener('selectionchange', function () { clearTimeout(box._t); box._t = setTimeout(function () { if (box.isConnected) check(); }, 400); });
   }
 
+  /* ---------------- Cheat sheets (F11) ---------------- */
+  function mathEl(text, cls) {
+    var m = document.createElement('ufq-math');
+    if (cls) m.className = cls;
+    m.setAttribute('text', text);
+    if (!window.UfqMathBundle && U && typeof U.tex === 'function') m.textContent = U.tex(text);
+    return m;
+  }
+
+  var GRAMMAR_SHEET = [
+    {
+      title: '1. Boundaries (Punctuation)',
+      rules: [
+        { name: 'Period (.) or Semicolon (;)', desc: 'Joins two complete independent clauses (IC + ; + IC). Never use a semicolon before a dependent clause.', ex: 'The telescope captured faint galaxies; astronomers spent months cataloging them.' },
+        { name: 'Comma + FANBOYS (for, and, nor, but, or, yet, so)', desc: 'Joins two independent clauses (IC + , FANBOYS + IC). A comma alone between two ICs is a comma splice.', ex: 'The soil looked dry, yet the desert shrubs bloomed after dusk.' },
+        { name: 'Colon (:)', desc: 'Must follow a complete independent clause. Introduces an explanation, list, or definition.', ex: 'The study revealed one clear trend: older trees stored more carbon than saplings.' },
+        { name: 'Single Dash (—) vs. Pair of Dashes (— … —)', desc: 'A single dash after an IC adds emphasis/explanation. A pair of dashes (or commas) sets off nonessential information.', ex: 'Maya Lin—best known for the Vietnam Veterans Memorial—designed the library.' },
+        { name: 'Conjunctive Adverbs (however, therefore, moreover)', desc: 'Use a semicolon or period before them and a comma after when linking two ICs: IC; however, IC.', ex: 'Early trials failed; however, a revised catalyst doubled the reaction yield.' }
+      ]
+    },
+    {
+      title: '2. Subject–Verb Agreement',
+      rules: [
+        { name: 'Ignore Prepositional & Nonessential Phrases', desc: 'Cross out phrases between the subject and verb ("of the paintings", "along with…") to match the true subject.', ex: 'A collection of rare manuscripts (was / were) donated to the archive. -> was' },
+        { name: 'Indefinite Pronouns', desc: 'Each, every, everyone, anyone, no one, neither, and either are singular and take a singular verb.', ex: 'Neither of the proposed bus routes serves the eastern neighborhood.' },
+        { name: 'Compound Subjects & "Neither…nor / Either…or"', desc: 'Subjects joined by "and" are plural. With "neither…nor" or "either…or", the verb agrees with the closer noun.', ex: 'Neither the curator nor the restorers were expecting the hidden sketch.' },
+        { name: 'Inverted Sentences', desc: 'When a sentence starts with "There is/are" or a prepositional phrase, find the subject after the verb.', ex: 'Beneath the limestone floor lie three intact Roman mosaics.' }
+      ]
+    },
+    {
+      title: '3. Pronouns',
+      rules: [
+        { name: 'Pronoun–Antecedent Agreement', desc: 'Match singular nouns with singular pronouns (it/its) and plural nouns with plural pronouns (they/their).', ex: 'When a honeybee locates nectar, it performs a waggle dance to guide the hive.' },
+        { name: 'Ambiguous Reference', desc: 'If a pronoun could refer to two different nouns, replace it with the specific noun.', ex: 'Unclear: Leo told Sam his essay won. -> Clear: Leo told Sam that Sam’s essay won.' },
+        { name: 'Who vs. Whom & Possessives', desc: 'Use "who" for subjects (he/they) and "whom" for objects (him/them). "Its" = possessive; "it’s" = it is.', ex: 'The botanist whom the university honored discovered three alpine mosses.' }
+      ]
+    },
+    {
+      title: '4. Verb Tense & Form',
+      rules: [
+        { name: 'Finite Verb vs. Participle', desc: 'Every independent clause needs a main finite verb (e.g., "writes", "created"), not just an -ing or to-verb.', ex: 'Error: The mural depicting local history. -> Fix: The mural depicts local history.' },
+        { name: 'Sequence & Consistency', desc: 'Keep tense consistent with the passage’s time frame unless a time marker shifts it.', ex: 'In 1928 Fleming noticed mold on a plate; by 1945 hospitals used penicillin widely.' },
+        { name: 'Past Perfect (had + participle) & Conditionals', desc: 'Use "had + past participle" for an action completed before another past action. Match "if + had" with "would have".', ex: 'Had the crew checked the valve earlier, the pressure drop would not have occurred.' }
+      ]
+    },
+    {
+      title: '5. Modifiers',
+      rules: [
+        { name: 'Dangling Modifiers', desc: 'An opening descriptive phrase before a comma must describe the very first noun after the comma.', ex: 'Wrong: Exhausted from the hike, the cabin looked inviting. -> Right: Exhausted from the hike, the hikers welcomed the cabin.' },
+        { name: 'Misplaced Modifiers', desc: 'Place modifiers directly next to the word they modify so the meaning is unambiguous.', ex: 'The chef served roasted beets only on weekends (not "only served roasted beets").' }
+      ]
+    },
+    {
+      title: '6. Transitions',
+      rules: [
+        { name: 'Addition / Continuation', desc: 'moreover, furthermore, in addition, similarly, likewise — adds a supporting or parallel point.', ex: 'The battery charges in ten minutes; moreover, it retains 95% capacity after 1,000 cycles.' },
+        { name: 'Contrast / Concession', desc: 'however, nevertheless, conversely, on the other hand, still — signals an opposing idea.', ex: 'The novel sold poorly in 1920; nevertheless, critics later hailed it as a classic.' },
+        { name: 'Cause & Effect', desc: 'therefore, consequently, thus, as a result, accordingly — shows a logical outcome.', ex: 'Rainfall fell 40% below average; consequently, reservoir levels hit a decade low.' },
+        { name: 'Example / Specification', desc: 'for instance, specifically, in particular, indeed — narrows to a concrete illustration or emphasis.', ex: 'Several pollinators prefer night-blooming flora; specifically, sphinx moths target white petals.' }
+      ]
+    }
+  ];
+
+  var MATH_SHEET = [
+    {
+      title: 'On the SAT Reference Sheet (Provided)',
+      badge: 'ref',
+      badgeText: 'Provided on exam',
+      rules: [
+        { name: 'Circle Area & Circumference', desc: '$A = \\pi r^2 \\qquad C = 2\\pi r$' },
+        { name: 'Rectangle & Triangle Area', desc: '$A_{\\text{rect}} = lw \\qquad A_{\\text{tri}} = \\frac{1}{2}bh$' },
+        { name: 'Pythagorean Theorem', desc: '$c^2 = a^2 + b^2$ (for right triangles)' },
+        { name: 'Special Right Triangles', desc: '$30^\\circ\\text{-}60^\\circ\\text{-}90^\\circ$: $x,\\; x\\sqrt{3},\\; 2x$ \\quad | \\quad $45^\\circ\\text{-}45^\\circ\\text{-}90^\\circ$: $x,\\; x,\\; x\\sqrt{2}$' },
+        { name: 'Volumes', desc: 'Box: $V = lwh$ \\quad Cylinder: $V = \\pi r^2 h$ \\quad Cone: $V = \\frac{1}{3}\\pi r^2 h$ \\quad Pyramid: $V = \\frac{1}{3}lwh$ \\quad Sphere: $V = \\frac{4}{3}\\pi r^3$' },
+        { name: 'Angles & Radians', desc: 'Circle = $360^\\circ = 2\\pi$ radians; Triangle angle sum = $180^\\circ$.' }
+      ]
+    },
+    {
+      title: 'Linear & Coordinate Geometry',
+      badge: 'mem',
+      badgeText: 'NOT on reference sheet',
+      rules: [
+        { name: 'Slope Formula', desc: '$m = \\frac{y_2 - y_1}{x_2 - x_1}$' },
+        { name: 'Slope-Intercept & Point-Slope', desc: '$y = mx + b \\qquad y - y_1 = m(x - x_1)$' },
+        { name: 'Parallel & Perpendicular Slopes', desc: 'Parallel: $m_1 = m_2$ \\quad Perpendicular: $m_1 \\cdot m_2 = -1$' },
+        { name: 'Midpoint & Distance', desc: '$M = \\left(\\frac{x_1+x_2}{2},\\; \\frac{y_1+y_2}{2}\\right) \\qquad d = \\sqrt{(x_2-x_1)^2 + (y_2-y_1)^2}$' }
+      ]
+    },
+    {
+      title: 'Quadratics & Polynomials',
+      badge: 'mem',
+      badgeText: 'NOT on reference sheet',
+      rules: [
+        { name: 'Quadratic Formula', desc: '$x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$ for $ax^2 + bx + c = 0$' },
+        { name: 'Discriminant', desc: '$\\Delta = b^2 - 4ac$: $>0$ (2 real roots), $=0$ (1 real root), $<0$ (0 real roots)' },
+        { name: 'Vertex Form & Axis of Symmetry', desc: '$y = a(x - h)^2 + k$ with vertex $(h, k)$ and $h = -\\frac{b}{2a}$' },
+        { name: 'Sum & Product of Roots', desc: 'Sum $= -\\frac{b}{a}$ \\qquad Product $= \\frac{c}{a}$' },
+        { name: 'Factoring Identities', desc: '$a^2 - b^2 = (a-b)(a+b) \\qquad (a \\pm b)^2 = a^2 \\pm 2ab + b^2$' }
+      ]
+    },
+    {
+      title: 'Circles & Geometry',
+      badge: 'mem',
+      badgeText: 'NOT on reference sheet',
+      rules: [
+        { name: 'Circle Equation', desc: '$(x - h)^2 + (y - k)^2 = r^2$ with center $(h, k)$ and radius $r$' },
+        { name: 'Arc Length & Sector Area', desc: '$\\frac{\\text{arc}}{2\\pi r} = \\frac{\\text{sector}}{\\pi r^2} = \\frac{\\theta}{360^\\circ}$ (or $\\frac{\\theta}{2\\pi}$ in rad); $s = r\\theta$' },
+        { name: 'Polygon Interior Angles', desc: 'Sum $= (n - 2)\\cdot 180^\\circ$' },
+        { name: 'Inscribed Angle Theorem', desc: 'Inscribed angle $= \\frac{1}{2}$ central angle; angle in a semicircle $= 90^\\circ$.' }
+      ]
+    },
+    {
+      title: 'Exponents, Percents & Growth',
+      badge: 'mem',
+      badgeText: 'NOT on reference sheet',
+      rules: [
+        { name: 'Exponent Rules', desc: '$x^a x^b = x^{a+b}$, $\\frac{x^a}{x^b} = x^{a-b}$, $(x^a)^b = x^{ab}$, $x^{-a} = \\frac{1}{x^a}$, $x^{a/b} = \\sqrt[b]{x^a}$' },
+        { name: 'Percent Change', desc: '$\\text{Percent Change} = \\frac{\\text{New} - \\text{Old}}{\\text{Old}} \\times 100\\%$' },
+        { name: 'Exponential Growth / Decay', desc: '$y = a(1 \\pm r)^t$ ($a$ = initial value, $r$ = rate, $t$ = time)' }
+      ]
+    },
+    {
+      title: 'Trigonometry & Statistics',
+      badge: 'mem',
+      badgeText: 'NOT on reference sheet',
+      rules: [
+        { name: 'SOH-CAH-TOA', desc: '$\\sin\\theta = \\frac{\\text{opp}}{\\text{hyp}},\\; \\cos\\theta = \\frac{\\text{adj}}{\\text{hyp}},\\; \\tan\\theta = \\frac{\\text{opp}}{\\text{adj}}$' },
+        { name: 'Cofunction & Pythagorean Identity', desc: '$\\sin(x) = \\cos(90^\\circ - x) \\qquad \\sin^2\\theta + \\cos^2\\theta = 1$' },
+        { name: 'Mean, Median, Spread', desc: '$\\text{Mean} = \\frac{\\text{sum}}{n}$; Median resists outliers; SD measures spread around the mean.' }
+      ]
+    }
+  ];
+
+  function exportCheatSheetPdf(which, button, status) {
+    if (button.disabled) return;
+    var label = button.textContent;
+    button.disabled = true;
+    status.textContent = 'Preparing PDF…';
+    Promise.all([loadPdfLib(), loadPdfFonts()]).then(function (got) {
+      var JS = window.jspdf.jsPDF;
+      var doc = new JS({ unit: 'pt', format: 'letter' });
+      var fonts = got[1], FONT = 'times', safe = pdfSafe;
+      if (fonts) {
+        doc.addFileToVFS('PTSerif-Regular.ttf', fonts[0]); doc.addFont('PTSerif-Regular.ttf', 'PTSerif', 'normal');
+        doc.addFileToVFS('PTSerif-Bold.ttf', fonts[1]); doc.addFont('PTSerif-Bold.ttf', 'PTSerif', 'bold');
+        FONT = 'PTSerif'; safe = uniSafe;
+      }
+      var W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 46, width = W - M * 2, y = M;
+      var isMath = which === 'math';
+      var dataList = isMath ? MATH_SHEET : GRAMMAR_SHEET;
+      doc.setFont(FONT, 'bold'); doc.setFontSize(20);
+      doc.text(safe(isMath ? 'SAT Math Formulas & Facts Cheat Sheet' : 'SAT R&W Grammar Cheat Sheet'), M, y);
+      y += 20;
+      doc.setFont(FONT, 'normal'); doc.setFontSize(9.5);
+      doc.text(safe('Ufq Learning Hub · Quick Reference'), M, y);
+      y += 22;
+      function need(h) { if (y + h > H - M) { doc.addPage(); y = M; } }
+      dataList.forEach(function (sec) {
+        need(48);
+        doc.setFont(FONT, 'bold'); doc.setFontSize(13);
+        var secTitle = sec.title + (sec.badgeText ? ' [' + sec.badgeText + ']' : '');
+        doc.text(safe(secTitle), M, y);
+        y += 18;
+        sec.rules.forEach(function (r) {
+          var body = isMath ? U.tex(r.desc) : r.desc + (r.ex ? ' Example: ' + r.ex : '');
+          doc.setFont(FONT, 'bold'); doc.setFontSize(10.5);
+          var nl = doc.splitTextToSize(safe(r.name), width);
+          doc.setFont(FONT, 'normal'); doc.setFontSize(10);
+          var bl = doc.splitTextToSize(safe(body), width - 10);
+          need(nl.length * 13 + bl.length * 13 + 10);
+          doc.setFont(FONT, 'bold'); doc.setFontSize(10.5);
+          nl.forEach(function (line) { doc.text(line, M, y); y += 13; });
+          doc.setFont(FONT, 'normal'); doc.setFontSize(10);
+          bl.forEach(function (line) { doc.text(line, M + 10, y); y += 13; });
+          y += 7;
+        });
+        y += 8;
+      });
+      doc.save(isMath ? 'ufq-sat-math-cheatsheet.pdf' : 'ufq-sat-grammar-cheatsheet.pdf');
+      status.textContent = 'PDF downloaded.';
+      button.disabled = false; button.textContent = label;
+    }).catch(function (e) {
+      status.textContent = (e && e.message) || 'Could not generate PDF.';
+      button.disabled = false; button.textContent = label;
+    });
+  }
+
+  function cheatSheets(tab) {
+    var active = tab === 'math' ? 'math' : 'grammar';
+    var wrap = panel('books', { back: '', backLabel: '← All sections', links: ['english', 'math'], kicker: 'Quick reference · Print or PDF', title: 'Cheat', em: 'sheets.' });
+    var bar = el('div', 'lh-cs-tabs');
+    var tabs = el('div', 'lh-btabs');
+    var gBtn = btn('lh-tab' + (active === 'grammar' ? ' on' : ''), 'R&W Grammar', function () { go('cheatsheets/grammar'); });
+    var mBtn = btn('lh-tab' + (active === 'math' ? ' on' : ''), 'Math Formulas & Facts', function () { go('cheatsheets/math'); });
+    add(tabs, gBtn, mBtn);
+    var status = el('span', 'lh-bstatus');
+    var printBtn = btn('lh-pill', 'Print', function () { window.print(); });
+    var pdfBtn = btn('btn navy', 'Download PDF', function () { exportCheatSheetPdf(active, pdfBtn, status); });
+    add(bar, tabs, el('span', 'lh-sp'), printBtn, pdfBtn);
+    add(wrap, bar, status);
+
+    var grid = el('div', 'lh-cs-grid');
+    var list = active === 'math' ? MATH_SHEET : GRAMMAR_SHEET;
+    list.forEach(function (sec) {
+      var card = el('section', 'lh-cs-card sr fly');
+      if (sec.badgeText) add(card, el('span', 'lh-cs-badge' + (sec.badge === 'ref' ? ' ref' : ''), sec.badgeText));
+      add(card, el('h3', 'srf', sec.title));
+      sec.rules.forEach(function (r) {
+        var row = el('div', 'lh-cs-rule');
+        add(row, el('b', '', r.name));
+        if (active === 'math') add(row, mathEl(r.desc));
+        else {
+          add(row, el('span', '', r.desc));
+          if (r.ex) add(row, el('span', 'lh-cs-ex', r.ex));
+        }
+        add(card, row);
+      });
+      add(grid, card);
+    });
+    add(wrap, grid);
+    return wrap;
+  }
+
+  /* ---------------- Formula flashcards (F12) ---------------- */
+  var FORMULAS = [
+    /* Algebra (15) */
+    { id: 'alg-slope', cat: 'Algebra', name: 'Slope between two points', tex: '$m = \\frac{y_2 - y_1}{x_2 - x_1}$', note: 'Rise over run; undefined for vertical lines.' },
+    { id: 'alg-slope-int', cat: 'Algebra', name: 'Slope-intercept form', tex: '$y = mx + b$', note: '$m$ = slope, $b$ = y-intercept $(0, b)$.' },
+    { id: 'alg-point-slope', cat: 'Algebra', name: 'Point-slope form', tex: '$y - y_1 = m(x - x_1)$', note: 'Fastest way to write a line from a point and slope.' },
+    { id: 'alg-std-slope', cat: 'Algebra', name: 'Slope of standard form Ax + By = C', tex: '$m = -\\frac{A}{B}$', note: 'y-intercept is $C/B$; x-intercept is $C/A$.' },
+    { id: 'alg-parallel', cat: 'Algebra', name: 'Parallel lines condition', tex: '$m_1 = m_2$', note: 'Same slope, different y-intercepts -> no solution.' },
+    { id: 'alg-perp', cat: 'Algebra', name: 'Perpendicular lines condition', tex: '$m_1 \\cdot m_2 = -1$', note: 'Negative reciprocal slopes ($m_2 = -1/m_1$).' },
+    { id: 'alg-inf-sol', cat: 'Algebra', name: 'Linear system: infinitely many solutions', tex: '$\\frac{a_1}{a_2} = \\frac{b_1}{b_2} = \\frac{c_1}{c_2}$', note: 'Equations are identical multiples (same line).' },
+    { id: 'alg-no-sol', cat: 'Algebra', name: 'Linear system: no solution', tex: '$\\frac{a_1}{a_2} = \\frac{b_1}{b_2} \\neq \\frac{c_1}{c_2}$', note: 'Parallel lines: same slope, different constants.' },
+    { id: 'alg-midpoint', cat: 'Algebra', name: 'Midpoint formula', tex: '$M = \\left(\\frac{x_1 + x_2}{2},\\; \\frac{y_1 + y_2}{2}\\right)$', note: 'Average of x-coordinates and y-coordinates.' },
+    { id: 'alg-distance', cat: 'Algebra', name: 'Distance formula', tex: '$d = \\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}$', note: 'Pythagorean theorem on the coordinate plane.' },
+    { id: 'alg-abs-eq', cat: 'Algebra', name: 'Absolute value equation |x - a| = b', tex: '$x - a = b \\quad\\text{or}\\quad x - a = -b$', note: 'Requires $b \\ge 0$; if $b < 0$, no real solution.' },
+    { id: 'alg-abs-dist', cat: 'Algebra', name: 'Absolute value as distance', tex: '$|x - m| \\le d \\iff m - d \\le x \\le m + d$', note: '$m$ is the midpoint/target, $d$ is the tolerance.' },
+    { id: 'alg-ineq-flip', cat: 'Algebra', name: 'Inequality sign flip rule', tex: '$a < b \\implies -a > -b$', note: 'Multiplying or dividing by a negative reverses the sign.' },
+    { id: 'alg-x-int', cat: 'Algebra', name: 'Finding x-intercept and y-intercept', tex: '$x\\text{-int}: y = 0 \\qquad y\\text{-int}: x = 0$', note: 'Set the other variable to zero.' },
+    { id: 'alg-rate', cat: 'Algebra', name: 'Average rate of change', tex: '$\\frac{f(b) - f(a)}{b - a}$', note: 'Slope of the secant line between $x=a$ and $x=b$.' },
+
+    /* Advanced Math (18) */
+    { id: 'adv-quad', cat: 'Advanced Math', name: 'Quadratic formula', tex: '$x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$', note: 'Solves $ax^2 + bx + c = 0$.' },
+    { id: 'adv-disc', cat: 'Advanced Math', name: 'Discriminant (number of real roots)', tex: '$\\Delta = b^2 - 4ac$', note: '$>0$: 2 real; $=0$: 1 real; $<0$: 0 real.' },
+    { id: 'adv-vertex-form', cat: 'Advanced Math', name: 'Vertex form of a parabola', tex: '$y = a(x - h)^2 + k$', note: 'Vertex is $(h, k)$; opens up if $a > 0$, down if $a < 0$.' },
+    { id: 'adv-vertex-h', cat: 'Advanced Math', name: 'Axis of symmetry / vertex x-coord', tex: '$h = -\\frac{b}{2a}$', note: 'Also equals midpoint of the two roots $\\frac{r_1 + r_2}{2}$.' },
+    { id: 'adv-root-sum', cat: 'Advanced Math', name: 'Sum of roots of ax² + bx + c = 0', tex: '$r_1 + r_2 = -\\frac{b}{a}$', note: 'High-yield SAT shortcut — no need to solve for roots!' },
+    { id: 'adv-root-prod', cat: 'Advanced Math', name: 'Product of roots of ax² + bx + c = 0', tex: '$r_1 \\cdot r_2 = \\frac{c}{a}$', note: 'Works even when roots are irrational or complex.' },
+    { id: 'adv-factored', cat: 'Advanced Math', name: 'Factored form of a quadratic', tex: '$y = a(x - r_1)(x - r_2)$', note: '$r_1, r_2$ are the x-intercepts.' },
+    { id: 'adv-diff-sq', cat: 'Advanced Math', name: 'Difference of squares', tex: '$a^2 - b^2 = (a - b)(a + b)$', note: 'Frequently tested in disguised algebraic expressions.' },
+    { id: 'adv-sq-sum', cat: 'Advanced Math', name: 'Square of a binomial', tex: '$(a \\pm b)^2 = a^2 \\pm 2ab + b^2$', note: 'Never forget the middle $2ab$ term!' },
+    { id: 'adv-exp-prod', cat: 'Advanced Math', name: 'Exponent product & quotient rules', tex: '$x^a \\cdot x^b = x^{a+b}, \\qquad \\frac{x^a}{x^b} = x^{a-b}$', note: 'Bases must be identical.' },
+    { id: 'adv-exp-pow', cat: 'Advanced Math', name: 'Power of a power rule', tex: '$(x^a)^b = x^{ab}$', note: 'Multiply exponents when raising a power to a power.' },
+    { id: 'adv-exp-neg', cat: 'Advanced Math', name: 'Negative & zero exponents', tex: '$x^{-n} = \\frac{1}{x^n}, \\qquad x^0 = 1\\; (x \\neq 0)$', note: 'Negative exponent flips the base to the denominator.' },
+    { id: 'adv-exp-frac', cat: 'Advanced Math', name: 'Fractional exponent to radical', tex: '$x^{a/b} = \\sqrt[b]{x^a} = (\\sqrt[b]{x})^a$', note: 'Denominator is the root index; numerator is the power.' },
+    { id: 'adv-exp-growth', cat: 'Advanced Math', name: 'Exponential growth / decay', tex: '$y = a(1 \\pm r)^t$', note: '$a$ = initial value, $r$ = rate per period, $t$ = periods.' },
+    { id: 'adv-half-life', cat: 'Advanced Math', name: 'Doubling / half-life formula', tex: '$y = a \\cdot b^{t/k}$', note: 'Multiplies by $b$ ($2$ or $1/2$) every $k$ units of time.' },
+    { id: 'adv-rem-thm', cat: 'Advanced Math', name: 'Polynomial Remainder Theorem', tex: '$P(x) \\div (x - c) \\implies \\text{Remainder} = P(c)$', note: 'If $P(c) = 0$, then $(x - c)$ is a factor.' },
+    { id: 'adv-even-odd', cat: 'Advanced Math', name: 'Even and odd functions', tex: '$\\text{Even: } f(-x)=f(x) \\quad \\text{Odd: } f(-x)=-f(x)$', note: 'Even = y-axis symmetry; Odd = origin symmetry.' },
+    { id: 'adv-shift', cat: 'Advanced Math', name: 'Function transformations', tex: '$y = f(x - h) + k$', note: 'Shifts right by $h$ and up by $k$.' },
+
+    /* Problem-Solving & Data (12) */
+    { id: 'psd-pct-chg', cat: 'Problem-Solving & Data', name: 'Percent change', tex: '$\\frac{\\text{New} - \\text{Old}}{\\text{Old}} \\times 100\\%$', note: 'Always divide by the ORIGINAL (Old) value.' },
+    { id: 'psd-pct-mult', cat: 'Problem-Solving & Data', name: 'Percent increase / decrease multiplier', tex: '$\\text{New} = \\text{Old} \\cdot (1 \\pm p)$', note: '+20% -> $\\times 1.20$; -15% -> $\\times 0.85$.' },
+    { id: 'psd-compound', cat: 'Problem-Solving & Data', name: 'Compound interest', tex: '$A = P\\left(1 + \\frac{r}{n}\\right)^{nt}$', note: '$n$ = compounding periods per year.' },
+    { id: 'psd-mean', cat: 'Problem-Solving & Data', name: 'Arithmetic mean (average)', tex: '$\\bar{x} = \\frac{\\text{Sum of values}}{n}$', note: '$\\text{Sum} = \\text{Mean} \\times n$ is key for weighted averages.' },
+    { id: 'psd-median', cat: 'Problem-Solving & Data', name: 'Median position', tex: '$\\text{Position} = \\frac{n + 1}{2}$', note: 'Median is resistant to extreme outliers; mean is pulled.' },
+    { id: 'psd-sd', cat: 'Problem-Solving & Data', name: 'Standard deviation (SD) concept', tex: '$\\text{SD} \\propto \\text{spread from mean}$', note: 'Adding a constant $c$ keeps SD unchanged; multiplying by $k$ multiplies SD by $|k|$.' },
+    { id: 'psd-prob', cat: 'Problem-Solving & Data', name: 'Basic & conditional probability', tex: '$P(A\\mid B) = \\frac{P(A \\cap B)}{P(B)}$', note: 'In two-way tables, "given B" restricts the denominator to row/col B.' },
+    { id: 'psd-direct', cat: 'Problem-Solving & Data', name: 'Direct & inverse variation', tex: '$\\text{Direct: } y = kx \\qquad \\text{Inverse: } y = \\frac{k}{x}$', note: 'In inverse variation, $x \\cdot y = k$ is constant.' },
+    { id: 'psd-speed', cat: 'Problem-Solving & Data', name: 'Distance, rate, time', tex: '$d = r \\cdot t \\qquad \\bar{r} = \\frac{\\text{Total } d}{\\text{Total } t}$', note: 'Average speed is total distance over total time, not mean of speeds.' },
+    { id: 'psd-density', cat: 'Problem-Solving & Data', name: 'Density formula', tex: '$D = \\frac{m}{V}$', note: 'Mass divided by volume (or population divided by area).' },
+    { id: 'psd-moe', cat: 'Problem-Solving & Data', name: 'Margin of error vs. sample size', tex: '$\\text{Larger } n \\implies \\text{Smaller MOE}$', note: 'Random sampling allows generalizing to the population; random assignment allows causation.' },
+    { id: 'psd-r2', cat: 'Problem-Solving & Data', name: 'Line of best fit residual', tex: '$\\text{Residual} = y_{\\text{actual}} - y_{\\text{predicted}}$', note: 'Positive residual means the actual point is above the line.' },
+
+    /* Geometry & Trig (15) */
+    { id: 'geo-circle-eq', cat: 'Geometry & Trig', name: 'Circle equation in the xy-plane', tex: '$(x - h)^2 + (y - k)^2 = r^2$', note: 'Center $(h, k)$, radius $r$. Complete the square if in general form.' },
+    { id: 'geo-arc', cat: 'Geometry & Trig', name: 'Arc length (degrees & radians)', tex: '$L = \\frac{\\theta}{360^\\circ}(2\\pi r) = r\\theta_{\\text{rad}}$', note: 'Proportion of the circumference.' },
+    { id: 'geo-sector', cat: 'Geometry & Trig', name: 'Sector area (degrees & radians)', tex: '$A = \\frac{\\theta}{360^\\circ}(\\pi r^2) = \\frac{1}{2}r^2\\theta_{\\text{rad}}$', note: 'Proportion of the circle’s area.' },
+    { id: 'geo-deg-rad', cat: 'Geometry & Trig', name: 'Degrees <-> Radians conversion', tex: '$\\pi\\text{ rad} = 180^\\circ$', note: 'Multiply by $\\frac{\\pi}{180}$ for rad, $\\frac{180}{\\pi}$ for deg.' },
+    { id: 'geo-poly', cat: 'Geometry & Trig', name: 'Sum of interior angles of n-gon', tex: '$S = (n - 2) \\cdot 180^\\circ$', note: 'Each interior angle of a regular n-gon is $\\frac{(n-2)180^\\circ}{n}$.' },
+    { id: 'geo-ext', cat: 'Geometry & Trig', name: 'Sum of exterior angles of any polygon', tex: '$\\sum \\text{ext} = 360^\\circ$', note: 'Always $360^\\circ$ regardless of number of sides.' },
+    { id: 'geo-tri-ineq', cat: 'Geometry & Trig', name: 'Triangle Inequality Theorem', tex: '$|a - b| < c < a + b$', note: 'Third side must be strictly between difference and sum.' },
+    { id: 'geo-sim', cat: 'Geometry & Trig', name: 'Similar figures: length, area, volume', tex: '$\\text{Scale } k \\implies \\text{Area } k^2,\\; \\text{Volume } k^3$', note: 'If sides double ($k=2$), area is $4\\times$ and volume is $8\\times$.' },
+    { id: 'geo-eq-tri', cat: 'Geometry & Trig', name: 'Equilateral triangle area', tex: '$A = \\frac{s^2\\sqrt{3}}{4}$', note: 'Height is $\\frac{s\\sqrt{3}}{2}$.' },
+    { id: 'geo-inscribed', cat: 'Geometry & Trig', name: 'Inscribed vs. central angle', tex: '$\\theta_{\\text{inscribed}} = \\frac{1}{2}\\theta_{\\text{central}}$', note: 'Any angle inscribed in a semicircle is $90^\\circ$.' },
+    { id: 'geo-sohcahtoa', cat: 'Geometry & Trig', name: 'Right-triangle trig (SOH-CAH-TOA)', tex: '$\\sin\\theta=\\frac{O}{H},\\; \\cos\\theta=\\frac{A}{H},\\; \\tan\\theta=\\frac{O}{A}$', note: 'Also $\\tan\\theta = \\frac{\\sin\\theta}{\\cos\\theta}$.' },
+    { id: 'geo-cofunc', cat: 'Geometry & Trig', name: 'Complementary angle trig identity', tex: '$\\sin(x) = \\cos(90^\\circ - x)$', note: 'In radians: $\\sin(x) = \\cos\\left(\\frac{\\pi}{2} - x\\right)$.' },
+    { id: 'geo-pyth-trig', cat: 'Geometry & Trig', name: 'Pythagorean trig identity', tex: '$\\sin^2\\theta + \\cos^2\\theta = 1$', note: 'True for every angle $\\theta$.' },
+    { id: 'geo-sa-cyl', cat: 'Geometry & Trig', name: 'Surface area of cylinder & sphere', tex: '$\\text{Cyl: } 2\\pi r^2 + 2\\pi r h \\quad \\text{Sph: } 4\\pi r^2$', note: 'Not on the SAT reference sheet!' },
+    { id: 'geo-sa-cube', cat: 'Geometry & Trig', name: 'Surface area of rectangular prism', tex: '$\\text{SA} = 2(lw + lh + wh)$', note: 'For a cube of side $s$: $\\text{SA} = 6s^2$, diagonal $= s\\sqrt{3}$.' }
+  ];
+
+  function fkey() { return 'ufq_formula_boxes_' + ((U && U.user && U.user()) ? (U.user().id || '') : ''); }
+  function readFormulaBoxes() { try { return JSON.parse(localStorage.getItem(fkey()) || '{}') || {}; } catch (e) { return {}; } }
+  function writeFormulaBoxes(map) { try { localStorage.setItem(fkey(), JSON.stringify(map)); } catch (e) { /* storage full */ } }
+  function formulaDueCount() {
+    if (!V || typeof V.boxDue !== 'function') return 0;
+    return V.boxDue(readFormulaBoxes()).length;
+  }
+
+  function formulaFlipCard(f) {
+    var b = btn('lh-flip', null);
+    var inner = el('span', 'lh-inner'), front = el('span', 'lh-face'), back = el('span', 'lh-face back');
+    add(front, el('span', 'cap', f.cat), el('span', 'srf lh-word small', f.name), el('small', '', 'Recall the formula, then tap to flip'));
+    front.querySelector('.lh-word').style.color = '#003049';
+    add(back, el('span', 'cap', f.name), mathEl(f.tex, 'lh-fmath'), f.note ? el('small', '', f.note) : null);
+    add(inner, front, back); add(b, inner);
+    b.setAttribute('aria-pressed', 'false');
+    b.onclick = function () { b.setAttribute('aria-pressed', b.classList.toggle('f') ? 'true' : 'false'); };
+    return b;
+  }
+
+  function studyFormulas(box, list, finish) {
+    var i = 0, queue = list.slice(), knownCount = 0;
+    function show() {
+      box.textContent = '';
+      if (i >= queue.length) {
+        var end = el('div', 'lh-empty');
+        add(end, el('h2', 'srf', 'Formula session complete.'), el('p', '', count(list.length, 'formula') + ' studied, ' + knownCount + ' marked as known.'), btn('btn navy', 'Back to formulas', finish));
+        add(box, end); return;
+      }
+      var f = queue[i], busy = false;
+      var top = el('div', 'lh-deckbar'), bar = el('span', 'lh-meter'), fill = el('i');
+      fill.style.width = Math.round(i / queue.length * 100) + '%'; add(bar, fill);
+      add(top, el('span', 'cap', (i + 1) + ' of ' + queue.length), bar, btn('lh-mini', 'Close', finish));
+      var deck = el('div', 'lh-deck'), card = formulaFlipCard(f); add(deck, card);
+      var acts = el('div', 'lh-acts');
+      var answer = function (knew) {
+        if (busy) return; busy = true;
+        var map = readFormulaBoxes();
+        map[f.id] = V.boxGrade(map, f.id, knew, { id: f.id });
+        writeFormulaBoxes(map);
+        if (knew) knownCount++;
+        if (!knew && !f.again) queue.push(Object.assign({}, f, { again: true }));
+        var next = function () { i++; show(); };
+        if (calm() || !card.animate) return next();
+        card.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(' + (knew ? 60 : -60) + '%) rotate(' + (knew ? 8 : -8) + 'deg)', opacity: 0 }], { duration: 300, easing: 'ease-in', fill: 'forwards' });
+        setTimeout(next, 300);
+      };
+      add(acts, btn('lh-answer again', '↺ Again', function () { answer(false); }), btn('lh-answer know', '✓ Know it', function () { answer(true); }));
+      add(box, top, deck, acts);
+      if (!calm() && deck.animate) deck.animate([{ opacity: 0, transform: 'translateY(26px) scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: EASE });
+      card.focus({ preventScroll: true });
+    }
+    show();
+  }
+
+  function formulasPage(catParam) {
+    var activeCat = catParam || 'All';
+    var cats = ['All', 'Algebra', 'Advanced Math', 'Problem-Solving & Data', 'Geometry & Trig'];
+    var wrap = panel('vocab', { back: '', backLabel: '← All sections', links: ['math', 'cheatsheets'], kicker: 'SAT Math · Spaced repetition', title: 'Formula', em: 'flashcards.' });
+    var map = readFormulaBoxes();
+    var learned = FORMULAS.filter(function (f) { return map[f.id] && map[f.id].box > 0; }).length;
+    var dueList = V.boxDue(map).map(function (r) { return FORMULAS.filter(function (f) { return f.id === r.id; })[0]; }).filter(Boolean);
+
+    var hero = el('div', 'vh-hero sr fly');
+    var left = el('div');
+    add(left, el('span', 'cap', 'Your formula mastery'), el('b', 'srf', String(learned)), el('span', '', 'of ' + FORMULAS.length + ' formulas in review boxes'));
+    add(hero, left, ring(learned / FORMULAS.length));
+
+    var catBar = el('div', 'lh-fcat');
+    cats.forEach(function (c) {
+      var chip = btn('lh-chip', c, function () { go(c === 'All' ? 'formulas' : 'formulas/' + encodeURIComponent(c)); });
+      if (c === activeCat) { chip.style.background = '#003049'; chip.style.color = '#FFFFFF'; }
+      add(catBar, chip);
+    });
+
+    var filtered = activeCat === 'All' ? FORMULAS : FORMULAS.filter(function (f) { return f.cat === activeCat; });
+    var studyBox = el('div', 'lh-study'), listBox = el('div'), acts = el('div', 'lh-acts');
+    var startAll = btn('btn navy', 'Study ' + count(filtered.length, 'formula') + ' →', function () {
+      acts.hidden = true; catBar.hidden = true; listBox.hidden = true;
+      studyFormulas(studyBox, filtered, function () { render(); });
+    });
+    add(acts, startAll);
+    if (dueList.length) {
+      add(acts, btn('btn', 'Review ' + count(dueList.length, 'due formula') + ' →', function () {
+        acts.hidden = true; catBar.hidden = true; listBox.hidden = true;
+        studyFormulas(studyBox, dueList, function () { render(); });
+      }));
+    }
+
+    var grid = el('div', 'lh-words');
+    filtered.forEach(function (f) {
+      var boxNum = (map[f.id] && map[f.id].box) || 0;
+      var item = el('div', 'lh-wordrow sr fly');
+      add(item, el('span', 'cap', f.cat + (boxNum ? ' · Box ' + boxNum : '')), el('b', 'srf', f.name), mathEl(f.tex), f.note ? el('small', '', f.note) : null);
+      add(grid, item);
+    });
+    add(listBox, grid);
+    add(wrap, hero, catBar, acts, studyBox, listBox);
+    return wrap;
+  }
+
   /* ---------------- moving between views ---------------- */
   var FILL = { english: english, math: math, vocab: vocab, books: books };
   function section(key) {
+    if (key === 'cheatsheets') return cheatSheets('grammar');
+    if (key === 'formulas') return formulasPage('All');
     var s = SECTIONS[key];
     var p = panel(key, { back: '', backLabel: '← All sections', links: ORDER.filter(function (k) { return k !== key; }), kicker: s.kicker, title: s.name, em: s.tail });
     FILL[key](p);
@@ -1188,6 +1609,8 @@
     var parts = hash.split('/'), node = null;
     if (!hash) node = hub();
     else if (SECTIONS[parts[0]] && parts.length === 1) node = section(parts[0]);
+    else if (parts[0] === 'cheatsheets') node = cheatSheets(parts[1]);
+    else if (parts[0] === 'formulas') node = formulasPage(parts[1] ? decodeURIComponent(parts[1]) : 'All');
     else if (parts[0] === 'english' || parts[0] === 'math') node = topic(parts[0], parts[1], parts[2]);
     else if (parts[0] === 'vocab') node = vocabPage(parts[1], parts[2]);
     else if (parts[0] === 'books') {

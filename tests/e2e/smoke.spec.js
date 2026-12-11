@@ -247,4 +247,19 @@ test.describe('Signed-in routes & API stubs', () => {
     expect(posted[0].message).toBe('Synthetic test error');
     expect(posted[0].page).toBe('/welcome');
   });
+
+  test('Wave 2 pages (/saved, /grid-in, /learning#cheatsheets, /learning#formulas) load cleanly', async ({ page }) => {
+    await mockSupabase(page);
+    const { pageErrors, consoleErrors } = attachErrorCollectors(page);
+
+    for (const p of ['/saved', '/grid-in', '/learning#cheatsheets', '/learning#formulas']) {
+      const res = await page.goto(p, { waitUntil: 'domcontentloaded' });
+      if (res) expect(res.status()).toBe(200);
+      await page.waitForLoadState('networkidle', { timeout: 3000 }).catch(() => {});
+      const txt = await page.evaluate(() => (document.body ? document.body.innerText.trim() : ''));
+      expect(txt.length).toBeGreaterThan(0);
+    }
+    expect(pageErrors).toEqual([]);
+    expect(consoleErrors).toEqual([]);
+  });
 });

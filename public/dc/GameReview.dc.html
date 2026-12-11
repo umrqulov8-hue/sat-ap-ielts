@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="/dc/katex/katex.min.css">
 <link rel="stylesheet" href="/dc/katex/ufq-math.css">
 <script src="/dc/math.js" defer></script>
+<script src="/dc/question-tools.js" defer></script>
 <script src="/dc/games-data.js"></script>
 <script src="/dc/_runtime/react.js"></script>
 <script src="/dc/_runtime/react-dom.js"></script>
@@ -497,7 +498,11 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <span class="pill2" style="background: {{it.stBg}}; color: {{it.stFg}}">{{it.status}}</span>
 <span class="pill2" style="background: #F4F6F8">{{it.dom}}</span>
 <span class="pill2" style="background: #F4F6F8">{{it.dLabel}}</span>
-<span style="margin-left: auto; font-size: 13px; color: rgba(0,48,73,.55)">Q{{it.n}}</span>
+<span style="margin-left: auto; display: inline-flex; align-items: center; gap: 6px">
+<button type="button" class="pill2" aria-pressed="{{it.saved}}" onClick="{{it.toggleSave}}" style="border: 1px solid rgba(0,48,73,.16); background: #fff; color: #003049; cursor: pointer; font: 600 12px/1.2 inherit">{{it.saveLabel}}</button>
+<button type="button" class="pill2" aria-label="Report question" title="Report question" onClick="{{it.report}}" style="border: 1px solid rgba(0,48,73,.16); background: #fff; color: #003049; cursor: pointer; font: 600 12px/1.2 inherit">⚑</button>
+<span style="font-size: 13px; color: rgba(0,48,73,.55)">Q{{it.n}}</span>
+</span>
 </div>
 <div class="qp"><ufq-math text="{{it.raw}}"></ufq-math></div>
 <div style="display: flex; flex-direction: column; gap: 8px">
@@ -701,8 +706,9 @@ const tong = (mood, hill) => {
 const GAME_NAME = { speed: 'Speed Round', survival: 'Survival', duel: 'Duel' };
 const GAME_HREF = { speed: '/games/speed', survival: '/games/survival', duel: '/games/duel' };
 class Component extends DCLogic {
-constructor(p) { super(p); this._enter = Wipe.read(); this.navRef = (el) => { this.navA = el; }; this.state = { st: 'loading', run: null, sample: false, f: 'all' }; }
-componentDidMount() { this.load(); }
+constructor(p) { super(p); this._enter = Wipe.read(); this.navRef = (el) => { this.navA = el; }; this._onSaved = () => this.forceUpdate(); this.state = { st: 'loading', run: null, sample: false, f: 'all' }; }
+componentDidMount() { window.addEventListener('ufq:saved-loaded', this._onSaved); this.load(); }
+componentWillUnmount() { window.removeEventListener('ufq:saved-loaded', this._onSaved); }
 componentDidUpdate() { if (this._sim !== this.props.simulate) { this._sim = this.props.simulate; this.load(); } }
 load() {
   GameData.simulate = this.props.simulate || 'none'; this._sim = this.props.simulate;
@@ -723,7 +729,11 @@ _rv() {
   const ST = { wrong: ['Wrong', '#C1121F', '#FFFFFF'], skipped: ['Skipped', '#F6DDB0', '#780000'], timeout: ['Time ran out', '#003049', '#FFFFFF'] };
   const items = all.filter(m => s.f === 'all' || m.how === s.f).map((m, k) => {
     const q = m.q, v = qView(q), st = ST[m.how] || ST.wrong;
+    const isSv = !!(window.UfqQTools && window.UfqQTools.isSaved(q.id));
     return { n: String(m.n), delay: (k * 0.06) + 's', status: st[0], stBg: st[1], stFg: st[2], dom: q.dom, dLabel: v.dLabel, blocks: v.blocks, ex: MathText.runs(q.ex || ''), exRaw: q.ex || '', raw: q.stem,
+      saved: isSv ? 'true' : 'false', saveLabel: isSv ? '★ Saved' : '☆ Save',
+      toggleSave: (e) => { if (window.UfqQTools) window.UfqQTools.toggleSave(q.id, e && e.currentTarget).then(() => this.forceUpdate()); },
+      report: () => { if (window.UfqQTools) window.UfqQTools.openReportModal(q.id); },
       opts: q.ch.map((c, i) => ({ k: LET[i], raw: c, runs: MathText.runs(c), s: i === q.a ? 'right' : i === m.my ? 'mine' : 'none', tag: i === q.a ? 'Correct' : i === m.my ? 'Your answer' : '' })) };
   });
   const name = GAME_NAME[run.game] || 'Game';

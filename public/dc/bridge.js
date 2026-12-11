@@ -780,7 +780,7 @@
   /* remove the design's sample-only areas and fix role-based links */
   var hideAdmin = document.createElement('style'); hideAdmin.textContent = 'a.nv[href="/admin"]{display:none!important}.drawer,.dlg,.dlg *{scrollbar-width:none}.drawer::-webkit-scrollbar,.dlg::-webkit-scrollbar,.dlg *::-webkit-scrollbar{display:none}'; (document.head || document.documentElement).appendChild(hideAdmin);
   function showAdminLink(role) {
-    if (role !== 'admin' && role !== 'owner' && role !== 'teacher') return false;
+    if (role !== 'admin' && role !== 'owner' && role !== 'teacher' && role !== 'editor') return false;
     var st2 = document.createElement('style');
     st2.textContent = 'a.nv[href="/admin"]{display:flex!important}';
     document.head.appendChild(st2);
@@ -1332,8 +1332,9 @@
         soft(Ufq.rest('/rest/v1/admin_audit?select=*&order=created_at.desc&limit=300'), []),
         soft(Ufq.rest('/rest/v1/invites?select=*&order=created_at.desc'), []),
         soft(rpc('get_all_presence'), []),
+        soft(me.id ? Ufq.rest('/rest/v1/profiles?select=role,display_name,email&id=eq.' + encodeURIComponent(me.id)) : Promise.resolve([]), []),
       ]).then(function (r) {
-        var profiles = r[0] || [], attempts = r[1] || [], logins = r[2] || [], statRows = r[3] || [], bank = r[4], sats = r[5] || [], audit = r[6] || [], invites = r[7] || [], presRows = r[8] || [];
+        var profiles = r[0] || [], attempts = r[1] || [], logins = r[2] || [], statRows = r[3] || [], bank = r[4], sats = r[5] || [], audit = r[6] || [], invites = r[7] || [], presRows = r[8] || [], myProf = (r[9] && r[9][0]) || null;
         var presBy = {}; presRows.forEach(function (x) { if (x.user_id && x.last_seen) presBy[x.user_id] = new Date(x.last_seen).getTime(); });
         var stats = {}; statRows.forEach(function (x) { stats[x.question_id] = { attempts: Number(x.attempts), correct: Number(x.correct) }; });
         var total = Object.keys(bank).reduce(function (t, k) { return t + bank[k]; }, 0);
@@ -1350,13 +1351,16 @@
           var isOnline = mine || (presTs && (Date.now() - presTs) <= 90000);
           var statusText = p.suspended ? 'Suspended' : isOnline ? 'Online' : lastTs ? ((Date.now() - lastTs) < 300000 ? 'Last seen recently' : 'Last seen ' + agoMin(lastTs)) : 'Never active';
           return { id: mine ? 1 : p.id, rid: p.id, n: mine ? 'You' : (p.display_name || (p.email || 'Student').split('@')[0]), e: p.email || '—',
-            r: p.role === 'owner' ? 'Owner' : p.role === 'admin' ? 'Admin' : p.role === 'teacher' ? 'Teacher' : 'Student', s: statusText,
+            r: p.role === 'owner' ? 'Owner' : p.role === 'admin' ? 'Admin' : p.role === 'teacher' ? 'Teacher' : p.role === 'editor' ? 'Editor' : 'Student', s: statusText,
             j: MON3[d.getMonth()] + ' ' + d.getFullYear(), la: isOnline ? 'Now' : lastTs ? agoMin(lastTs) : 'Never', m: best || '—', k: Object.keys(days).length ? streakOf(days) : '—', qd: sumT || '—', ac: sumT ? Math.round(sumC / sumT * 100) + '%' : '—' };
         });
         invites.filter(function (i) { return !i.accepted; }).forEach(function (i) {
-          users.push({ id: 'inv:' + i.email, rid: null, n: i.email.split('@')[0], e: i.email, r: i.role === 'admin' ? 'Admin' : i.role === 'teacher' ? 'Teacher' : 'Student', s: 'Invited', j: MON3[new Date(i.created_at).getMonth()] + ' ' + new Date(i.created_at).getFullYear(), la: 'Not yet', m: '—', k: '—', qd: '—', ac: '—' });
+          users.push({ id: 'inv:' + i.email, rid: null, n: i.email.split('@')[0], e: i.email, r: i.role === 'admin' ? 'Admin' : i.role === 'teacher' ? 'Teacher' : i.role === 'editor' ? 'Editor' : 'Student', s: 'Invited', j: MON3[new Date(i.created_at).getMonth()] + ' ' + new Date(i.created_at).getFullYear(), la: 'Not yet', m: '—', k: '—', qd: '—', ac: '—' });
         });
-        if (!users.some(function (u) { return u.id === 1; })) users.unshift({ id: 1, rid: me.id, n: 'You', e: me.email || '', r: 'Admin', s: 'Online', j: '—', la: 'Now', m: '—', k: '—', qd: '—', ac: '—' });
+        if (!users.some(function (u) { return u.id === 1; })) {
+          var myRole = myProf && myProf.role ? (myProf.role === 'owner' ? 'Owner' : myProf.role === 'admin' ? 'Admin' : myProf.role === 'teacher' ? 'Teacher' : myProf.role === 'editor' ? 'Editor' : 'Student') : 'Admin';
+          users.unshift({ id: 1, rid: me.id, n: 'You', e: (myProf && myProf.email) || me.email || '', r: myRole, s: 'Online', j: '—', la: 'Now', m: '—', k: '—', qd: '—', ac: '—' });
+        }
         // charts
         var daysBack = function (n) { var d = new Date(); d.setDate(d.getDate() - n); return d; };
         var signSeries = []; for (var i = 29; i >= 0; i--) { var key = dayKey(daysBack(i)); signSeries.push(logins.filter(function (l) { return l.login_date === key; }).length); }
@@ -1607,15 +1611,15 @@
     return next(0);
   };
   Ufq.adminDeleteQuestion = function (id) { clearBank(); return Ufq.rest('/rest/v1/questions?id=eq.' + id, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }); };
-  Ufq.setRole = function (profileId, role) { return rpc('set_user_role', { target_user_id: profileId, new_role: role === 'Admin' ? 'admin' : role === 'Owner' ? 'owner' : role === 'Teacher' ? 'teacher' : 'user' }); };
+  Ufq.setRole = function (profileId, role) { return rpc('set_user_role', { target_user_id: profileId, new_role: role === 'Admin' ? 'admin' : role === 'Owner' ? 'owner' : role === 'Teacher' ? 'teacher' : role === 'Editor' ? 'editor' : 'user' }); };
   Ufq.adminSuspend = function (profileId, flag) { return rpc('admin_set_suspended', { target: profileId, flag: flag }); };
   Ufq.adminRemove = function (profileId) { return rpc('admin_remove_user', { target: profileId }); };
   Ufq.adminTransfer = function (profileId) { return rpc('transfer_ownership', { new_owner: profileId }); };
   Ufq.adminInvite = function (email, role) {
     var me = Ufq.user() || {};
-    return Ufq.rest('/rest/v1/invites?on_conflict=email', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ email: email.toLowerCase(), role: role === 'Admin' ? 'admin' : role === 'Teacher' ? 'teacher' : 'user', invited_by: me.id, accepted: false }) }).then(function () {
+    return Ufq.rest('/rest/v1/invites?on_conflict=email', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ email: email.toLowerCase(), role: role === 'Admin' ? 'admin' : role === 'Teacher' ? 'teacher' : role === 'Editor' ? 'editor' : 'user', invited_by: me.id, accepted: false }) }).then(function () {
       var link = location.origin + '/auth';
-      location.href = 'mailto:' + encodeURIComponent(email) + '?subject=' + encodeURIComponent('You are invited to Ufq') + '&body=' + encodeURIComponent('Hi!\n\nI invited you to Ufq as ' + (role === 'Admin' ? 'an Admin' : role === 'Teacher' ? 'a Teacher' : 'a Student') + '. Sign up with this email address here:\n' + link + '\n');
+      location.href = 'mailto:' + encodeURIComponent(email) + '?subject=' + encodeURIComponent('You are invited to Ufq') + '&body=' + encodeURIComponent('Hi!\n\nI invited you to Ufq as ' + (role === 'Admin' ? 'an Admin' : role === 'Teacher' ? 'a Teacher' : role === 'Editor' ? 'an Editor' : 'a Student') + '. Sign up with this email address here:\n' + link + '\n');
     });
   };
   /* the whole bank, light, for the mock-test builder */

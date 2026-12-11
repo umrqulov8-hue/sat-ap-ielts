@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="/dc/katex/katex.min.css">
 <link rel="stylesheet" href="/dc/katex/ufq-math.css">
 <script src="/dc/math.js" defer></script>
+<script src="/dc/question-tools.js" defer></script>
 </head>
 <body>
 <x-dc>
@@ -205,9 +206,13 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <span style="padding: 6px 12px; border-radius: 10px; background: #EEF2F5">Correct <ufq-math text="{{m.right}}"></ufq-math></span>
 </div>
 <p style="margin: 0; font-size: 15px; color: rgba(0,48,73,.75)"><ufq-math text="{{m.why}}"></ufq-math></p>
-<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(0,48,73,.1)">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(0,48,73,.1)">
 <span style="display: inline-flex; gap: 6px; align-items: center; font-size: 13px; color: rgba(0,48,73,.65)">Right in a row <span aria-hidden="true" style="display: inline-flex; gap: 3px"><span style="width: 10px; height: 10px; border-radius: 50%; background: {{m.s1}}"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: {{m.s2}}"></span></span></span>
+<div style="display: inline-flex; align-items: center; gap: 6px">
+<button type="button" class="ghost" aria-pressed="{{m.saved}}" onClick="{{m.toggleSave}}" style="min-height: 36px; padding: 6px 12px; font-size: 13px">{{m.saveLabel}}</button>
+<button type="button" class="ghost" aria-label="Report question" title="Report question" onClick="{{m.report}}" style="min-height: 36px; padding: 6px 10px; font-size: 13px">⚑</button>
 <a href="{{m.redoHref}}" class="ghost" style="min-height: 40px">Redo</a>
+</div>
 </div>
 </article>
 </sc-for>
@@ -223,9 +228,12 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
 class Component extends DCLogic {
 constructor(props) { super(props); this.state = { topic: '', f: 'all', M: null };
+this._onSaved = () => this.forceUpdate();
 const off = window.Ufq.cover('Collecting your mistakes…');
 window.Ufq.mistakes(null, 200).then((M) => { off(); this.setState({ M }); }).catch((err) => { off(); window.Ufq.toast(err.message || 'Could not load your mistakes.'); this.setState({ M: [] }); });
 }
+componentDidMount() { window.addEventListener('ufq:saved-loaded', this._onSaved); }
+componentWillUnmount() { window.removeEventListener('ufq:saved-loaded', this._onSaved); }
 renderVals() {
 const s = this.state;
 const SAMPLE_M = [
@@ -255,11 +263,18 @@ const inTopic = s.topic !== '';
 const inT = M.filter(m => m[1] === s.topic);
 const list = inT.filter(m => s.f === 'all' || m[0] === s.f);
 const redo = (rows) => '/practice/session?ids=' + rows.slice(0, 200).map((m) => m[8]).join(',');
-const items = list.map(([t, domain, when, q, yours, right, why, streak, id], i) => ({
+const items = list.map(([t, domain, when, q, yours, right, why, streak, id], i) => {
+const isSv = !!(window.UfqQTools && window.UfqQTools.isSaved(id));
+return {
 type: TY[t][0], tagBg: TY[t][1], tagFg: TY[t][2], when, q, yours, right, why,
 redoHref: '/practice/session?ids=' + id,
+saved: isSv ? 'true' : 'false',
+saveLabel: isSv ? '★ Saved' : '☆ Save',
+toggleSave: (e) => { if (window.UfqQTools) window.UfqQTools.toggleSave(id, e && e.currentTarget).then(() => this.forceUpdate()); },
+report: () => { if (window.UfqQTools) window.UfqQTools.openReportModal(id); },
 s1: streak >= 1 ? '#003049' : '#E3E9EE', s2: streak >= 2 ? '#003049' : '#E3E9EE', delay: (i * 0.05).toFixed(2) + 's'
-}));
+};
+});
 const types = [['all', 'All'], ['misread', 'Misread'], ['concept', 'Concept'], ['careless', 'Careless'], ['time', 'Time']]
 .filter(([id]) => id === 'all' || inT.some(m => m[0] === id))
 .map(([id, label]) => ({ label, n: String(id === 'all' ? inT.length : inT.filter(m => m[0] === id).length), on: s.f === id ? 'true' : 'false', pick: () => this.setState({ f: id }) }));

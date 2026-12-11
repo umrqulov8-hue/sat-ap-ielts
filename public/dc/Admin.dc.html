@@ -17,6 +17,8 @@
 <script src="/dc/admin-health.js" defer></script>
 <script src="/dc/admin-errors.js" defer></script>
 <script src="/dc/admin-settings.js" defer></script>
+<script src="/dc/admin-quality.js" defer></script>
+<script src="/dc/admin-livemock.js" defer></script>
 <link rel="stylesheet" href="/dc/katex/katex.min.css">
 <link rel="stylesheet" href="/dc/katex/ufq-math.css">
 <script src="/dc/math.js" defer></script>
@@ -134,7 +136,7 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <style>
 /* ===== Admin ===== */
 .rb{display:inline-flex;align-items:center;height:26px;padding:0 11px;border-radius:999px;font:600 11px 'Inter Tight',sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
-.r-owner{background:#780000;color:#F6DDB0}.r-admin{background:#003049;color:#FFFFFF}.r-teacher{background:#E7F0F6;color:#003049}.r-student{background:#EEF2F5;color:#003049}.r-invited{background:transparent;color:#669BBC;box-shadow:inset 0 0 0 1px #669BBC}
+.r-owner{background:#780000;color:#F6DDB0}.r-admin{background:#003049;color:#FFFFFF}.r-teacher{background:#E7F0F6;color:#003049}.r-editor{background:#F6DDB0;color:#780000}.r-student{background:#EEF2F5;color:#003049}.r-invited{background:transparent;color:#669BBC;box-shadow:inset 0 0 0 1px #669BBC}
 .atabs{display:flex;gap:4px;padding:5px;border-radius:999px;background:#F1F4F7;width:max-content;max-width:100%;overflow-x:auto;scrollbar-width:none}.atabs::-webkit-scrollbar{display:none}
 .atab{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 18px;border:0;border-radius:999px;background:transparent;font:600 14px 'Inter Tight',sans-serif;color:rgba(0,48,73,.66);cursor:pointer;white-space:nowrap;transition:background .45s cubic-bezier(.16,1,.3,1),color .35s,box-shadow .45s}
 .atab:hover{color:#003049}
@@ -435,8 +437,25 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <div class="segs"><sc-for list="{{domSegs}}" as="r" hint-placeholder-count="5"><button type="button" class="sg" aria-pressed="{{r.on}}" onClick="{{r.pick}}">{{r.l}}</button></sc-for></div>
 <div class="segs"><sc-for list="{{difSegs}}" as="r" hint-placeholder-count="4"><button type="button" class="sg" aria-pressed="{{r.on}}" onClick="{{r.pick}}">{{r.l}}</button></sc-for></div>
 </div>
+<div class="tbar" style="padding: 8px 12px; border-radius: 14px; background: #F4F6F8; gap: 8px">
+<button type="button" class="ib" onClick="{{selectAllInFilter}}">{{selectAllLabel}}</button>
+<sc-if value="{{hasQSel}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 13px; font-weight: 600; color: #003049">{{bulkCount}} selected</span>
+<button type="button" class="ib" onClick="{{bulkDiffEasy}}" disabled="{{bulkBusy}}">Easy</button>
+<button type="button" class="ib" onClick="{{bulkDiffMed}}" disabled="{{bulkBusy}}">Medium</button>
+<button type="button" class="ib" onClick="{{bulkDiffHard}}" disabled="{{bulkBusy}}">Hard</button>
+<select class="ainp" value="{{bulkDom}}" onChange="{{setBulkDom}}" aria-label="Bulk set domain" style="width: auto; min-height: 34px; padding: 4px 10px; font-size: 13px">
+<sc-for list="{{bulkDomOpts}}" as="d"><option value="{{d}}">{{d}}</option></sc-for>
+</select>
+<button type="button" class="ib" onClick="{{bulkSetDom}}" disabled="{{bulkBusy}}">Set domain</button>
+<button type="button" class="ib" onClick="{{bulkPredOn}}" disabled="{{bulkBusy}}">Prediction ON</button>
+<button type="button" class="ib" onClick="{{bulkPredOff}}" disabled="{{bulkBusy}}">Prediction OFF</button>
+<sc-if value="{{isOwner}}" hint-placeholder-val="{{ false }}"><button type="button" class="ib" onClick="{{askBulkDel}}" disabled="{{bulkBusy}}" style="color: #C1121F; border-color: rgba(193,18,31,.35)">Delete selected</button></sc-if>
+</sc-if>
+</div>
 <div style="display: flex; flex-direction: column; gap: 10px">
 <sc-for list="{{qRows}}" as="x" hint-placeholder-count="8"><div class="qrow ti" style="animation-delay: {{x.dl}}">
+<input type="checkbox" checked="{{x.checked}}" onChange="{{x.toggleSel}}" aria-label="Select {{x.id}}" style="width: 16px; height: 16px; flex: none; cursor: pointer; accent-color: #003049">
 <span class="qid">{{x.id}}</span>
 <sc-if value="{{x.hasImg}}" hint-placeholder-val="{{ false }}"><span class="qthumb"><img src="{{x.img}}" alt="" loading="lazy" decoding="async"></span></sc-if>
 <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1"><span class="qstem"><ufq-math text="{{x.raw}}"></ufq-math></span><span style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 12px; color: rgba(0,48,73,.65)"><span class="ktag">{{x.dom}}</span><span>{{x.sk}}</span><span>·</span><span>{{x.t}}</span><span>·</span><span class="dots" aria-label="{{x.dl2}}"><i style="opacity: 1"></i><i style="opacity: {{x.o2}}"></i><i style="opacity: {{x.o3}}"></i></span><span>{{x.dl2}}</span><sc-if value="{{x.hasImg}}" hint-placeholder-val="{{ false }}"><span class="ktag fig">{{x.figL}}</span></sc-if></span></div>
@@ -471,6 +490,7 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 
 <!-- ================= VIDEOS ================= -->
 <sc-if value="{{pBooks}}" hint-placeholder-val="{{ false }}"><div class="pane"><div id="ufq-admin-books"></div></div></sc-if>
+<sc-if value="{{pQuality}}" hint-placeholder-val="{{ false }}"><div class="pane"><div id="ufq-admin-quality"></div></div></sc-if>
 <sc-if value="{{pVocab}}" hint-placeholder-val="{{ false }}"><div class="pane"><div id="ufq-admin-vocab"></div></div></sc-if>
 <sc-if value="{{pReports}}" hint-placeholder-val="{{ false }}"><div class="pane"><div id="ufq-admin-reports"></div></div></sc-if>
 <sc-if value="{{pFeedback}}" hint-placeholder-val="{{ false }}"><div class="pane"><div id="ufq-admin-feedback"></div></div></sc-if>
@@ -478,6 +498,7 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <sc-if value="{{pHealth}}" hint-placeholder-val="{{ false }}"><div class="pane"><div id="ufq-admin-health"></div></div></sc-if>
 <sc-if value="{{pErrors}}" hint-placeholder-val="{{ false }}"><div class="pane"><div id="ufq-admin-errors"></div></div></sc-if>
 <sc-if value="{{pSettings}}" hint-placeholder-val="{{ false }}"><div class="pane"><div id="ufq-admin-settings"></div></div></sc-if>
+<sc-if value="{{pLiveMock}}" hint-placeholder-val="{{ false }}"><div class="pane"><div id="ufq-admin-livemock"></div></div></sc-if>
 <sc-if value="{{pVideos}}" hint-placeholder-val="{{ false }}">
 <div class="pane" style="display: flex; flex-direction: column; gap: 16px">
 <div class="acard" style="display: flex; flex-direction: column; gap: 12px">
@@ -612,6 +633,14 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <div class="acard" style="display: flex; flex-direction: column; gap: 4px">
 <sc-for list="{{audAll}}" as="a" hint-placeholder-count="8"><div class="logrow ti" style="animation-delay: {{a.dl}}"><span class="lav">{{a.ini}}</span><span style="flex: 1; min-width: 0"><b>{{a.who}}</b> {{a.a}}</span><span class="ktag">{{a.k}}</span><span style="font-size: 13px; color: rgba(0,48,73,.55); white-space: nowrap">{{a.t}}</span></div></sc-for>
 </div>
+<sc-if value="{{hasChanges}}" hint-placeholder-val="{{ false }}">
+<div class="acard" style="display: flex; flex-direction: column; gap: 8px">
+<span class="cap" style="color: #669BBC">Recent changes (30 days · Undo)</span>
+<sc-for list="{{changeRows}}" as="c" hint-placeholder-count="5">
+<div class="logrow ti"><span class="lav">{{c.ini}}</span><span style="flex: 1; min-width: 0"><b>{{c.who}}</b> {{c.desc}}</span><span class="ktag">{{c.tbl}}</span><span style="font-size: 12px; color: rgba(0,48,73,.55); white-space: nowrap">{{c.when}}</span><sc-if value="{{c.canUndo}}" hint-placeholder-val="{{ false }}"><button type="button" class="ib" onClick="{{c.undo}}" disabled="{{c.busy}}">Undo</button></sc-if><sc-if value="{{c.isUndone}}" hint-placeholder-val="{{ false }}"><span class="ktag" style="background: #EEF2F5; color: rgba(0,48,73,.65)">Undone</span></sc-if></div>
+</sc-for>
+</div>
+</sc-if>
 </div>
 </sc-if>
 
@@ -774,7 +803,7 @@ const errText = (err) => { const m = String((err && err.message) || err || ''); 
 class Component extends DCLogic {
 constructor(props) {
 super(props);
-this.state = { tab: 'overview', q: '', rf: 'All', sf: 'All', sel: 0, users: [{ id: 1, rid: null, n: 'You', e: window.Ufq.email(), r: 'Admin', s: 'Online', j: '—', la: 'Now', m: '—', k: '—', qd: '—', ac: '—' }], qs: [], ts: [], total: 0, idBySlug: {}, slugById: {}, kpi: { students: 0, active: 0, tests7: 0, avgScore: 0 }, sig: new Array(30).fill(0), wauS: new Array(8).fill(0), histS: [], domS: [], hardQ: [], sec: 'math', po: false, bankBySlug: {}, predBySlug: {}, schema: true, imp: null, qlim: 20, aud: [], dlg: '', conf: '', toast: '', qq: '', df: 'All', dif: 'All', af: 'All', invE: '', invR: 'Student', ed: null, tb: null, delq: null, delt: null, qBusy: false, bank: null, used: {}, stats: {}, vids: null, vT: '', vU: '', vD: '', vTag: '', vS: 'Algebra', nReports: 0, nFeedback: 0, retRows: [], funnelRows: [], retState: null, funnelState: null, userDetail: null, userDetailErr: false, aiUsage: null, aiState: null };
+this.state = { tab: 'overview', q: '', rf: 'All', sf: 'All', sel: 0, users: [{ id: 1, rid: null, n: 'You', e: window.Ufq.email(), r: 'Admin', s: 'Online', j: '—', la: 'Now', m: '—', k: '—', qd: '—', ac: '—' }], qs: [], ts: [], total: 0, idBySlug: {}, slugById: {}, kpi: { students: 0, active: 0, tests7: 0, avgScore: 0 }, sig: new Array(30).fill(0), wauS: new Array(8).fill(0), histS: [], domS: [], hardQ: [], sec: 'math', po: false, bankBySlug: {}, predBySlug: {}, schema: true, imp: null, qlim: 20, aud: [], dlg: '', conf: '', toast: '', qq: '', df: 'All', dif: 'All', af: 'All', invE: '', invR: 'Student', ed: null, tb: null, delq: null, delt: null, qBusy: false, bank: null, used: {}, stats: {}, vids: null, vT: '', vU: '', vD: '', vTag: '', vS: 'Algebra', nReports: 0, nFeedback: 0, retRows: [], funnelRows: [], retState: null, funnelState: null, userDetail: null, userDetailErr: false, aiUsage: null, aiState: null, qSel: {}, bulkDom: 'Algebra', bulkBusy: false, changes: [], undoBusyId: null };
 window.Ufq.videos().then((vids) => this.setState({ vids })).catch(() => this.setState({ vids: [] }));
 window.Ufq.adminAnalyticsV2().then((v2) => this.setState({
   retRows: v2.retention || [],
@@ -802,19 +831,58 @@ if (typeof window !== 'undefined' && !this._v2Ev) {
     if (match) { this.setState({ tab: 'users' }); this.openUser(match.id); }
     else this.say('User not found in current list.');
   });
+  window.addEventListener('ufq:edit-question', (ev) => {
+    const qid = ev.detail && (ev.detail.question_id || ev.detail.questionId || ev.detail.id);
+    if (!qid) return;
+    const found = (this.state.qs || []).find((x) => x.id === qid);
+    if (found) { this.openEd(found); return; }
+    window.Ufq.rest('/rest/v1/questions?select=*&id=eq.' + encodeURIComponent(qid))
+      .then((rows) => {
+        const row = rows && rows[0];
+        if (!row) { this.say('Question not found.'); return; }
+        const slug = (this.state.slugById || {})[row.subject_id] || '';
+        const mc = row.question_type !== 'written';
+        const opts = Array.isArray(row.options) ? row.options : [];
+        const dom = Object.keys(window.Ufq.CATALOG).reduce((acc, sec) => {
+          const m = window.Ufq.CATALOG[sec].domains.find((d) => d.slugs.indexOf(slug) >= 0);
+          return m ? m.name : acc;
+        }, 'Algebra');
+        const sec = window.Ufq.CATALOG.english.domains.some((d) => d.slugs.indexOf(slug) >= 0) ? 'english' : 'math';
+        const diffMap = { easy: 1, medium: 2, hard: 3, elite: 3, mixing: 2 };
+        this.openEd({
+          id: row.id, sec, slug, dom,
+          passage: row.passage || '', pred: !!row.is_prediction,
+          stem: row.question_text || '', t: mc ? 'MC' : 'Grid',
+          ch: mc ? opts.concat(['', '', '', '']).slice(0, Math.max(4, opts.length)) : ['', '', '', ''],
+          c: mc ? Math.max(0, row.correct_index || 0) : 0,
+          ans: mc ? '' : (row.explanation || ''), ex: mc ? (row.explanation || '') : '',
+          d: diffMap[row.difficulty] || 2, sk: row.skill || '',
+          img: row.image_url || '', lay: 'auto', iw: 0, ih: 0
+        });
+      })
+      .catch((err) => this.say(errText(err)));
+  });
 }
 const off = window.Ufq.cover('Loading the admin data…');
 window.Ufq.adminLoad().then((D) => {
   off();
-  this.setState({ bankBySlug: D.bankBySlug, predBySlug: D.predBySlug, schema: D.schema, users: D.users, qs: D.questions, ts: D.tests, total: D.total, idBySlug: D.idBySlug, slugById: D.slugById, aud: D.aud, kpi: D.kpi, used: D.used || {}, stats: D.stats || {}, sig: D.sig, wauS: D.wau, histS: D.hist, domS: D.domAcc, hardQ: D.hardest });
   const meLoaded = (D.users || []).find((u) => u.id === 1);
-  if ((!meLoaded || meLoaded.r !== 'Teacher') && window.Ufq.adminAiUsage) {
+  const isEd = meLoaded && meLoaded.r === 'Editor';
+  this.setState(Object.assign({
+    bankBySlug: D.bankBySlug, predBySlug: D.predBySlug, schema: D.schema,
+    users: isEd ? (D.users || []).filter((u) => u.id === 1) : D.users,
+    qs: D.questions, ts: D.tests, total: D.total, idBySlug: D.idBySlug, slugById: D.slugById,
+    aud: D.aud, kpi: isEd ? { students: 0, active: 0, tests7: 0, avgScore: 0 } : D.kpi,
+    used: D.used || {}, stats: D.stats || {}, sig: D.sig, wauS: D.wau, histS: D.hist, domS: D.domAcc, hardQ: D.hardest
+  }, isEd ? { tab: 'questions' } : {}));
+  if ((!meLoaded || (meLoaded.r !== 'Teacher' && meLoaded.r !== 'Editor')) && window.Ufq.adminAiUsage) {
     window.Ufq.adminAiUsage(30).then((ai) => this.setState({ aiUsage: ai, aiState: { ok: true, err: '', missing: false } })).catch((err) => {
       const msg = String((err && err.message) || err || 'Request failed');
       this.setState({ aiState: { ok: false, err: msg, missing: /PGRST202|404|Could not find the function/i.test(msg) } });
     });
   }
 }).catch((err) => { off(); window.Ufq.toast(errText(err)); });
+this.loadChanges();
 this._uTimer = setInterval(() => {
   if (this.state.tab === 'users' && !document.hidden) {
     window.Ufq.adminLoad().then((D) => { this.setState({ users: D.users }); }).catch(() => {});
@@ -828,6 +896,75 @@ window.Ufq.adminQuestions({ term: f.qq, sec: f.sec, dom: f.df, diff: f.dif, pred
 }
 refreshCounts() {
 Promise.all([window.Ufq.bankCounts(), window.Ufq.predictionCounts()]).then(([bankBySlug, predBySlug]) => this.setState({ bankBySlug, predBySlug, total: Object.keys(bankBySlug).reduce((t, k) => t + bankBySlug[k], 0) })).catch(() => {});
+}
+loadChanges() {
+  const since = new Date(Date.now() - 30 * 86400000).toISOString();
+  window.Ufq.rest('/rest/v1/admin_changes?select=*&created_at=gte.' + encodeURIComponent(since) + '&order=created_at.desc&limit=50')
+    .then((rows) => this.setState({ changes: Array.isArray(rows) ? rows : [] }))
+    .catch(() => {});
+}
+recordChange(tableName, rowId, before, after) {
+  const u = window.Ufq.user() || {};
+  const whoName = (window.Ufq.displayName && window.Ufq.displayName()) || 'Admin';
+  window.Ufq.rest('/rest/v1/admin_changes', {
+    method: 'POST',
+    headers: { Prefer: 'return=minimal' },
+    body: JSON.stringify({ who: u.id || null, who_name: whoName, table_name: tableName, row_id: String(rowId), before: before || null, after: after || null })
+  }).then(() => this.loadChanges()).catch(() => {});
+}
+undoChange(c) {
+  if (!c || c.undone_at || this.state.undoBusyId) return;
+  this.setState({ undoBusyId: c.id });
+  const tbl = encodeURIComponent(c.table_name);
+  const rid = encodeURIComponent(c.row_id);
+  const stripRO = (obj) => {
+    if (!obj || typeof obj !== 'object') return obj;
+    const copy = Object.assign({}, obj);
+    delete copy.updated_at;
+    return copy;
+  };
+  const sameRow = (cur, expected) => {
+    if (!cur && !expected) return true;
+    if (!cur || !expected) return false;
+    return Object.keys(expected).every((k) => {
+      if (k === 'updated_at' || k === 'created_at') return true;
+      return JSON.stringify(cur[k] === undefined ? null : cur[k]) === JSON.stringify(expected[k] === undefined ? null : expected[k]);
+    });
+  };
+  window.Ufq.rest('/rest/v1/' + tbl + '?select=*&id=eq.' + rid)
+    .then((rows) => {
+      const cur = rows && rows[0] ? rows[0] : null;
+      if (c.after === null) {
+        if (cur) throw new Error('Cannot undo: this row was recreated after deletion.');
+      } else if (!sameRow(cur, c.after)) {
+        throw new Error('Cannot undo: this item was modified after this change.');
+      }
+      if (c.before === null) {
+        return window.Ufq.rest('/rest/v1/' + tbl + '?id=eq.' + rid, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+      }
+      if (c.after === null) {
+        return window.Ufq.rest('/rest/v1/' + tbl, { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(stripRO(c.before)) });
+      }
+      const patch = stripRO(c.before);
+      delete patch.id;
+      delete patch.created_at;
+      return window.Ufq.rest('/rest/v1/' + tbl + '?id=eq.' + rid, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(patch) });
+    })
+    .then(() => window.Ufq.rest('/rest/v1/admin_changes?id=eq.' + c.id, {
+      method: 'PATCH',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify({ undone_at: new Date().toISOString() })
+    }))
+    .then(() => {
+      this.setState({ undoBusyId: null });
+      this.say('Change undone.', { aud: this.log('undid ' + c.table_name + ' change #' + c.id, 'Content') });
+      this.loadChanges();
+      if (c.table_name === 'questions') { this.refreshCounts(); this.reloadQs(); }
+    })
+    .catch((err) => {
+      this.setState({ undoBusyId: null });
+      this.say(errText(err));
+    });
 }
 log(a, k) { window.Ufq.adminLog(a, k); return [{ who: 'You', a, k, t: 'Just now' }].concat(this.state.aud); }
 say(msg, extra) { clearTimeout(this._tt); this.setState(Object.assign({ toast: msg }, extra || {})); this._tt = setTimeout(() => this.setState({ toast: '' }), 2800); }
@@ -874,26 +1011,30 @@ this.setState({ bank, dlg: 't', tb: { id: t ? t.id : 0, n: t ? t.n : '', size, m
 saveT() {
 const s = this.state, b = s.tb, name = b.n.trim(); const mods = {};
 b.mods.forEach((m) => { mods[m.key] = Object.keys(m.picks).filter((k) => m.picks[k]); });
-window.Ufq.adminSaveMock({ id: b.id || null, title: name, size: b.size }, mods).then((row) => {
-const counts = { m1: mods.m1.length, m2_hard: mods.m2_hard.length, m2_easy: mods.m2_easy.length };
-const total = counts.m1 + counts.m2_hard + counts.m2_easy; const full = counts.m1 && counts.m2_hard && counts.m2_easy;
-const used = Object.assign({}, s.used); Object.keys(used).forEach((k) => { if (used[k] === row.id) delete used[k]; });
-['m1', 'm2_hard', 'm2_easy'].forEach((k) => mods[k].forEach((qid) => { used[qid] = row.id; }));
-const prev = s.ts.find((t) => t.id === row.id);
-const rec = { id: row.id, n: name, ty: 'Adaptive mock', st: full ? 'Published' : 'Incomplete', at: prev ? prev.at : 0, avg: prev ? prev.avg : '—', q: total, size: b.size, counts, mods: [] };
-const ts = prev ? s.ts.map((t) => t.id === row.id ? rec : t) : s.ts.concat([rec]);
-this.say('“' + name + '” saved' + (full ? ' — students can take it now.' : '. Fill all three modules to publish it.'), { ts, used, dlg: '', tb: null, aud: this.log((prev ? 'edited mock test ' : 'created mock test ') + name, 'Content'), tab: 'tests' });
-}).catch((err) => this.say(errText(err)));
+const beforeP = b.id ? window.Ufq.rest('/rest/v1/mock_tests?select=*&id=eq.' + encodeURIComponent(b.id)).then((r) => (r && r[0]) || null).catch(() => null) : Promise.resolve(null);
+beforeP.then((beforeRow) => window.Ufq.adminSaveMock({ id: b.id || null, title: name, size: b.size }, mods).then((row) => {
+  this.recordChange('mock_tests', row.id, beforeRow, row);
+  const counts = { m1: mods.m1.length, m2_hard: mods.m2_hard.length, m2_easy: mods.m2_easy.length };
+  const total = counts.m1 + counts.m2_hard + counts.m2_easy; const full = counts.m1 && counts.m2_hard && counts.m2_easy;
+  const used = Object.assign({}, s.used); Object.keys(used).forEach((k) => { if (used[k] === row.id) delete used[k]; });
+  ['m1', 'm2_hard', 'm2_easy'].forEach((k) => mods[k].forEach((qid) => { used[qid] = row.id; }));
+  const prev = s.ts.find((t) => t.id === row.id);
+  const rec = { id: row.id, n: name, ty: 'Adaptive mock', st: full ? 'Published' : 'Incomplete', at: prev ? prev.at : 0, avg: prev ? prev.avg : '—', q: total, size: b.size, counts, mods: [] };
+  const ts = prev ? s.ts.map((t) => t.id === row.id ? rec : t) : s.ts.concat([rec]);
+  this.say('“' + name + '” saved' + (full ? ' — students can take it now.' : '. Fill all three modules to publish it.'), { ts, used, dlg: '', tb: null, aud: this.log((prev ? 'edited mock test ' : 'created mock test ') + name, 'Content'), tab: 'tests' });
+})).catch((err) => this.say(errText(err)));
 }
 saveQ() {
 const s = this.state, e = s.ed;
 if (!e.stem.trim()) { this.say('Write the question first.'); return; }
-window.Ufq.adminSaveQuestion(e, s.idBySlug).then((row) => {
-const isNew = !e.id;
-const next = { sec: e.sec, df: 'All', po: false, dif: 'All', qq: '' };
-this.say(id0(row.id) + ' saved to the question bank.', Object.assign({ dlg: '', ed: null, bank: null, aud: this.log((isNew ? 'added question ' : 'edited question ') + id0(row.id), 'Content'), tab: 'questions' }, isNew || e.sec !== s.sec ? next : {}));
-this.refreshCounts(); this.reloadQs(isNew || e.sec !== s.sec ? next : {});
-}).catch((err) => this.say(errText(err)));
+const isNew = !e.id || /^Q-/.test(String(e.id));
+const beforeP = isNew ? Promise.resolve(null) : window.Ufq.rest('/rest/v1/questions?select=*&id=eq.' + encodeURIComponent(e.id)).then((r) => (r && r[0]) || null).catch(() => null);
+beforeP.then((beforeRow) => window.Ufq.adminSaveQuestion(e, s.idBySlug).then((row) => {
+  this.recordChange('questions', row.id, beforeRow, row);
+  const next = { sec: e.sec, df: 'All', po: false, dif: 'All', qq: '' };
+  this.say(id0(row.id) + ' saved to the question bank.', Object.assign({ dlg: '', ed: null, bank: null, aud: this.log((isNew ? 'added question ' : 'edited question ') + id0(row.id), 'Content'), tab: 'questions' }, isNew || e.sec !== s.sec ? next : {}));
+  this.refreshCounts(); this.reloadQs(isNew || e.sec !== s.sec ? next : {});
+})).catch((err) => this.say(errText(err)));
 }
 renderVals() {
 const s = this.state;
@@ -901,17 +1042,18 @@ if (!this._kh && typeof window !== 'undefined') { this._kh = (ev) => { if (ev.ke
 const me = s.users.find(u => u.id === 1);
 const isOwner = me.r === 'Owner';
 const isTeacher = me.r === 'Teacher';
-const canManageUsers = !isTeacher;
+const isEditor = me.r === 'Editor';
+const canManageUsers = !isTeacher && !isEditor;
 const rk = (r) => r.toLowerCase();
 const stC = (st) => (st === 'Online' || st === 'Active') ? '#16A34A' : st === 'Suspended' ? RED : st === 'Invited' ? '#F6DDB0' : '#94A3B8';
-const av = (u) => u.r === 'Owner' ? ['#780000', '#F6DDB0'] : u.r === 'Admin' ? [NAVY, '#FFFFFF'] : u.r === 'Teacher' ? [BLUE, '#FFFFFF'] : ['#EEF2F5', NAVY];
+const av = (u) => u.r === 'Owner' ? ['#780000', '#F6DDB0'] : u.r === 'Admin' ? [NAVY, '#FFFFFF'] : u.r === 'Teacher' ? [BLUE, '#FFFFFF'] : u.r === 'Editor' ? ['#F6DDB0', '#780000'] : ['#EEF2F5', NAVY];
 const nFlag = 0;
-const ALL_T = [['overview', 'Overview'], ['users', 'Users'], ['questions', 'Questions'], ['tests', 'Tests'], ['videos', 'Videos'], ['books', 'Book Box'], ['vocab', 'Vocabulary'], ['reports', 'Reports'], ['feedback', 'Feedback'], ['announce', 'Announcements'], ['analytics', 'Analytics'], ['health', 'System'], ['errors', 'Errors'], ['settings', 'Settings'], ['roles', 'Roles'], ['activity', 'Activity']];
-const T = isTeacher ? ALL_T.filter(([k]) => ['overview', 'users', 'reports', 'analytics'].indexOf(k) >= 0) : ALL_T;
+const ALL_T = [['overview', 'Overview'], ['users', 'Users'], ['questions', 'Questions'], ['quality', 'Question quality'], ['tests', 'Tests'], ['livemock', 'Live mocks'], ['videos', 'Videos'], ['books', 'Book Box'], ['vocab', 'Vocabulary'], ['reports', 'Reports'], ['feedback', 'Feedback'], ['announce', 'Announcements'], ['analytics', 'Analytics'], ['health', 'System'], ['errors', 'Errors'], ['settings', 'Settings'], ['roles', 'Roles'], ['activity', 'Activity']];
+const T = isTeacher ? ALL_T.filter(([k]) => ['overview', 'users', 'reports', 'analytics'].indexOf(k) >= 0) : isEditor ? ALL_T.filter(([k]) => ['questions', 'tests', 'videos', 'books', 'vocab', 'quality'].indexOf(k) >= 0) : ALL_T;
 const tabs = T.map(([k, label]) => ({ label, on: s.tab === k ? 'true' : 'false', badge: k === 'questions' && nFlag ? String(nFlag) : k === 'reports' && s.nReports ? String(s.nReports) : k === 'feedback' && s.nFeedback ? String(s.nFeedback) : '', pick: () => this.setState({ tab: k, sel: 0 }) }));
 const go = (k) => () => this.setState({ tab: k });
 /* overview */
-const students = s.users.filter(u => u.r === 'Student' && u.s !== 'Invited');
+const students = isEditor ? [] : s.users.filter(u => u.r === 'Student' && u.s !== 'Invited');
 const kpis = [
 { l: 'Questions in bank', v: s.total.toLocaleString('en-US'), d: 'live', dc: BLUE },
 { l: 'Students', v: String(students.length), d: s.kpi.active + ' active this week', dc: BLUE },
@@ -935,12 +1077,12 @@ const audMap = (a, i) => ({ who: a.who, a: a.a, k: a.k, t: a.t, ini: ini(a.who),
 const audTop = s.aud.slice(0, 5).map(audMap);
 /* users */
 const qn = s.q.trim().toLowerCase();
-const RF = ['All', 'Owner', 'Admin', 'Teacher', 'Student'];
+const RF = ['All', 'Owner', 'Admin', 'Editor', 'Teacher', 'Student'];
 const roleSegs = RF.map(r => ({ l: r === 'All' ? 'All' : r + (r === 'Owner' ? '' : 's'), n: r === 'All' ? s.users.length : s.users.filter(u => u.r === r).length, on: s.rf === r ? 'true' : 'false', pick: () => this.setState({ rf: r }) }));
 const statSegs = ['All', 'Online', 'Offline', 'Suspended', 'Invited'].map(r => ({ l: r, on: s.sf === r ? 'true' : 'false', pick: () => this.setState({ sf: r }) }));
 const matchStat = (st) => s.sf === 'All' || (s.sf === 'Online' ? st === 'Online' : s.sf === 'Offline' ? /^(Last seen|Never)/.test(st) : st === s.sf);
-const filtered = s.users.filter(u => (s.rf === 'All' || u.r === s.rf) && matchStat(u.s) && (!qn || (u.n + ' ' + u.e).toLowerCase().indexOf(qn) >= 0));
-const userRows = filtered.map((u, i) => { const c = av(u); return { n: u.n, e: isTeacher ? '' : u.e, r: u.r, rk: rk(u.r), s: u.s, sc: stC(u.s), m: u.m, k: u.k, la: u.la, ini: ini(u.n), avb: c[0], avc: c[1], dl: Math.min(i * 0.03, 0.36) + 's', open: () => this.openUser(u.id) }; });
+const filtered = isEditor ? [] : s.users.filter(u => (s.rf === 'All' || u.r === s.rf) && matchStat(u.s) && (!qn || (u.n + ' ' + u.e).toLowerCase().indexOf(qn) >= 0));
+const userRows = isEditor ? [] : filtered.map((u, i) => { const c = av(u); return { n: u.n, e: isTeacher ? '' : u.e, r: u.r, rk: rk(u.r), s: u.s, sc: stC(u.s), m: u.m, k: u.k, la: u.la, ini: ini(u.n), avb: c[0], avc: c[1], dl: Math.min(i * 0.03, 0.36) + 's', open: () => this.openUser(u.id) }; });
 /* drawer */
 const du0 = s.users.find(u => u.id === s.sel);
 let du = {}, duSub = '', roleOpts = [], roleNote = '', suspendL = 'Suspend', acctOp = '1', acctPe = 'auto';
@@ -950,9 +1092,9 @@ const duEmail = isTeacher ? '' : (du0.e || '');
 du = Object.assign({}, du0, { e: duEmail, rk: rk(du0.r), sc: stC(du0.s), ini: ini(du0.n), avb: c[0], avc: c[1] });
 duSub = (duEmail ? duEmail + ' · ' : '') + 'joined ' + du0.j;
 const self = du0.id === 1;
-const D = { Student: 'Learns, practises and takes mocks.', Teacher: 'Runs the Community: chats, members, moderation. No admin panel.', Admin: 'Manages questions, tests and students.', Owner: 'Full control, including roles. Only one.' };
-const LOW = ['Student', 'Teacher']; const meAdmin = me.r === 'Admin' || isOwner; const canEdit = !self && du0.s !== 'Invited' && (isOwner || (meAdmin && LOW.indexOf(du0.r) >= 0));
-roleOpts = ['Student', 'Teacher', 'Admin', 'Owner'].map(r => ({ r, d: D[r], on: du0.r === r ? 'true' : 'false', op: (canEdit && (isOwner || LOW.indexOf(r) >= 0)) || du0.r === r ? '1' : '.45', pick: () => {
+const D = { Student: 'Learns, practises and takes mocks.', Teacher: 'Runs the Community: chats, members, moderation. No admin panel.', Editor: 'Content only: Questions, Tests, Videos, Book Box, Vocabulary, Question quality.', Admin: 'Manages questions, tests and students.', Owner: 'Full control, including roles. Only one.' };
+const LOW = ['Student', 'Teacher', 'Editor']; const meAdmin = me.r === 'Admin' || isOwner; const canEdit = !self && du0.s !== 'Invited' && (isOwner || (meAdmin && LOW.indexOf(du0.r) >= 0));
+roleOpts = ['Student', 'Teacher', 'Editor', 'Admin', 'Owner'].map(r => ({ r, d: D[r], on: du0.r === r ? 'true' : 'false', op: (canEdit && (isOwner || LOW.indexOf(r) >= 0)) || du0.r === r ? '1' : '.45', pick: () => {
 if (du0.r === r) return;
 if (!isOwner && !(meAdmin && LOW.indexOf(r) >= 0 && LOW.indexOf(du0.r) >= 0)) return this.say('Only the Owner can change admin roles.');
 if (self) return this.say('Transfer ownership to someone else to change your own role.');
@@ -972,7 +1114,8 @@ transfer: du0 ? ['Transfer ownership?', du0.n + ' becomes the Owner with full co
 suspend: du0 ? (du0.s === 'Suspended' ? ['Reactivate ' + du0.n + '?', 'They can sign in and study again straight away.', '', 'Reactivate'] : ['Suspend ' + du0.n + '?', 'They can’t sign in until you reactivate them. Their progress is kept.', '', 'Suspend']) : null,
 remove: du0 ? (du0.s === 'Invited' ? ['Cancel the invite for ' + du0.e + '?', 'They keep no access.', '', 'Cancel invite'] : ['Remove ' + du0.n + '?', 'Their account, plan and results are deleted for good.', 'REMOVE', 'Remove user']) : null,
 delt: s.delt ? ['Delete “' + s.delt.n + '”?', 'Its questions go back to the bank and can be used in another mock test. Students’ saved results are kept.', '', 'Delete test'] : null,
-delq: s.delq ? ['Delete ' + id0(s.delq.id) + '?', 'The question is removed from the bank for every student. Results already saved are kept.', '', 'Delete question'] : null
+delq: s.delq ? ['Delete ' + id0(s.delq.id) + '?', 'The question is removed from the bank for every student. Results already saved are kept.', '', 'Delete question'] : null,
+bulkdel: s.dlg === 'bulkdel' ? ['Delete ' + Object.keys(s.qSel || {}).length + ' selected questions?', 'This permanently removes all selected questions from the bank. Type DELETE to confirm.', 'DELETE', 'Delete selected'] : null
 };
 const CF = CFS[s.dlg] || null;
 const cfOk = CF && (!CF[2] || s.conf.trim() === CF[2]);
@@ -980,8 +1123,19 @@ const doConfirm = () => {
 if (!cfOk) return;
 const d = s.dlg;
 const fail = (err) => this.say(errText(err), { dlg: '', conf: '' });
-if (d === 'delq') { const x = s.delq; if (!x) return; window.Ufq.adminDeleteQuestion(x.id).then(() => this.say(id0(x.id) + ' was deleted.', { qs: s.qs.filter(y => y.id !== x.id), total: Math.max(0, s.total - 1), delq: null, dlg: '', conf: '', aud: this.log('deleted question ' + id0(x.id), 'Content') })).catch(fail); return; }
-if (d === 'delt') { const t = s.delt; if (!t) return; window.Ufq.adminDeleteMock(t.id).then(() => { const used = Object.assign({}, s.used); Object.keys(used).forEach((k) => { if (used[k] === t.id) delete used[k]; }); this.say('“' + t.n + '” was deleted.', { ts: s.ts.filter((y) => y.id !== t.id), used, delt: null, dlg: '', conf: '', aud: this.log('deleted mock test ' + t.n, 'Content') }); }).catch(fail); return; }
+if (d === 'delq') { const x = s.delq; if (!x) return; window.Ufq.rest('/rest/v1/questions?select=*&id=eq.' + encodeURIComponent(x.id)).then((r) => (r && r[0]) || null).catch(() => null).then((beforeRow) => window.Ufq.adminDeleteQuestion(x.id).then(() => { this.recordChange('questions', x.id, beforeRow, null); this.say(id0(x.id) + ' was deleted.', { qs: s.qs.filter(y => y.id !== x.id), total: Math.max(0, s.total - 1), delq: null, dlg: '', conf: '', aud: this.log('deleted question ' + id0(x.id), 'Content') }); })).catch(fail); return; }
+if (d === 'bulkdel') {
+  const ids = Object.keys(s.qSel || {});
+  if (!ids.length || !isOwner) return;
+  this.setState({ bulkBusy: true });
+  window.Ufq.rest('/rest/v1/questions?id=in.(' + ids.join(',') + ')', { method: 'DELETE', headers: { Prefer: 'return=minimal' } })
+    .then(() => {
+      this.say('Deleted ' + ids.length + ' questions.', { qs: s.qs.filter((y) => ids.indexOf(y.id) < 0), total: Math.max(0, s.total - ids.length), qSel: {}, bulkBusy: false, dlg: '', conf: '', aud: this.log('bulk deleted ' + ids.length + ' questions', 'Content') });
+      this.refreshCounts();
+    }).catch((err) => { this.setState({ bulkBusy: false }); fail(err); });
+  return;
+}
+if (d === 'delt') { const t = s.delt; if (!t) return; window.Ufq.rest('/rest/v1/mock_tests?select=*&id=eq.' + encodeURIComponent(t.id)).then((r) => (r && r[0]) || null).catch(() => null).then((beforeRow) => window.Ufq.adminDeleteMock(t.id).then(() => { this.recordChange('mock_tests', t.id, beforeRow, null); const used = Object.assign({}, s.used); Object.keys(used).forEach((k) => { if (used[k] === t.id) delete used[k]; }); this.say('“' + t.n + '” was deleted.', { ts: s.ts.filter((y) => y.id !== t.id), used, delt: null, dlg: '', conf: '', aud: this.log('deleted mock test ' + t.n, 'Content') }); })).catch(fail); return; }
 if (!du0) return;
 if (d === 'transfer') window.Ufq.adminTransfer(du0.rid).then(() => this.say(du0.n + ' is now the Owner.', { users: s.users.map(u => u.id === du0.id ? Object.assign({}, u, { r: 'Owner' }) : u.r === 'Owner' ? Object.assign({}, u, { r: 'Admin' }) : u), aud: this.log('transferred ownership to ' + du0.n, 'Roles'), dlg: '', conf: '' })).catch(fail);
 else if (d === 'suspend') { const flag = du0.s !== 'Suspended'; const restSt = du0.la === 'Now' ? 'Online' : (du0.la && du0.la !== 'Never' ? 'Last seen ' + du0.la : 'Never active'); window.Ufq.adminSuspend(du0.rid, flag).then(() => this.say(du0.n + (flag ? ' is suspended.' : ' is active again.'), { users: this.setU(du0.id, { s: flag ? 'Suspended' : restSt }), aud: this.log((flag ? 'suspended ' : 'reactivated ') + du0.n, 'Users'), dlg: '' })).catch(fail); }
@@ -989,7 +1143,7 @@ else if (d === 'remove') { const inv = du0.s === 'Invited'; (inv ? window.Ufq.ad
 };
 /* invite */
 const invOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.invE.trim()) && !s.users.some(u => (u.e || '').toLowerCase() === s.invE.trim().toLowerCase());
-const invRoles = (isOwner ? ['Student', 'Teacher', 'Admin'] : ['Student', 'Teacher']).map(r => ({ l: r, on: s.invR === r ? 'true' : 'false', pick: () => this.setState({ invR: r }) }));
+const invRoles = (isOwner ? ['Student', 'Teacher', 'Editor', 'Admin'] : ['Student', 'Teacher', 'Editor']).map(r => ({ l: r, on: s.invR === r ? 'true' : 'false', pick: () => this.setState({ invR: r }) }));
 const sendInvite = () => { if (!invOk) return; const e = s.invE.trim().toLowerCase(); const n = e.split('@')[0].replace(/[._-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 window.Ufq.adminInvite(e, s.invR).then(() => this.say('Invite saved. Your mail app opens so you can send it to ' + e + '.', { users: s.users.concat([{ id: 'inv:' + e, rid: null, n, e, r: s.invR, s: 'Invited', j: 'Nov 2026', la: 'Not yet', m: '—', k: '—', qd: '—', ac: '—' }]), aud: this.log('invited ' + e + ' as ' + s.invR, 'Users'), dlg: '', invE: '', tab: 'users', sf: 'All', rf: 'All' })).catch((err) => this.say(errText(err))); };
 /* questions */
@@ -1009,11 +1163,51 @@ const difSegs = ['All', 'Easy', 'Medium', 'Hard'].map(d => ({ l: d, on: s.dif ==
 const qf = s.qs.filter(x => x.sec === s.sec && (!s.po || x.pred) && (s.df === 'All' || x.dom === s.df) && (s.dif === 'All' || DL[x.d] === s.dif) && (!qq || (x.id + ' ' + x.stem).toLowerCase().indexOf(qq) >= 0));
 const crC = (v) => v < 35 ? RED : v < 55 ? '#E0A458' : BLUE;
 const layOf = (x) => !x.img ? '' : x.lay === 'auto' ? ((x.iw && x.ih && x.iw / x.ih >= 1.4) ? 'stack' : 'side') : x.lay;
+const qSelMap = s.qSel || {};
+const selIds = Object.keys(qSelMap);
 const qRows = qf.slice(0, s.qlim).map((x, i) => ({ id: id0(x.id), rid: x.id, stem: window.Ufq.tex(x.stem || '') || 'Figure question', raw: x.stem || 'Figure question', dom: x.dom, sk: x.sk, t: x.t === 'MC' ? 'Multiple choice' : 'Grid-in', dl2: DL[x.d], o2: x.d >= 2 ? '1' : '.2', o3: x.d >= 3 ? '1' : '.2', cr: x.cr ? x.cr + '%' : 'New', crw: (x.cr || 0) + '%', crc: x.cr ? crC(x.cr) : 'rgba(0,48,73,.3)', st: x.st, stk: rk(x.st), dl: Math.min(i * 0.03, 0.36) + 's',
+checked: !!qSelMap[x.id],
+toggleSel: () => { const next = Object.assign({}, this.state.qSel); if (next[x.id]) delete next[x.id]; else next[x.id] = true; this.setState({ qSel: next }); },
 hasImg: !!x.img, img: x.img, figL: layOf(x) === 'stack' ? 'Figure · above' : 'Figure · left',
 edit: () => this.openEd(x), tl: 'Delete', prCls: x.pred ? 'on' : '', prOn: x.pred ? 'true' : 'false', prL: x.pred ? '✓ Prediction' : '+ Prediction',
 togglePred: () => window.Ufq.adminSetPrediction(x.rid || x.id, !x.pred).then(() => { this.say(id0(x.id) + (x.pred ? ' removed from' : ' added to') + ' the prediction test.', { qs: this.state.qs.map((y) => y.id === x.id ? Object.assign({}, y, { pred: !x.pred }) : y), aud: this.log((x.pred ? 'removed ' + id0(x.id) + ' from' : 'added ' + id0(x.id) + ' to') + ' the prediction test', 'Content') }); this.refreshCounts(); }).catch((err) => this.say(errText(err))),
 toggle: () => this.setState({ dlg: 'delq', delq: x, conf: '' }) }));
+const allFilterSelected = qf.length > 0 && qf.every((x) => !!qSelMap[x.id]);
+const selectAllInFilter = () => {
+  if (allFilterSelected) { this.setState({ qSel: {} }); return; }
+  const next = Object.assign({}, qSelMap);
+  qf.forEach((x) => { next[x.id] = true; });
+  this.setState({ qSel: next });
+};
+const runBulkPatch = (patch, label, localUpdate) => {
+  if (!selIds.length || s.bulkBusy) return;
+  this.setState({ bulkBusy: true });
+  window.Ufq.rest('/rest/v1/questions?id=in.(' + selIds.join(',') + ')', {
+    method: 'PATCH',
+    headers: { Prefer: 'return=minimal' },
+    body: JSON.stringify(patch)
+  }).then(() => {
+    const qs = localUpdate ? s.qs.map((y) => selIds.indexOf(y.id) >= 0 ? Object.assign({}, y, localUpdate) : y) : s.qs;
+    this.say('Updated ' + selIds.length + ' questions.', { qs, qSel: {}, bulkBusy: false, aud: this.log('bulk ' + label + ' (' + selIds.length + ' questions)', 'Content') });
+    this.refreshCounts();
+    if (!localUpdate) this.reloadQs();
+  }).catch((err) => { this.setState({ bulkBusy: false }); this.say(errText(err)); });
+};
+const bulkDomOpts = names('math').concat(names('english'));
+const bulkDiffEasy = () => runBulkPatch({ difficulty: 'easy' }, 'set difficulty to Easy', { d: 1 });
+const bulkDiffMed = () => runBulkPatch({ difficulty: 'medium' }, 'set difficulty to Medium', { d: 2 });
+const bulkDiffHard = () => runBulkPatch({ difficulty: 'hard' }, 'set difficulty to Hard', { d: 3 });
+const bulkSetDom = () => {
+  const domName = s.bulkDom || bulkDomOpts[0];
+  const domObj = [].concat(CAT.math.domains, CAT.english.domains).find((d) => d.name === domName);
+  const slug = domObj && domObj.slugs && domObj.slugs[0];
+  const sid = slug && s.idBySlug ? s.idBySlug[slug] : null;
+  if (!sid) { this.say('Could not resolve domain ID.'); return; }
+  runBulkPatch({ subject_id: sid }, 'set domain to ' + domName, { dom: domName, slug });
+};
+const bulkPredOn = () => runBulkPatch({ is_prediction: true }, 'marked Prediction ON', { pred: true });
+const bulkPredOff = () => runBulkPatch({ is_prediction: false }, 'marked Prediction OFF', { pred: false });
+const askBulkDel = () => { if (isOwner && selIds.length) this.setState({ dlg: 'bulkdel', conf: '' }); };
 const qMore = qf.length > s.qlim;
 /* editor */
 const e = s.ed || { sec: 'math', passage: '', pred: false, stem: '', t: 'MC', ch: ['', '', '', ''], c: 0, ans: '', ex: '', dom: 'Algebra', d: 2, sk: '', img: '', lay: 'auto', iw: 0, ih: 0 };
@@ -1211,7 +1405,7 @@ const exportStatsCsv = () => {
 };
 /* roles */
 const cnt = (r) => s.users.filter(u => u.r === r).length;
-const roleCards = [['Owner', 'owner', 'Full control. Changes roles and can hand over ownership.'], ['Admin', 'admin', 'Runs content and students. Can make teachers.'], ['Teacher', 'teacher', 'Runs the Community only: chats, members, moderation.'], ['Student', 'student', 'Uses the app: plan, practice, mocks, report.']].map(([r, k, d], i) => ({ r, k, d, n: String(cnt(r)), dl: (i * 0.06) + 's' }));
+const roleCards = [['Owner', 'owner', 'Full control. Changes roles and can hand over ownership.'], ['Admin', 'admin', 'Runs content and students. Can make teachers.'], ['Editor', 'editor', 'Content only: Questions, Tests, Videos, Book Box, Vocabulary, Question quality.'], ['Teacher', 'teacher', 'Runs the Community only: chats, members, moderation.'], ['Student', 'student', 'Uses the app: plan, practice, mocks, report.']].map(([r, k, d], i) => ({ r, k, d, n: String(cnt(r)), dl: (i * 0.06) + 's' }));
 const Y = '●', N = '—';
 const perms = [['Study, practise and take mocks', Y, Y, Y], ['Open the Admin section', N, Y, Y], ['Write and edit questions', N, Y, Y], ['Publish tests', N, Y, Y], ['See analytics', N, Y, Y], ['Invite, suspend and remove students', N, Y, Y], ['Make someone an Admin', N, N, Y], ['Remove an Admin', N, N, Y], ['Transfer ownership', N, N, Y]].map(([n, a, b2, c]) => ({ n, a, b: b2, c }));
 /* activity */
@@ -1220,11 +1414,27 @@ const audSegs = AF.map(a => ({ l: a, on: s.af === a ? 'true' : 'false', pick: ()
 const audAll = s.aud.filter(a => s.af === 'All' || a.k === s.af).map(audMap);
 return {
 meRole: me.r, meRoleK: rk(me.r), tabs, canManageUsers,
-pOverview: s.tab === 'overview', pUsers: s.tab === 'users', pQuestions: s.tab === 'questions', pTests: s.tab === 'tests', pVideos: s.tab === 'videos', pBooks: s.tab === 'books', pVocab: s.tab === 'vocab', pReports: s.tab === 'reports', pFeedback: s.tab === 'feedback', pAnnounce: s.tab === 'announce', pHealth: s.tab === 'health', pErrors: s.tab === 'errors', pSettings: s.tab === 'settings',
+pOverview: s.tab === 'overview', pUsers: s.tab === 'users', pQuestions: s.tab === 'questions', pQuality: s.tab === 'quality', pTests: s.tab === 'tests', pLiveMock: s.tab === 'livemock', pVideos: s.tab === 'videos', pBooks: s.tab === 'books', pVocab: s.tab === 'vocab', pReports: s.tab === 'reports', pFeedback: s.tab === 'feedback', pAnnounce: s.tab === 'announce', pHealth: s.tab === 'health', pErrors: s.tab === 'errors', pSettings: s.tab === 'settings',
+isOwner, hasQSel: selIds.length > 0, bulkCount: String(selIds.length), bulkBusy: !!s.bulkBusy, selectAllInFilter, selectAllLabel: allFilterSelected ? 'Clear selection' : 'Select all in filter', bulkDom: s.bulkDom || bulkDomOpts[0], setBulkDom: (ev) => this.setState({ bulkDom: ev.target.value }), bulkDomOpts, bulkDiffEasy, bulkDiffMed, bulkDiffHard, bulkSetDom, bulkPredOn, bulkPredOff, askBulkDel,
+hasChanges: (s.changes || []).length > 0,
+changeRows: (s.changes || []).map((c) => {
+  const actionKind = c.before === null ? 'created' : c.after === null ? 'deleted' : 'updated';
+  return {
+    ini: ini(c.who_name || 'A'),
+    who: c.who_name || 'Admin',
+    desc: actionKind + ' ' + c.table_name + ' (' + String(c.row_id).slice(0, 8) + ')',
+    tbl: c.table_name,
+    when: c.created_at ? new Date(c.created_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '',
+    canUndo: !c.undone_at,
+    isUndone: !!c.undone_at,
+    busy: s.undoBusyId === c.id,
+    undo: () => this.undoChange(c)
+  };
+}),
 vidRows: (s.vids || []).map((v) => {
   const TRACKS = { 'algebra': 'Algebra', 'advanced-math': 'Advanced Math', 'problem-solving': 'Problem-Solving & Data', 'data-analysis': 'Problem-Solving & Data', 'geometry': 'Geometry & Trig', 'desmos': 'Desmos', 'desmos-guide': 'Desmos', 'prediction': 'Prediction', 'information-ideas': 'Information and Ideas', 'craft-structure': 'Craft and Structure', 'expression-ideas': 'Expression of Ideas', 'english-conventions': 'Standard English Conventions' };
   const slug = v.track || Object.keys(s.idBySlug).find((k) => s.idBySlug[k] === v.subject_id) || '';
-  return { title: v.title, url: v.video_url, tag: v.topic_tag || '', hasTag: !!v.topic_tag, subject: TRACKS[slug] || 'SAT Math', del: () => { if (!window.confirm('Delete the video “' + v.title + '”?')) return; window.Ufq.deleteVideo(v.id).then(() => this.say('Video deleted.', { vids: this.state.vids.filter((x) => x.id !== v.id), aud: this.log('deleted video ' + v.title, 'Content') })).catch((err) => this.say(errText(err))); } };
+  return { title: v.title, url: v.video_url, tag: v.topic_tag || '', hasTag: !!v.topic_tag, subject: TRACKS[slug] || 'SAT Math', del: () => { if (!window.confirm('Delete the video “' + v.title + '”?')) return; window.Ufq.deleteVideo(v.id).then(() => { this.recordChange('videos', v.id, v, null); this.say('Video deleted.', { vids: this.state.vids.filter((x) => x.id !== v.id), aud: this.log('deleted video ' + v.title, 'Content') }); }).catch((err) => this.say(errText(err))); } };
 }),
 noVids: !!s.vids && s.vids.length === 0, vT: s.vT, vU: s.vU, vD: s.vD, vTag: s.vTag, vThumb: window.Ufq.ytThumb(s.vU), vHasThumb: !!window.Ufq.ytThumb(s.vU),
 setVT: (ev) => this.setState({ vT: ev.target.value }), setVU: (ev) => this.setState({ vU: ev.target.value }), setVD: (ev) => this.setState({ vD: ev.target.value }), setVTag: (ev) => this.setState({ vTag: ev.target.value }),
@@ -1240,7 +1450,7 @@ addVid: () => {
   if (eng && !eng.skills.includes(s.vTag.trim())) return this.say('Pick the skill this video teaches.');
   const sid = s.idBySlug[SLUG === 'desmos' ? 'desmos-guide' : SLUG] || null;
   window.Ufq.addVideo({ title, video_url: url, description: s.vD.trim(), video_type: window.Ufq.ytEmbed(url) ? 'youtube' : 'file', thumbnail_url: window.Ufq.ytThumb(url) || null, subject_id: sid, track: SLUG, topic_tag: s.vTag.trim() || null, order_index: (s.vids || []).length })
-    .then((row) => this.say('Video added. Students see it in Learning Hub.', { vids: (this.state.vids || []).concat([row]), vT: '', vU: '', vD: '', vTag: '', aud: this.log('added video ' + title, 'Content') }))
+    .then((row) => { this.recordChange('videos', row.id, null, row); this.say('Video added. Students see it in Learning Hub.', { vids: (this.state.vids || []).concat([row]), vT: '', vU: '', vD: '', vTag: '', aud: this.log('added video ' + title, 'Content') }); })
     .catch((err) => this.say(errText(err)));
 }, pAnalytics: s.tab === 'analytics', pRoles: s.tab === 'roles', pActivity: s.tab === 'activity',
 hasRet, noRet, retEmpty, retRows, hasFunnel, noFunnel, funnelEmpty, funnelBars,

@@ -49,6 +49,14 @@
       "destination": "/dc/Practice.dc.html"
     },
     {
+      "source": "/saved",
+      "destination": "/dc/Saved.dc.html"
+    },
+    {
+      "source": "/grid-in",
+      "destination": "/dc/GridIn.dc.html"
+    },
+    {
       "source": "/mock-tests",
       "destination": "/dc/MockTests.dc.html"
     },

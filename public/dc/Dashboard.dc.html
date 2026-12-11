@@ -11,6 +11,7 @@
 <script src="/dc/_runtime/react.js"></script>
 <script src="/dc/_runtime/react-dom.js"></script>
 <script src="/dc/_runtime/support.js"></script>
+<script src="/dc/livemock-widget.js" defer></script>
 </head>
 <body>
 <x-dc>
@@ -147,10 +148,17 @@ a.tile:hover .go,.tile.lk:hover .go{transform:rotate(-45deg);background:#003049;
 @media (prefers-reduced-motion: reduce){.panelSide{display:none}}
 </style>
 <style>.ownb{margin-left:auto;font:600 9px 'Inter Tight',sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:3px 7px;border-radius:999px;background:rgba(246,221,176,.22);color:#F6DDB0}.side.dk a.nv[aria-current="page"] .ownb{background:#F6DDB0;color:#780000}</style>
-<style>/*resp1*/@media (max-width:820px){.side a.nv{white-space:nowrap;flex:none;padding:0 11px!important;font-size:14px!important}.side{scrollbar-width:none}.side::-webkit-scrollbar{display:none}}@media (min-width:1900px){.shell>main{max-width:1560px;width:100%;margin-inline:auto}}</style>
+<style>/*resp1*/@media (max-width:820px){.side a.nv{white-space:nowrap;flex:none;padding:0 11px!important;font-size:14px!important}.side{scrollbar-width:none}.side::-webkit-scrollbar{display:none}}@media (min-width:1900px){.shell>main{max-width:1560px;width:100%;margin-inline:auto}}
+.qotd-opt{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;border-radius:12px;border:0;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(0,48,73,.22);color:#003049;text-align:left;font:500 14.5px/1.45 'Inter Tight',sans-serif;cursor:pointer;transition:box-shadow .2s,background .2s}
+.qotd-opt:hover:not([disabled]){box-shadow:inset 0 0 0 1px #003049;background:#F4F6F8}
+.qotd-opt[aria-pressed="true"]{box-shadow:inset 0 0 0 2px #003049;background:#EEF2F5}
+.ufq-big .qotd-stem,.ufq-big .qotd-opt{font-size:18px!important;line-height:1.6!important}
+.ufq-hc .qotd-opt{box-shadow:inset 0 0 0 2px #003049!important}
+@media (max-width: 680px){.qotd-opts{grid-template-columns:1fr!important}}
+</style>
 </helmet>
 
-<div class="shell" style="background: #FFFFFF; color: #003049; font-family: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif; font-size: 16px; line-height: 1.5; min-height: 100vh; display: grid; grid-template-columns: 248px minmax(0, 1fr)">
+<div class="shell {{prefCls}}" style="background: #FFFFFF; color: #003049; font-family: 'Inter Tight', 'Helvetica Neue', Arial, sans-serif; font-size: 16px; line-height: 1.5; min-height: 100vh; display: grid; grid-template-columns: 248px minmax(0, 1fr)">
 <sc-if value="{{entryA}}" hint-placeholder-val="{{ false }}"><div class="panelSide" aria-hidden="true"><div style="position: absolute; inset: 0; overflow: hidden"><div aria-hidden="true" style="position: absolute; left: -12%; right: -12%; top: 0; height: 100vh"><img src="/dc/assets/d30958deea0f2c30d185036d50b38dc8.webp" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 25% 50%; opacity: .9"></div><div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,48,73,.5) 0%, rgba(0,48,73,.7) 38%, rgba(0,48,73,.94) 100%)"></div></div><div class="lookOut"><div style="position: absolute; inset: 0; overflow: hidden"><div aria-hidden="true" style="position: absolute; left: -12%; right: -12%; top: 0; height: 100vh"><img src="/dc/assets/d30958deea0f2c30d185036d50b38dc8.webp" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 25% 50%; opacity: .9"></div><div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,48,73,.15) 0%, rgba(0,48,73,0) 35%, rgba(0,48,73,.88) 78%)"></div></div></div></div></sc-if>
 <sc-if value="{{entryW}}" hint-placeholder-val="{{ false }}"><div class="panelSide" aria-hidden="true"><div style="position: absolute; inset: 0; overflow: hidden"><div aria-hidden="true" style="position: absolute; left: -12%; right: -12%; top: 0; height: 100vh"><img src="/dc/assets/d30958deea0f2c30d185036d50b38dc8.webp" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 25% 50%; opacity: .9"></div><div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,48,73,.5) 0%, rgba(0,48,73,.7) 38%, rgba(0,48,73,.94) 100%)"></div></div><div class="lookOut"><div style="position: absolute; inset: 0; overflow: hidden"><div aria-hidden="true" style="position: absolute; left: -12%; right: -12%; top: 0; height: 100vh"><img src="/dc/assets/d30958deea0f2c30d185036d50b38dc8.webp" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 25% 50%; opacity: .18"></div><div style="position: absolute; inset: 0; background: linear-gradient(170deg, rgba(0,48,73,.3), rgba(0,48,73,.95) 65%)"></div></div></div></div></sc-if>
 
@@ -192,6 +200,37 @@ a.tile:hover .go,.tile.lk:hover .go{transform:rotate(-45deg);background:#003049;
 
 <main style="padding: clamp(20px, 2.6vw, 36px); display: flex; flex-direction: column; gap: 20px; min-width: 0">
 <div id="ufq-announcements"></div>
+<div id="ufq-live-mock-card"></div>
+<sc-if value="{{hasQotd}}" hint-placeholder-val="{{ false }}">
+<section class="tile ti" style="background: #F4F6F8; padding: clamp(18px, 2.2vw, 26px); gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap">
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+<span class="cap" style="color: #C1121F">Question of the Day</span>
+<span class="cap" style="color: #669BBC">{{qotdMeta}}</span>
+</div>
+<sc-if value="{{hasQotdStreak}}" hint-placeholder-val="{{ false }}">
+<span class="cap" style="padding: 4px 10px; border-radius: 999px; background: #003049; color: #FFFFFF; font-size: 11px">{{qotdStreak}} day QOTD streak</span>
+</sc-if>
+</div>
+<p class="qotd-stem" style="margin: 0; font-size: 16.5px; line-height: 1.55; font-weight: 500; color: #003049">{{qotdStem}}</p>
+<div class="qotd-opts" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{qotdOpts}}" as="o" hint-placeholder-count="4">
+<button type="button" class="qotd-opt" aria-pressed="{{o.on}}" disabled="{{o.off}}" onClick="{{o.pick}}" style="background: {{o.bg}}; box-shadow: {{o.ring}}"><span style="flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: {{o.lbg}}; color: {{o.lfg}}; box-shadow: inset 0 0 0 1.5px #003049; font-weight: 700; font-size: 12px">{{o.k}}</span><span style="flex: 1; min-width: 0; overflow-wrap: anywhere">{{o.t}}</span></button>
+</sc-for>
+</div>
+<sc-if value="{{qotdAnswered}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 12px 14px; border-radius: 12px; background: #FFFFFF; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap">
+<span style="font-weight: 700; font-size: 14px; color: {{qotdVerdictColor}}">{{qotdVerdict}}</span>
+<span style="font-size: 13px; font-weight: 600; color: #669BBC">{{qotdPctText}}</span>
+</div>
+<sc-if value="{{qotdExpl}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 14px; color: rgba(0,48,73,.8); line-height: 1.5">{{qotdExpl}}</span>
+</sc-if>
+</div>
+</sc-if>
+</section>
+</sc-if>
 <header style="position: relative; z-index: 30; display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; padding-bottom: 8px">
 <div style="display: flex; flex-direction: column; gap: 6px">
 <span class="cap fu" style="color: #669BBC">{{dateLine}}</span>
@@ -248,8 +287,28 @@ a.tile:hover .go,.tile.lk:hover .go{transform:rotate(-45deg);background:#003049;
 <span class="cap" style="color: #669BBC">Latest attempt</span>
 <span class="srf" style="font-size: 30px; line-height: 1.1">{{lastTitle}}</span>
 <span style="color: rgba(0,48,73,.7); font-size: 15px">{{lastNote}}</span>
+<span style="color: #669BBC; font-size: 13.5px; font-weight: 600">{{forecastText}}</span>
 </div>
 </div>
+
+<sc-if value="{{hasTestDate}}" hint-placeholder-val="{{ false }}">
+<section class="tile ti span4" style="grid-column: span 4; background: #003049; color: #FFFFFF; padding: 20px 24px; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
+<span class="cap" style="color: #F6DDB0">Test-day countdown</span>
+<span class="srf" style="font-size: 32px; line-height: 1">{{countdownText}}</span>
+</div>
+<sc-if value="{{showChecklist}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 13.5px; color: rgba(255,255,255,.78)">Final 7-day checklist</span>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px">
+<sc-for list="{{checklist}}" as="c" hint-placeholder-count="6">
+<button type="button" onClick="{{c.toggle}}" aria-pressed="{{c.on}}" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 0; background: {{c.bg}}; color: #FFFFFF; font: 600 13.5px 'Inter Tight', sans-serif; cursor: pointer; text-align: left"><span style="width: 18px; height: 18px; border-radius: 50%; background: {{c.dotBg}}; color: #003049; display: grid; place-items: center; font-size: 11px; flex: none">{{c.mark}}</span><span>{{c.label}}</span></button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+</section>
+</sc-if>
 
 <a href="/report" class="tile ti" style="animation-delay: .14s">
 <span class="go" aria-hidden="true">→</span>
@@ -377,9 +436,58 @@ constructor(props) {
 super(props);
 let entry = ''; try { entry = sessionStorage.getItem('ufqWipe') || ''; sessionStorage.removeItem('ufqWipe'); } catch (e) {}
 this._entry = entry.indexOf('wipe') === 0; this._entryOp = entry === 'wipeW' ? '.18' : '.9';
-this.state = { done: {}, seg: 'all', day: 0, m: 11, sel: new Date().getDate(), notif: false, read: {}, R: null };
+this.state = { done: {}, seg: 'all', day: 0, m: 11, sel: new Date().getDate(), notif: false, read: {}, R: null, qotd: null, qotdPick: null, qotdDone: false, qotdCorrect: false, qotdPct: null, qotdStreak: 0, checkState: (() => { try { const uid = (window.Ufq.user() || {}).id || 'anon'; return JSON.parse(localStorage.getItem('ufq_test_checklist_' + uid) || '{}'); } catch (e) { return {}; } })() };
 const off = window.Ufq.cover('Loading your numbers…');
 window.Ufq.dashboard(false, (R) => this.setState({ R })).then((R) => { off(); this.setState({ R }); }).catch((err) => { off(); window.Ufq.toast(err.message || 'Could not load your numbers.'); this.setState({ R: { domains: [], days: {}, join: window.Ufq.today(), today: window.Ufq.today(), streak: 0, longest: 0, weekIn: 0, signedIn: 0, since: 1, history: [], last: null, accWeek: null, accPrev: null, mistakes: 0, weakest: null } }); });
+this.loadQotd();
+}
+loadQotd() {
+  const U = window.Ufq;
+  const u = U && U.user && U.user();
+  if (!U || !u || !u.id) return;
+  const today = U.today();
+  let h = 2166136261;
+  for (let i = 0; i < today.length; i++) { h ^= today.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  Promise.all([
+    U.rest('/rest/v1/questions?select=id,question_text,options,correct_index,explanation,skill&question_type=eq.mc&order=id.asc&limit=200').catch(() => []),
+    U.rest('/rest/v1/qotd_answers?select=day,question_id,correct&user_id=eq.' + encodeURIComponent(u.id) + '&order=day.desc&limit=60').catch(() => [])
+  ]).then(([qs, ansRows]) => {
+    if (!Array.isArray(qs) || !qs.length) return;
+    const q = qs[h % qs.length];
+    const rows = Array.isArray(ansRows) ? ansRows : [];
+    const todayRow = rows.find((r) => r.day === today);
+    let streak = 0;
+    const daySet = new Set(rows.map((r) => r.day));
+    const cur = new Date(today + 'T00:00:00');
+    if (!daySet.has(today)) cur.setDate(cur.getDate() - 1);
+    while (true) {
+      const k = cur.toISOString().slice(0, 10);
+      if (!daySet.has(k)) break;
+      streak += 1;
+      cur.setDate(cur.getDate() - 1);
+    }
+    this.setState({ qotd: q, qotdDone: !!todayRow, qotdCorrect: !!(todayRow && todayRow.correct), qotdStreak: streak });
+    if (todayRow) {
+      U.rest('/rest/v1/rpc/qotd_stats', { method: 'POST', body: JSON.stringify({ p_day: today }) })
+        .then((st) => { if (st && st.pct !== undefined) this.setState({ qotdPct: st.pct }); }).catch(() => {});
+    }
+  });
+}
+answerQotd(idx) {
+  const s = this.state;
+  const U = window.Ufq;
+  const u = U && U.user && U.user();
+  if (!s.qotd || s.qotdDone || !u || !u.id) return;
+  const today = U.today();
+  const correct = idx === s.qotd.correct_index;
+  this.setState({ qotdPick: idx, qotdDone: true, qotdCorrect: correct, qotdStreak: Math.max(1, s.qotdStreak || 0) });
+  U.rest('/rest/v1/qotd_answers?on_conflict=day,user_id', {
+    method: 'POST',
+    headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: JSON.stringify({ day: today, user_id: u.id, question_id: s.qotd.id, correct })
+  }).then(() => U.rest('/rest/v1/rpc/qotd_stats', { method: 'POST', body: JSON.stringify({ p_day: today }) }))
+    .then((st) => { if (st && st.pct !== undefined) this.setState({ qotdPct: st.pct }); })
+    .catch(() => {});
 }
 renderVals() {
 const s = this.state;
@@ -447,7 +555,91 @@ pick: () => this.setState({ day: i })
 const dv = W[s.day];
 const hr = new Date().getHours(), who = window.Ufq && window.Ufq.firstName();
 const greeting = (hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening') + (who ? ', ' + who : '') + '.';
+let sv = null; try { sv = JSON.parse(localStorage.getItem('ufq_settings') || 'null'); } catch (e) {}
+const prefCls = [sv && sv.big ? 'ufq-big' : '', sv && sv.contrast ? 'ufq-hc' : ''].filter(Boolean).join(' ');
+const goal = window.Ufq.goal();
+const tgt = goal.target;
+const forecastText = (() => {
+  const pts = (R.history || []).slice(0, 8).reverse();
+  if (pts.length < 2) return 'Not enough attempts yet';
+  const lastSc = Math.round(pts[pts.length - 1].acc * 8);
+  if (lastSc >= tgt) return 'Target ' + tgt + ' reached';
+  const t0 = pts[0].ts;
+  const xs = pts.map((h) => (h.ts - t0) / 86400000);
+  const ys = pts.map((h) => Math.round(h.acc * 8));
+  const nPts = pts.length;
+  const mx = xs.reduce((a, b) => a + b, 0) / nPts;
+  const my = ys.reduce((a, b) => a + b, 0) / nPts;
+  let num = 0, den = 0;
+  for (let i = 0; i < nPts; i++) { num += (xs[i] - mx) * (ys[i] - my); den += (xs[i] - mx) * (xs[i] - mx); }
+  const slope = den > 0 ? num / den : 0;
+  if (slope <= 0.05) return 'Not enough attempts yet';
+  const intercept = my - slope * mx;
+  const daysToTgt = (tgt - intercept) / slope;
+  const daysLeft = daysToTgt - xs[nPts - 1];
+  if (!isFinite(daysLeft) || daysLeft <= 0 || daysLeft > 365) return 'Not enough attempts yet';
+  const dt = new Date(Date.now() + daysLeft * 86400000);
+  return 'At this pace you reach ' + tgt + ' around ' + dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+})();
+const planInfo = window.Ufq.plan(R);
+let daysToSat = planInfo.daysLeft;
+if (sv && sv.testDate && /^\d{4}-\d{2}-\d{2}$/.test(sv.testDate)) {
+  daysToSat = Math.max(0, Math.round((new Date(sv.testDate + 'T00:00:00').getTime() - Date.now()) / 86400000));
+}
+const hasTestDate = daysToSat !== null;
+const countdownText = hasTestDate ? (daysToSat === 0 ? 'Your SAT is today' : daysToSat + ' days to your SAT') : '';
+const CHECK_ITEMS = ['Admission ticket', 'Photo ID', 'Bluebook installed', 'Charger', 'Sleep plan', 'Route checked'];
+const checklist = CHECK_ITEMS.map((label) => {
+  const on = !!(s.checkState && s.checkState[label]);
+  return {
+    label,
+    on: on ? 'true' : 'false',
+    bg: on ? 'rgba(246,221,176,.24)' : 'rgba(255,255,255,.12)',
+    dotBg: on ? '#F6DDB0' : 'rgba(255,255,255,.25)',
+    mark: on ? '✓' : '',
+    toggle: () => {
+      const next = Object.assign({}, this.state.checkState, { [label]: !on });
+      try { const uid = (window.Ufq.user() || {}).id || 'anon'; localStorage.setItem('ufq_test_checklist_' + uid, JSON.stringify(next)); } catch (e) {}
+      this.setState({ checkState: next });
+    }
+  };
+});
+const q = s.qotd;
+const qotdOpts = q && Array.isArray(q.options) ? q.options.map((txt, idx) => {
+  const k = 'ABCD'[idx];
+  const picked = s.qotdPick === idx;
+  const isRight = s.qotdDone && idx === q.correct_index;
+  const isWrong = s.qotdDone && picked && idx !== q.correct_index;
+  return {
+    k,
+    t: String(txt || ''),
+    on: picked ? 'true' : 'false',
+    off: s.qotdDone ? 'true' : 'false',
+    bg: isRight ? '#E6EEF3' : isWrong ? '#FCE9E6' : '#FFFFFF',
+    ring: isRight ? 'inset 0 0 0 2px #003049' : isWrong ? 'inset 0 0 0 2px #C1121F' : 'inset 0 0 0 1px rgba(0,48,73,.22)',
+    lbg: isRight ? '#003049' : isWrong ? '#C1121F' : 'transparent',
+    lfg: (isRight || isWrong) ? '#FFFFFF' : '#003049',
+    pick: () => this.answerQotd(idx)
+  };
+}) : [];
 return {
+prefCls,
+hasQotd: !!q,
+qotdMeta: q ? (q.skill || 'Daily practice') : '',
+qotdStem: q ? String(q.question_text || '').replace(/<[^>]+>/g, ' ') : '',
+qotdOpts,
+qotdAnswered: s.qotdDone,
+qotdVerdict: s.qotdCorrect ? 'Correct!' : 'Incorrect — review the explanation below.',
+qotdVerdictColor: s.qotdCorrect ? '#003049' : '#C1121F',
+qotdPctText: s.qotdPct !== null ? s.qotdPct + '% of students got this right' : '',
+qotdExpl: q ? String(q.explanation || '').replace(/<[^>]+>/g, ' ') : '',
+qotdStreak: String(s.qotdStreak || 0),
+hasQotdStreak: (s.qotdStreak || 0) > 0,
+forecastText,
+hasTestDate,
+countdownText,
+showChecklist: hasTestDate && daysToSat <= 7,
+checklist,
 dateLine: new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }),
 focusA: wk ? wk.name : 'Mixed', focusB: 'practice.',
 focusText: wk && wk.started ? 'Your lowest domain right now. Ten questions here move your score the most.' : 'Start with a short set to find your level — your results build everything on this screen.',

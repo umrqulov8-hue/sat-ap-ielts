@@ -125,18 +125,23 @@
       return U().rest('/rest/v1/vocab_words?word=eq.' + encodeURIComponent(word) + '&user_id=eq.' + uid(), { method: 'DELETE', keepCache: true, headers: { Prefer: 'return=minimal' } }).catch(function () { /* offline or no table */ });
     });
   }
+  function boxGrade(map, keyName, knew, extra) {
+    var box = knew ? Math.min(((map[keyName] && map[keyName].box) || 0) + 1, GAPS.length - 1) : 0;
+    var dueAt = new Date(Date.now() + (knew ? GAPS[box] * 86400000 : 0));
+    return Object.assign({}, map[keyName], extra, { box: box, due_at: dueAt.toISOString(), updated_at: new Date().toISOString() });
+  }
+  function boxDue(map) {
+    var now = new Date().toISOString();
+    return Object.keys(map || {}).map(function (k) { return map[k]; }).filter(function (r) { return r && r.due_at && r.due_at <= now; });
+  }
   function grade(word, knew, extra) {
     return mine().then(function (map) {
-      var box = knew ? Math.min(((map[word] && map[word].box) || 0) + 1, GAPS.length - 1) : 0;
-      var due = new Date(Date.now() + (knew ? GAPS[box] * 86400000 : 0));
-      return put(word, Object.assign({}, extra, { box: box, due_at: due.toISOString() }));
+      var next = boxGrade(map, word, knew, extra);
+      return put(word, next);
     });
   }
   function due() {
-    return mine().then(function (map) {
-      var now = new Date().toISOString();
-      return Object.keys(map).map(function (w) { return map[w]; }).filter(function (r) { return r.due_at && r.due_at <= now; });
-    });
+    return mine().then(boxDue);
   }
 
   /* ---------------- Add to vocabulary ---------------- */
@@ -213,7 +218,8 @@
   }
 
   window.UfqVocab = {
-    SIZE: SIZE, words: words, units: units, find: find, meaning: meaning, mine: mine, put: put, drop: drop, grade: grade, due: due,
+    SIZE: SIZE, GAPS: GAPS, words: words, units: units, find: find, meaning: meaning, mine: mine, put: put, drop: drop, grade: grade, due: due,
+    boxGrade: boxGrade, boxDue: boxDue,
     add: add, showCard: showCard, sentenceAround: sentenceAround,
     synced: function () { return remote; }
   };
