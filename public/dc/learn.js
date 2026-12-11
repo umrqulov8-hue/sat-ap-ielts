@@ -453,6 +453,7 @@
   var BOOKS_NOTE = 'Book Box lists free books only: public-domain titles from Project Gutenberg, Uzbek Wikisource and openly readable texts from the Internet Archive. Books still under copyright are not offered.';
   var UZ_NOTE = 'Uzbek shelf: Uzbek Wikisource holds classics, poems and articles (a few full novels), and the Internet Archive adds Uzbek texts uploaded by libraries and readers, so quality varies. A book you cannot find here may still be under copyright.';
   var ARTICLES_NOTE = 'Articles come from Wikipedia, in English and in Uzbek. They are free to read and share under the CC BY-SA licence, so the full text opens here and every PDF names its source.';
+  var COMICS_NOTE = 'Comics here are free to read and share: Pepper&Carrot by David Revoy, under the CC BY 4.0 licence. Read every page in this site, in the language you choose.';
   var ANIME_NOTE = 'Manga pages come from MangaDex. They show the story and genres in English, then send you to MangaDex or the official publisher to read the chapters.';
   function booksApi(op, params) {
     var url = '/api/books?op=' + op;
@@ -481,6 +482,7 @@
     var card = nav('lh-bcard sr fly', null, 'books/' + bookKey(b));
     var tags = el('span', 'lh-btags');
     if (b.src === 'md') add(tags, el('i', '', 'Manga'));
+    else if (b.src === 'pc') add(tags, el('i', '', 'Comic'), el('i', '', 'Read'));
     else add(tags, el('i', '', 'Read'), el('i', '', 'PDF'));
     if (b.src === 'pg') add(tags, el('i', '', 'EPUB'));
     if (b.lang === 'uz') add(tags, el('i', '', 'O‘zbek'));
@@ -494,7 +496,7 @@
     var go1 = el('button', 'btn', 'Search'); go1.type = 'submit';
     add(form, input, go1);
     var kinds = el('div', 'lh-btabs lh-bkinds'), kindBtns = {};
-    [['books', 'Books'], ['articles', 'Articles'], ['manga', 'Manga']].forEach(function (t) {
+    [['books', 'Books'], ['articles', 'Articles'], ['comics', 'Comics'], ['manga', 'Manga']].forEach(function (t) {
       var kb = btn('lh-tab', t[1], function () { if (shelf.kind === t[0]) return; shelf.kind = t[0]; shelf.results = null; paint(); run(input.value); });
       kb.type = 'button'; kindBtns[t[0]] = kb; add(kinds, kb);
     });
@@ -506,7 +508,7 @@
     var chips = el('div', 'lh-bchips');
     var ART_NAMES = { en: ['Photosynthesis', 'French Revolution', 'Black hole', 'Climate change', 'Great Depression', 'Mitochondrion', 'Silk Road', 'Shakespeare'],
       uz: ['Amir Temur', 'Fotosintez', 'Toshkent', 'Alisher Navoiy', 'Buxoro', 'Quyosh tizimi', 'Bobur', 'Oʻzbekiston'] };
-    var FUN_NAMES = {
+    var FUN_NAMES = { comics: ['Potion', 'Witches', 'Dragon', 'Tavern', 'Magic', 'Hero'],
       manga: ['One Piece', 'Vagabond', 'Slam Dunk', 'Monster', 'Akira', 'Chainsaw Man', 'Blue Lock', 'Haikyu'] };
     var NAMES = { en: ['Pride and Prejudice', 'Sherlock Holmes', 'Frankenstein', 'Jane Austen', 'Charles Dickens', 'Great Expectations', 'Shakespeare', 'Mark Twain'],
       uz: ['O\'tkan kunlar', 'Kecha va kunduz', 'Navoiy', 'Cho‘lpon', 'Abdulla Qodiriy', 'Bobur', 'Fitrat', 'Behbudiy'] };
@@ -515,15 +517,15 @@
       Object.keys(kindBtns).forEach(function (k) { kindBtns[k].classList.toggle('on', shelf.kind === k); kindBtns[k].setAttribute('aria-pressed', shelf.kind === k ? 'true' : 'false'); });
       Object.keys(tabBtns).forEach(function (k) { tabBtns[k].classList.toggle('on', shelf.lang === k); tabBtns[k].setAttribute('aria-pressed', shelf.lang === k ? 'true' : 'false'); });
       chips.textContent = '';
-      var fun = shelf.kind === 'manga';
+      var fun = shelf.kind === 'manga' || shelf.kind === 'comics';
       tabs.style.display = fun ? 'none' : '';
       var N = shelf.kind === 'articles' ? ART_NAMES : NAMES;
       if (fun) FUN_NAMES[shelf.kind].forEach(function (name) { add(chips, btn('lh-chip', name, function () { input.value = name; run(name); })); });
       else (shelf.lang === 'uz' ? N.uz : shelf.lang === 'en' ? N.en : N.en.slice(0, 4).concat(N.uz.slice(0, 4))).forEach(function (name) {
         add(chips, btn('lh-chip', name, function () { input.value = name; run(name); }));
       });
-      note.textContent = fun ? ANIME_NOTE : shelf.kind === 'articles' ? ARTICLES_NOTE : shelf.lang === 'uz' ? UZ_NOTE : BOOKS_NOTE;
-      input.placeholder = fun ? 'Search a manga…' : shelf.kind === 'articles' ? (shelf.lang === 'uz' ? 'Maqola mavzusini qidiring…' : 'Search an article topic…') : shelf.lang === 'uz' ? 'Kitob yoki muallifni qidiring…' : 'Search a book or an author…';
+      note.textContent = shelf.kind === 'comics' ? COMICS_NOTE : fun ? ANIME_NOTE : shelf.kind === 'articles' ? ARTICLES_NOTE : shelf.lang === 'uz' ? UZ_NOTE : BOOKS_NOTE;
+      input.placeholder = fun ? (shelf.kind === 'comics' ? 'Search a comic episode…' : 'Search a manga…') : shelf.kind === 'articles' ? (shelf.lang === 'uz' ? 'Maqola mavzusini qidiring…' : 'Search an article topic…') : shelf.lang === 'uz' ? 'Kitob yoki muallifni qidiring…' : 'Search a book or an author…';
     }
     var out = el('div', 'lh-bout');
     add(p, form, kinds, tabs, chips, out, note);
@@ -535,7 +537,7 @@
       var grid = el('div', 'lh-bgrid'); list.forEach(function (b) { add(grid, bookCard(b)); }); add(out, grid);
       reveal(out);
     }
-    function kindWord() { return shelf.kind === 'articles' ? 'article' : shelf.kind === 'manga' ? 'title' : 'book'; }
+    function kindWord() { return shelf.kind === 'articles' ? 'article' : shelf.kind === 'manga' || shelf.kind === 'comics' ? 'title' : 'book'; }
     function say(text, link) {
       out.textContent = '';
       var box = el('div', 'lh-bempty'); add(box, el('p', '', text));
@@ -549,8 +551,8 @@
       add(out, grid);
     }
     function popular() {
-      var fun = shelf.kind === 'manga', art = shelf.kind === 'articles', lang = fun ? 'en' : art ? shelf.lang : (shelf.lang === 'uz' ? 'uz' : 'en'), ck = shelf.kind + lang;
-      var title = fun ? 'Popular manga' : art ? 'Good places to start' : lang === 'uz' ? 'Uzbek classics' : 'Most read right now', hint = fun ? 'MangaDex' : art ? 'Wikipedia · free to read' : lang === 'uz' ? 'Uzbek Wikisource · public domain' : 'Project Gutenberg · free';
+      var fun = shelf.kind === 'manga' || shelf.kind === 'comics', art = shelf.kind === 'articles', lang = fun ? 'en' : art ? shelf.lang : (shelf.lang === 'uz' ? 'uz' : 'en'), ck = shelf.kind + lang;
+      var title = fun ? (shelf.kind === 'comics' ? 'Pepper&Carrot, all episodes' : 'Popular manga') : art ? 'Good places to start' : lang === 'uz' ? 'Uzbek classics' : 'Most read right now', hint = fun ? (shelf.kind === 'comics' ? 'Free comic · CC BY 4.0' : 'MangaDex') : art ? 'Wikipedia · free to read' : lang === 'uz' ? 'Uzbek Wikisource · public domain' : 'Project Gutenberg · free';
       if (shelf.popular[ck]) return shelfOf(title, shelf.popular[ck], hint);
       skeleton();
       var t = ++shelf.token;
@@ -594,15 +596,16 @@
     var wrap = el('section', 'lh-panel lh-books lh-bookpage');
     var bar = el('div', 'lh-bar'); add(bar, nav('lh-pill', '← Book Box', 'books'));
     var body = el('div', 'lh-bookbody'); add(wrap, bar, body);
-    if (!ids || (ids.src !== 'pg' && ids.src !== 'ia' && ids.src !== 'ws' && ids.src !== 'wp' && ids.src !== 'md')) { add(body, el('p', 'lh-quiet', 'This book is not here.')); return wrap; }
+    if (!ids || (ids.src !== 'pg' && ids.src !== 'ia' && ids.src !== 'ws' && ids.src !== 'wp' && ids.src !== 'md' && ids.src !== 'pc')) { add(body, el('p', 'lh-quiet', 'This book is not here.')); return wrap; }
     add(body, el('p', 'lh-quiet', 'Opening the book…'));
     wrap.ready = bookInfo(ids.src, ids.id).then(function (b) {
       body.textContent = '';
+      if (mode === 'read' && b.src === 'pc') { bar.firstChild.replaceWith(nav('lh-pill', '← ' + b.title.slice(0, 30), 'books/' + ref)); return readComic(wrap, body, b); }
       if (mode === 'read' && b.src !== 'md') { bar.firstChild.replaceWith(nav('lh-pill', '← ' + b.title.slice(0, 30), 'books/' + ref)); return readBook(wrap, bar, body, b); }
       writeState({ last: { hash: 'books/' + ref, label: 'Book · ' + b.title } });
       var left = el('div', 'lh-bleft'); add(left, bookCover(b, true));
       var right = el('div', 'lh-bright');
-      var from = b.src === 'pg' ? 'Project Gutenberg · public domain' : b.src === 'ws' ? 'Uzbek Wikisource · public domain' : b.src === 'wp' ? 'Wikipedia · CC BY-SA 4.0' : b.src === 'md' ? 'MangaDex · manga' : 'Internet Archive · open scan';
+      var from = b.src === 'pg' ? 'Project Gutenberg · public domain' : b.src === 'ws' ? 'Uzbek Wikisource · public domain' : b.src === 'wp' ? 'Wikipedia · CC BY-SA 4.0' : b.src === 'md' ? 'MangaDex · manga' : b.src === 'pc' ? 'Free comic · CC BY 4.0' : 'Internet Archive · open scan';
       add(right, el('span', 'cap', from), el('h1', 'srf', b.title), el('p', 'lh-bauthor', b.src === 'wp' ? 'Encyclopedia article' : (b.author || (b.src === 'md' ? ' ' : 'Unknown author'))));
       var facts = el('div', 'lh-bfacts');
       if (b.year) add(facts, el('i', '', String(b.year)));
@@ -614,7 +617,10 @@
       if (b.summary) add(right, el('p', 'lh-bsum', b.summary.replace(/\s*\(This is an automatically generated summary\.\)/i, '')));
       var acts = el('div', 'lh-bacts');
       var status = el('span', 'lh-bstatus');
-      if (b.src === 'md') {
+      if (b.src === 'pc') {
+        add(acts, nav('btn', 'Read now →', 'books/' + ref + '/read'));
+        add(acts, extLink('lh-pill', b.sourceLabel, b.source));
+      } else if (b.src === 'md') {
         add(acts, extLink('btn', b.sourceLabel || 'Open', b.source));
         (b.links || []).forEach(function (l) { add(acts, extLink('lh-pill', l.label, l.url)); });
       } else if (b.src === 'pg' || b.src === 'ws' || b.src === 'wp') {
@@ -757,6 +763,38 @@
     window.addEventListener('scroll', onScroll, { passive: true });
     selectable(text, b.title);
     void firstLoad;
+  }
+
+  /* a free comic: its pages, one under the other, in the language chosen */
+  function readComic(wrap, body, b) {
+    body.className = 'lh-bookbody lh-rbody lh-comic';
+    writeState({ last: { hash: 'books/pc-' + b.id + '/read', label: 'Reading · ' + b.title } });
+    var c = b.comic, prefs = readState().comicLang || 'en';
+    var lang = c.langs.indexOf(prefs) >= 0 ? prefs : 'en';
+    var names = null; try { names = new Intl.DisplayNames(['en'], { type: 'language' }); } catch (e) { names = null; }
+    var bar = el('div', 'lh-rtools'), sel = el('select', 'lh-clang'); sel.setAttribute('aria-label', 'Language of the comic');
+    c.langs.forEach(function (code) {
+      var label = code; try { label = (names && names.of(code)) || code; } catch (e) { label = code; }
+      var o = el('option', '', label + (label === code ? '' : ' · ' + code)); o.value = code; sel.appendChild(o);
+    });
+    sel.value = lang;
+    add(bar, el('span', 'cap', 'Language'), sel);
+    var pages = el('div', 'lh-cpages');
+    function paint() {
+      pages.textContent = '';
+      c.files.forEach(function (f, i) {
+        var img = el('img'); img.alt = b.title + ', page ' + (i + 1); img.loading = i < 2 ? 'eager' : 'lazy'; img.decoding = 'async'; img.referrerPolicy = 'no-referrer';
+        img.src = c.base + lang + '_' + f;
+        img.onerror = function () { if (!img.getAttribute('data-fallback') && lang !== 'en') { img.setAttribute('data-fallback', '1'); img.src = c.base + 'en_' + f; } };
+        add(pages, img);
+      });
+    }
+    sel.onchange = function () { lang = sel.value; writeState({ comicLang: lang }); paint(); };
+    var credit = el('p', 'lh-bnote'); add(credit, document.createTextNode(b.credit + ' '), extLink('', 'Open the episode on peppercarrot.com', b.source));
+    var idx = Number((b.id.match(/^ep(\d+)/) || [])[1]), foot = el('div', 'lh-rtail');
+    add(foot, el('b', 'srf', 'The end.'), nav('lh-pill', '← All episodes', 'books'));
+    add(body, el('h1', 'lh-rtitle srf', b.title), bar, pages, foot, credit);
+    void idx; paint();
   }
 
   /* "Download PDF": the book is fetched in pieces and typeset here, on the reader's own device */

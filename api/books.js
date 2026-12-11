@@ -370,6 +370,38 @@ async function mdInfo(id) {
     links, source: 'https://mangadex.org/title/' + m.id, sourceLabel: 'Read on MangaDex', credit: 'Manga data and covers from MangaDex. Chapters are read on MangaDex, where translation groups are credited.' };
 }
 
+/* ---------- Comics you may read here: Pepper&Carrot by David Revoy (CC BY 4.0), every episode in many languages ---------- */
+const PC = 'https://www.peppercarrot.com';
+async function pcEpisodes() {
+  const hit = recall('pc');
+  if (hit) return hit;
+  const list = JSON.parse(await fetchText(PC + '/0_sources/episodes-v1.json', 9000));
+  const eps = list.filter((e) => /^ep\d+_[\w-]+$/.test(e.name)).map((e) => {
+    const n = parseInt(e.name.slice(2), 10);
+    return { name: e.name, n, title: e.name.replace(/^ep\d+_/, '').replace(/-/g, ' '), pages: e.pages || {}, langs: e.translated_languages || [] };
+  }).sort((a, b) => a.n - b.n);
+  return remember('pc', eps, 6 * 3600 * 1000);
+}
+function pcCard(e) {
+  return { src: 'pc', id: e.name, title: 'Episode ' + e.n + ': ' + e.title, author: 'David Revoy', year: '', cover: e.pages.cover ? PC + '/0_sources/' + e.name + '/low-res/' + e.pages.cover : '', lang: 'en',
+    note: 'Pepper&Carrot · ' + Math.max(1, (e.pages.credits ? Object.keys(e.pages).length - 3 : Object.keys(e.pages).length)) + ' pages', summary: '' };
+}
+async function pcSearch(text) {
+  const words = text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  const eps = await pcEpisodes();
+  return eps.filter((e) => { const hay = ('episode ' + e.n + ' ' + e.title + ' pepper carrot david revoy').toLowerCase(); return words.every((w) => hay.includes(w)); }).map(pcCard);
+}
+async function pcInfo(id) {
+  const e = (await pcEpisodes()).find((x) => x.name === id);
+  if (!e) return null;
+  const nums = Object.keys(e.pages).filter((k) => /^\d+$/.test(k)).sort((a, b) => a - b).map((k) => e.pages[k]);
+  const files = [e.pages.title].concat(nums, [e.pages.credits]).filter(Boolean);
+  return { src: 'pc', id: e.name, title: 'Episode ' + e.n + ': ' + e.title, author: 'David Revoy', year: '', cover: pcCard(e).cover, language: 'English and ' + (e.langs.length - 1) + ' more',
+    summary: 'A free webcomic about Pepper, a young witch, and her cat Carrot. Read it here page by page, in the language you choose.', subjects: ['Fantasy', 'Webcomic', 'Free to share'],
+    facts: ['Comic', nums.length + ' pages', 'CC BY 4.0'], comic: { base: PC + '/0_sources/' + e.name + '/low-res/', files, langs: e.langs },
+    source: PC + '/en/webcomic/' + e.name + '.html', sourceLabel: 'Open on peppercarrot.com', credit: 'Pepper&Carrot by David Revoy, free to read and share under the CC BY 4.0 licence. peppercarrot.com' };
+}
+
 /* ---------- search across all shelves ---------- */
 async function enSearch(text) {
   const [pg, ia] = await Promise.all([pgSearch(text).catch(() => []), olSearch(text).catch(() => [])]);
@@ -409,6 +441,7 @@ export default async function handler(req, res) {
       const text = String(q.q || '').replace(/\s+/g, ' ').trim().slice(0, 100);
       if (text.length < 2) return send(res, 200, { results: [] });
       if (q.kind === 'manga') return send(res, 200, { results: await mdSearch(text) }, CACHE);
+      if (q.kind === 'comics') return send(res, 200, { results: await pcSearch(text) }, CACHE);
       if (q.kind === 'articles') {
         const [e, u] = await Promise.all([lang === 'uz' ? [] : wpSearch('en', text).catch(() => []), lang === 'en' ? [] : wpSearch('uz', text).catch(() => [])]);
         const results = lang === 'all' ? e.slice(0, 8).concat(u.slice(0, 8)) : e.concat(u);
@@ -436,6 +469,7 @@ export default async function handler(req, res) {
         return res.status(200).send(buf);
       } finally { clearTimeout(timer); }
     }
+    if (op === 'popular' && q.kind === 'comics') return send(res, 200, { results: (await pcEpisodes()).map(pcCard) }, CACHE);
     if (op === 'popular' && q.kind === 'manga') return send(res, 200, { results: await mdPopular() }, CACHE);
     if (op === 'popular' && q.kind === 'articles') {
       const [e, u] = await Promise.all([lang === 'uz' ? [] : wpPopular('en').catch(() => []), lang === 'en' ? [] : wpPopular('uz').catch(() => [])]);
@@ -453,6 +487,7 @@ export default async function handler(req, res) {
         delete b._chapters;
         return send(res, 200, b, CACHE);
       }
+      if (src === 'pc' && /^ep\d+_[\w-]+$/.test(id)) { const b = await pcInfo(id); return b ? send(res, 200, b, CACHE) : send(res, 404, { error: 'Not found.' }); }
       if (src === 'md' && /^[0-9a-f-]{36}$/.test(id)) { const b = await mdInfo(id); return b ? send(res, 200, b, CACHE) : send(res, 404, { error: 'Not found.' }); }
       if (src === 'wp') { const b = await wpInfo(id); return b ? send(res, 200, b, CACHE) : send(res, 404, { error: 'Article not found.' }); }
       return send(res, 400, { error: 'Unknown book.' });
