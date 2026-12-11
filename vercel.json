@@ -113,10 +113,6 @@
       "destination": "/dc/Learning.dc.html"
     },
     {
-      "source": "/word-games",
-      "destination": "/dc/WordGames.dc.html"
-    },
-    {
       "source": "/theater",
       "destination": "/dc/Movies.dc.html"
     },

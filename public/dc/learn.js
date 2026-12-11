@@ -423,9 +423,6 @@
     var reviewN = action('vocab/review', 'Review today', 'Words you are about to forget', '↻');
     var myN = action('vocab/my', 'My words', 'Saved from passages and books', '✎');
     action('vocab/test', 'Tests', 'Meaning Match and Match game, 20 to 50 words', '✓');
-    var wgLink = link('vh-action sr fly', null, '/word-games');
-    add(wgLink, el('i', 'srf', '⊞'), el('b', 'srf', 'Word Games'), el('small', '', 'Daily Wordle-SAT & Crossword'));
-    add(tools, wgLink);
     var units = el('div', 'lh-units');
     add(p, hero, tools, el('span', 'cap sr', 'Units · 20 words each'), units);
     add(units, el('p', 'lh-quiet', 'Loading words…'));

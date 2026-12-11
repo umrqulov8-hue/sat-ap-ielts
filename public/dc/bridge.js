@@ -12,7 +12,7 @@
     Lesson: '/lesson', PracticeHub: '/practice', Practice: '/practice/session', MockTests: '/mock-tests',
     MockTest: '/mock-test', Plan: '/plan', Mistakes: '/mistakes', Report: '/report', History: '/history',
     Profile: '/profile', Settings: '/settings', Notifications: '/notifications', Help: '/help', Admin: '/admin', Games: '/games', SpeedRound: '/games/speed', Survival: '/games/survival', Leaderboard: '/games/leaderboard', Duel: '/games/duel', GameReview: '/games/review', Friends: '/games/friends', Community: '/community', Music: '/music', Movies: '/theater', Theater: '/theater', LiveChat: '/meet', Meet: '/meet', Learning: '/learning', Statement: '/statement',
-    NotFound: '/404', Verify: '/verify', Teacher: '/teacher', Parent: '/parent', Stories: '/stories', Universities: '/universities', WordGames: '/word-games', SatTopic: '/sat', Blog: '/blog',
+    NotFound: '/404', Verify: '/verify', Teacher: '/teacher', Parent: '/parent', Stories: '/stories', Universities: '/universities', SatTopic: '/sat', Blog: '/blog',
   };
   var PUBLIC = { Main: 1, Auth: 1, ResetPassword: 1, NotFound: 1, Help: 1, Verify: 1, Parent: 1, Stories: 1, SatTopic: 1, Blog: 1 };
   var KEY = 'satap_session';

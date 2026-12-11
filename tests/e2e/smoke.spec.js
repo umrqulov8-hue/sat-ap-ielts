@@ -278,14 +278,14 @@ test.describe('Signed-in routes & API stubs', () => {
     expect(consoleErrors).toEqual([]);
   });
 
-  test('Wave 4 pages (/universities, /word-games, /sat/algebra/linear-equations, /blog), dark mode & manifest', async ({ page, request }) => {
+  test('Wave 4 pages (/universities, /sat/algebra/linear-equations, /blog), dark mode & manifest', async ({ page, request }) => {
     await mockSupabase(page);
     const { pageErrors, consoleErrors } = attachErrorCollectors(page);
 
     const mf = await request.get('/manifest.webmanifest');
     expect(mf.status()).toBe(200);
 
-    for (const p of ['/universities', '/word-games', '/sat/algebra/linear-equations', '/blog']) {
+    for (const p of ['/universities', '/sat/algebra/linear-equations', '/blog']) {
       const res = await page.goto(p, { waitUntil: 'domcontentloaded' });
       if (res) expect(res.status()).toBe(200);
       await page.waitForLoadState('networkidle', { timeout: 3000 }).catch(() => {});
