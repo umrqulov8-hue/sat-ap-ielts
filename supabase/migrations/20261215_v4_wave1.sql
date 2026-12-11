@@ -97,14 +97,21 @@ on conflict (key) do nothing;
 -- 3. F67: RLS & RPC security fixes from 2026-12 audit
 -- ============================================================================
 
--- 3a. Hide unpublished/hidden music tracks from non-admin users.
-drop policy if exists "Music read" on public.music_tracks;
-create policy "Music read" on public.music_tracks
-  for select to authenticated
-  using (
-    not hidden
-    or exists (select 1 from public.profiles p where p.id = (select auth.uid()) and p.role in ('admin', 'owner'))
-  );
+-- 3a. Hide unpublished/hidden music tracks from non-admin users (only if table exists).
+do $$
+begin
+  if to_regclass('public.music_tracks') is not null then
+    execute 'drop policy if exists "Music read" on public.music_tracks';
+    execute $p$
+      create policy "Music read" on public.music_tracks
+        for select to authenticated
+        using (
+          not hidden
+          or exists (select 1 from public.profiles p where p.id = (select auth.uid()) and p.role in ('admin', 'owner'))
+        )
+    $p$;
+  end if;
+end $$;
 
 -- 3b. Restore owner self-demotion guard in set_user_role (dropped in 20261205_teacher.sql)
 --     and ensure execute is revoked from public/anon.
@@ -150,8 +157,10 @@ begin
     'public.chat_of_file(text)'
   ]
   loop
-    execute format('revoke all on function %s from public, anon', f);
-    execute format('grant execute on function %s to authenticated', f);
+    if to_regprocedure(f) is not null then
+      execute format('revoke all on function %s from public, anon', f);
+      execute format('grant execute on function %s to authenticated', f);
+    end if;
   end loop;
 end $$;
 
