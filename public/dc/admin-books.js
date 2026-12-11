@@ -7,6 +7,7 @@
   var host = null;
   var overrides = null; // null = loading, false = table missing, Array = rows
   var searchQuery = '';
+  var searchKind = 'books'; // 'books' | 'articles' | 'comics' | 'manga'
   var searchState = 'idle'; // 'idle' | 'loading' | 'done' | 'error'
   var searchError = '';
   var searchResults = [];
@@ -37,6 +38,15 @@
 
   function keyFor(src, id) {
     return String(src || '') + ':' + String(id || '');
+  }
+
+  function detectKind(src, fallback) {
+    var s = String(src || '').toLowerCase();
+    if (s === 'wp' || s === 'nr') return 'articles';
+    if (s === 'pc') return 'comics';
+    if (s === 'md' || s === 'wc' || s === 'ck' || s === 'mk') return 'manga';
+    if (s === 'pg' || s === 'ia' || s === 'ws') return 'books';
+    return fallback || 'books';
   }
 
   function findOverride(src, id) {
@@ -100,9 +110,12 @@
     if (!Number.isFinite(rank) || rank < 0) rank = 0;
     rank = Math.floor(rank);
 
+    var kind = patch.kind || (existing && existing.kind) || detectKind(src, searchKind);
+
     var payload = {
       src: String(src),
       book_id: String(bookId),
+      kind: kind,
       hidden: patch.hidden !== undefined ? !!patch.hidden : !!(existing && existing.hidden),
       featured: rank > 0,
       featured_rank: rank,
@@ -111,12 +124,24 @@
       updated_at: new Date().toISOString()
     };
 
-    return U.rest('/rest/v1/book_overrides?on_conflict=src,book_id', {
-      method: 'POST',
-      headers: {
-        Prefer: 'resolution=merge-duplicates,return=minimal'
-      },
-      body: JSON.stringify(payload)
+    function send(bodyObj) {
+      return U.rest('/rest/v1/book_overrides?on_conflict=src,book_id', {
+        method: 'POST',
+        headers: {
+          Prefer: 'resolution=merge-duplicates,return=minimal'
+        },
+        body: JSON.stringify(bodyObj)
+      });
+    }
+
+    return send(payload).catch(function (err) {
+      var msg = String((err && (err.message || err.code || err.status)) || '');
+      if ((err && (err.status === 400 || err.code === '42703')) || msg.indexOf('42703') !== -1 || msg.indexOf('kind') !== -1) {
+        var withoutKind = Object.assign({}, payload);
+        delete withoutKind.kind;
+        return send(withoutKind);
+      }
+      throw err;
     }).then(function () {
       logAction(logMsg);
       U.toast('Book override saved.');
@@ -137,7 +162,7 @@
       method: 'DELETE',
       headers: { Prefer: 'return=minimal' }
     }).then(function () {
-      logAction('Removed Book Box override (' + src + ':' + bookId + ')');
+      logAction('removed book override ' + src + '-' + bookId);
       U.toast('Override removed.');
       loadOverrides();
     }, function (err) {
@@ -159,7 +184,11 @@
     searchError = '';
     draw();
 
-    fetch('/api/books?op=search&q=' + encodeURIComponent(q), { credentials: 'same-origin' })
+    var url = searchKind === 'manga'
+      ? '/api/manga/search?q=' + encodeURIComponent(q)
+      : '/api/books?op=search&kind=' + encodeURIComponent(searchKind) + '&q=' + encodeURIComponent(q);
+
+    fetch(url, { credentials: 'same-origin' })
       .then(function (r) {
         if (!r.ok) throw new Error('Search failed (' + r.status + ')');
         return r.json();
@@ -221,6 +250,20 @@
 
     var formRow = el('form');
     formRow.style.cssText = 'display:flex;gap:10px;flex-wrap:wrap;align-items:center;';
+    var kindSel = el('select', 'ainp');
+    kindSel.setAttribute('aria-label', 'Catalog kind');
+    kindSel.style.cssText = 'min-height:44px;padding:0 12px;border-radius:10px;background:' + COLORS.bg + ';box-shadow:none;border:1px solid #C8D3DC;font-size:14px;font-weight:600;color:' + COLORS.navy + ';';
+    [['books', 'Books'], ['articles', 'Articles'], ['comics', 'Comics'], ['manga', 'Manga']].forEach(function (opt) {
+      var o = el('option', '', opt[1]);
+      o.value = opt[0];
+      if (searchKind === opt[0]) o.selected = true;
+      kindSel.appendChild(o);
+    });
+    kindSel.onchange = function () {
+      searchKind = kindSel.value;
+      if (inp.value.trim().length >= 2) runSearch(inp.value);
+    };
+
     var inp = el('input', 'ainp');
     inp.type = 'search';
     inp.value = searchQuery;
@@ -239,6 +282,7 @@
       e.preventDefault();
       runSearch(inp.value);
     };
+    formRow.appendChild(kindSel);
     formRow.appendChild(inp);
     formRow.appendChild(submitBtn);
     card.appendChild(formRow);
@@ -321,15 +365,18 @@
     var controls = el('div');
     controls.style.cssText = 'display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-top:8px;border-top:1px solid #D5DEE6;';
 
+    var itemKind = detectKind(src, searchKind);
+    var refLabel = src + '-' + bookId + (b.title ? ' (' + b.title + ')' : '');
+
     // 1. Hide / Unhide toggle
     var hideBtn = isHidden
       ? flatButton('Unhide', COLORS.navy, '#FFFFFF', function () {
           hideBtn.disabled = true;
-          upsertOverride(src, bookId, { hidden: false }, 'Unhid book ' + (b.title || bookId) + ' (' + src + ':' + bookId + ')');
+          upsertOverride(src, bookId, { hidden: false, kind: itemKind }, 'unhid book ' + refLabel);
         })
       : outlineButton('Hide', COLORS.red, COLORS.red, function () {
           hideBtn.disabled = true;
-          upsertOverride(src, bookId, { hidden: true }, 'Hid book ' + (b.title || bookId) + ' (' + src + ':' + bookId + ')');
+          upsertOverride(src, bookId, { hidden: true, kind: itemKind }, 'hid book ' + refLabel);
         });
     controls.appendChild(hideBtn);
 
@@ -353,8 +400,8 @@
       upsertOverride(
         src,
         bookId,
-        { featured_rank: nextRank },
-        (nextRank > 0 ? 'Featured #' + nextRank + ' ' : 'Unfeatured ') + (b.title || bookId) + ' (' + src + ':' + bookId + ')'
+        { featured_rank: nextRank, kind: itemKind },
+        (nextRank > 0 ? 'featured book ' + refLabel + ' #' + nextRank : 'unfeatured book ' + refLabel)
       );
     });
     rankWrap.appendChild(rankInp);
@@ -362,7 +409,7 @@
     if (currentRank > 0) {
       var unfeatBtn = outlineButton('Unfeature', COLORS.crimson, COLORS.crimson, function () {
         unfeatBtn.disabled = true;
-        upsertOverride(src, bookId, { featured_rank: 0 }, 'Unfeatured ' + (b.title || bookId) + ' (' + src + ':' + bookId + ')');
+        upsertOverride(src, bookId, { featured_rank: 0, kind: itemKind }, 'unfeatured book ' + refLabel);
       });
       rankWrap.appendChild(unfeatBtn);
     }
@@ -378,7 +425,7 @@
     noteInp.style.cssText = 'flex:1;min-width:140px;min-height:36px;padding:0 10px;border-radius:8px;background:#FFFFFF;box-shadow:none;border:1px solid #C8D3DC;font-size:13px;';
     var noteBtn = flatButton('Save note', COLORS.sky, '#FFFFFF', function () {
       noteBtn.disabled = true;
-      upsertOverride(src, bookId, { note: noteInp.value.trim() }, 'Updated note for ' + (b.title || bookId) + ' (' + src + ':' + bookId + ')');
+      upsertOverride(src, bookId, { note: noteInp.value.trim(), kind: itemKind }, 'updated note for book ' + refLabel);
     });
     noteWrap.appendChild(noteInp);
     noteWrap.appendChild(noteBtn);
@@ -429,6 +476,7 @@
       bTitle.style.color = COLORS.navy;
       topLine.appendChild(bTitle);
       topLine.appendChild(badge(ov.src.toUpperCase() + ' · ' + ov.book_id, COLORS.sky, '#FFFFFF'));
+      topLine.appendChild(badge(ov.kind || detectKind(ov.src), COLORS.bg, COLORS.navy));
       if (ov.hidden) topLine.appendChild(badge('Hidden', COLORS.red, '#FFFFFF'));
       if (ov.featured_rank > 0) topLine.appendChild(badge('Featured #' + ov.featured_rank, COLORS.sand, COLORS.navy));
       info.appendChild(topLine);

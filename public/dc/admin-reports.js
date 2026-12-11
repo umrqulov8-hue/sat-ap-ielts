@@ -48,6 +48,11 @@
     }
   }
 
+  function nickTag(item, fallback) {
+    if (item && item.nick) return '@' + String(item.nick).replace(/^@/, '');
+    return fallback || 'unknown';
+  }
+
   function toast(msg) {
     if (U && typeof U.toast === 'function') U.toast(msg);
   }
@@ -100,7 +105,7 @@
     button.disabled = true;
     rpc('chat_report_dismiss', { p_id: item.id })
       .then(function () {
-        logAction('dismissed report on message #' + item.id + ' by ' + (item.nick || 'unknown'));
+        logAction('dismissed report on message #' + item.id + ' by ' + nickTag(item));
         toast('Report dismissed.');
         load();
       })
@@ -115,7 +120,7 @@
     button.disabled = true;
     rpc('chat_delete_message', { p_id: item.id })
       .then(function () {
-        logAction('deleted reported message #' + item.id + ' by ' + (item.nick || 'unknown'));
+        logAction('deleted reported message #' + item.id + ' by ' + nickTag(item));
         toast('Message deleted.');
         load();
       })
@@ -138,7 +143,7 @@
     button.disabled = true;
     rpc('chat_mute', { p_chat: item.chatId, p_user: userId, p_muted: true })
       .then(function () {
-        logAction('muted ' + (item.nick || userId) + ' in ' + (item.chat || item.chatId));
+        logAction('muted ' + nickTag(item, userId) + ' in ' + (item.chat || item.chatId));
         toast((item.nick || 'Author') + ' muted in ' + (item.chat || 'this chat') + '.');
         button.disabled = false;
       })
@@ -159,7 +164,7 @@
     button.disabled = true;
     rpc('admin_set_suspended', { target: userId, flag: true })
       .then(function () {
-        logAction('suspended user ' + (item.nick || userId) + ' from reports');
+        logAction('suspended ' + nickTag(item, userId) + ' from reports');
         toast((item.nick || 'User') + ' suspended.');
         button.disabled = false;
       })

@@ -448,18 +448,34 @@
   /* Free books only: Project Gutenberg and openly readable Internet Archive scans, asked through /api/books.
      A book is named "pg-1342" (Gutenberg) or "ia-<id>" (Internet Archive) in the address. Everything from
      outside is set as text, never as HTML. */
-  var shelf = { q: '', lang: 'all', kind: 'books', results: null, popular: {}, token: 0, overrides: null };
+  var shelf = { q: '', lang: 'all', kind: 'books', results: null, popular: {}, token: 0, overrides: null, featuredCache: {} };
+  function kindForSrc(src) {
+    if (src === 'wp' || src === 'nr') return 'articles';
+    if (src === 'pc') return 'comics';
+    if (src === 'md' || src === 'wc' || src === 'ck' || src === 'mk') return 'manga';
+    return 'books';
+  }
   function loadBookOverrides() {
     if (shelf.overrides) return Promise.resolve(shelf.overrides);
     if (!window.Ufq || !window.Ufq.rest) return Promise.resolve({});
-    return window.Ufq.rest('/rest/v1/book_overrides?select=src,book_id,hidden,featured,featured_rank', { keepCache: true })
-      .then(function (rows) {
-        var map = {};
-        (rows || []).forEach(function (r) { map[r.src + '-' + r.book_id] = r; });
-        shelf.overrides = map;
-        return map;
-      })
-      .catch(function () { shelf.overrides = {}; return {}; });
+    function store(rows) {
+      var map = {};
+      (rows || []).forEach(function (r) { map[r.src + '-' + r.book_id] = r; });
+      shelf.overrides = map;
+      return map;
+    }
+    return window.Ufq.rest('/rest/v1/book_overrides?select=src,book_id,hidden,featured,featured_rank,kind', { keepCache: true })
+      .then(store)
+      .catch(function (err) {
+        var msg = String((err && (err.message || err.code || err.status)) || '');
+        if ((err && (err.status === 400 || err.code === '42703')) || msg.indexOf('42703') !== -1 || msg.indexOf('kind') !== -1 || msg.indexOf('400') !== -1) {
+          return window.Ufq.rest('/rest/v1/book_overrides?select=src,book_id,hidden,featured,featured_rank', { keepCache: true })
+            .then(store)
+            .catch(function () { shelf.overrides = {}; return {}; });
+        }
+        shelf.overrides = {};
+        return {};
+      });
   }
   function applyBookOverrides(list, ovMap) {
     if (!ovMap) return list || [];
@@ -582,19 +598,66 @@
       for (var i = 0; i < 8; i++) add(grid, el('span', 'lh-bcard lh-skel'));
       add(out, grid);
     }
+    function renderPopularShelf(title, baseList, hint, kind, token) {
+      var ovs = shelf.overrides || {};
+      var present = {};
+      (baseList || []).forEach(function (b) { present[bookKey(b)] = true; });
+      var missing = Object.keys(ovs).map(function (k) { return ovs[k]; }).filter(function (ov) {
+        if (!ov || ov.hidden) return false;
+        if (!(ov.featured || Number(ov.featured_rank) > 0)) return false;
+        var ovKind = ov.kind || kindForSrc(ov.src);
+        if (ovKind !== kind) return false;
+        return !present[ov.src + '-' + ov.book_id];
+      }).sort(function (a, b) {
+        return (Number(a.featured_rank) || 999999) - (Number(b.featured_rank) || 999999);
+      }).slice(0, 12);
+
+      if (!missing.length) {
+        shelfOf(title, baseList, hint);
+        return;
+      }
+
+      var allCached = missing.every(function (ov) { return !!shelf.featuredCache[ov.src + '-' + ov.book_id]; });
+      if (allCached) {
+        var cachedExtra = missing.map(function (ov) { return shelf.featuredCache[ov.src + '-' + ov.book_id]; }).filter(Boolean);
+        shelfOf(title, cachedExtra.concat(baseList), hint);
+        return;
+      }
+
+      Promise.all(missing.map(function (ov) {
+        var k = ov.src + '-' + ov.book_id;
+        if (shelf.featuredCache[k]) return Promise.resolve(shelf.featuredCache[k]);
+        return bookInfo(ov.src, ov.book_id).then(function (b) {
+          if (b) {
+            if (!b.src) b.src = ov.src;
+            if (!b.id) b.id = ov.book_id;
+            shelf.featuredCache[k] = b;
+          }
+          return b;
+        }).catch(function () { return null; });
+      })).then(function (extra) {
+        if (token !== shelf.token || !out.isConnected || input.value.trim()) return;
+        shelfOf(title, extra.filter(Boolean).concat(baseList), hint);
+      });
+    }
     function popular() {
-      var fun = shelf.kind === 'manga' || shelf.kind === 'comics', art = shelf.kind === 'articles', lang = fun ? 'en' : art ? shelf.lang : (shelf.lang === 'uz' ? 'uz' : 'en'), ck = shelf.kind + lang;
+      var fun = shelf.kind === 'manga' || shelf.kind === 'comics', art = shelf.kind === 'articles', lang = fun ? 'en' : art ? shelf.lang : (shelf.lang === 'uz' ? 'uz' : 'en'), ck = shelf.kind + lang, kind = shelf.kind;
       var title = fun ? (shelf.kind === 'comics' ? 'Pepper&Carrot, all episodes' : 'Popular manga') : art ? 'Good places to start' : lang === 'uz' ? 'Uzbek classics' : 'Most read right now', hint = fun ? (shelf.kind === 'comics' ? 'Free comic · CC BY 4.0' : 'MangaDex') : art ? 'Wikipedia · free to read' : lang === 'uz' ? 'Uzbek Wikisource · public domain' : 'Project Gutenberg · free';
-      if (shelf.popular[ck]) return shelfOf(title, shelf.popular[ck], hint);
-      skeleton();
       var t = ++shelf.token;
+      if (shelf.popular[ck]) {
+        loadBookOverrides().then(function () {
+          if (t === shelf.token && out.isConnected && !input.value.trim()) renderPopularShelf(title, shelf.popular[ck], hint, kind, t);
+        });
+        return;
+      }
+      skeleton();
       var popP = Promise.all([
         loadBookOverrides(),
         shelf.kind === 'manga'
           ? fetch('/api/manga?op=popular').then(function (r) { return r.json(); })
           : booksApi('popular', { lang: lang, kind: shelf.kind })
       ]).then(function (res) { return res[1]; });
-      popP.then(function (j) { shelf.popular[ck] = j.results || []; if (t === shelf.token && out.isConnected && !input.value.trim()) shelfOf(title, shelf.popular[ck], hint); })
+      popP.then(function (j) { shelf.popular[ck] = j.results || []; if (t === shelf.token && out.isConnected && !input.value.trim()) renderPopularShelf(title, shelf.popular[ck], hint, kind, t); })
         .catch(function () { if (t === shelf.token) say('The library is busy. Try the search above in a moment.'); });
     }
     function run(q) {
@@ -647,7 +710,14 @@
     var body = el('div', 'lh-bookbody'); add(wrap, bar, body);
     if (!ids || (ids.src !== 'pg' && ids.src !== 'ia' && ids.src !== 'ws' && ids.src !== 'wp' && ids.src !== 'nr' && ids.src !== 'md' && ids.src !== 'wc' && ids.src !== 'ck' && ids.src !== 'mk' && ids.src !== 'pc')) { add(body, el('p', 'lh-quiet', 'This book is not here.')); return wrap; }
     add(body, el('p', 'lh-quiet', 'Opening the book…'));
-    wrap.ready = bookInfo(ids.src, ids.id).then(function (b) {
+    wrap.ready = loadBookOverrides().then(function (ovMap) {
+      var ov = ovMap && ovMap[ids.src + '-' + ids.id];
+      if (ov && ov.hidden) {
+        body.textContent = '';
+        add(body, el('p', 'lh-quiet', 'This title is not available.'), nav('lh-pill', '← Book Box', 'books'));
+        return;
+      }
+      return bookInfo(ids.src, ids.id).then(function (b) {
       body.textContent = '';
       if (mode === 'read' && b.src === 'pc') { bar.firstChild.replaceWith(nav('lh-pill', '← ' + b.title.slice(0, 30), 'books/' + ref)); return readComic(wrap, body, b); }
       if (mode === 'read' && (b.src === 'md' || b.src === 'wc' || b.src === 'ck' || b.src === 'mk')) { bar.firstChild.replaceWith(nav('lh-pill', '← ' + b.title.slice(0, 30), 'books/' + ref)); return readManga(wrap, body, b); }
@@ -697,6 +767,7 @@
         add(right, subs);
       }
       add(body, left, right);
+    });
     }).catch(function () { body.textContent = ''; add(body, el('p', 'lh-quiet', 'Could not open this book. Go back and try another.')); });
     return wrap;
   }
@@ -986,6 +1057,11 @@
   }
   function makePdf(b, button, status) {
     if (button.disabled) return;
+    var ovNow = shelf.overrides && shelf.overrides[bookKey(b)];
+    if (ovNow && ovNow.hidden) {
+      status.textContent = 'This title is not available.';
+      return;
+    }
     var label = button.textContent; button.disabled = true;
     var pieces = [], busy = function (t) { status.textContent = t; };
     busy('Getting the book…');
@@ -996,7 +1072,15 @@
         return j.next === null ? j : fetchAll(j.next);
       });
     }
-    Promise.all([loadPdfLib(), fetchAll(0), loadPdfFonts()]).then(function (got) {
+    loadBookOverrides().then(function (ovMap) {
+      var ov = ovMap && ovMap[bookKey(b)];
+      if (ov && ov.hidden) {
+        button.disabled = false;
+        button.textContent = label;
+        busy('This title is not available.');
+        return;
+      }
+      return Promise.all([loadPdfLib(), fetchAll(0), loadPdfFonts()]).then(function (got) {
       var JS = window.jspdf.jsPDF, doc = new JS({ unit: 'pt', format: 'a5' });
       var fonts = got[2], FONT = 'times', safe = pdfSafe;
       if (fonts) {
@@ -1052,6 +1136,7 @@
         busy('Done · ' + n + ' pages. Your PDF is in your downloads.'); button.disabled = false; button.textContent = label;
       }
       step();
+      });
     }).catch(function (e) { busy((e && e.message) || 'Could not make the PDF. Try again.'); button.disabled = false; button.textContent = label; });
   }
 

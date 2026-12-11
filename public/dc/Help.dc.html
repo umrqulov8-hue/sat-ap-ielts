@@ -222,6 +222,29 @@ textarea.inp{height:auto;min-height:120px;padding:14px 16px;resize:vertical;font
 <sc-if value="{{fbSent}}" hint-placeholder-val="{{ false }}">
 <div class="swap" style="display: flex; flex-direction: column; gap: 8px"><span class="srf" style="font-size: 28px; line-height: 1.1">Thank <em style="color: #C1121F">you.</em></span><span style="font-size: 15px; color: rgba(0,48,73,.75)">Your feedback has been received.</span><button type="button" class="lnk" onClick="{{resetFb}}" style="align-self: flex-start">Send another</button></div>
 </sc-if>
+<sc-if value="{{hasMyFb}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid rgba(0,48,73,.1)">
+<span class="cap" style="color: #669BBC">My feedback</span>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{myFb}}" as="f" hint-placeholder-count="0">
+<div style="background: #F4F6F8; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0">
+<div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
+<span style="padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: {{f.stBg}}; color: {{f.stFg}}">{{f.stLabel}}</span>
+<span style="font-size: 12px; font-weight: 600; color: rgba(0,48,73,.65)">{{f.kindLabel}}</span>
+<span style="margin-left: auto; font-size: 11px; color: rgba(0,48,73,.55)">{{f.date}}</span>
+</div>
+<div style="font-size: 14px; line-height: 1.45; color: #003049; white-space: pre-wrap; overflow-wrap: anywhere">{{f.body}}</div>
+<sc-if value="{{f.hasReply}}" hint-placeholder-val="{{ false }}">
+<div style="background: #FFFFFF; border-left: 3px solid #669BBC; border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 3px">
+<span style="font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #669BBC">Reply from Ufq<sc-if value="{{f.repliedDate}}" hint-placeholder-val="{{ false }}"> · {{f.repliedDate}}</sc-if></span>
+<span style="font-size: 13px; line-height: 1.45; color: #003049; white-space: pre-wrap; overflow-wrap: anywhere">{{f.reply}}</span>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
 </section>
 <section class="card ti" style="animation-delay: .14s; gap: 12px">
 <span class="cap" style="color: #669BBC">Write to us</span>
@@ -245,7 +268,18 @@ textarea.inp{height:auto;min-height:120px;padding:14px 16px;resize:vertical;font
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
 class Component extends DCLogic {
-constructor(props) { super(props); this.state = { open: 0, msg: '', sent: false, fbOpen: false, fbKind: 'bug', fbMsg: '', fbBusy: false, fbSent: false, fbErr: '' }; }
+constructor(props) { super(props); this.state = { open: 0, msg: '', sent: false, fbOpen: false, fbKind: 'bug', fbMsg: '', fbBusy: false, fbSent: false, fbErr: '', myFb: [] }; }
+componentDidMount() { this.loadMyFb(); }
+loadMyFb() {
+const U = window.Ufq;
+const u = U && U.user ? U.user() : null;
+if (!U || !u || !u.id) return;
+const uid = encodeURIComponent(u.id);
+U.rest('/rest/v1/feedback?select=id,kind,body,status,reply,replied_at,created_at&user_id=eq.' + uid + '&order=created_at.desc&limit=20')
+.catch(() => U.rest('/rest/v1/feedback?select=id,kind,body,status,created_at&user_id=eq.' + uid + '&order=created_at.desc&limit=20'))
+.then((rows) => { this.setState({ myFb: Array.isArray(rows) ? rows : [] }); })
+.catch(() => {});
+}
 renderVals() {
 const s = this.state;
 const F = [
@@ -292,6 +326,7 @@ body: JSON.stringify({ user_id: u.id, page: (typeof location !== 'undefined' ? l
 }).then(() => {
 try { localStorage.setItem('ufq_feedback_last_sent', String(Date.now())); } catch (err) {}
 this.setState({ fbBusy: false, fbSent: true, fbOpen: false, fbMsg: '', fbErr: '' });
+this.loadMyFb();
 if (U && U.toast) U.toast('Feedback sent. Thank you!', 'ok');
 }).catch((err) => {
 const e = (err && err.message) || 'Could not send feedback.';
@@ -299,6 +334,14 @@ this.setState({ fbBusy: false, fbErr: e });
 if (U && U.toast) U.toast(e);
 });
 };
+const FB_ST = { 'new': { label: 'New', bg: '#FDECEC', fg: '#C1121F' }, seen: { label: 'Seen', bg: '#EEF2F5', fg: '#003049' }, fixed: { label: 'Fixed', bg: '#E6F4EA', fg: '#137333' }, wontfix: { label: "Won't fix", bg: '#F4F6F8', fg: 'rgba(0,48,73,.65)' } };
+const FB_KL = { bug: 'Bug', idea: 'Idea', content: 'Content', other: 'Other' };
+const fmtFbDate = (iso) => { if (!iso) return ''; try { return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); } catch (e) { return ''; } };
+const myFb = (s.myFb || []).map((r) => {
+const st = FB_ST[r.status] || FB_ST.seen;
+const rep = (r.reply || '').trim();
+return { id: r.id, kindLabel: FB_KL[r.kind] || r.kind || 'Other', body: r.body || '', date: fmtFbDate(r.created_at), stLabel: st.label, stBg: st.bg, stFg: st.fg, hasReply: rep.length > 0, reply: rep, repliedDate: fmtFbDate(r.replied_at) };
+});
 return { faqs, keys, msg: s.msg, sent: s.sent, notSent: !s.sent, sendOp: ok ? '1' : '.4', sendPe: ok ? 'auto' : 'none',
 setMsg: (e) => this.setState({ msg: e.target.value }), send: () => { const href = 'mailto:' + TO + '?subject=' + encodeURIComponent('Ufq support') + '&body=' + encodeURIComponent(body); window.location.href = href; this.setState({ sent: true }); },
 gmail: 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(TO) + '&su=' + encodeURIComponent('Ufq support') + '&body=' + encodeURIComponent(body),
@@ -312,7 +355,7 @@ fbBtnLabel: s.fbBusy ? 'Sending…' : 'Send feedback',
 openFb: () => this.setState({ fbOpen: true, fbSent: false, fbErr: '' }),
 closeFb: () => this.setState({ fbOpen: false, fbErr: '' }),
 resetFb: () => this.setState({ fbOpen: true, fbSent: false, fbMsg: '', fbErr: '' }),
-sendFb };
+sendFb, hasMyFb: myFb.length > 0, myFb };
 }
 }
 </script>

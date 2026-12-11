@@ -35,48 +35,9 @@
     return a.near.some(function (w) { return w && (b.near.indexOf(w) > -1 || says(b.meaning, w)); }) ||
       b.near.some(function (w) { return w && says(a.meaning, w); });
   }
-  function fetchEdits() {
-    if (!window.Ufq || typeof window.Ufq.rest !== 'function') return Promise.resolve([]);
-    return window.Ufq.rest('/rest/v1/vocab_edits?select=*', { keepCache: true }).then(function (r) { return r || []; }, function () { return []; });
-  }
-  function mergeEdits(all, units, edits) {
-    if (!edits || !edits.length) return { all: all, units: units };
-    var by = {}, seen = {};
-    edits.forEach(function (ed) {
-      var k = String((ed && ed.word) || '').trim().toLowerCase();
-      if (k) by[k] = ed;
-    });
-    function apply(x) {
-      var k = String((x && x[0]) || '').trim().toLowerCase();
-      seen[k] = true;
-      var ed = by[k];
-      if (!ed) return x;
-      if (ed.hidden === true) return null;
-      return [
-        x[0],
-        ed.definition != null ? ed.definition : x[1],
-        ed.example != null ? ed.example : x[2],
-        Array.isArray(ed.synonyms) ? ed.synonyms.join('; ') : x[3]
-      ];
-    }
-    var mergedAll = all.map(apply).filter(Boolean);
-    var mergedUnits = units.map(function (u) { return { n: u.n, words: u.words.map(apply).filter(Boolean) }; });
-    var custom = [];
-    edits.forEach(function (ed) {
-      var k = String((ed && ed.word) || '').trim().toLowerCase();
-      if (!k || seen[k] || ed.hidden === true) return;
-      seen[k] = true;
-      var row = [ed.word, ed.definition || '', ed.example || '', Array.isArray(ed.synonyms) ? ed.synonyms.join('; ') : ''];
-      mergedAll.push(row);
-      custom.push(row);
-    });
-    if (custom.length) mergedUnits.push({ n: mergedUnits.length + 1, words: custom });
-    return { all: mergedAll, units: mergedUnits };
-  }
   function load() {
-    return Promise.all([V().words(), V().units(), V().mine(), fetchEdits()]).then(function (r) {
-      var m = mergeEdits(r[0], r[1], r[3]);
-      return { all: m.all, units: m.units, mine: r[2] };
+    return Promise.all([V().words(), V().units(), V().mine()]).then(function (r) {
+      return { all: r[0], units: r[1], mine: r[2] };
     });
   }
   function pool(data, setup) {

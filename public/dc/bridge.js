@@ -1423,13 +1423,18 @@
   };
   (function () {
     var DK = 'ufq_ann_dismissed';
-    function getDismissed() {
-      try { return JSON.parse(localStorage.getItem(DK) || '[]'); } catch (e) { return []; }
+    var SK = 'ufq_ann_seen_sent';
+    function getList(k) {
+      try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) { return []; }
     }
-    function dismissId(id) {
-      var list = getDismissed();
+    function pushList(k, id) {
+      var list = getList(k);
       if (list.indexOf(id) < 0) list.push(id);
-      try { localStorage.setItem(DK, JSON.stringify(list.slice(-100))); } catch (e) {}
+      try { localStorage.setItem(k, JSON.stringify(list.slice(-100))); } catch (e) {}
+    }
+    function markSeen(id, dismissed) {
+      if (!id) return;
+      rpc('announcement_seen', { p_id: id, p_dismissed: !!dismissed }).catch(function () {});
     }
     function renderBanners() {
       var host = document.getElementById('ufq-announcements');
@@ -1441,7 +1446,8 @@
       ]).then(function (res) {
         var list = res[0] || [], prof = res[1] && res[1][0];
         var role = (prof && prof.role) || 'user';
-        var dismissed = getDismissed();
+        var dismissed = getList(DK);
+        var seenSent = getList(SK);
         var visible = list.filter(function (a) {
           if (dismissed.indexOf(a.id) >= 0) return false;
           if (!a.audience || a.audience === 'all') return true;
@@ -1480,13 +1486,18 @@
           close.textContent = '×';
           close.style.cssText = 'background:transparent;border:none;color:inherit;font-size:20px;line-height:1;cursor:pointer;padding:0 4px;opacity:.75;flex:none';
           close.onclick = function () {
-            dismissId(a.id);
+            pushList(DK, a.id);
+            markSeen(a.id, true);
             bar.remove();
             if (!wrap.children.length) host.textContent = '';
           };
           bar.appendChild(txt);
           bar.appendChild(close);
           wrap.appendChild(bar);
+          if (seenSent.indexOf(a.id) < 0) {
+            pushList(SK, a.id);
+            markSeen(a.id, false);
+          }
         });
         host.appendChild(wrap);
       }).catch(function () {});
@@ -1494,17 +1505,26 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderBanners);
     else setTimeout(renderBanners, 0);
   })();
+  function classifyRpcErr(err) {
+    var msg = String((err && err.message) || err || 'Request failed');
+    var missing = /PGRST202|404|Could not find the function/i.test(msg);
+    var authErr = /Not authorized|403|401/i.test(msg);
+    return { ok: false, rows: [], missing: missing, authErr: authErr, err: msg };
+  }
   Ufq.adminAnalyticsV2 = function () {
     return Promise.all([
-      rpc('admin_retention').then(function (r) { return { ok: true, rows: Array.isArray(r) ? r : [] }; }).catch(function () { return { ok: false, rows: [] }; }),
-      rpc('admin_funnel').then(function (r) { return { ok: true, rows: r && Array.isArray(r.steps) ? r.steps : [] }; }).catch(function () { return { ok: false, rows: [] }; }),
+      rpc('admin_retention').then(function (r) { return { ok: true, rows: Array.isArray(r) ? r : [], missing: false, authErr: false, err: '' }; }).catch(classifyRpcErr),
+      rpc('admin_funnel').then(function (r) { return { ok: true, rows: r && Array.isArray(r.steps) ? r.steps : [], missing: false, authErr: false, err: '' }; }).catch(classifyRpcErr),
     ]).then(function (res) {
-      return { ok: res[0].ok || res[1].ok, retention: res[0].rows, funnel: res[1].rows };
+      return { ok: res[0].ok || res[1].ok, retentionState: res[0], funnelState: res[1], retention: res[0].rows, funnel: res[1].rows };
     });
   };
   Ufq.adminUserDetail = function (userId) {
     if (!userId) return Promise.resolve(null);
-    return rpc('admin_user_detail', { target: userId }).catch(function () { return null; });
+    return rpc('admin_user_detail', { target: userId });
+  };
+  Ufq.adminAiUsage = function (days) {
+    return rpc('admin_ai_usage', { p_days: days || 30 });
   };
   Ufq.adminBadgeCounts = function () {
     return Promise.all([

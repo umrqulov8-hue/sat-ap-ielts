@@ -230,6 +230,29 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <div class="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Google account</span><span style="font-size: 14px; color: rgba(0,48,73,.62); overflow-wrap: anywhere">{{googleLine}}</span></div><button type="button" class="ghost" onClick="{{switchGoogle}}">{{switchLabel}}</button></div>
 <div class="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Download my data</span><span style="font-size: 14px; color: rgba(0,48,73,.62)">Every test, answer and plan as a file.</span></div><button type="button" class="ghost" onClick="{{reqData}}" style="opacity: {{reqOp}}">{{reqLabel}}</button></div>
 <div class="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Send feedback</span><span style="font-size: 14px; color: rgba(0,48,73,.62)">Report a bug, content issue, or idea.</span></div><button type="button" class="ghost" onClick="{{openFb}}">Send feedback</button></div>
+<sc-if value="{{hasMyFb}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 14px 0; border-bottom: 1px solid rgba(0,48,73,.1); display: flex; flex-direction: column; gap: 10px">
+<span class="cap" style="color: #669BBC">My feedback</span>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{myFb}}" as="f" hint-placeholder-count="0">
+<div style="background: #F4F6F8; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0">
+<div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
+<span style="padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: {{f.stBg}}; color: {{f.stFg}}">{{f.stLabel}}</span>
+<span style="font-size: 12px; font-weight: 600; color: rgba(0,48,73,.65)">{{f.kindLabel}}</span>
+<span style="margin-left: auto; font-size: 11px; color: rgba(0,48,73,.55)">{{f.date}}</span>
+</div>
+<div style="font-size: 14px; line-height: 1.45; color: #003049; white-space: pre-wrap; overflow-wrap: anywhere">{{f.body}}</div>
+<sc-if value="{{f.hasReply}}" hint-placeholder-val="{{ false }}">
+<div style="background: #FFFFFF; border-left: 3px solid #669BBC; border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 3px">
+<span style="font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #669BBC">Reply from Ufq<sc-if value="{{f.repliedDate}}" hint-placeholder-val="{{ false }}"> · {{f.repliedDate}}</sc-if></span>
+<span style="font-size: 13px; line-height: 1.45; color: #003049; white-space: pre-wrap; overflow-wrap: anywhere">{{f.reply}}</span>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
 <div class="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Sign out</span><span style="font-size: 14px; color: rgba(0,48,73,.62)">You can sign back in any time with Google.</span></div><a href="/" class="btn navy" style="min-height: 44px">Sign out</a></div>
 <div class="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; color: #C1121F">Delete account</span><span style="font-size: 14px; color: rgba(0,48,73,.62)">Removes your saved results, mistake log and streak for good.</span></div><button type="button" class="ghost" onClick="{{openDel}}" style="color: #C1121F; box-shadow: inset 0 0 0 1px rgba(193,18,31,.4)">Delete</button></div>
 </section>
@@ -243,7 +266,7 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 
 <sc-if value="{{showFb}}" hint-placeholder-val="{{ false }}">
 <div onClick="{{closeFb}}" style="position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgba(0,48,73,.4);">
-<div class="swap" role="dialog" aria-modal="true" aria-label="Send feedback" onClick="{{stop}}" style="width: min(480px, 100%); background: #FFFFFF; border-radius: 24px; padding: clamp(22px, 3vw, 32px); display: flex; flex-direction: column; gap: 14px; box-shadow: 0 40px 80px -30px rgba(0,48,73,.6)">
+<div class="swap" role="dialog" aria-modal="true" aria-label="Send feedback" onClick="{{stop}}" style="width: min(480px, 100%); max-height: 90vh; overflow-y: auto; background: #FFFFFF; border-radius: 24px; padding: clamp(22px, 3vw, 32px); display: flex; flex-direction: column; gap: 14px; box-shadow: 0 40px 80px -30px rgba(0,48,73,.6)">
 <span class="cap" style="color: #669BBC">Feedback</span>
 <h2 class="srf" style="margin: 0; font-size: 36px; line-height: 1">Send <em style="color: #C1121F">feedback</em></h2>
 <div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{fbKinds}}" as="k" hint-placeholder-count="4"><button type="button" class="chipb" aria-pressed="{{k.on}}" onClick="{{k.pick}}">{{k.label}}</button></sc-for></div>
@@ -254,6 +277,29 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <button type="button" class="btn" onClick="{{sendFb}}" style="flex: 1; opacity: {{fbOp}}; pointer-events: {{fbPe}}">{{fbBtnLabel}}</button>
 <button type="button" class="ghost" onClick="{{closeFb}}" style="min-height: 52px">Cancel</button>
 </div>
+<sc-if value="{{hasMyFb}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid rgba(0,48,73,.1)">
+<span class="cap" style="color: #669BBC">My feedback</span>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{myFb}}" as="f" hint-placeholder-count="0">
+<div style="background: #F4F6F8; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0">
+<div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
+<span style="padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: {{f.stBg}}; color: {{f.stFg}}">{{f.stLabel}}</span>
+<span style="font-size: 12px; font-weight: 600; color: rgba(0,48,73,.65)">{{f.kindLabel}}</span>
+<span style="margin-left: auto; font-size: 11px; color: rgba(0,48,73,.55)">{{f.date}}</span>
+</div>
+<div style="font-size: 14px; line-height: 1.45; color: #003049; white-space: pre-wrap; overflow-wrap: anywhere">{{f.body}}</div>
+<sc-if value="{{f.hasReply}}" hint-placeholder-val="{{ false }}">
+<div style="background: #FFFFFF; border-left: 3px solid #669BBC; border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 3px">
+<span style="font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #669BBC">Reply from Ufq<sc-if value="{{f.repliedDate}}" hint-placeholder-val="{{ false }}"> · {{f.repliedDate}}</sc-if></span>
+<span style="font-size: 13px; line-height: 1.45; color: #003049; white-space: pre-wrap; overflow-wrap: anywhere">{{f.reply}}</span>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
 </div>
 </div>
 </sc-if>
@@ -279,12 +325,23 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
 class Component extends DCLogic {
-constructor(props) { super(props); this.state = { del: false, delText: '', req: false, fbOpen: false, fbKind: 'bug', fbMsg: '', fbBusy: false, fbErr: '', tab: 'study', min: 1, days: { 0: true, 1: true, 2: true, 3: true, 5: true }, lang: 0, time: 1, timer: true, hard: false, gloss: true, remind: true, weekly: true, mock: true, motion: false, big: false, contrast: false, snow: true };
+constructor(props) { super(props); this.state = { del: false, delText: '', req: false, fbOpen: false, fbKind: 'bug', fbMsg: '', fbBusy: false, fbErr: '', myFb: [], tab: 'study', min: 1, days: { 0: true, 1: true, 2: true, 3: true, 5: true }, lang: 0, time: 1, timer: true, hard: false, gloss: true, remind: true, weekly: true, mock: true, motion: false, big: false, contrast: false, snow: true };
 try { const sv = JSON.parse(localStorage.getItem('ufq_settings') || 'null'); if (sv) Object.assign(this.state, sv); } catch (e) {}
 try { this.state.snow = localStorage.getItem('ufq_snow_off') !== '1'; } catch (e) {}
-delete this.state.nm; delete this.state.nmBusy; if (location.hash === '#nickname') this.state.tab = 'account';
+delete this.state.nm; delete this.state.nmBusy; delete this.state.myFb; this.state.myFb = []; if (location.hash === '#nickname') this.state.tab = 'account';
 const baseSet = this.setState.bind(this);
-this.setState = (p, cb) => { baseSet(p, cb); try { const st = Object.assign({}, this.state, typeof p === 'object' && p ? p : {}); delete st.del; delete st.delText; delete st.req; delete st.fbOpen; delete st.fbKind; delete st.fbMsg; delete st.fbBusy; delete st.fbErr; delete st.tab; delete st.nm; delete st.nmBusy; localStorage.setItem('ufq_settings', JSON.stringify(st)); } catch (e) {} if (p && p.motion !== undefined && window.Ufq) window.Ufq.applyPrefs(); };
+this.setState = (p, cb) => { baseSet(p, cb); try { const st = Object.assign({}, this.state, typeof p === 'object' && p ? p : {}); delete st.del; delete st.delText; delete st.req; delete st.fbOpen; delete st.fbKind; delete st.fbMsg; delete st.fbBusy; delete st.fbErr; delete st.myFb; delete st.tab; delete st.nm; delete st.nmBusy; localStorage.setItem('ufq_settings', JSON.stringify(st)); } catch (e) {} if (p && p.motion !== undefined && window.Ufq) window.Ufq.applyPrefs(); };
+}
+componentDidMount() { this.loadMyFb(); }
+loadMyFb() {
+const U = window.Ufq;
+const u = U && U.user ? U.user() : null;
+if (!U || !u || !u.id) return;
+const uid = encodeURIComponent(u.id);
+U.rest('/rest/v1/feedback?select=id,kind,body,status,reply,replied_at,created_at&user_id=eq.' + uid + '&order=created_at.desc&limit=20')
+.catch(() => U.rest('/rest/v1/feedback?select=id,kind,body,status,created_at&user_id=eq.' + uid + '&order=created_at.desc&limit=20'))
+.then((rows) => { this.setState({ myFb: Array.isArray(rows) ? rows : [] }); })
+.catch(() => {});
 }
 setEmail(key) {
 const on = !((window.Ufq.user() || {}).user_metadata || {})[key];
@@ -346,6 +403,7 @@ body: JSON.stringify({ user_id: usr.id, page: (typeof location !== 'undefined' ?
 }).then(() => {
 try { localStorage.setItem('ufq_feedback_last_sent', String(Date.now())); } catch (err) {}
 this.setState({ fbBusy: false, fbOpen: false, fbMsg: '', fbErr: '' });
+this.loadMyFb();
 if (U && U.toast) U.toast('Feedback sent. Thank you!', 'ok');
 }).catch((err) => {
 const e = (err && err.message) || 'Could not send feedback.';
@@ -353,8 +411,17 @@ this.setState({ fbBusy: false, fbErr: e });
 if (U && U.toast) U.toast(e);
 });
 };
+const FB_ST = { 'new': { label: 'New', bg: '#FDECEC', fg: '#C1121F' }, seen: { label: 'Seen', bg: '#EEF2F5', fg: '#003049' }, fixed: { label: 'Fixed', bg: '#E6F4EA', fg: '#137333' }, wontfix: { label: "Won't fix", bg: '#F4F6F8', fg: 'rgba(0,48,73,.65)' } };
+const FB_KL = { bug: 'Bug', idea: 'Idea', content: 'Content', other: 'Other' };
+const fmtFbDate = (iso) => { if (!iso) return ''; try { return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); } catch (e) { return ''; } };
+const myFb = (s.myFb || []).map((r) => {
+const st = FB_ST[r.status] || FB_ST.seen;
+const rep = (r.reply || '').trim();
+return { id: r.id, kindLabel: FB_KL[r.kind] || r.kind || 'Other', body: r.body || '', date: fmtFbDate(r.created_at), stLabel: st.label, stBg: st.bg, stFg: st.fg, hasReply: rep.length > 0, reply: rep, repliedDate: fmtFbDate(r.replied_at) };
+});
 Object.assign(v, {
-showFb: this.state.fbOpen, openFb: () => this.setState({ fbOpen: true, fbErr: '' }), closeFb: () => this.setState({ fbOpen: false, fbErr: '' }),
+showFb: this.state.fbOpen, openFb: () => { this.setState({ fbOpen: true, fbErr: '' }); this.loadMyFb(); }, closeFb: () => this.setState({ fbOpen: false, fbErr: '' }),
+hasMyFb: myFb.length > 0, myFb,
 fbKinds: FB_KINDS.map(([id, label]) => ({ label, on: s.fbKind === id ? 'true' : 'false', pick: () => this.setState({ fbKind: id }) })),
 fbMsg: s.fbMsg, setFbMsg: (e) => this.setState({ fbMsg: e.target.value, fbErr: '' }),
 fbMeta, fbErr: s.fbErr, fbOp: fbOk ? '1' : '.4', fbPe: fbOk ? 'auto' : 'none',

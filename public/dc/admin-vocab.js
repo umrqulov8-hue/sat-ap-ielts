@@ -153,7 +153,8 @@
         headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
         body: JSON.stringify(payload)
       }).then(function () {
-        logAction((isNew ? 'Added custom word: ' : 'Edited word: ') + w + (payload.hidden ? ' (hidden)' : ''));
+        var verb = isNew ? 'added' : (!item.hidden && payload.hidden ? 'hid' : (item.hidden && !payload.hidden ? 'unhid' : 'edited'));
+        logAction(verb + ' vocab word "' + w + '"' + (isNew && payload.hidden ? ' (hidden)' : ''));
         editing = null;
         U.toast('Saved.');
         load();
@@ -176,7 +177,7 @@
           method: 'DELETE',
           headers: { Prefer: 'return=minimal' }
         }).then(function () {
-          logAction((item.isCustom ? 'Deleted custom word: ' : 'Reset word override: ') + item.word);
+          logAction((item.isCustom ? 'deleted vocab word "' : 'reset vocab word "') + item.word + '"');
           editing = null;
           U.toast(item.isCustom ? 'Deleted.' : 'Reset to default.');
           load();
@@ -316,7 +317,7 @@
               method: 'DELETE',
               headers: { Prefer: 'return=minimal' }
             }).then(function () {
-              logAction((it.isCustom ? 'Deleted custom word: ' : 'Reset word override: ') + it.word);
+              logAction((it.isCustom ? 'deleted vocab word "' : 'reset vocab word "') + it.word + '"');
               U.toast(it.isCustom ? 'Deleted.' : 'Reset.');
               load();
             }, function (e) { U.toast((e && e.message) || 'Could not reset.'); });

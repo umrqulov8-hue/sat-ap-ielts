@@ -2,7 +2,7 @@
    Drawn into #ufq-admin-announce whenever that tab is open. The database only lets admins write. */
 (function () {
   'use strict';
-  var U, rows = null, editing = null, host = null;
+  var U, rows = null, statsMap = null, statsAvailable = false, editing = null, host = null;
 
   var LEVEL_STYLE = {
     info: { bg: '#669BBC', fg: '#003049', label: 'Info' },
@@ -71,7 +71,8 @@
     return d.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
   }
   function clearCache() {
-    var keys = ['ufq_announcements', 'ufq_announce', 'ufq_announce_cache'];
+    var keys = ['ufq_ann_cache', 'ufq_announcements', 'ufq_announce', 'ufq_announce_cache'];
+    try { localStorage.removeItem('ufq_ann_cache'); } catch (e) { /* storage blocked */ }
     [window.localStorage, window.sessionStorage].forEach(function (store) {
       if (!store) return;
       try {
@@ -84,7 +85,7 @@
   }
   function logAction(msg) {
     if (U && typeof U.adminLog === 'function') {
-      U.adminLog(msg, 'Content');
+      U.adminLog(msg, 'Settings');
     }
   }
   function isTableMissing(err) {
@@ -94,8 +95,31 @@
   }
 
   function load() {
-    U.rest('/rest/v1/announcements?select=id,title,body,level,audience,active,starts_at,ends_at,created_by,created_at&order=created_at.desc&limit=200')
-      .then(function (r) { rows = r || []; draw(); }, function (err) { rows = isTableMissing(err) ? false : []; if (rows !== false) U.toast((err && err.message) || 'Could not load announcements.'); draw(); });
+    var annReq = U.rest('/rest/v1/announcements?select=id,title,body,level,audience,active,starts_at,ends_at,created_by,created_at&order=created_at.desc&limit=200');
+    var statsReq = U.rest('/rest/v1/rpc/admin_announcement_stats', { method: 'POST', body: '{}' })
+      .then(function (data) { return Array.isArray(data) ? data : null; })
+      .catch(function () { return null; });
+    Promise.all([annReq, statsReq]).then(function (res) {
+      rows = res[0] || [];
+      var stList = res[1];
+      if (Array.isArray(stList)) {
+        statsAvailable = true;
+        statsMap = {};
+        stList.forEach(function (item) {
+          if (item && item.id !== undefined) statsMap[item.id] = item;
+        });
+      } else {
+        statsAvailable = false;
+        statsMap = null;
+      }
+      draw();
+    }, function (err) {
+      rows = isTableMissing(err) ? false : [];
+      statsAvailable = false;
+      statsMap = null;
+      if (rows !== false) U.toast((err && err.message) || 'Could not load announcements.');
+      draw();
+    });
   }
 
   function renderPreview(box, state) {
@@ -205,7 +229,7 @@
         body: JSON.stringify(payload)
       }).then(function () {
         clearCache();
-        logAction((a.id ? 'Updated' : 'Created') + ' announcement: ' + t);
+        logAction((a.id ? 'edited' : 'created') + ' announcement "' + t + '"');
         editing = null;
         U.toast('Announcement saved.');
         load();
@@ -277,7 +301,42 @@
       if (a.starts_at) metaParts.push('From ' + fmtDate(a.starts_at));
       if (a.ends_at) metaParts.push('Until ' + fmtDate(a.ends_at));
       text.appendChild(el('small', '', metaParts.join(' · ')));
+
+      var reachText;
+      if (statsAvailable) {
+        var rStat = (statsMap && statsMap[a.id]) || {};
+        var seen = Number(rStat.seen) || 0;
+        var total = Number(rStat.audience_size) || 0;
+        var dismissed = Number(rStat.dismissed) || 0;
+        var pct = total > 0 ? Math.round((seen / total) * 100) : 0;
+        reachText = 'Seen by ' + seen + ' / ' + total + ' (' + pct + '%) · dismissed ' + dismissed;
+      } else {
+        reachText = 'Reach stats unavailable';
+      }
+      var reachEl = el('small', '', reachText);
+      reachEl.style.color = statsAvailable ? '#003049' : 'rgba(0,48,73,.55)';
+      text.appendChild(reachEl);
       row.appendChild(text);
+
+      if (statusText(a) === 'Active') {
+        var endBtn = btn('sg', 'End now', function () {
+          endBtn.disabled = true;
+          U.rest('/rest/v1/announcements?id=eq.' + a.id, {
+            method: 'PATCH',
+            headers: { Prefer: 'return=minimal' },
+            body: JSON.stringify({ active: false, ends_at: new Date().toISOString() })
+          }).then(function () {
+            clearCache();
+            logAction('ended announcement "' + a.title + '"');
+            U.toast('Announcement ended.');
+            load();
+          }, function (e) {
+            endBtn.disabled = false;
+            U.toast((e && e.message) || 'Could not end announcement.');
+          });
+        });
+        row.appendChild(endBtn);
+      }
 
       var toggleBtn = btn('sg', a.active ? 'Deactivate' : 'Activate', function () {
         toggleBtn.disabled = true;
@@ -288,7 +347,7 @@
           body: JSON.stringify({ active: nextActive })
         }).then(function () {
           clearCache();
-          logAction((nextActive ? 'Activated' : 'Deactivated') + ' announcement: ' + a.title);
+          logAction((nextActive ? 'activated' : 'deactivated') + ' announcement "' + a.title + '"');
           load();
         }, function (e) {
           toggleBtn.disabled = false;
@@ -311,7 +370,7 @@
           headers: { Prefer: 'return=minimal' }
         }).then(function () {
           clearCache();
-          logAction('Deleted announcement: ' + a.title);
+          logAction('deleted announcement "' + a.title + '"');
           if (editing && editing.id === a.id) editing = null;
           load();
         }, function (e) {

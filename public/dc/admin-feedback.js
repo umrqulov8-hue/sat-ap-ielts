@@ -86,7 +86,14 @@
   }
 
   function load() {
-    U.rest('/rest/v1/feedback?select=id,user_id,page,kind,body,status,admin_note,created_at&order=created_at.desc&limit=300', { keepCache: true })
+    U.rest('/rest/v1/feedback?select=id,user_id,page,kind,body,status,admin_note,reply,replied_at,created_at&order=created_at.desc&limit=300', { keepCache: true })
+      .catch(function (err) {
+        var msg = String((err && err.message) || err || '');
+        if (err && (err.status === 400 || err.status === 404 || /column|reply|PGRST/i.test(msg))) {
+          return U.rest('/rest/v1/feedback?select=id,user_id,page,kind,body,status,admin_note,created_at&order=created_at.desc&limit=300', { keepCache: true });
+        }
+        return Promise.reject(err);
+      })
       .then(function (r) {
         rows = r || [];
         refreshCounts();
@@ -190,23 +197,73 @@
     var note = el('input', 'ainp');
     note.type = 'text';
     note.value = r.admin_note || '';
-    note.placeholder = 'Admin note…';
+    note.placeholder = 'Admin note (private)…';
     note.setAttribute('aria-label', 'Admin note');
-    note.style.cssText = 'flex:1;min-width:200px;min-height:40px;height:40px';
+    note.style.cssText = 'flex:1;min-width:180px;min-height:40px;height:40px';
+
+    var replyInp = el('textarea', 'ainp');
+    replyInp.rows = 1;
+    replyInp.value = r.reply || '';
+    replyInp.placeholder = 'Reply to user…';
+    replyInp.setAttribute('aria-label', 'Reply to user');
+    replyInp.style.cssText = 'flex:1.2;min-width:200px;min-height:40px;padding:9px 12px;resize:vertical';
 
     var saveBtn = btn('ib strong', 'Save', function () {
       var nextStatus = sel.value;
       var nextNote = note.value.trim();
+      var nextReply = replyInp.value.trim();
+      var prevNote = (r.admin_note || '').trim();
+      var prevReply = (r.reply || '').trim();
+      var replyChanged = nextReply !== prevReply;
+      var noteChanged = nextNote !== prevNote;
+
       saveBtn.disabled = true;
-      U.rest('/rest/v1/feedback?id=eq.' + r.id, {
-        method: 'PATCH',
-        headers: { Prefer: 'return=minimal' },
-        body: JSON.stringify({ status: nextStatus, admin_note: nextNote })
-      }).then(function () {
+
+      var op;
+      if (replyChanged || nextReply) {
+        op = U.rest('/rest/v1/rpc/feedback_reply', {
+          method: 'POST',
+          body: JSON.stringify({ p_id: r.id, p_reply: nextReply, p_status: nextStatus })
+        }).catch(function (err) {
+          var msg = String((err && err.message) || err || '');
+          if (err && (err.status === 404 || /404|PGRST202|could not find|does not exist/i.test(msg))) {
+            var patch = { status: nextStatus, reply: nextReply };
+            if (nextReply && replyChanged) patch.replied_at = new Date().toISOString();
+            return U.rest('/rest/v1/feedback?id=eq.' + r.id, {
+              method: 'PATCH',
+              headers: { Prefer: 'return=minimal' },
+              body: JSON.stringify(patch)
+            });
+          }
+          return Promise.reject(err);
+        }).then(function () {
+          if (!noteChanged) return;
+          return U.rest('/rest/v1/feedback?id=eq.' + r.id, {
+            method: 'PATCH',
+            headers: { Prefer: 'return=minimal' },
+            body: JSON.stringify({ admin_note: nextNote })
+          });
+        });
+      } else {
+        op = U.rest('/rest/v1/feedback?id=eq.' + r.id, {
+          method: 'PATCH',
+          headers: { Prefer: 'return=minimal' },
+          body: JSON.stringify({ status: nextStatus, admin_note: nextNote })
+        });
+      }
+
+      op.then(function () {
         r.status = nextStatus;
         r.admin_note = nextNote;
+        r.reply = nextReply;
+        if (nextReply && replyChanged) r.replied_at = new Date().toISOString();
         saveBtn.disabled = false;
-        if (U.adminLog) U.adminLog('Updated feedback #' + r.id + ' -> ' + nextStatus, 'Moderation');
+        if (U.adminLog) {
+          var parts = ['updated feedback #' + r.id + ' -> ' + nextStatus];
+          if (replyChanged && nextReply) parts.push('replied');
+          else if (noteChanged) parts.push('note updated');
+          U.adminLog(parts.join(' · '), 'Content');
+        }
         refreshCounts();
         U.toast('Feedback updated.', 'ok');
         draw();
@@ -218,6 +275,7 @@
 
     ctrl.appendChild(sel);
     ctrl.appendChild(note);
+    ctrl.appendChild(replyInp);
     ctrl.appendChild(saveBtn);
     card.appendChild(ctrl);
 

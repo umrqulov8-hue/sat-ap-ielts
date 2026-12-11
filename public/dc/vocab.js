@@ -19,7 +19,45 @@
   /* [word, definition, example, synonyms] */
   function words() {
     if (!listP) {
-      listP = fetch('/dc/vocab.json').then(function (r) { if (!r.ok) throw new Error('Could not load the word list.'); return r.json(); });
+      var baseP = fetch('/dc/vocab.json').then(function (r) { if (!r.ok) throw new Error('Could not load the word list.'); return r.json(); });
+      var editsP = (U() && typeof U().rest === 'function')
+        ? U().rest('/rest/v1/vocab_edits?select=*', { keepCache: true }).then(function (r) { return Array.isArray(r) ? r : []; }, function () { return []; })
+        : Promise.resolve([]);
+      listP = Promise.all([baseP, editsP]).then(function (res) {
+        var base = Array.isArray(res[0]) ? res[0] : [];
+        var edits = Array.isArray(res[1]) ? res[1] : [];
+        if (!edits.length) return base;
+        var by = {}, seen = {}, out = [];
+        edits.forEach(function (ed) {
+          var k = String((ed && ed.word) || '').trim().toLowerCase();
+          if (k) by[k] = ed;
+        });
+        base.forEach(function (x) {
+          var k = String((x && x[0]) || '').trim().toLowerCase();
+          if (k) seen[k] = true;
+          var ed = by[k];
+          if (!ed) { out.push(x); return; }
+          if (ed.hidden === true) return;
+          out.push([
+            x[0],
+            ed.definition != null ? ed.definition : (x[1] || ''),
+            ed.example != null ? ed.example : (x[2] || ''),
+            Array.isArray(ed.synonyms) ? ed.synonyms.join('; ') : (ed.synonyms != null ? ed.synonyms : (x[3] || ''))
+          ]);
+        });
+        edits.forEach(function (ed) {
+          var k = String((ed && ed.word) || '').trim().toLowerCase();
+          if (!k || seen[k] || ed.hidden === true) return;
+          seen[k] = true;
+          out.push([
+            ed.word,
+            ed.definition || '',
+            ed.example || '',
+            Array.isArray(ed.synonyms) ? ed.synonyms.join('; ') : (ed.synonyms || '')
+          ]);
+        });
+        return out;
+      });
       listP.catch(function () { listP = null; });
     }
     return listP;

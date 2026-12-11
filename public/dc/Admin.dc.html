@@ -140,7 +140,7 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 .tbadge{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#C1121F;color:#FFFFFF;font-size:11px;display:inline-grid;place-items:center}
 @keyframes paneIn{from{opacity:0;transform:translateY(16px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
 .pane{animation:paneIn .6s cubic-bezier(.16,1,.3,1) both}
-.acard{background:#FFFFFF;border-radius:22px;box-shadow:inset 0 0 0 1px rgba(0,48,73,.1);padding:22px;transition:box-shadow .4s,transform .5s cubic-bezier(.16,1,.3,1)}
+.acard{background:#FFFFFF;border-radius:22px;box-shadow:inset 0 0 0 1px rgba(0,48,73,.1);padding:22px;min-width:0;transition:box-shadow .4s,transform .5s cubic-bezier(.16,1,.3,1)}
 .kgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .kpi{display:flex;flex-direction:column;gap:8px}
 .kpi:hover,.tcard:hover{transform:translateY(-3px);box-shadow:inset 0 0 0 1px rgba(0,48,73,.16),0 24px 40px -28px rgba(0,48,73,.45)}
@@ -282,7 +282,7 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 .step input{width:44px;height:32px;border:0;background:transparent;text-align:center;font:600 14px 'Inter Tight',sans-serif;color:#003049;outline:none;font-variant-numeric:tabular-nums}
 .ib.xs{min-height:30px;padding:0 11px;font-size:12px}
 @media (max-width: 1180px){.kgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.g2,.edg,.edg.tb{grid-template-columns:1fr}.tgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.prev{position:static}}
-@media (max-width: 720px){.kgrid,.tgrid,.rgrid{grid-template-columns:1fr}.qrow{flex-wrap:wrap}.crbox{width:100%}.srch{min-width:0;flex:1 1 100%}.dstats{grid-template-columns:repeat(2,minmax(0,1fr))}.pvside,.g2b{grid-template-columns:1fr}.tbar .btn{margin-left:0!important}}
+@media (max-width: 720px){.kgrid,.tgrid,.rgrid{grid-template-columns:1fr}.qrow{flex-wrap:wrap}.crbox{width:100%}.srch{min-width:0;flex:1 1 100%}.dstats{grid-template-columns:repeat(2,minmax(0,1fr))}.pvside,.g2b{grid-template-columns:1fr}.tbar .btn{margin-left:0!important}.acard{padding:16px}.drawer{padding:18px}}
 </style>
 <style>.cov{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .covc{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;min-height:112px;padding:14px;border:0;border-radius:16px;background:#F4F6F8;color:#003049;font:600 13px 'Inter Tight',sans-serif;cursor:pointer;transition:box-shadow .3s,background .3s}
@@ -545,6 +545,40 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <sc-if value="{{noFunnel}}" hint-placeholder-val="{{ true }}"><p style="margin: 0; font-size: 14px; color: rgba(0,48,73,.6)">{{funnelEmpty}}</p></sc-if>
 </div>
 </div>
+<sc-if value="{{canSeeAi}}" hint-placeholder-val="{{ false }}">
+<div class="acard ti" style="animation-delay: .32s; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px">
+<span class="cap" style="color: #669BBC">AI usage (last 30 days)</span>
+<span style="font-size: 12px; color: rgba(0,48,73,.55)">Calls, tokens &amp; failure rate</span>
+</div>
+<sc-if value="{{hasAiErr}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 14px; color: rgba(0,48,73,.6)">{{aiErr}}</p></sc-if>
+<sc-if value="{{hasAiData}}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 10px">
+<div style="padding: 12px; border-radius: 14px; background: #F1F4F7"><span class="cap" style="color: rgba(0,48,73,.6)">Total calls</span><div class="srf num" style="font-size: 26px; line-height: 1.1; margin-top: 4px">{{aiCalls}}</div></div>
+<div style="padding: 12px; border-radius: 14px; background: #F1F4F7"><span class="cap" style="color: rgba(0,48,73,.6)">Est. tokens</span><div class="srf num" style="font-size: 26px; line-height: 1.1; margin-top: 4px">{{aiTokens}}</div></div>
+<div style="padding: 12px; border-radius: 14px; background: #F1F4F7"><span class="cap" style="color: rgba(0,48,73,.6)">Failed rate</span><div class="srf num" style="font-size: 26px; line-height: 1.1; margin-top: 4px; color: #C1121F">{{aiFailRate}}</div></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<svg viewBox="0 0 600 110" style="width: 100%; height: auto; display: block" role="img" aria-label="AI calls per day (last 30 days)">
+<sc-for list="{{aiDaily}}" as="b" hint-placeholder-count="30"><rect x="{{b.x}}" y="{{b.y}}" width="14" height="{{b.h}}" rx="3" fill="{{b.c}}"></rect></sc-for>
+</svg>
+<div style="display: flex; justify-content: space-between; font-size: 11px; color: rgba(0,48,73,.55)"><span>{{aiStart}}</span><span>{{aiMid}}</span><span>Today</span></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; border-top: 1px solid rgba(0,48,73,.08); padding-top: 12px">
+<div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<span class="cap" style="color: #003049">By feature</span>
+<sc-for list="{{aiFeatures}}" as="f" hint-placeholder-count="4"><div style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px"><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{f.n}}</span><span class="num" style="font-weight: 600">{{f.v}}</span></div></sc-for>
+<sc-if value="{{noAiFeatures}}" hint-placeholder-val="{{ true }}"><span style="font-size: 13px; color: rgba(0,48,73,.55)">No feature calls yet.</span></sc-if>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<span class="cap" style="color: #003049">Top users</span>
+<sc-for list="{{aiTopUsers}}" as="u" hint-placeholder-count="5"><div style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px"><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{u.n}}</span><span class="num" style="font-weight: 600">{{u.v}}</span></div></sc-for>
+<sc-if value="{{noAiTopUsers}}" hint-placeholder-val="{{ true }}"><span style="font-size: 13px; color: rgba(0,48,73,.55)">No user calls yet.</span></sc-if>
+</div>
+</div>
+</sc-if>
+</div>
+</sc-if>
 </div>
 </sc-if>
 
@@ -585,15 +619,24 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <div class="scrim" onClick="{{closeDrawer}}"></div>
 <aside class="drawer" role="dialog" aria-modal="true" aria-label="User details">
 <div style="display: flex; justify-content: space-between; align-items: center"><span class="cap" style="color: #669BBC">User</span><button type="button" class="ib" onClick="{{closeDrawer}}" aria-label="Close">✕</button></div>
-<div class="dIn" style="display: flex; gap: 16px; align-items: center"><span class="uav" style="width: 64px; height: 64px; font-size: 22px; background: {{du.avb}}; color: {{du.avc}}">{{du.ini}}</span><div style="display: flex; flex-direction: column; min-width: 0"><span class="srf" style="font-size: 32px; line-height: 1.05">{{du.n}}</span><span style="color: rgba(0,48,73,.65); font-size: 14px">{{du.e}} · joined {{du.j}}</span><span style="display: flex; gap: 8px; margin-top: 8px"><span class="rb r-{{du.rk}}">{{du.r}}</span><span class="stt"><span class="sdot" style="background: {{du.sc}}"></span>{{du.s}}</span></span></div></div>
+<div class="dIn" style="display: flex; gap: 16px; align-items: center"><span class="uav" style="width: 64px; height: 64px; font-size: 22px; background: {{du.avb}}; color: {{du.avc}}">{{du.ini}}</span><div style="display: flex; flex-direction: column; min-width: 0"><span class="srf" style="font-size: 32px; line-height: 1.05; overflow-wrap: anywhere">{{du.n}}</span><span style="color: rgba(0,48,73,.65); font-size: 14px; overflow-wrap: anywhere">{{duSub}}</span><span style="display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap"><span class="rb r-{{du.rk}}">{{du.r}}</span><span class="stt"><span class="sdot" style="background: {{du.sc}}"></span>{{du.s}}</span></span></div></div>
 <div class="dIn dstats" style="animation-delay: .06s"><div><span class="cap">Mock</span><b class="srf">{{du.m}}</b></div><div><span class="cap">Streak</span><b class="srf">{{du.k}}</b></div><div><span class="cap">Questions</span><b class="srf">{{du.qd}}</b></div><div><span class="cap">Accuracy</span><b class="srf">{{du.ac}}</b></div></div>
+<sc-if value="{{hasUserDetailErr}}" hint-placeholder-val="{{ false }}">
+<div class="dIn" style="animation-delay: .09s; padding: 12px 14px; border-radius: 14px; background: #FFF1F2; color: #780000; font-size: 13px">Could not load details.</div>
+</sc-if>
 <sc-if value="{{hasUserDetail}}" hint-placeholder-val="{{ false }}">
 <div class="dIn" style="animation-delay: .09s; display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 14px; background: #F1F4F7">
 <span class="cap" style="color: #003049">Activity &amp; detail</span>
-<span style="font-size: 13px; color: rgba(0,48,73,.8)">{{userDetailLine}}</span>
+<sc-if value="{{hasUserMeta}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: rgba(0,48,73,.7); overflow-wrap: anywhere">{{userMetaLine}}</span></sc-if>
+<span style="font-size: 13px; color: rgba(0,48,73,.8); overflow-wrap: anywhere">{{userDetailLine}}</span>
+<sc-if value="{{hasUserDomains}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px">
+<sc-for list="{{userDomains}}" as="d" hint-placeholder-count="4"><span style="font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #FFFFFF; color: #003049; box-shadow: inset 0 0 0 1px rgba(0,48,73,.12)">{{d.label}}</span></sc-for>
+</div>
+</sc-if>
 <sc-if value="{{hasUserAttempts}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 4px; margin-top: 4px">
-<sc-for list="{{userAttempts}}" as="a" hint-placeholder-count="3"><div style="display: flex; justify-content: space-between; font-size: 12px; color: rgba(0,48,73,.75)"><span>{{a.sub}}</span><span class="num">{{a.sc}} · {{a.dt}}</span></div></sc-for>
+<sc-for list="{{userAttempts}}" as="a" hint-placeholder-count="3"><div style="display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: rgba(0,48,73,.75)"><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{a.sub}}</span><span class="num" style="flex: none">{{a.sc}} · {{a.dt}}</span></div></sc-for>
 </div>
 </sc-if>
 </div>
@@ -727,9 +770,18 @@ const errText = (err) => { const m = String((err && err.message) || err || ''); 
 class Component extends DCLogic {
 constructor(props) {
 super(props);
-this.state = { tab: 'overview', q: '', rf: 'All', sf: 'All', sel: 0, users: [{ id: 1, rid: null, n: 'You', e: window.Ufq.email(), r: 'Admin', s: 'Online', j: '—', la: 'Now', m: '—', k: '—', qd: '—', ac: '—' }], qs: [], ts: [], total: 0, idBySlug: {}, slugById: {}, kpi: { students: 0, active: 0, tests7: 0, avgScore: 0 }, sig: new Array(30).fill(0), wauS: new Array(8).fill(0), histS: [], domS: [], hardQ: [], sec: 'math', po: false, bankBySlug: {}, predBySlug: {}, schema: true, imp: null, qlim: 20, aud: [], dlg: '', conf: '', toast: '', qq: '', df: 'All', dif: 'All', af: 'All', invE: '', invR: 'Student', ed: null, tb: null, delq: null, delt: null, qBusy: false, bank: null, used: {}, stats: {}, vids: null, vT: '', vU: '', vD: '', vTag: '', vS: 'Algebra', nReports: 0, nFeedback: 0, retRows: [], funnelRows: [], v2Ok: null, userDetail: null };
+this.state = { tab: 'overview', q: '', rf: 'All', sf: 'All', sel: 0, users: [{ id: 1, rid: null, n: 'You', e: window.Ufq.email(), r: 'Admin', s: 'Online', j: '—', la: 'Now', m: '—', k: '—', qd: '—', ac: '—' }], qs: [], ts: [], total: 0, idBySlug: {}, slugById: {}, kpi: { students: 0, active: 0, tests7: 0, avgScore: 0 }, sig: new Array(30).fill(0), wauS: new Array(8).fill(0), histS: [], domS: [], hardQ: [], sec: 'math', po: false, bankBySlug: {}, predBySlug: {}, schema: true, imp: null, qlim: 20, aud: [], dlg: '', conf: '', toast: '', qq: '', df: 'All', dif: 'All', af: 'All', invE: '', invR: 'Student', ed: null, tb: null, delq: null, delt: null, qBusy: false, bank: null, used: {}, stats: {}, vids: null, vT: '', vU: '', vD: '', vTag: '', vS: 'Algebra', nReports: 0, nFeedback: 0, retRows: [], funnelRows: [], retState: null, funnelState: null, userDetail: null, userDetailErr: false, aiUsage: null, aiState: null };
 window.Ufq.videos().then((vids) => this.setState({ vids })).catch(() => this.setState({ vids: [] }));
-window.Ufq.adminAnalyticsV2().then((v2) => this.setState({ retRows: v2.retention || [], funnelRows: v2.funnel || [], v2Ok: v2.ok })).catch(() => this.setState({ v2Ok: false }));
+window.Ufq.adminAnalyticsV2().then((v2) => this.setState({
+  retRows: v2.retention || [],
+  funnelRows: v2.funnel || [],
+  retState: v2.retentionState || { ok: !!v2.ok, err: '', missing: false, authErr: false },
+  funnelState: v2.funnelState || { ok: !!v2.ok, err: '', missing: false, authErr: false },
+})).catch((err) => {
+  const msg = String((err && err.message) || err || 'Request failed');
+  const st = { ok: false, err: msg, missing: /PGRST202|404|Could not find the function/i.test(msg), authErr: /Not authorized|403|401/i.test(msg) };
+  this.setState({ retState: st, funnelState: st });
+});
 window.Ufq.adminBadgeCounts().then((b) => this.setState({ nReports: b.reports || 0, nFeedback: b.feedbackNew || 0 })).catch(() => {});
 if (typeof window !== 'undefined' && !this._v2Ev) {
   this._v2Ev = true;
@@ -748,7 +800,17 @@ if (typeof window !== 'undefined' && !this._v2Ev) {
   });
 }
 const off = window.Ufq.cover('Loading the admin data…');
-window.Ufq.adminLoad().then((D) => { off(); this.setState({ bankBySlug: D.bankBySlug, predBySlug: D.predBySlug, schema: D.schema, users: D.users, qs: D.questions, ts: D.tests, total: D.total, idBySlug: D.idBySlug, slugById: D.slugById, aud: D.aud, kpi: D.kpi, used: D.used || {}, stats: D.stats || {}, sig: D.sig, wauS: D.wau, histS: D.hist, domS: D.domAcc, hardQ: D.hardest }); }).catch((err) => { off(); window.Ufq.toast(errText(err)); });
+window.Ufq.adminLoad().then((D) => {
+  off();
+  this.setState({ bankBySlug: D.bankBySlug, predBySlug: D.predBySlug, schema: D.schema, users: D.users, qs: D.questions, ts: D.tests, total: D.total, idBySlug: D.idBySlug, slugById: D.slugById, aud: D.aud, kpi: D.kpi, used: D.used || {}, stats: D.stats || {}, sig: D.sig, wauS: D.wau, histS: D.hist, domS: D.domAcc, hardQ: D.hardest });
+  const meLoaded = (D.users || []).find((u) => u.id === 1);
+  if ((!meLoaded || meLoaded.r !== 'Teacher') && window.Ufq.adminAiUsage) {
+    window.Ufq.adminAiUsage(30).then((ai) => this.setState({ aiUsage: ai, aiState: { ok: true, err: '', missing: false } })).catch((err) => {
+      const msg = String((err && err.message) || err || 'Request failed');
+      this.setState({ aiState: { ok: false, err: msg, missing: /PGRST202|404|Could not find the function/i.test(msg) } });
+    });
+  }
+}).catch((err) => { off(); window.Ufq.toast(errText(err)); });
 this._uTimer = setInterval(() => {
   if (this.state.tab === 'users' && !document.hidden) {
     window.Ufq.adminLoad().then((D) => { this.setState({ users: D.users }); }).catch(() => {});
@@ -767,11 +829,15 @@ log(a, k) { window.Ufq.adminLog(a, k); return [{ who: 'You', a, k, t: 'Just now'
 say(msg, extra) { clearTimeout(this._tt); this.setState(Object.assign({ toast: msg }, extra || {})); this._tt = setTimeout(() => this.setState({ toast: '' }), 2800); }
 openUser(id) {
   const u = this.state.users.find((x) => x.id === id);
-  this.setState({ sel: id, userDetail: null });
+  this.setState({ sel: id, userDetail: null, userDetailErr: false });
   if (u && u.rid && window.Ufq.adminUserDetail) {
     window.Ufq.adminUserDetail(u.rid).then((d) => {
-      if (this.state.sel === id && d) this.setState({ userDetail: d });
-    }).catch(() => {});
+      if (this.state.sel !== id) return;
+      if (!d || d._err) this.setState({ userDetailErr: true });
+      else this.setState({ userDetail: d, userDetailErr: false });
+    }).catch(() => {
+      if (this.state.sel === id) this.setState({ userDetailErr: true });
+    });
   }
 }
 dlCsv(filename, headers, rows) {
@@ -873,10 +939,12 @@ const filtered = s.users.filter(u => (s.rf === 'All' || u.r === s.rf) && matchSt
 const userRows = filtered.map((u, i) => { const c = av(u); return { n: u.n, e: isTeacher ? '' : u.e, r: u.r, rk: rk(u.r), s: u.s, sc: stC(u.s), m: u.m, k: u.k, la: u.la, ini: ini(u.n), avb: c[0], avc: c[1], dl: Math.min(i * 0.03, 0.36) + 's', open: () => this.openUser(u.id) }; });
 /* drawer */
 const du0 = s.users.find(u => u.id === s.sel);
-let du = {}, roleOpts = [], roleNote = '', suspendL = 'Suspend', acctOp = '1', acctPe = 'auto';
+let du = {}, duSub = '', roleOpts = [], roleNote = '', suspendL = 'Suspend', acctOp = '1', acctPe = 'auto';
 if (du0) {
 const c = av(du0);
-du = Object.assign({}, du0, { rk: rk(du0.r), sc: stC(du0.s), ini: ini(du0.n), avb: c[0], avc: c[1] });
+const duEmail = isTeacher ? '' : (du0.e || '');
+du = Object.assign({}, du0, { e: duEmail, rk: rk(du0.r), sc: stC(du0.s), ini: ini(du0.n), avb: c[0], avc: c[1] });
+duSub = (duEmail ? duEmail + ' · ' : '') + 'joined ' + du0.j;
 const self = du0.id === 1;
 const D = { Student: 'Learns, practises and takes mocks.', Teacher: 'Runs the Community: chats, members, moderation. No admin panel.', Admin: 'Manages questions, tests and students.', Owner: 'Full control, including roles. Only one.' };
 const LOW = ['Student', 'Teacher']; const meAdmin = me.r === 'Admin' || isOwner; const canEdit = !self && du0.s !== 'Invited' && (isOwner || (meAdmin && LOW.indexOf(du0.r) >= 0));
@@ -1055,9 +1123,17 @@ const domEm = dMin ? 'widest gap.' : 'yet.';
 const hardest = s.hardQ.filter(x => x.cr).slice(0, 5).map(x => ({ id: id0(x.id), stem: window.Ufq.tex(x.stem || ''), raw: x.stem || '', cr: x.cr + '%', edit: () => this.openEd(x) }));
 const W8 = s.wauS, wmx = Math.max.apply(null, [1].concat(W8));
 const wau = W8.map((v, i) => ({ v, l: i === 7 ? 'Now' : '−' + (7 - i) + 'w', h: Math.round(v / wmx * 100) + '%', c: i === 7 ? RED : NAVY, dl: (i * 0.05) + 's' }));
+const v2Msg = (st, kind) => {
+  if (isTeacher && st && st.authErr) return 'Admins only.';
+  if (st && st.ok === false) {
+    if (st.missing) return 'Run migration 20261213_admin_v3.sql to enable ' + kind + '.';
+    return 'Could not load: ' + (st.err || 'Unknown error');
+  }
+  return 'No data yet.';
+};
 const retRows = (s.retRows || []).map((r) => ({ wk: r.week || '—', n: String(r.size || 0), w1: (r.w1 != null ? r.w1 + '%' : '—'), w2: (r.w2 != null ? r.w2 + '%' : '—'), w4: (r.w4 != null ? r.w4 + '%' : '—') }));
 const hasRet = retRows.length > 0, noRet = !hasRet;
-const retEmpty = s.v2Ok === false ? 'Run migration 20261212_admin_v2.sql to enable retention cohorts.' : 'No cohort data yet.';
+const retEmpty = v2Msg(s.retState, 'retention cohorts');
 const fMax = Math.max.apply(null, [1].concat((s.funnelRows || []).map((f) => Number(f.count) || 0)));
 const funnelBars = (s.funnelRows || []).map((f, i) => {
   const cnt2 = Number(f.count) || 0;
@@ -1065,33 +1141,69 @@ const funnelBars = (s.funnelRows || []).map((f, i) => {
   return { l: String(f.label || '').slice(0, 20), v: String(cnt2), y: String(y), ty: String(y + 15), w: String(Math.max(4, Math.round(cnt2 / fMax * 210))), c: i === 0 ? NAVY : i === 3 ? RED : BLUE };
 });
 const hasFunnel = funnelBars.length > 0, noFunnel = !hasFunnel;
-const funnelEmpty = s.v2Ok === false ? 'Run migration 20261212_admin_v2.sql to enable the student funnel.' : 'No funnel data yet.';
+const funnelEmpty = v2Msg(s.funnelState, 'the student funnel');
+const canSeeAi = !isTeacher;
+const aiSt = s.aiState;
+const ai = s.aiUsage;
+const hasAiErr = canSeeAi && !!aiSt && aiSt.ok === false;
+const aiErr = hasAiErr ? (aiSt.missing ? 'Run migration 20261213_admin_v3.sql to enable AI usage.' : 'Could not load: ' + (aiSt.err || 'Unknown error')) : '';
+const hasAiData = canSeeAi && !hasAiErr && !!ai;
+const aiTot = ai ? (Number(ai.total_calls) || 0) : 0;
+const aiFail = ai ? (Number(ai.failed_calls) || 0) : 0;
+const aiTok = ai ? ((Number(ai.prompt_tokens) || 0) + (Number(ai.completion_tokens) || 0)) : 0;
+const aiCalls = aiTot.toLocaleString('en-US');
+const aiTokens = aiTok.toLocaleString('en-US');
+const aiFailRate = (aiTot ? (Math.round((aiFail / aiTot) * 1000) / 10) : 0) + '%';
+const aiDaysRaw = (ai && Array.isArray(ai.daily) ? ai.daily : []).slice(-30);
+const aiMax = Math.max.apply(null, [1].concat(aiDaysRaw.map((d) => Number(d.calls) || 0)));
+const aiDaily = aiDaysRaw.map((d, i) => {
+  const c = Number(d.calls) || 0;
+  const f = Number(d.failed) || 0;
+  const h = c > 0 ? Math.max(4, Math.round((c / aiMax) * 96)) : 3;
+  const col = f > 0 ? RED : c > 0 ? NAVY : BLUE;
+  return { x: String(i * 20 + 3), y: String(104 - h), h: String(h), c: col };
+});
+const aiStart = dAgo(29), aiMid = dAgo(14);
+const aiFeatures = (ai && Array.isArray(ai.by_feature) ? ai.by_feature : []).map((f) => ({ n: f.feature || 'general', v: String(f.calls || 0) }));
+const noAiFeatures = aiFeatures.length === 0;
+const aiTopUsers = (ai && Array.isArray(ai.top_users) ? ai.top_users : []).map((u) => ({ n: u.name || 'Student', v: String(u.calls || 0) }));
+const noAiTopUsers = aiTopUsers.length === 0;
 const ud = s.userDetail;
 const hasUserDetail = !!ud;
-const userDetailLine = ud ? ('Login days: ' + (ud.login_days || 0) + ' · Streak: ' + (ud.cur_streak || 0) + ' · Reports: ' + (ud.rep_count || 0) + (ud.last_seen ? ' · Last seen ' + new Date(ud.last_seen).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '')) : '';
+const hasUserDetailErr = !!s.userDetailErr && !ud;
+const userEmailStr = (!isTeacher && ud && ud.email) ? ud.email : '';
+const userJoinedStr = (ud && ud.created_at) ? ('Joined ' + new Date(ud.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })) : '';
+const userMetaLine = [userEmailStr, userJoinedStr].filter(Boolean).join(' · ');
+const hasUserMeta = !!userMetaLine;
+const userDetailLine = ud ? ('Login days: ' + (ud.login_days || 0) + ' · Streak: ' + (ud.streak || 0) + ' · Reports: ' + (ud.reports_against || 0) + (ud.last_seen ? ' · Last seen ' + new Date(ud.last_seen).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '')) : '';
+const userDomains = (ud && Array.isArray(ud.domains) ? ud.domains.slice().sort((a, b) => (Number(a.accuracy) || 0) - (Number(b.accuracy) || 0)) : []).map((d) => ({ label: (d.subject || 'Mixed') + ': ' + (d.accuracy || 0) + '% (' + (d.attempts || 0) + ')' }));
+const hasUserDomains = userDomains.length > 0;
 const userAttempts = (ud && Array.isArray(ud.recent_tests) ? ud.recent_tests.slice(0, 5) : []).map((a) => ({ sub: a.title || a.subject || 'Practice', sc: (a.score || 0) + '/' + (a.total || 0), dt: a.taken_at ? new Date(a.taken_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '' }));
 const hasUserAttempts = userAttempts.length > 0;
 const exportUsersCsv = () => {
+  const day = new Date().toISOString().slice(0, 10);
   const hdr = isOwner ? ['Name', 'Email', 'Role', 'Status', 'Joined', 'Last Active', 'Best Mock', 'Streak', 'Questions', 'Accuracy'] : ['Name', 'Role', 'Status', 'Joined', 'Last Active', 'Best Mock', 'Streak', 'Questions', 'Accuracy'];
   const rows = filtered.map((u) => isOwner ? [u.n, u.e, u.r, u.s, u.j, u.la, u.m, u.k, u.qd, u.ac] : [u.n, u.r, u.s, u.j, u.la, u.m, u.k, u.qd, u.ac]);
-  this.dlCsv('ufq-users.csv', hdr, rows);
-  this.say('Exported ' + rows.length + ' users.');
+  this.dlCsv(`ufq-users-${day}.csv`, hdr, rows);
+  this.say('Exported ' + rows.length + ' users.', { aud: this.log('exported ' + rows.length + ' users to CSV', 'Users') });
 };
 const exportTestsCsv = () => {
+  const day = new Date().toISOString().slice(0, 10);
   const hdr = ['Title', 'Type', 'Status', 'Questions', 'Attempts', 'Avg Score'];
   const rows = (s.ts || []).map((t) => [t.n, t.ty, t.st, t.q, t.at, t.avg]);
-  this.dlCsv('ufq-mock-tests.csv', hdr, rows);
-  this.say('Exported ' + rows.length + ' mock tests.');
+  this.dlCsv(`ufq-mock-tests-${day}.csv`, hdr, rows);
+  this.say('Exported ' + rows.length + ' mock tests.', { aud: this.log('exported ' + rows.length + ' mock tests to CSV', 'Users') });
 };
 const exportStatsCsv = () => {
+  const day = new Date().toISOString().slice(0, 10);
   const hdr = ['ID', 'Domain', 'Skill', 'Type', 'Difficulty', 'Attempts', 'Correct', 'Accuracy %', 'Status'];
   const rows = qf.map((x) => {
     const st = s.stats[x.id] || { attempts: 0, correct: 0 };
     const acc = st.attempts ? Math.round(st.correct / st.attempts * 100) + '%' : '—';
     return [id0(x.id), x.dom, x.sk || '', x.t, DL[x.d] || '', st.attempts, st.correct, acc, x.st || 'Live'];
   });
-  this.dlCsv('ufq-question-stats.csv', hdr, rows);
-  this.say('Exported ' + rows.length + ' question stats.');
+  this.dlCsv(`ufq-question-stats-${day}.csv`, hdr, rows);
+  this.say('Exported ' + rows.length + ' question stats.', { aud: this.log('exported ' + rows.length + ' question stats to CSV', 'Users') });
 };
 /* roles */
 const cnt = (r) => s.users.filter(u => u.r === r).length;
@@ -1099,7 +1211,7 @@ const roleCards = [['Owner', 'owner', 'Full control. Changes roles and can hand 
 const Y = '●', N = '—';
 const perms = [['Study, practise and take mocks', Y, Y, Y], ['Open the Admin section', N, Y, Y], ['Write and edit questions', N, Y, Y], ['Publish tests', N, Y, Y], ['See analytics', N, Y, Y], ['Invite, suspend and remove students', N, Y, Y], ['Make someone an Admin', N, N, Y], ['Remove an Admin', N, N, Y], ['Transfer ownership', N, N, Y]].map(([n, a, b2, c]) => ({ n, a, b: b2, c }));
 /* activity */
-const AF = ['All', 'Roles', 'Content', 'Users', 'Moderation', 'Settings'];
+const AF = ['All', 'Content', 'Users', 'Moderation', 'Settings', 'Roles'];
 const audSegs = AF.map(a => ({ l: a, on: s.af === a ? 'true' : 'false', pick: () => this.setState({ af: a }) }));
 const audAll = s.aud.filter(a => s.af === 'All' || a.k === s.af).map(audMap);
 return {
@@ -1128,13 +1240,14 @@ addVid: () => {
     .catch((err) => this.say(errText(err)));
 }, pAnalytics: s.tab === 'analytics', pRoles: s.tab === 'roles', pActivity: s.tab === 'activity',
 hasRet, noRet, retEmpty, retRows, hasFunnel, noFunnel, funnelEmpty, funnelBars,
-hasUserDetail, userDetailLine, hasUserAttempts, userAttempts,
+canSeeAi, hasAiErr, aiErr, hasAiData, aiCalls, aiTokens, aiFailRate, aiDaily, aiStart, aiMid, aiFeatures, noAiFeatures, aiTopUsers, noAiTopUsers,
+hasUserDetail, hasUserDetailErr, hasUserMeta, userMetaLine, userDetailLine, hasUserDomains, userDomains, hasUserAttempts, userAttempts,
 exportUsersCsv, exportTestsCsv, exportStatsCsv,
 newQ: () => this.openEd(null), newTest: () => this.openTb(null), goActivity: go('activity'),
 kpis, lineD, areaD, lastX: '600', lastY, sigTotal: String(SIG.reduce((a, c) => a + c, 0)), sigA: dAgo(29), sigB: dAgo(14), histA, histEm, domA, domEm, attn, audTop,
 q: s.q, setQ: (ev) => this.setState({ q: ev.target.value }), roleSegs, statSegs, userRows, noUsers: userRows.length === 0, userCount: filtered.length + ' of ' + s.users.length + ' accounts',
 openInvite: () => this.setState({ dlg: 'invite', invE: '', invR: 'Student' }),
-drawer: !!du0, du, roleOpts, roleNote, suspendL, acctOp, acctPe, closeDrawer: () => this.setState({ sel: 0 }),
+drawer: !!du0, du, duSub, roleOpts, roleNote, suspendL, acctOp, acctPe, closeDrawer: () => this.setState({ sel: 0 }),
 askSuspend: () => du0 && du0.s === 'Invited' ? this.say('This person has not signed up yet — you can cancel the invite instead.') : this.setState({ dlg: 'suspend', conf: '' }), askRemove: () => this.setState({ dlg: 'remove', conf: '' }),
 dConfirm: !!CF, cfT: CF ? CF[0] : '', cfB: CF ? CF[1] : '', cfNeed: CF ? CF[2] : '', cfBtn: CF ? CF[3] : '', conf: s.conf, setConf: (ev) => this.setState({ conf: ev.target.value }), cfOp: cfOk ? '1' : '.35', cfPe: cfOk ? 'auto' : 'none', doConfirm,
 closeDlg: () => this.setState({ dlg: '', conf: '', delq: null, delt: null }), stop: (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); },
