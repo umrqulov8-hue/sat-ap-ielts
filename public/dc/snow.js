@@ -198,7 +198,23 @@
   if (off) sky.style.display = 'none';
   document.body.appendChild(sky);
 
-  function paintTile(d, done) {
+  /* The snow carries on across page changes: the same flakes, at the point they had reached.
+     A seed and a start time are kept for the tab; each page paints the same tiles from the seed and
+     starts the fall that far in. Without storage it falls from a random point, as before. */
+  var seed = 0, t0 = 0;
+  try {
+    seed = +sessionStorage.getItem('ufq_snow_seed') || 0;
+    t0 = +sessionStorage.getItem('ufq_snow_t0') || 0;
+    if (!seed || !t0) { seed = 1 + Math.floor(Math.random() * 2147483000); t0 = Date.now(); sessionStorage.setItem('ufq_snow_seed', String(seed)); sessionStorage.setItem('ufq_snow_t0', String(t0)); }
+  } catch (e) { seed = 0; }
+  function rngFor(k) {
+    if (!seed) return Math.random;
+    var a = (seed + k * 7919) >>> 0;
+    return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+  var elapsed = seed ? (Date.now() - t0) / 1000 : Math.random() * 1000;
+
+  function paintTile(d, done, rnd) {
     var scale = Math.min(weak ? 1.5 : 2, window.devicePixelRatio || 1);
     var c = document.createElement('canvas');
     c.width = c.height = Math.round(TILE * scale);
@@ -208,12 +224,12 @@
     /* one crystal per cell of a loose grid, so there are no clumps and no bare patches */
     var cols = Math.ceil(Math.sqrt(d.n)), cell = TILE / cols;
     for (var i = 0; i < d.n; i++) {
-      var size = d.min + Math.random() * (d.max - d.min);
-      var x = (i % cols + 0.1 + Math.random() * 0.8) * cell;
-      var y = (Math.floor(i / cols) + 0.1 + Math.random() * 0.8) * (TILE / Math.ceil(d.n / cols));
-      var shape = size < 9 ? 0 : 1 + Math.floor(Math.random() * 3);
-      var turn = Math.random() * Math.PI;
-      g.globalAlpha = d.alpha * (0.75 + Math.random() * 0.25);
+      var size = d.min + rnd() * (d.max - d.min);
+      var x = (i % cols + 0.1 + rnd() * 0.8) * cell;
+      var y = (Math.floor(i / cols) + 0.1 + rnd() * 0.8) * (TILE / Math.ceil(d.n / cols));
+      var shape = size < 9 ? 0 : 1 + Math.floor(rnd() * 3);
+      var turn = rnd() * Math.PI;
+      g.globalAlpha = d.alpha * (0.75 + rnd() * 0.25);
       /* drawn again across the edges, so the repeat has no seam */
       for (var ox = -TILE; ox <= TILE; ox += TILE) {
         for (var oy = -TILE; oy <= TILE; oy += TILE) {
@@ -232,15 +248,15 @@
   DEPTHS.forEach(function (d, i) {
     var sway = document.createElement('div');
     sway.className = 'ufq-snow-sway';
-    sway.style.cssText = '--sway:' + d.sway + 'px;animation-duration:' + d.beat + 's;animation-delay:-' + (i * 2.3) + 's';
+    sway.style.cssText = '--sway:' + d.sway + 'px;animation-duration:' + d.beat + 's;animation-delay:-' + ((elapsed + i * 2.3) % (2 * d.beat)).toFixed(2) + 's';
     var fall = document.createElement('div');
     fall.className = 'ufq-snow-fall';
     fall.style.animationDuration = (TILE / d.speed).toFixed(2) + 's';
-    fall.style.animationDelay = '-' + (Math.random() * TILE / d.speed).toFixed(2) + 's';
+    fall.style.animationDelay = '-' + (elapsed % (TILE / d.speed)).toFixed(2) + 's';
     if (!root.classList.contains('ufq-snow-seen')) { fall.style.opacity = '0'; fall.style.transition = 'opacity .5s ease'; }
     sway.appendChild(fall);
     sky.appendChild(sway);
-    paintTile(d, function (url) { fall.style.backgroundImage = 'url(' + url + ')'; fall.style.opacity = '1'; });
+    paintTile(d, function (url) { fall.style.backgroundImage = 'url(' + url + ')'; fall.style.opacity = '1'; }, rngFor(i + 1));
   });
 
   /* ---------------- 4. Flush Snow Caps & Fine Corner Frost on Cards ---------------- */
