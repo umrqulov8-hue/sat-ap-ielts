@@ -11,9 +11,9 @@
     english: { name: 'English', glyph: 'Aa', kicker: 'SAT Reading & Writing', line: 'Video lessons for all four domains', tail: 'lessons.' },
     math: { name: 'Math', glyph: 'x²', kicker: 'SAT Math', line: 'Four domains, Desmos and Prediction', tail: 'lessons.' },
     vocab: { name: 'Vocabulary', glyph: '“”', kicker: 'Words that score', line: 'Units, review and your own words', tail: 'units.' },
-    articles: { name: 'Article', glyph: '¶', kicker: 'Read like the test', line: 'Read, mark a word, keep it', tail: 'reading.' }
+    books: { name: 'Book Box', glyph: 'Bb', kicker: 'Goodindex · free books', line: 'Search a book, read it here or keep it as a PDF', tail: 'library.' }
   };
-  var ORDER = ['english', 'math', 'vocab', 'articles'];
+  var ORDER = ['english', 'math', 'vocab', 'books'];
   var MATH = [
     { slug: 'algebra', name: 'Algebra', desc: 'Linear equations, inequalities, systems, and linear functions.' },
     { slug: 'advanced-math', name: 'Advanced Math', desc: 'Quadratics, polynomials, exponentials, radicals, and nonlinear functions.' },
@@ -303,7 +303,7 @@
       return small;
     }
     var reviewN = action('vocab/review', 'Review today', 'Words you are about to forget', '↻');
-    var myN = action('vocab/my', 'My words', 'Saved from passages and articles', '✎');
+    var myN = action('vocab/my', 'My words', 'Saved from passages and books', '✎');
     action('vocab/test', 'Tests', 'Meaning Match and Match game, 20 to 50 words', '✓');
     var units = el('div', 'lh-units');
     add(p, hero, tools, el('span', 'cap sr', 'Units · 20 words each'), units);
@@ -428,7 +428,7 @@
       if (!list.length) {
         var empty = el('div', 'lh-empty');
         add(empty, el('h2', 'srf', which === 'my' ? 'No saved words yet.' : 'Nothing to review.'),
-          el('p', '', which === 'my' ? 'Select a word in a Practice passage or an article and press “Add to vocabulary”.' : 'Open a unit or take a test. Words come back here when it is time.'));
+          el('p', '', which === 'my' ? 'Select a word in a Practice passage or a book and press “Add to vocabulary”.' : 'Open a unit or take a test. Words come back here when it is time.'));
         add(body, empty); return;
       }
       var cards = el('div', 'lh-study'), listBox = el('div'), row = el('div', 'lh-acts');
@@ -444,95 +444,351 @@
     return wrap;
   }
 
-  /* ---------------- Articles ---------------- */
-  /* Article text is plain text with a little markup, drawn as elements (never as HTML):
-       ## Heading     ### Smaller heading     - bullet     1. numbered     > highlighted note
-       ![caption](/learn/picture.svg)     **bold**
-     A picture must come from /learn/ on this site or from an https address. */
-  function plain(body) {
-    return String(body || '').replace(/!\[[^\]]*\]\([^)]*\)/g, ' ').replace(/^(#{2,3}\s+|>\s+|[-*]\s+|\d+\.\s+)/gm, '').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
-  }
-  function teaser(body) {
-    var lines = String(body || '').split(/\r?\n/).map(function (x) { return x.trim(); }).filter(function (x) { return x && !/^(!\[|#|>|[-*]\s)/.test(x); });
-    var t = plain(lines[0] || body); return t.length > 150 ? t.slice(0, 147).replace(/\s+\S*$/, '') + '…' : t;
-  }
-  function minutes(text) { return Math.max(1, Math.round(plain(text).split(/\s+/).length / 200)) + ' min read'; }
-  function coverOf(body) {
-    var m = /!\[[^\]]*\]\(((?:\/learn\/[\w\-.\/]+|https:\/\/[^\s)]+))\)/.exec(String(body || ''));
-    return m ? m[1] : '';
-  }
-  function inline(parent, text) {
-    String(text).split(/(\*\*[^*]+\*\*)/).forEach(function (part) {
-      if (!part) return;
-      if (part.slice(0, 2) === '**' && part.slice(-2) === '**') add(parent, el('strong', '', part.slice(2, -2)));
-      else parent.appendChild(document.createTextNode(part));
-    });
-    return parent;
-  }
-  function richText(host, body) {
-    var list = null, kind = '';
-    function close() { list = null; kind = ''; }
-    String(body || '').split(/\r?\n/).forEach(function (raw) {
-      var line = raw.trim(), m;
-      if (!line) { close(); return; }
-      if ((m = /^(#{2,3})\s+(.+)$/.exec(line))) { close(); add(host, inline(el(m[1].length === 2 ? 'h2' : 'h3', 'sr srf lh-h'), m[2])); return; }
-      if ((m = /^!\[([^\]]*)\]\(((?:\/learn\/[\w\-.\/]+|https:\/\/[^\s)]+))\)$/.exec(line))) {
-        close();
-        var fig = el('figure', 'sr lh-figure'), img = el('img');
-        img.src = m[2]; img.alt = m[1]; img.loading = 'lazy'; img.decoding = 'async';
-        add(fig, img, m[1] ? el('figcaption', '', m[1]) : null); add(host, fig); return;
-      }
-      if ((m = /^>\s+(.+)$/.exec(line))) { close(); add(host, inline(el('p', 'sr lh-call'), m[1])); return; }
-      if ((m = /^(?:([-*])|(\d+)\.)\s+(.+)$/.exec(line))) {
-        var want = m[1] ? 'ul' : 'ol';
-        if (!list || kind !== want) { list = el(want, 'sr lh-list'); kind = want; add(host, list); }
-        add(list, inline(el('li'), m[3])); return;
-      }
-      close(); add(host, inline(el('p', 'sr'), line));
+  /* ---------------- Book Box (Goodindex) ---------------- */
+  /* Free books only: Project Gutenberg and openly readable Internet Archive scans, asked through /api/books.
+     A book is named "pg-1342" (Gutenberg) or "ia-<id>" (Internet Archive) in the address. Everything from
+     outside is set as text, never as HTML. */
+  var shelf = { q: '', results: null, popular: null, token: 0 };
+  var TINTS = ['#780000', '#003049', '#0B4A6B', '#7A4B00', '#2F4F3A', '#5A2A4A'];
+  var BOOKS_NOTE = 'Book Box lists free books only: public-domain titles from Project Gutenberg and openly readable scans from the Internet Archive. Books still under copyright are not offered.';
+  function booksApi(op, params) {
+    var url = '/api/books?op=' + op;
+    Object.keys(params || {}).forEach(function (k) { url += '&' + k + '=' + encodeURIComponent(params[k]); });
+    return fetch(url).then(function (r) {
+      return r.json().then(function (j) { if (!r.ok) throw new Error((j && j.error) || 'The library did not answer.'); return j; });
     });
   }
-  function articles(p) {
-    var box = el('div', 'lh-grid'); add(p, box);
-    add(box, el('p', 'lh-quiet', 'Loading articles…'));
-    p.ready = U.rest('/rest/v1/articles?select=id,title,source_name,source_url,body,created_at&published=eq.true&order=created_at.desc&limit=200').then(function (rows) {
-      box.textContent = '';
-      if (!rows.length) { add(box, el('p', 'lh-quiet', 'No articles yet. New reading will appear here.')); return; }
-      rows.forEach(function (a) {
-        var b = nav('lh-box lh-tap lh-acard sr fly', null, 'articles/' + a.id);
-        var cov = coverOf(a.body), shot = null;
-        if (cov) { shot = el('span', 'lh-cover'); var im = el('img'); im.src = cov; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; add(shot, im); }
-        add(b, shot, el('span', 'cap', (done['article:' + a.id] ? '✓ Read · ' : '') + (a.source_url ? 'Article · ' + (a.source_name || 'web') : minutes(a.body))), el('span', 'lh-name srf', a.title), el('span', 'lh-desc', teaser(a.body)), a.source_name ? el('small', 'lh-meta', a.source_name) : null);
-        add(box, b);
+  function bookKey(b) { return b.src + '-' + b.id; }
+  function bookCover(b, big) {
+    var h = 0, s = String(b.title || '');
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    var box = el('span', 'lh-bcover' + (big ? ' big' : ''));
+    box.style.background = TINTS[h % TINTS.length];
+    var face = el('span', 'lh-bface'); add(face, el('b', 'srf', s.slice(0, 70)), el('small', '', b.author || ''));
+    add(box, face);
+    if (b.cover) {
+      var img = el('img'); img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.referrerPolicy = 'no-referrer';
+      img.onload = function () { if (img.naturalWidth < 60) img.remove(); else box.classList.add('has'); };
+      img.onerror = function () { img.remove(); };
+      img.src = b.cover; add(box, img);
+    }
+    return box;
+  }
+  function bookCard(b) {
+    var card = nav('lh-bcard sr fly', null, 'books/' + bookKey(b));
+    var tags = el('span', 'lh-btags');
+    add(tags, el('i', '', 'Read'), el('i', '', 'PDF'));
+    if (b.src === 'pg') add(tags, el('i', '', 'EPUB'));
+    add(card, bookCover(b), el('span', 'lh-bt srf', b.title), el('span', 'lh-ba', b.author || (b.year ? String(b.year) : 'Unknown author')), tags);
+    return card;
+  }
+  function books(p) {
+    var form = el('form', 'lh-bsearch'), input = el('input');
+    input.type = 'search'; input.name = 'q'; input.placeholder = 'Search a book or an author…'; input.autocomplete = 'off'; input.maxLength = 100;
+    input.setAttribute('aria-label', 'Search books'); input.value = shelf.q;
+    var go1 = el('button', 'btn', 'Search'); go1.type = 'submit';
+    add(form, input, go1);
+    var chips = el('div', 'lh-bchips');
+    ['Pride and Prejudice', 'Sherlock Holmes', 'Frankenstein', 'Jane Austen', 'Charles Dickens', 'Great Expectations', 'Shakespeare', 'Mark Twain'].forEach(function (name) {
+      var c = btn('lh-chip', name, function () { input.value = name; run(name); }); add(chips, c);
+    });
+    var out = el('div', 'lh-bout');
+    add(p, form, chips, out, el('p', 'lh-bnote', BOOKS_NOTE));
+
+    function shelfOf(title, list, hint) {
+      out.textContent = '';
+      var head = el('div', 'lh-bhead'); add(head, el('h3', 'srf', title), hint ? el('small', '', hint) : null); add(out, head);
+      var grid = el('div', 'lh-bgrid'); list.forEach(function (b) { add(grid, bookCard(b)); }); add(out, grid);
+      reveal(out);
+    }
+    function say(text, link) {
+      out.textContent = '';
+      var box = el('div', 'lh-bempty'); add(box, el('p', '', text));
+      if (link) { var a = el('a', 'lh-pill', link[0]); a.href = link[1]; a.target = '_blank'; a.rel = 'noopener noreferrer'; add(box, a); }
+      add(out, box);
+    }
+    function skeleton() {
+      out.textContent = '';
+      var grid = el('div', 'lh-bgrid');
+      for (var i = 0; i < 8; i++) add(grid, el('span', 'lh-bcard lh-skel'));
+      add(out, grid);
+    }
+    function popular() {
+      if (shelf.popular) return shelfOf('Most read right now', shelf.popular, 'Project Gutenberg · free');
+      skeleton();
+      var t = ++shelf.token;
+      booksApi('popular').then(function (j) { shelf.popular = j.results || []; if (t === shelf.token && out.isConnected && !input.value.trim()) shelfOf('Most read right now', shelf.popular, 'Project Gutenberg · free'); })
+        .catch(function () { if (t === shelf.token) say('The library is busy. Try the search above in a moment.'); });
+    }
+    function run(q) {
+      q = String(q || '').replace(/\s+/g, ' ').trim();
+      shelf.q = q;
+      if (q.length < 2) { shelf.results = null; popular(); return; }
+      var t = ++shelf.token;
+      skeleton();
+      booksApi('search', { q: q }).then(function (j) {
+        if (t !== shelf.token || !out.isConnected) return;
+        shelf.results = j.results || [];
+        if (!shelf.results.length) say('No free copy of “' + q + '” was found. Books that are still under copyright cannot be offered here, but you may be able to borrow one.', ['Look on Open Library →', 'https://openlibrary.org/search?q=' + encodeURIComponent(q)]);
+        else shelfOf(count(shelf.results.length, 'book') + ' for “' + q + '”', shelf.results, 'Free to read and download');
+      }).catch(function () {
+        if (t === shelf.token && out.isConnected) say('The library did not answer. Please search again.');
       });
-      reveal(box);
-    }).catch(function () { box.textContent = ''; add(box, el('p', 'lh-quiet', 'Articles are not switched on yet.')); });
+    }
+    form.onsubmit = function (e) { e.preventDefault(); input.blur(); run(input.value); };
+    var timer = 0;
+    input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { if (input.isConnected && input.value.trim().length >= 3) run(input.value); else if (input.isConnected && !input.value.trim()) run(''); }, 550); });
+    if (shelf.results && shelf.q) shelfOf(count(shelf.results.length, 'book') + ' for “' + shelf.q + '”', shelf.results, 'Free to read and download');
+    else popular();
   }
-  function article(id) {
-    var wrap = el('section', 'lh-panel lh-articles lh-reading');
-    var bar = el('div', 'lh-bar'); add(bar, nav('lh-pill', '← All articles', 'articles'));
-    var body = el('article', 'lh-article lh-sheet'); add(wrap, bar, body);
-    add(body, el('p', 'lh-quiet', 'Loading…'));
-    wrap.ready = U.rest('/rest/v1/articles?select=id,title,body,source_name,source_url&id=eq.' + encodeURIComponent(id)).then(function (rows) {
+
+  /* one book: cover, story, and what you can do with it */
+  var bookMemo = {};
+  function bookInfo(src, id) {
+    var key = src + '-' + id;
+    if (!bookMemo[key]) bookMemo[key] = booksApi('info', { src: src, id: id }).catch(function (e) { delete bookMemo[key]; throw e; });
+    return bookMemo[key];
+  }
+  function splitBook(ref) { var i = String(ref || '').indexOf('-'); return i < 1 ? null : { src: ref.slice(0, i), id: ref.slice(i + 1) }; }
+  function fmtSize(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+  function extLink(cls, label, href) { var a = link(cls, label, href); a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; }
+  function book(ref, mode) {
+    var ids = splitBook(ref);
+    var wrap = el('section', 'lh-panel lh-books lh-bookpage');
+    var bar = el('div', 'lh-bar'); add(bar, nav('lh-pill', '← Book Box', 'books'));
+    var body = el('div', 'lh-bookbody'); add(wrap, bar, body);
+    if (!ids || (ids.src !== 'pg' && ids.src !== 'ia')) { add(body, el('p', 'lh-quiet', 'This book is not here.')); return wrap; }
+    add(body, el('p', 'lh-quiet', 'Opening the book…'));
+    wrap.ready = bookInfo(ids.src, ids.id).then(function (b) {
       body.textContent = '';
-      var a = rows && rows[0];
-      if (!a) { add(body, el('p', 'lh-quiet', 'This article is no longer here.')); return; }
-      writeState({ last: { hash: 'articles/' + a.id, label: 'Article · ' + a.title } });
-      add(body, el('span', 'cap lh-eye', (a.source_url ? 'Article from ' + (a.source_name || 'the web') : minutes(a.body) + ' · select a word to add it to your vocabulary')), el('h1', 'srf', a.title));
-      var text = el('div', 'lh-text');
-      richText(text, a.body);
-      add(body, text);
-      if (/^https:\/\//.test(a.source_url || '')) {
-        var full = link('btn lh-self', 'Read the full article on ' + (a.source_name || 'the original site') + ' →', a.source_url);
-        full.target = '_blank'; full.rel = 'noopener noreferrer';
-        var src = el('p', 'lh-quiet', 'Preview of an article by ' + (a.source_name || 'the original site') + '. The full text, examples and practice sets stay on their site.');
-        add(body, full, src);
-      } else if (a.source_name) add(body, el('p', 'lh-quiet', 'Source: ' + a.source_name));
-      add(body, btn('btn navy lh-back', done['article:' + a.id] ? 'Read ✓' : 'Mark as read', function (e) { markDone('article', a.id); e.target.textContent = 'Read ✓'; }));
-      selectable(text, a.title);
-      reveal(text);
-    }).catch(function () { body.textContent = ''; add(body, el('p', 'lh-quiet', 'Could not open this article.')); });
+      if (mode === 'read') { bar.firstChild.replaceWith(nav('lh-pill', '← ' + b.title.slice(0, 30), 'books/' + ref)); return readBook(wrap, bar, body, b); }
+      writeState({ last: { hash: 'books/' + ref, label: 'Book · ' + b.title } });
+      var left = el('div', 'lh-bleft'); add(left, bookCover(b, true));
+      var right = el('div', 'lh-bright');
+      var from = b.src === 'pg' ? 'Project Gutenberg · public domain' : 'Internet Archive · open scan';
+      add(right, el('span', 'cap', from), el('h1', 'srf', b.title), el('p', 'lh-bauthor', b.author || 'Unknown author'));
+      var facts = el('div', 'lh-bfacts');
+      if (b.year) add(facts, el('i', '', String(b.year)));
+      if (b.language) add(facts, el('i', '', b.language));
+      if (b.downloads) add(facts, el('i', '', b.downloads.toLocaleString('en-US') + ' downloads'));
+      if (facts.children.length) add(right, facts);
+      if (b.summary) add(right, el('p', 'lh-bsum', b.summary.replace(/\s*\(This is an automatically generated summary\.\)/i, '')));
+      var acts = el('div', 'lh-bacts');
+      add(acts, nav('btn', 'Read now →', 'books/' + ref + '/read'));
+      var status = el('span', 'lh-bstatus');
+      if (b.src === 'pg') {
+        var pdfBtn = btn('btn navy', 'Download PDF', function () { makePdf(b, pdfBtn, status); });
+        add(acts, pdfBtn);
+      } else if (b.pdf) {
+        add(acts, extLink('btn navy', 'Download PDF' + (b.pdfSize ? ' · ' + fmtSize(b.pdfSize) : ''), b.pdf));
+      } else add(acts, extLink('btn navy', 'Open on Internet Archive', 'https://archive.org/details/' + encodeURIComponent(b.id)));
+      add(right, acts, status);
+      if (b.formats) {
+        var more = el('div', 'lh-bmore'); add(more, el('span', 'cap', 'Other formats'));
+        [['EPUB', b.formats.epub], ['Kindle', b.formats.kindle], ['Plain text', b.formats.txt], ['Web page', b.formats.html]].forEach(function (f) { add(more, extLink('lh-pill', f[0], f[1])); });
+        add(right, more);
+      }
+      if (b.subjects && b.subjects.length) {
+        var subs = el('div', 'lh-bchips');
+        b.subjects.forEach(function (s) { add(subs, el('span', 'lh-chip quiet', s)); });
+        add(right, subs);
+      }
+      add(body, left, right);
+    }).catch(function () { body.textContent = ''; add(body, el('p', 'lh-quiet', 'Could not open this book. Go back and try another.')); });
     return wrap;
   }
+
+  /* the reader: the book as pages of text that load as you go, with your place remembered */
+  function paragraphs(host, text) {
+    var frag = document.createDocumentFragment();
+    String(text).split(/\n{2,}/).forEach(function (raw) {
+      var para = raw.replace(/\s+$/g, '').replace(/^\n+/, '');
+      if (!para.trim() || /^\s*\[(?:Illustration|Transcriber|Footnote)/i.test(para)) return;
+      var lines = para.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+      var flat = lines.join(' ');
+      if (!flat) return;
+      var heading = flat.length < 60 && (/^(chapter|book|part|volume|act|scene|canto|letter|section|preface|contents|prologue|epilogue|introduction|stave)\b/i.test(flat) || (!/[a-z]/.test(flat) && /[A-Z]{3}/.test(flat) && flat.split(' ').length <= 6));
+      if (heading) { add(frag, el('h2', 'lh-rh srf', flat.replace(/_/g, ''))); return; }
+      var short = lines.length > 1 && lines.join('').length / lines.length < 46;
+      var node = el('p', short ? 'lh-verse' : '');
+      String(short ? lines.join('\n') : flat).split(/(_[^_\n]{1,200}_)/).forEach(function (part) {
+        if (part.length > 2 && part.charAt(0) === '_' && part.charAt(part.length - 1) === '_') add(node, el('em', '', part.slice(1, -1)));
+        else if (part) node.appendChild(document.createTextNode(part));
+      });
+      add(frag, node);
+    });
+    host.appendChild(frag);
+  }
+  function readBook(wrap, bar, body, b) {
+    body.className = 'lh-bookbody lh-rbody' + (b.src === 'ia' ? ' ia' : '');
+    if (b.src === 'ia') {
+      writeState({ last: { hash: 'books/ia-' + b.id + '/read', label: 'Reading · ' + b.title } });
+      add(body, el('h1', 'lh-rtitle srf', b.title));
+      var frame = el('div', 'lh-bframe'), f = el('iframe');
+      f.src = 'https://archive.org/embed/' + encodeURIComponent(b.id); f.title = b.title; f.allowFullscreen = true; f.setAttribute('allow', 'fullscreen');
+      f.referrerPolicy = 'no-referrer';
+      add(frame, f); add(body, frame);
+      var line = el('p', 'lh-bnote');
+      add(line, document.createTextNode('Scan hosted by the Internet Archive. '));
+      add(line, extLink('', 'Open it on archive.org', 'https://archive.org/details/' + encodeURIComponent(b.id)));
+      if (b.pdf) { add(line, document.createTextNode(' · ')); add(line, extLink('', 'Download PDF', b.pdf)); }
+      add(body, line);
+      return;
+    }
+    var key = bookKey(b), prefs = (readState().reader || {}), saved = ((readState().books || {})[key]) || null;
+    var size = prefs.size || 20, theme = prefs.theme || 'paper';
+    var tools = el('div', 'lh-rtools');
+    var fit = function () { sheet.style.setProperty('--rs', size + 'px'); sheet.className = 'lh-rsheet lh-t-' + theme; };
+    var keep = function () { writeState({ reader: { size: size, theme: theme } }); fit(); };
+    add(tools, btn('lh-pill', 'A−', function () { size = Math.max(15, size - 2); keep(); }), btn('lh-pill', 'A+', function () { size = Math.min(34, size + 2); keep(); }));
+    [['paper', 'Paper'], ['sepia', 'Sepia'], ['night', 'Night']].forEach(function (t) { add(tools, btn('lh-pill lh-theme lh-th-' + t[0], t[1], function () { theme = t[0]; keep(); })); });
+    var status = el('span', 'lh-bstatus'), pdfBtn = btn('lh-pill', 'PDF', function () { makePdf(b, pdfBtn, status); });
+    add(tools, pdfBtn);
+    var prog = el('div', 'lh-rprog'), fill = el('i'); add(prog, fill);
+    var sheet = el('article', 'lh-rsheet'), title = el('h1', 'lh-rtitle srf', b.title);
+    add(sheet, title, el('p', 'lh-bauthor', b.author || ''));
+    var text = el('div', 'lh-rtext'); add(sheet, text);
+    var tail = el('div', 'lh-rtail', 'Loading…'); add(sheet, tail);
+    var dock = el('div', 'lh-rdock'); add(dock, tools, prog);
+    add(body, dock, status, sheet);
+    fit();
+    var total = 0, loading = false, ended = false, startOff = saved && saved.off > 0 ? saved.off : 0, chunks = [];
+    function loadNext(off) {
+      if (loading || ended) return Promise.resolve();
+      loading = true;
+      return booksApi('text', { id: b.id, offset: off }).then(function (j) {
+        total = j.total;
+        var sec = el('section', 'lh-chunk'); sec.setAttribute('data-off', j.offset); sec.setAttribute('data-len', j.text.length);
+        paragraphs(sec, j.text); add(text, sec); chunks.push(sec);
+        loading = false;
+        if (j.next === null) { ended = true; tail.textContent = ''; add(tail, el('b', 'srf', 'The end.'), nav('lh-pill', '← Back to ' + b.title.slice(0, 28), 'books/' + key)); }
+        else { sec._next = j.next; tail._next = j.next; }
+        return j;
+      }).catch(function () { loading = false; tail.textContent = ''; add(tail, btn('lh-pill', 'Could not load more. Tap to retry', function () { tail.textContent = 'Loading…'; loadNext(tail._next || startOff); })); });
+    }
+    function more() {
+      if (ended || loading) return;
+      var next = chunks.length ? tail._next : startOff;
+      if (next === undefined || next === null) return;
+      loadNext(next).then(function () { if (!ended && tail.getBoundingClientRect().top < window.innerHeight + 900) more(); });
+    }
+    if (startOff && total === 0) {
+      var resume = el('div', 'lh-rresume');
+      add(resume, el('span', '', 'Continuing where you stopped.'), btn('lh-pill', 'Start from the beginning', function () { startOff = 0; saved = null; text.textContent = ''; chunks = []; ended = false; resume.remove(); tail.textContent = 'Loading…'; more(); }));
+      sheet.insertBefore(resume, text);
+    }
+    var io = window.IntersectionObserver ? new IntersectionObserver(function (en) { if (en[0].isIntersecting) more(); }, { rootMargin: '0px 0px 1200px 0px' }) : null;
+    if (io) io.observe(tail);
+    var firstLoad = loadNext(startOff).then(function (j) {
+      if (j && saved && saved.f && startOff) { var sec = chunks[0]; if (sec) window.scrollTo(0, Math.max(0, sec.getBoundingClientRect().top + window.scrollY + sec.offsetHeight * saved.f - 80)); }
+      if (!io) more();
+    });
+    var lastSave = 0, lastP = -1, ticking = false, wasHere = false;
+    function onScroll() {
+      if (ticking) return; ticking = true;
+      requestAnimationFrame(function () {
+        ticking = false;
+        if (sheet.isConnected) wasHere = true;
+        else { if (wasHere) { window.removeEventListener('scroll', onScroll); if (io) io.disconnect(); } return; }
+        if (!total) return;
+        var mid = window.innerHeight * 0.4, cur = null, f = 0;
+        for (var i = 0; i < chunks.length; i++) {
+          var r = chunks[i].getBoundingClientRect();
+          if (r.top <= mid && r.bottom > mid) { cur = chunks[i]; f = (mid - r.top) / Math.max(1, r.height); break; }
+        }
+        if (!cur) return;
+        var off = Number(cur.getAttribute('data-off')), len = Number(cur.getAttribute('data-len'));
+        var p = Math.min(1, (off + f * len) / total);
+        fill.style.width = (p * 100).toFixed(1) + '%';
+        if (Math.abs(p - lastP) > 0.002 && Date.now() - lastSave > 1500) {
+          lastP = p; lastSave = Date.now();
+          var all = readState().books || {}; all[key] = { off: off, f: Math.round(f * 1000) / 1000, p: Math.round(p * 1000) / 1000, t: Date.now() };
+          writeState({ books: all, last: { hash: 'books/' + key + '/read', label: 'Reading · ' + b.title + ' · ' + Math.round(p * 100) + '%' } });
+        }
+      });
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    selectable(text, b.title);
+    void firstLoad;
+  }
+
+  /* "Download PDF": the book is fetched in pieces and typeset here, on the reader's own device */
+  function loadPdfLib() {
+    if (window.jspdf && window.jspdf.jsPDF) return Promise.resolve();
+    return new Promise(function (ok, no) {
+      var s = document.createElement('script'); s.src = '/dc/vendor/jspdf.umd.min.js'; s.async = true;
+      s.onload = function () { ok(); }; s.onerror = function () { no(new Error('The PDF maker did not load.')); };
+      document.head.appendChild(s);
+    });
+  }
+  function pdfSafe(s) {
+    return s.replace(/[‘’‚′]/g, '’').replace(/[“”„″]/g, '”').replace(/[‐‑‒]/g, '-').replace(/―/g, '—')
+      .replace(/ | | | | /g, ' ').replace(/[​-‍﻿]/g, '')
+      .normalize('NFC').replace(/[^\x20-\x7E\xA1-\xFF–—‘’“”…•]/g, function (c) { var d = c.normalize('NFD').replace(/[̀-ͯ]/g, ''); return /^[\x20-\x7E]*$/.test(d) ? d : ''; });
+  }
+  function makePdf(b, button, status) {
+    if (button.disabled) return;
+    var label = button.textContent; button.disabled = true;
+    var pieces = [], busy = function (t) { status.textContent = t; };
+    busy('Getting the book…');
+    function fetchAll(off) {
+      return booksApi('text', { id: b.id, offset: off }).then(function (j) {
+        pieces.push(j.text);
+        busy('Getting the book… ' + Math.round(Math.min(1, (j.offset + j.text.length) / Math.max(1, j.total)) * 100) + '%');
+        return j.next === null ? j : fetchAll(j.next);
+      });
+    }
+    Promise.all([loadPdfLib(), fetchAll(0)]).then(function () {
+      var JS = window.jspdf.jsPDF, doc = new JS({ unit: 'pt', format: 'a5' });
+      var W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 46, width = W - M * 2, lh = 14.5, y = M;
+      doc.setFont('times', 'normal');
+      doc.setFontSize(26); doc.setFont('times', 'bold');
+      var tl = doc.splitTextToSize(pdfSafe(b.title), width); doc.text(tl, W / 2, H * 0.3, { align: 'center' });
+      doc.setFontSize(14); doc.setFont('times', 'normal');
+      doc.text(pdfSafe(b.author || ''), W / 2, H * 0.3 + tl.length * 30 + 16, { align: 'center' });
+      doc.setFontSize(9); doc.text('Public-domain text from Project Gutenberg · Book Box', W / 2, H - 50, { align: 'center' });
+      doc.addPage(); doc.setFontSize(11);
+      var paras = pieces.join('').split(/\n{2,}/), i = 0;
+      function newPage() { doc.addPage(); y = M; }
+      function lines(arr, indent) {
+        for (var k = 0; k < arr.length; k++) { if (y > H - M) newPage(); doc.text(arr[k], M + (indent || 0), y); y += lh; }
+      }
+      function step() {
+        var stop = Math.min(paras.length, i + 220);
+        for (; i < stop; i++) {
+          var raw = paras[i].replace(/^\n+|\s+$/g, '');
+          if (!raw.trim() || /^\s*\[(?:Illustration|Transcriber|Footnote)/i.test(raw)) continue;
+          var ls = raw.split('\n').map(function (x) { return x.trim(); }).filter(Boolean), flat = ls.join(' ');
+          if (!flat) continue;
+          var clean = pdfSafe(flat.replace(/_/g, ''));
+          var heading = flat.length < 70 && (/^(chapter|book|part|volume|act|scene|canto|letter|section|preface|contents|prologue|epilogue|introduction)\b/i.test(flat) || (!/[a-z]/.test(flat) && /[A-Z]{3}/.test(flat)));
+          if (heading) {
+            var fresh = false;
+            if (/^(chapter|book|part|volume|act|canto)\b/i.test(flat) || y > H * 0.7) { if (y > M + 1) newPage(); fresh = true; } else y += 10;
+            if (fresh) y += 36;
+            doc.setFont('times', 'bold'); doc.setFontSize(13);
+            var hl = doc.splitTextToSize(clean, width);
+            if (y + hl.length * 17 > H - M) newPage();
+            hl.forEach(function (t) { doc.text(t, W / 2, y, { align: 'center' }); y += 17; });
+            doc.setFont('times', 'normal'); doc.setFontSize(11); y += 12;
+            continue;
+          }
+          var verse = ls.length > 1 && ls.join('').length / ls.length < 46;
+          if (verse) lines(ls.map(function (x) { return pdfSafe(x.replace(/_/g, '')); }), 12); else lines(doc.splitTextToSize(clean, width), 0);
+          y += 6;
+        }
+        busy('Making the pages… ' + Math.round(i / Math.max(1, paras.length) * 100) + '%');
+        if (i < paras.length) return setTimeout(step, 0);
+        var n = doc.getNumberOfPages(); doc.setFontSize(9);
+        for (var pg = 2; pg <= n; pg++) { doc.setPage(pg); doc.text(String(pg - 1), W / 2, H - 24, { align: 'center' }); }
+        doc.setProperties({ title: b.title, author: b.author || '' });
+        doc.save(String(b.title).replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').slice(0, 60).toLowerCase() + '.pdf');
+        busy('Done · ' + n + ' pages. Your PDF is in your downloads.'); button.disabled = false; button.textContent = label;
+      }
+      step();
+    }).catch(function (e) { busy((e && e.message) || 'Could not make the PDF. Try again.'); button.disabled = false; button.textContent = label; });
+  }
+
   /* select a word in the text: a button appears next to it */
   var pop = null, popRange = null;
   function hidePop() { if (pop) pop.style.display = 'none'; }
@@ -570,7 +826,7 @@
   }
 
   /* ---------------- moving between views ---------------- */
-  var FILL = { english: english, math: math, vocab: vocab, articles: articles };
+  var FILL = { english: english, math: math, vocab: vocab, books: books };
   function section(key) {
     var s = SECTIONS[key];
     var p = panel(key, { back: '', backLabel: '← All sections', links: ORDER.filter(function (k) { return k !== key; }), kicker: s.kicker, title: s.name, em: s.tail });
@@ -583,7 +839,8 @@
     else if (SECTIONS[parts[0]] && parts.length === 1) node = section(parts[0]);
     else if (parts[0] === 'english' || parts[0] === 'math') node = topic(parts[0], parts[1], parts[2]);
     else if (parts[0] === 'vocab') node = vocabPage(parts[1], parts[2]);
-    else if (parts[0] === 'articles') node = article(parts[1]);
+    else if (parts[0] === 'books') node = book(parts[1], parts[2]);
+    else if (parts[0] === 'articles') node = section('books');
     else if (parts[0] === 'video') node = player(parts[1]);
     return node || hub();
   }
