@@ -387,8 +387,8 @@ async function nrBook(id) {
   if (hit) return hit;
   if (!NR_ID_RE.test(id)) throw new Error('missing');
   const [info, xml] = await Promise.all([
-    nrInfo(id),
-    fetchText(EPMC + '/' + id + '/fullTextXML', 12000)
+    nrInfo(id).catch(() => null),
+    fetchText('https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=' + id + '&retmode=xml', 9000)
   ]);
   const cleaned = String(xml || '')
     .replace(/<table-wrap[\s\S]*?<\/table-wrap>/gi, '')
