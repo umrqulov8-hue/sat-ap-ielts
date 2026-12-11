@@ -20,7 +20,7 @@
 
   var root = document.documentElement;
   if (off) root.classList.add('ufq-snow-off');
-  /* entrance animations of the decorations play on the first page of a visit only */
+  /* remembered only so the background snow does not fade in again on every page */
   try { if (sessionStorage.getItem('ufq_snow_seen') === '1') root.classList.add('ufq-snow-seen'); else sessionStorage.setItem('ufq_snow_seen', '1'); } catch (e) { /* storage blocked */ }
 
   /* ---------------- 1. Styles for Flush Snow Caps, Adaptive Corner Frost & Pill ---------------- */
@@ -55,7 +55,7 @@
     '.ufq-snow-frost .ufq-f-tr{right:0;top:0;transform:scale(-1,-1);opacity:.5;--fx:26px;--fy:-20px;animation-delay:.36s}',
     'html.ufq-snow-off .ufq-snow-cap,html.ufq-snow-off .ufq-snow-frost{opacity:0!important;transform:translateY(-3px)}',
     /* the side menu is on every page: its frost must not play its entrance again on each navigation */
-    '.side .ufq-snow-cap,.side .ufq-snow-frost svg,html.ufq-snow-seen .ufq-snow-cap,html.ufq-snow-seen .ufq-snow-frost svg{animation:none!important}'
+    '.side .ufq-snow-cap,.side .ufq-snow-frost svg{animation:none!important}'
   ].join('');
   (document.head || document.documentElement).appendChild(style);
 
