@@ -204,6 +204,25 @@ textarea.inp{height:auto;min-height:120px;padding:14px 16px;resize:vertical;font
 <span class="cap" style="color: #669BBC">Test shortcuts</span>
 <sc-for list="{{keys}}" as="k" hint-placeholder-count="5"><div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 15px"><span>{{k.t}}</span><span style="display: inline-flex; gap: 4px"><sc-for list="{{k.ks}}" as="x"><span class="kbd">{{x.k}}</span></sc-for></span></div></sc-for>
 </section>
+<section class="card ti" style="animation-delay: .11s; gap: 12px">
+<span class="cap" style="color: #669BBC">Send feedback</span>
+<sc-if value="{{fbClosed}}" hint-placeholder-val="{{ true }}">
+<span style="font-size: 15px; color: rgba(0,48,73,.75)">Spotted a bug, a content issue, or have an idea? Send it straight to the Ufq team.</span>
+<button type="button" class="btn" onClick="{{openFb}}">Send feedback <span class="ar" aria-hidden="true"><span>→</span><span>→</span></span></button>
+</sc-if>
+<sc-if value="{{fbOpen}}" hint-placeholder-val="{{ false }}">
+<div class="swap" style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{fbKinds}}" as="k" hint-placeholder-count="4"><button type="button" class="chipb" aria-pressed="{{k.on}}" onClick="{{k.pick}}">{{k.label}}</button></sc-for></div>
+<textarea class="inp" placeholder="What happened or what could be better?" aria-label="Feedback message" value="{{fbMsg}}" onInput="{{setFbMsg}}"></textarea>
+<sc-if value="{{fbMeta}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: rgba(0,48,73,.6); overflow-wrap: anywhere">{{fbMeta}}</span></sc-if>
+<sc-if value="{{fbErr}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #C1121F; font-weight: 600">{{fbErr}}</span></sc-if>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><button type="button" class="btn" onClick="{{sendFb}}" style="flex: 1; opacity: {{fbOp}}; pointer-events: {{fbPe}}">{{fbBtnLabel}}</button><button type="button" class="ghost" onClick="{{closeFb}}">Cancel</button></div>
+</div>
+</sc-if>
+<sc-if value="{{fbSent}}" hint-placeholder-val="{{ false }}">
+<div class="swap" style="display: flex; flex-direction: column; gap: 8px"><span class="srf" style="font-size: 28px; line-height: 1.1">Thank <em style="color: #C1121F">you.</em></span><span style="font-size: 15px; color: rgba(0,48,73,.75)">Your feedback has been received.</span><button type="button" class="lnk" onClick="{{resetFb}}" style="align-self: flex-start">Send another</button></div>
+</sc-if>
+</section>
 <section class="card ti" style="animation-delay: .14s; gap: 12px">
 <span class="cap" style="color: #669BBC">Write to us</span>
 <sc-if value="{{notSent}}" hint-placeholder-val="{{ true }}">
@@ -226,7 +245,7 @@ textarea.inp{height:auto;min-height:120px;padding:14px 16px;resize:vertical;font
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
 class Component extends DCLogic {
-constructor(props) { super(props); this.state = { open: 0, msg: '', sent: false }; }
+constructor(props) { super(props); this.state = { open: 0, msg: '', sent: false, fbOpen: false, fbKind: 'bug', fbMsg: '', fbBusy: false, fbSent: false, fbErr: '' }; }
 renderVals() {
 const s = this.state;
 const F = [
@@ -244,11 +263,56 @@ const keys = K.map(([t, ks]) => ({ t, ks: ks.map(k => ({ k })) }));
 const ok = s.msg.trim().length > 3;
 const TO = 'umrqulov8@gmail.com', who = window.Ufq ? window.Ufq.email() : '';
 const body = s.msg + (who ? '\n\n— ' + who : '');
+const FB_KINDS = [['bug', 'Bug'], ['idea', 'Idea'], ['content', 'Content'], ['other', 'Other']];
+const fbOk = s.fbMsg.trim().length >= 3 && !s.fbBusy;
+const fbMeta = (who ? 'From ' + who + ' · ' : '') + (typeof location !== 'undefined' ? location.pathname : '');
+const sendFb = () => {
+if (s.fbBusy) return;
+const U = window.Ufq;
+const u = U && U.user ? U.user() : null;
+if (!u || !u.id) { const e = 'Please sign in to send feedback.'; this.setState({ fbErr: e }); if (U && U.toast) U.toast(e); return; }
+const text = s.fbMsg.trim();
+if (text.length < 3) { const e = 'Please write at least 3 characters.'; this.setState({ fbErr: e }); return; }
+if (text.length > 4000) { const e = 'Please keep feedback under 4000 characters.'; this.setState({ fbErr: e }); return; }
+try {
+const last = Number(localStorage.getItem('ufq_feedback_last_sent') || '0');
+const waitMs = 30000 - (Date.now() - last);
+if (last && waitMs > 0) {
+const e = 'Please wait ' + Math.ceil(waitMs / 1000) + 's before sending more feedback.';
+this.setState({ fbErr: e });
+if (U && U.toast) U.toast(e);
+return;
+}
+} catch (err) {}
+this.setState({ fbBusy: true, fbErr: '' });
+U.rest('/rest/v1/feedback', {
+method: 'POST',
+headers: { Prefer: 'return=minimal' },
+body: JSON.stringify({ user_id: u.id, page: (typeof location !== 'undefined' ? location.pathname : '') || '', kind: s.fbKind || 'bug', body: text })
+}).then(() => {
+try { localStorage.setItem('ufq_feedback_last_sent', String(Date.now())); } catch (err) {}
+this.setState({ fbBusy: false, fbSent: true, fbOpen: false, fbMsg: '', fbErr: '' });
+if (U && U.toast) U.toast('Feedback sent. Thank you!', 'ok');
+}).catch((err) => {
+const e = (err && err.message) || 'Could not send feedback.';
+this.setState({ fbBusy: false, fbErr: e });
+if (U && U.toast) U.toast(e);
+});
+};
 return { faqs, keys, msg: s.msg, sent: s.sent, notSent: !s.sent, sendOp: ok ? '1' : '.4', sendPe: ok ? 'auto' : 'none',
 setMsg: (e) => this.setState({ msg: e.target.value }), send: () => { const href = 'mailto:' + TO + '?subject=' + encodeURIComponent('Ufq support') + '&body=' + encodeURIComponent(body); window.location.href = href; this.setState({ sent: true }); },
 gmail: 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(TO) + '&su=' + encodeURIComponent('Ufq support') + '&body=' + encodeURIComponent(body),
 to: TO, copy: () => { const text = 'To: ' + TO + '\n\n' + body; (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => window.Ufq.toast('Copied.', 'ok'), () => window.Ufq.toast(TO)); },
-reset: () => this.setState({ sent: false, msg: '' }) };
+reset: () => this.setState({ sent: false, msg: '' }),
+fbOpen: s.fbOpen && !s.fbSent, fbClosed: !s.fbOpen && !s.fbSent, fbSent: s.fbSent,
+fbKinds: FB_KINDS.map(([id, label]) => ({ label, on: s.fbKind === id ? 'true' : 'false', pick: () => this.setState({ fbKind: id }) })),
+fbMsg: s.fbMsg, setFbMsg: (e) => this.setState({ fbMsg: e.target.value, fbErr: '' }),
+fbMeta, fbErr: s.fbErr, fbOp: fbOk ? '1' : '.4', fbPe: fbOk ? 'auto' : 'none',
+fbBtnLabel: s.fbBusy ? 'Sending…' : 'Send feedback',
+openFb: () => this.setState({ fbOpen: true, fbSent: false, fbErr: '' }),
+closeFb: () => this.setState({ fbOpen: false, fbErr: '' }),
+resetFb: () => this.setState({ fbOpen: true, fbSent: false, fbMsg: '', fbErr: '' }),
+sendFb };
 }
 }
 </script>

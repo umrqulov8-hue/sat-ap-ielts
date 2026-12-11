@@ -9,7 +9,12 @@
 <script src="/dc/_runtime/react.js"></script>
 <script src="/dc/_runtime/react-dom.js"></script>
 <script src="/dc/_runtime/support.js"></script>
-<script src="/dc/articles-admin.js" defer></script>
+<script src="/dc/admin-books.js" defer></script>
+<script src="/dc/admin-vocab.js" defer></script>
+<script src="/dc/admin-reports.js" defer></script>
+<script src="/dc/admin-feedback.js" defer></script>
+<script src="/dc/admin-announce.js" defer></script>
+<script src="/dc/admin-health.js" defer></script>
 <link rel="stylesheet" href="/dc/katex/katex.min.css">
 <link rel="stylesheet" href="/dc/katex/ufq-math.css">
 <script src="/dc/math.js" defer></script>
@@ -127,8 +132,8 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <style>
 /* ===== Admin ===== */
 .rb{display:inline-flex;align-items:center;height:26px;padding:0 11px;border-radius:999px;font:600 11px 'Inter Tight',sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
-.r-owner{background:#780000;color:#F6DDB0}.r-admin{background:#003049;color:#FFFFFF}.r-student{background:#EEF2F5;color:#003049}.r-invited{background:transparent;color:#669BBC;box-shadow:inset 0 0 0 1px #669BBC}
-.atabs{display:flex;gap:4px;padding:5px;border-radius:999px;background:#F1F4F7;width:max-content;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.r-owner{background:#780000;color:#F6DDB0}.r-admin{background:#003049;color:#FFFFFF}.r-teacher{background:#E7F0F6;color:#003049}.r-student{background:#EEF2F5;color:#003049}.r-invited{background:transparent;color:#669BBC;box-shadow:inset 0 0 0 1px #669BBC}
+.atabs{display:flex;gap:4px;padding:5px;border-radius:999px;background:#F1F4F7;width:max-content;max-width:100%;overflow-x:auto;scrollbar-width:none}.atabs::-webkit-scrollbar{display:none}
 .atab{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 18px;border:0;border-radius:999px;background:transparent;font:600 14px 'Inter Tight',sans-serif;color:rgba(0,48,73,.66);cursor:pointer;white-space:nowrap;transition:background .45s cubic-bezier(.16,1,.3,1),color .35s,box-shadow .45s}
 .atab:hover{color:#003049}
 .atab[aria-selected="true"]{background:#FFFFFF;color:#003049;box-shadow:0 8px 22px -12px rgba(0,48,73,.5)}
@@ -385,7 +390,10 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <div class="srch"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg><input type="search" placeholder="Search name or email" value="{{q}}" onInput="{{setQ}}" aria-label="Search users"></div>
 <div class="segs"><sc-for list="{{roleSegs}}" as="r" hint-placeholder-count="4"><button type="button" class="sg" aria-pressed="{{r.on}}" onClick="{{r.pick}}">{{r.l}} <span style="opacity: .55">{{r.n}}</span></button></sc-for></div>
 <div class="segs"><sc-for list="{{statSegs}}" as="r" hint-placeholder-count="3"><button type="button" class="sg" aria-pressed="{{r.on}}" onClick="{{r.pick}}">{{r.l}}</button></sc-for></div>
-<button type="button" class="btn" onClick="{{openInvite}}" style="min-height: 44px; margin-left: auto">Invite user</button>
+<div style="margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap">
+<button type="button" class="ghost" onClick="{{exportUsersCsv}}" style="min-height: 44px">Export CSV</button>
+<sc-if value="{{canManageUsers}}" hint-placeholder-val="{{ true }}"><button type="button" class="btn" onClick="{{openInvite}}" style="min-height: 44px">Invite user</button></sc-if>
+</div>
 </div>
 <div class="acard" style="padding: 6px 0; overflow-x: auto">
 <table class="at">
@@ -413,7 +421,8 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <div class="tbar">
 <div class="segs" role="group" aria-label="Section"><sc-for list="{{secSegs}}" as="r" hint-placeholder-count="2"><button type="button" class="sg" aria-pressed="{{r.on}}" onClick="{{r.pick}}">{{r.l}}</button></sc-for></div>
 <span style="font-size: 13px; color: rgba(0,48,73,.65)">The same domains students see on the Practice page.</span>
-<button type="button" class="ghost" onClick="{{openImport}}" style="margin-left: auto">Bulk import</button>
+<button type="button" class="ghost" onClick="{{exportStatsCsv}}" style="margin-left: auto">Export stats CSV</button>
+<button type="button" class="ghost" onClick="{{openImport}}">Bulk import</button>
 <button type="button" class="btn" onClick="{{newQ}}" style="min-height: 44px">New question</button>
 </div>
 <div class="cov">
@@ -443,7 +452,7 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <!-- ================= TESTS ================= -->
 <sc-if value="{{pTests}}" hint-placeholder-val="{{ false }}">
 <div class="pane" style="display: flex; flex-direction: column; gap: 14px">
-<div class="tbar"><span style="color: rgba(0,48,73,.7)">Adaptive mock tests built from the question bank. Students start with Module 1; their score decides whether Module 2 is harder or easier.</span><button type="button" class="btn" onClick="{{newTest}}" style="min-height: 44px; margin-left: auto">New mock test</button></div>
+<div class="tbar"><span style="color: rgba(0,48,73,.7)">Adaptive mock tests built from the question bank. Students start with Module 1; their score decides whether Module 2 is harder or easier.</span><div style="margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap"><button type="button" class="ghost" onClick="{{exportTestsCsv}}" style="min-height: 44px">Export CSV</button><button type="button" class="btn" onClick="{{newTest}}" style="min-height: 44px">New mock test</button></div></div>
 <div class="tgrid">
 <sc-for list="{{tCards}}" as="t" hint-placeholder-count="6"><div class="acard ti tcard" style="animation-delay: {{t.dl}}">
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px"><span class="cap" style="color: #669BBC">{{t.ty}}</span><span class="pill p-{{t.stk}}">{{t.st}}</span></div>
@@ -459,7 +468,12 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 </sc-if>
 
 <!-- ================= VIDEOS ================= -->
-<sc-if value="{{pArticles}}" hint-placeholder-val="{{ false }}"><div class="pane"><div id="ufq-articles-admin"></div></div></sc-if>
+<sc-if value="{{pBooks}}" hint-placeholder-val="{{ false }}"><div class="pane"><div id="ufq-admin-books"></div></div></sc-if>
+<sc-if value="{{pVocab}}" hint-placeholder-val="{{ false }}"><div class="pane"><div id="ufq-admin-vocab"></div></div></sc-if>
+<sc-if value="{{pReports}}" hint-placeholder-val="{{ false }}"><div class="pane"><div id="ufq-admin-reports"></div></div></sc-if>
+<sc-if value="{{pFeedback}}" hint-placeholder-val="{{ false }}"><div class="pane"><div id="ufq-admin-feedback"></div></div></sc-if>
+<sc-if value="{{pAnnounce}}" hint-placeholder-val="{{ false }}"><div class="pane"><div id="ufq-admin-announce"></div></div></sc-if>
+<sc-if value="{{pHealth}}" hint-placeholder-val="{{ false }}"><div class="pane"><div id="ufq-admin-health"></div></div></sc-if>
 <sc-if value="{{pVideos}}" hint-placeholder-val="{{ false }}">
 <div class="pane" style="display: flex; flex-direction: column; gap: 16px">
 <div class="acard" style="display: flex; flex-direction: column; gap: 12px">
@@ -501,6 +515,34 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <span class="cap" style="color: #669BBC">Weekly active students</span>
 <div class="wk8"><sc-for list="{{wau}}" as="w" hint-placeholder-count="8"><div class="hcol"><span class="hbar" style="height: {{w.h}}; background: {{w.c}}; animation-delay: {{w.dl}}"><span class="hval">{{w.v}}</span></span><span class="hlab">{{w.l}}</span></div></sc-for></div>
 <span style="font-size: 12px; color: rgba(0,48,73,.55)">Students who signed in that week (last 8 weeks).</span>
+</div>
+</div>
+<div class="g2">
+<div class="acard ti" style="animation-delay: .24s; display: flex; flex-direction: column; gap: 12px; overflow-x: auto">
+<span class="cap" style="color: #669BBC">Retention cohorts</span>
+<sc-if value="{{hasRet}}" hint-placeholder-val="{{ false }}">
+<table class="at" style="min-width: 420px">
+<thead><tr><th>Cohort week</th><th>Signups</th><th>W1</th><th>W2</th><th>W4</th></tr></thead>
+<tbody><sc-for list="{{retRows}}" as="c" hint-placeholder-count="4"><tr><td style="font-weight: 600">{{c.wk}}</td><td class="num">{{c.n}}</td><td class="num">{{c.w1}}</td><td class="num">{{c.w2}}</td><td class="num">{{c.w4}}</td></tr></sc-for></tbody>
+</table>
+</sc-if>
+<sc-if value="{{noRet}}" hint-placeholder-val="{{ true }}"><p style="margin: 0; font-size: 14px; color: rgba(0,48,73,.6)">{{retEmpty}}</p></sc-if>
+</div>
+<div class="acard ti" style="animation-delay: .28s; display: flex; flex-direction: column; gap: 12px">
+<span class="cap" style="color: #669BBC">Student funnel</span>
+<sc-if value="{{hasFunnel}}" hint-placeholder-val="{{ false }}">
+<svg viewBox="0 0 420 180" style="width: 100%; height: auto; display: block" role="img" aria-label="Student conversion funnel">
+<sc-for list="{{funnelBars}}" as="f" hint-placeholder-count="4">
+<g>
+<text x="0" y="{{f.ty}}" fill="#003049" font-size="12" font-weight="600" font-family="Inter Tight, sans-serif">{{f.l}}</text>
+<rect x="130" y="{{f.y}}" width="210" height="22" rx="6" fill="#EEF2F5"></rect>
+<rect x="130" y="{{f.y}}" width="{{f.w}}" height="22" rx="6" fill="{{f.c}}"></rect>
+<text x="350" y="{{f.ty}}" fill="#003049" font-size="12" font-weight="600" font-family="Inter Tight, sans-serif">{{f.v}}</text>
+</g>
+</sc-for>
+</svg>
+</sc-if>
+<sc-if value="{{noFunnel}}" hint-placeholder-val="{{ true }}"><p style="margin: 0; font-size: 14px; color: rgba(0,48,73,.6)">{{funnelEmpty}}</p></sc-if>
 </div>
 </div>
 </div>
@@ -545,6 +587,18 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <div style="display: flex; justify-content: space-between; align-items: center"><span class="cap" style="color: #669BBC">User</span><button type="button" class="ib" onClick="{{closeDrawer}}" aria-label="Close">✕</button></div>
 <div class="dIn" style="display: flex; gap: 16px; align-items: center"><span class="uav" style="width: 64px; height: 64px; font-size: 22px; background: {{du.avb}}; color: {{du.avc}}">{{du.ini}}</span><div style="display: flex; flex-direction: column; min-width: 0"><span class="srf" style="font-size: 32px; line-height: 1.05">{{du.n}}</span><span style="color: rgba(0,48,73,.65); font-size: 14px">{{du.e}} · joined {{du.j}}</span><span style="display: flex; gap: 8px; margin-top: 8px"><span class="rb r-{{du.rk}}">{{du.r}}</span><span class="stt"><span class="sdot" style="background: {{du.sc}}"></span>{{du.s}}</span></span></div></div>
 <div class="dIn dstats" style="animation-delay: .06s"><div><span class="cap">Mock</span><b class="srf">{{du.m}}</b></div><div><span class="cap">Streak</span><b class="srf">{{du.k}}</b></div><div><span class="cap">Questions</span><b class="srf">{{du.qd}}</b></div><div><span class="cap">Accuracy</span><b class="srf">{{du.ac}}</b></div></div>
+<sc-if value="{{hasUserDetail}}" hint-placeholder-val="{{ false }}">
+<div class="dIn" style="animation-delay: .09s; display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 14px; background: #F1F4F7">
+<span class="cap" style="color: #003049">Activity &amp; detail</span>
+<span style="font-size: 13px; color: rgba(0,48,73,.8)">{{userDetailLine}}</span>
+<sc-if value="{{hasUserAttempts}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 4px; margin-top: 4px">
+<sc-for list="{{userAttempts}}" as="a" hint-placeholder-count="3"><div style="display: flex; justify-content: space-between; font-size: 12px; color: rgba(0,48,73,.75)"><span>{{a.sub}}</span><span class="num">{{a.sc}} · {{a.dt}}</span></div></sc-for>
+</div>
+</sc-if>
+</div>
+</sc-if>
+<sc-if value="{{canManageUsers}}" hint-placeholder-val="{{ true }}">
 <div class="dIn" style="animation-delay: .12s; display: flex; flex-direction: column; gap: 10px">
 <span class="cap" style="color: #003049">Role</span>
 <sc-for list="{{roleOpts}}" as="o" hint-placeholder-count="3"><button type="button" class="ropt" aria-pressed="{{o.on}}" onClick="{{o.pick}}" style="opacity: {{o.op}}"><span class="rd"></span><span style="display: flex; flex-direction: column; text-align: left; flex: 1"><span style="font-weight: 600">{{o.r}}</span><span style="font-size: 13px; opacity: .75">{{o.d}}</span></span></button></sc-for>
@@ -554,6 +608,7 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <span class="cap" style="color: #003049">Account</span>
 <div style="display: flex; gap: 8px; flex-wrap: wrap"><button type="button" class="ghost" onClick="{{askSuspend}}" style="opacity: {{acctOp}}; pointer-events: {{acctPe}}">{{suspendL}}</button><button type="button" class="ghost danger" onClick="{{askRemove}}" style="opacity: {{acctOp}}; pointer-events: {{acctPe}}">Remove user</button></div>
 </div>
+</sc-if>
 </aside>
 </sc-if>
 
@@ -672,8 +727,26 @@ const errText = (err) => { const m = String((err && err.message) || err || ''); 
 class Component extends DCLogic {
 constructor(props) {
 super(props);
-this.state = { tab: 'overview', q: '', rf: 'All', sf: 'All', sel: 0, users: [{ id: 1, rid: null, n: 'You', e: window.Ufq.email(), r: 'Admin', s: 'Online', j: '—', la: 'Now', m: '—', k: '—', qd: '—', ac: '—' }], qs: [], ts: [], total: 0, idBySlug: {}, slugById: {}, kpi: { students: 0, active: 0, tests7: 0, avgScore: 0 }, sig: new Array(30).fill(0), wauS: new Array(8).fill(0), histS: [], domS: [], hardQ: [], sec: 'math', po: false, bankBySlug: {}, predBySlug: {}, schema: true, imp: null, qlim: 20, aud: [], dlg: '', conf: '', toast: '', qq: '', df: 'All', dif: 'All', af: 'All', invE: '', invR: 'Student', ed: null, tb: null, delq: null, delt: null, qBusy: false, bank: null, used: {}, stats: {}, vids: null, vT: '', vU: '', vD: '', vTag: '', vS: 'Algebra' };
+this.state = { tab: 'overview', q: '', rf: 'All', sf: 'All', sel: 0, users: [{ id: 1, rid: null, n: 'You', e: window.Ufq.email(), r: 'Admin', s: 'Online', j: '—', la: 'Now', m: '—', k: '—', qd: '—', ac: '—' }], qs: [], ts: [], total: 0, idBySlug: {}, slugById: {}, kpi: { students: 0, active: 0, tests7: 0, avgScore: 0 }, sig: new Array(30).fill(0), wauS: new Array(8).fill(0), histS: [], domS: [], hardQ: [], sec: 'math', po: false, bankBySlug: {}, predBySlug: {}, schema: true, imp: null, qlim: 20, aud: [], dlg: '', conf: '', toast: '', qq: '', df: 'All', dif: 'All', af: 'All', invE: '', invR: 'Student', ed: null, tb: null, delq: null, delt: null, qBusy: false, bank: null, used: {}, stats: {}, vids: null, vT: '', vU: '', vD: '', vTag: '', vS: 'Algebra', nReports: 0, nFeedback: 0, retRows: [], funnelRows: [], v2Ok: null, userDetail: null };
 window.Ufq.videos().then((vids) => this.setState({ vids })).catch(() => this.setState({ vids: [] }));
+window.Ufq.adminAnalyticsV2().then((v2) => this.setState({ retRows: v2.retention || [], funnelRows: v2.funnel || [], v2Ok: v2.ok })).catch(() => this.setState({ v2Ok: false }));
+window.Ufq.adminBadgeCounts().then((b) => this.setState({ nReports: b.reports || 0, nFeedback: b.feedbackNew || 0 })).catch(() => {});
+if (typeof window !== 'undefined' && !this._v2Ev) {
+  this._v2Ev = true;
+  window.addEventListener('ufq:reports-count', (ev) => this.setState({ nReports: Number(ev.detail) || 0 }));
+  window.addEventListener('ufq:feedback-count', (ev) => {
+    const d = ev.detail;
+    const n = typeof d === 'number' ? d : (d && typeof d.new === 'number' ? d.new : 0);
+    this.setState({ nFeedback: n });
+  });
+  window.addEventListener('ufq:open-user-detail', (ev) => {
+    const uid = ev.detail && (ev.detail.userId || ev.detail.user_id || ev.detail);
+    if (!uid) return;
+    const match = this.state.users.find((u) => u.rid === uid || u.id === uid);
+    if (match) { this.setState({ tab: 'users' }); this.openUser(match.id); }
+    else this.say('User not found in current list.');
+  });
+}
 const off = window.Ufq.cover('Loading the admin data…');
 window.Ufq.adminLoad().then((D) => { off(); this.setState({ bankBySlug: D.bankBySlug, predBySlug: D.predBySlug, schema: D.schema, users: D.users, qs: D.questions, ts: D.tests, total: D.total, idBySlug: D.idBySlug, slugById: D.slugById, aud: D.aud, kpi: D.kpi, used: D.used || {}, stats: D.stats || {}, sig: D.sig, wauS: D.wau, histS: D.hist, domS: D.domAcc, hardQ: D.hardest }); }).catch((err) => { off(); window.Ufq.toast(errText(err)); });
 this._uTimer = setInterval(() => {
@@ -692,6 +765,26 @@ Promise.all([window.Ufq.bankCounts(), window.Ufq.predictionCounts()]).then(([ban
 }
 log(a, k) { window.Ufq.adminLog(a, k); return [{ who: 'You', a, k, t: 'Just now' }].concat(this.state.aud); }
 say(msg, extra) { clearTimeout(this._tt); this.setState(Object.assign({ toast: msg }, extra || {})); this._tt = setTimeout(() => this.setState({ toast: '' }), 2800); }
+openUser(id) {
+  const u = this.state.users.find((x) => x.id === id);
+  this.setState({ sel: id, userDetail: null });
+  if (u && u.rid && window.Ufq.adminUserDetail) {
+    window.Ufq.adminUserDetail(u.rid).then((d) => {
+      if (this.state.sel === id && d) this.setState({ userDetail: d });
+    }).catch(() => {});
+  }
+}
+dlCsv(filename, headers, rows) {
+  const esc = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const csv = '\uFEFF' + [headers.map(esc).join(',')].concat(rows.map((r) => r.map(esc).join(','))).join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 200);
+}
 setU(id, patch) { return this.state.users.map(u => u.id === id ? Object.assign({}, u, patch) : u); }
 openEd(x) {
 const sec = x ? x.sec : this.state.sec;
@@ -737,12 +830,15 @@ const s = this.state;
 if (!this._kh && typeof window !== 'undefined') { this._kh = (ev) => { if (ev.key === 'Escape') { if (this.state.dlg) this.setState({ dlg: '', conf: '' }); else if (this.state.sel) this.setState({ sel: 0 }); } }; window.addEventListener('keydown', this._kh); }
 const me = s.users.find(u => u.id === 1);
 const isOwner = me.r === 'Owner';
+const isTeacher = me.r === 'Teacher';
+const canManageUsers = !isTeacher;
 const rk = (r) => r.toLowerCase();
 const stC = (st) => (st === 'Online' || st === 'Active') ? '#16A34A' : st === 'Suspended' ? RED : st === 'Invited' ? '#F6DDB0' : '#94A3B8';
 const av = (u) => u.r === 'Owner' ? ['#780000', '#F6DDB0'] : u.r === 'Admin' ? [NAVY, '#FFFFFF'] : u.r === 'Teacher' ? [BLUE, '#FFFFFF'] : ['#EEF2F5', NAVY];
 const nFlag = 0;
-const T = [['overview', 'Overview'], ['users', 'Users'], ['questions', 'Questions'], ['tests', 'Tests'], ['videos', 'Videos'], ['articles', 'Articles'], ['analytics', 'Analytics'], ['roles', 'Roles'], ['activity', 'Activity']];
-const tabs = T.map(([k, label]) => ({ label, on: s.tab === k ? 'true' : 'false', badge: k === 'questions' && nFlag ? String(nFlag) : '', pick: () => this.setState({ tab: k, sel: 0 }) }));
+const ALL_T = [['overview', 'Overview'], ['users', 'Users'], ['questions', 'Questions'], ['tests', 'Tests'], ['videos', 'Videos'], ['books', 'Book Box'], ['vocab', 'Vocabulary'], ['reports', 'Reports'], ['feedback', 'Feedback'], ['announce', 'Announcements'], ['analytics', 'Analytics'], ['health', 'System'], ['roles', 'Roles'], ['activity', 'Activity']];
+const T = isTeacher ? ALL_T.filter(([k]) => ['overview', 'users', 'reports', 'analytics'].indexOf(k) >= 0) : ALL_T;
+const tabs = T.map(([k, label]) => ({ label, on: s.tab === k ? 'true' : 'false', badge: k === 'questions' && nFlag ? String(nFlag) : k === 'reports' && s.nReports ? String(s.nReports) : k === 'feedback' && s.nFeedback ? String(s.nFeedback) : '', pick: () => this.setState({ tab: k, sel: 0 }) }));
 const go = (k) => () => this.setState({ tab: k });
 /* overview */
 const students = s.users.filter(u => u.r === 'Student' && u.s !== 'Invited');
@@ -774,7 +870,7 @@ const roleSegs = RF.map(r => ({ l: r === 'All' ? 'All' : r + (r === 'Owner' ? ''
 const statSegs = ['All', 'Online', 'Offline', 'Suspended', 'Invited'].map(r => ({ l: r, on: s.sf === r ? 'true' : 'false', pick: () => this.setState({ sf: r }) }));
 const matchStat = (st) => s.sf === 'All' || (s.sf === 'Online' ? st === 'Online' : s.sf === 'Offline' ? /^(Last seen|Never)/.test(st) : st === s.sf);
 const filtered = s.users.filter(u => (s.rf === 'All' || u.r === s.rf) && matchStat(u.s) && (!qn || (u.n + ' ' + u.e).toLowerCase().indexOf(qn) >= 0));
-const userRows = filtered.map((u, i) => { const c = av(u); return { n: u.n, e: u.e, r: u.r, rk: rk(u.r), s: u.s, sc: stC(u.s), m: u.m, k: u.k, la: u.la, ini: ini(u.n), avb: c[0], avc: c[1], dl: Math.min(i * 0.03, 0.36) + 's', open: () => this.setState({ sel: u.id }) }; });
+const userRows = filtered.map((u, i) => { const c = av(u); return { n: u.n, e: isTeacher ? '' : u.e, r: u.r, rk: rk(u.r), s: u.s, sc: stC(u.s), m: u.m, k: u.k, la: u.la, ini: ini(u.n), avb: c[0], avc: c[1], dl: Math.min(i * 0.03, 0.36) + 's', open: () => this.openUser(u.id) }; });
 /* drawer */
 const du0 = s.users.find(u => u.id === s.sel);
 let du = {}, roleOpts = [], roleNote = '', suspendL = 'Suspend', acctOp = '1', acctPe = 'auto';
@@ -959,18 +1055,56 @@ const domEm = dMin ? 'widest gap.' : 'yet.';
 const hardest = s.hardQ.filter(x => x.cr).slice(0, 5).map(x => ({ id: id0(x.id), stem: window.Ufq.tex(x.stem || ''), raw: x.stem || '', cr: x.cr + '%', edit: () => this.openEd(x) }));
 const W8 = s.wauS, wmx = Math.max.apply(null, [1].concat(W8));
 const wau = W8.map((v, i) => ({ v, l: i === 7 ? 'Now' : '−' + (7 - i) + 'w', h: Math.round(v / wmx * 100) + '%', c: i === 7 ? RED : NAVY, dl: (i * 0.05) + 's' }));
+const retRows = (s.retRows || []).map((r) => ({ wk: r.week || '—', n: String(r.size || 0), w1: (r.w1 != null ? r.w1 + '%' : '—'), w2: (r.w2 != null ? r.w2 + '%' : '—'), w4: (r.w4 != null ? r.w4 + '%' : '—') }));
+const hasRet = retRows.length > 0, noRet = !hasRet;
+const retEmpty = s.v2Ok === false ? 'Run migration 20261212_admin_v2.sql to enable retention cohorts.' : 'No cohort data yet.';
+const fMax = Math.max.apply(null, [1].concat((s.funnelRows || []).map((f) => Number(f.count) || 0)));
+const funnelBars = (s.funnelRows || []).map((f, i) => {
+  const cnt2 = Number(f.count) || 0;
+  const y = 12 + i * 42;
+  return { l: String(f.label || '').slice(0, 20), v: String(cnt2), y: String(y), ty: String(y + 15), w: String(Math.max(4, Math.round(cnt2 / fMax * 210))), c: i === 0 ? NAVY : i === 3 ? RED : BLUE };
+});
+const hasFunnel = funnelBars.length > 0, noFunnel = !hasFunnel;
+const funnelEmpty = s.v2Ok === false ? 'Run migration 20261212_admin_v2.sql to enable the student funnel.' : 'No funnel data yet.';
+const ud = s.userDetail;
+const hasUserDetail = !!ud;
+const userDetailLine = ud ? ('Login days: ' + (ud.login_days || 0) + ' · Streak: ' + (ud.cur_streak || 0) + ' · Reports: ' + (ud.rep_count || 0) + (ud.last_seen ? ' · Last seen ' + new Date(ud.last_seen).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '')) : '';
+const userAttempts = (ud && Array.isArray(ud.recent_tests) ? ud.recent_tests.slice(0, 5) : []).map((a) => ({ sub: a.title || a.subject || 'Practice', sc: (a.score || 0) + '/' + (a.total || 0), dt: a.taken_at ? new Date(a.taken_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '' }));
+const hasUserAttempts = userAttempts.length > 0;
+const exportUsersCsv = () => {
+  const hdr = isOwner ? ['Name', 'Email', 'Role', 'Status', 'Joined', 'Last Active', 'Best Mock', 'Streak', 'Questions', 'Accuracy'] : ['Name', 'Role', 'Status', 'Joined', 'Last Active', 'Best Mock', 'Streak', 'Questions', 'Accuracy'];
+  const rows = filtered.map((u) => isOwner ? [u.n, u.e, u.r, u.s, u.j, u.la, u.m, u.k, u.qd, u.ac] : [u.n, u.r, u.s, u.j, u.la, u.m, u.k, u.qd, u.ac]);
+  this.dlCsv('ufq-users.csv', hdr, rows);
+  this.say('Exported ' + rows.length + ' users.');
+};
+const exportTestsCsv = () => {
+  const hdr = ['Title', 'Type', 'Status', 'Questions', 'Attempts', 'Avg Score'];
+  const rows = (s.ts || []).map((t) => [t.n, t.ty, t.st, t.q, t.at, t.avg]);
+  this.dlCsv('ufq-mock-tests.csv', hdr, rows);
+  this.say('Exported ' + rows.length + ' mock tests.');
+};
+const exportStatsCsv = () => {
+  const hdr = ['ID', 'Domain', 'Skill', 'Type', 'Difficulty', 'Attempts', 'Correct', 'Accuracy %', 'Status'];
+  const rows = qf.map((x) => {
+    const st = s.stats[x.id] || { attempts: 0, correct: 0 };
+    const acc = st.attempts ? Math.round(st.correct / st.attempts * 100) + '%' : '—';
+    return [id0(x.id), x.dom, x.sk || '', x.t, DL[x.d] || '', st.attempts, st.correct, acc, x.st || 'Live'];
+  });
+  this.dlCsv('ufq-question-stats.csv', hdr, rows);
+  this.say('Exported ' + rows.length + ' question stats.');
+};
 /* roles */
 const cnt = (r) => s.users.filter(u => u.r === r).length;
 const roleCards = [['Owner', 'owner', 'Full control. Changes roles and can hand over ownership.'], ['Admin', 'admin', 'Runs content and students. Can make teachers.'], ['Teacher', 'teacher', 'Runs the Community only: chats, members, moderation.'], ['Student', 'student', 'Uses the app: plan, practice, mocks, report.']].map(([r, k, d], i) => ({ r, k, d, n: String(cnt(r)), dl: (i * 0.06) + 's' }));
 const Y = '●', N = '—';
 const perms = [['Study, practise and take mocks', Y, Y, Y], ['Open the Admin section', N, Y, Y], ['Write and edit questions', N, Y, Y], ['Publish tests', N, Y, Y], ['See analytics', N, Y, Y], ['Invite, suspend and remove students', N, Y, Y], ['Make someone an Admin', N, N, Y], ['Remove an Admin', N, N, Y], ['Transfer ownership', N, N, Y]].map(([n, a, b2, c]) => ({ n, a, b: b2, c }));
 /* activity */
-const AF = ['All', 'Roles', 'Content', 'Users'];
+const AF = ['All', 'Roles', 'Content', 'Users', 'Moderation', 'Settings'];
 const audSegs = AF.map(a => ({ l: a, on: s.af === a ? 'true' : 'false', pick: () => this.setState({ af: a }) }));
 const audAll = s.aud.filter(a => s.af === 'All' || a.k === s.af).map(audMap);
 return {
-meRole: me.r, meRoleK: rk(me.r), tabs,
-pOverview: s.tab === 'overview', pUsers: s.tab === 'users', pQuestions: s.tab === 'questions', pTests: s.tab === 'tests', pVideos: s.tab === 'videos', pArticles: s.tab === 'articles',
+meRole: me.r, meRoleK: rk(me.r), tabs, canManageUsers,
+pOverview: s.tab === 'overview', pUsers: s.tab === 'users', pQuestions: s.tab === 'questions', pTests: s.tab === 'tests', pVideos: s.tab === 'videos', pBooks: s.tab === 'books', pVocab: s.tab === 'vocab', pReports: s.tab === 'reports', pFeedback: s.tab === 'feedback', pAnnounce: s.tab === 'announce', pHealth: s.tab === 'health',
 vidRows: (s.vids || []).map((v) => {
   const TRACKS = { 'algebra': 'Algebra', 'advanced-math': 'Advanced Math', 'problem-solving': 'Problem-Solving & Data', 'data-analysis': 'Problem-Solving & Data', 'geometry': 'Geometry & Trig', 'desmos': 'Desmos', 'desmos-guide': 'Desmos', 'prediction': 'Prediction', 'information-ideas': 'Information and Ideas', 'craft-structure': 'Craft and Structure', 'expression-ideas': 'Expression of Ideas', 'english-conventions': 'Standard English Conventions' };
   const slug = v.track || Object.keys(s.idBySlug).find((k) => s.idBySlug[k] === v.subject_id) || '';
@@ -993,6 +1127,9 @@ addVid: () => {
     .then((row) => this.say('Video added. Students see it in Learning Hub.', { vids: (this.state.vids || []).concat([row]), vT: '', vU: '', vD: '', vTag: '', aud: this.log('added video ' + title, 'Content') }))
     .catch((err) => this.say(errText(err)));
 }, pAnalytics: s.tab === 'analytics', pRoles: s.tab === 'roles', pActivity: s.tab === 'activity',
+hasRet, noRet, retEmpty, retRows, hasFunnel, noFunnel, funnelEmpty, funnelBars,
+hasUserDetail, userDetailLine, hasUserAttempts, userAttempts,
+exportUsersCsv, exportTestsCsv, exportStatsCsv,
 newQ: () => this.openEd(null), newTest: () => this.openTb(null), goActivity: go('activity'),
 kpis, lineD, areaD, lastX: '600', lastY, sigTotal: String(SIG.reduce((a, c) => a + c, 0)), sigA: dAgo(29), sigB: dAgo(14), histA, histEm, domA, domEm, attn, audTop,
 q: s.q, setQ: (ev) => this.setState({ q: ev.target.value }), roleSegs, statSegs, userRows, noUsers: userRows.length === 0, userCount: filtered.length + ' of ' + s.users.length + ' accounts',

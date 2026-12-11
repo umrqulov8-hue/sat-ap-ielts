@@ -229,6 +229,7 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <form onSubmit="{{saveNm}}" style="display: flex; gap: 8px; flex-wrap: wrap; flex: 1; max-width: 420px"><input class="inp" type="text" value="{{nm}}" onInput="{{setNm}}" aria-label="Your name" maxlength="36" autocomplete="nickname" style="flex: 1; min-width: 180px; width: auto"><button type="submit" class="ghost">{{nmLabel}}</button></form></div>
 <div class="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Google account</span><span style="font-size: 14px; color: rgba(0,48,73,.62); overflow-wrap: anywhere">{{googleLine}}</span></div><button type="button" class="ghost" onClick="{{switchGoogle}}">{{switchLabel}}</button></div>
 <div class="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Download my data</span><span style="font-size: 14px; color: rgba(0,48,73,.62)">Every test, answer and plan as a file.</span></div><button type="button" class="ghost" onClick="{{reqData}}" style="opacity: {{reqOp}}">{{reqLabel}}</button></div>
+<div class="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Send feedback</span><span style="font-size: 14px; color: rgba(0,48,73,.62)">Report a bug, content issue, or idea.</span></div><button type="button" class="ghost" onClick="{{openFb}}">Send feedback</button></div>
 <div class="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Sign out</span><span style="font-size: 14px; color: rgba(0,48,73,.62)">You can sign back in any time with Google.</span></div><a href="/" class="btn navy" style="min-height: 44px">Sign out</a></div>
 <div class="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; color: #C1121F">Delete account</span><span style="font-size: 14px; color: rgba(0,48,73,.62)">Removes your saved results, mistake log and streak for good.</span></div><button type="button" class="ghost" onClick="{{openDel}}" style="color: #C1121F; box-shadow: inset 0 0 0 1px rgba(193,18,31,.4)">Delete</button></div>
 </section>
@@ -240,6 +241,22 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <span>SAT is a trademark of the College Board, which is not affiliated with Ufq.</span>
 </footer>
 
+<sc-if value="{{showFb}}" hint-placeholder-val="{{ false }}">
+<div onClick="{{closeFb}}" style="position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgba(0,48,73,.4);">
+<div class="swap" role="dialog" aria-modal="true" aria-label="Send feedback" onClick="{{stop}}" style="width: min(480px, 100%); background: #FFFFFF; border-radius: 24px; padding: clamp(22px, 3vw, 32px); display: flex; flex-direction: column; gap: 14px; box-shadow: 0 40px 80px -30px rgba(0,48,73,.6)">
+<span class="cap" style="color: #669BBC">Feedback</span>
+<h2 class="srf" style="margin: 0; font-size: 36px; line-height: 1">Send <em style="color: #C1121F">feedback</em></h2>
+<div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{fbKinds}}" as="k" hint-placeholder-count="4"><button type="button" class="chipb" aria-pressed="{{k.on}}" onClick="{{k.pick}}">{{k.label}}</button></sc-for></div>
+<textarea class="inp" placeholder="What happened or what could be better?" aria-label="Feedback message" value="{{fbMsg}}" onInput="{{setFbMsg}}" style="height: auto; min-height: 120px; padding: 14px 16px; resize: vertical; line-height: 1.5"></textarea>
+<sc-if value="{{fbMeta}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: rgba(0,48,73,.6); overflow-wrap: anywhere">{{fbMeta}}</span></sc-if>
+<sc-if value="{{fbErr}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #C1121F; font-weight: 600">{{fbErr}}</span></sc-if>
+<div style="display: flex; gap: 10px; flex-wrap: wrap">
+<button type="button" class="btn" onClick="{{sendFb}}" style="flex: 1; opacity: {{fbOp}}; pointer-events: {{fbPe}}">{{fbBtnLabel}}</button>
+<button type="button" class="ghost" onClick="{{closeFb}}" style="min-height: 52px">Cancel</button>
+</div>
+</div>
+</div>
+</sc-if>
 <sc-if value="{{showDel}}" hint-placeholder-val="{{ false }}">
 <div onClick="{{closeDel}}" style="position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgba(0,48,73,.4);">
 <div class="swap" role="dialog" aria-modal="true" aria-label="Delete account" onClick="{{stop}}" style="width: min(480px, 100%); background: #FFFFFF; border-radius: 24px; padding: clamp(22px, 3vw, 32px); display: flex; flex-direction: column; gap: 14px; box-shadow: 0 40px 80px -30px rgba(0,48,73,.6)">
@@ -262,12 +279,12 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
 class Component extends DCLogic {
-constructor(props) { super(props); this.state = { del: false, delText: '', req: false, tab: 'study', min: 1, days: { 0: true, 1: true, 2: true, 3: true, 5: true }, lang: 0, time: 1, timer: true, hard: false, gloss: true, remind: true, weekly: true, mock: true, motion: false, big: false, contrast: false, snow: true };
+constructor(props) { super(props); this.state = { del: false, delText: '', req: false, fbOpen: false, fbKind: 'bug', fbMsg: '', fbBusy: false, fbErr: '', tab: 'study', min: 1, days: { 0: true, 1: true, 2: true, 3: true, 5: true }, lang: 0, time: 1, timer: true, hard: false, gloss: true, remind: true, weekly: true, mock: true, motion: false, big: false, contrast: false, snow: true };
 try { const sv = JSON.parse(localStorage.getItem('ufq_settings') || 'null'); if (sv) Object.assign(this.state, sv); } catch (e) {}
 try { this.state.snow = localStorage.getItem('ufq_snow_off') !== '1'; } catch (e) {}
 delete this.state.nm; delete this.state.nmBusy; if (location.hash === '#nickname') this.state.tab = 'account';
 const baseSet = this.setState.bind(this);
-this.setState = (p, cb) => { baseSet(p, cb); try { const st = Object.assign({}, this.state, typeof p === 'object' && p ? p : {}); delete st.del; delete st.delText; delete st.req; delete st.tab; delete st.nm; delete st.nmBusy; localStorage.setItem('ufq_settings', JSON.stringify(st)); } catch (e) {} if (p && p.motion !== undefined && window.Ufq) window.Ufq.applyPrefs(); };
+this.setState = (p, cb) => { baseSet(p, cb); try { const st = Object.assign({}, this.state, typeof p === 'object' && p ? p : {}); delete st.del; delete st.delText; delete st.req; delete st.fbOpen; delete st.fbKind; delete st.fbMsg; delete st.fbBusy; delete st.fbErr; delete st.tab; delete st.nm; delete st.nmBusy; localStorage.setItem('ufq_settings', JSON.stringify(st)); } catch (e) {} if (p && p.motion !== undefined && window.Ufq) window.Ufq.applyPrefs(); };
 }
 setEmail(key) {
 const on = !((window.Ufq.user() || {}).user_metadata || {})[key];
@@ -299,7 +316,49 @@ const isG = am.provider === 'google' || (am.providers || []).indexOf('google') >
 v.googleLine = (isG ? 'Connected' : 'Signed in') + (u.email ? ' · ' + u.email : '');
 v.switchLabel = isG ? 'Switch' : 'Use Google';
 v.switchGoogle = () => { window.Ufq.google().catch((err) => window.Ufq.toast(err.message || 'Could not open Google.')); };
+const FB_KINDS = [['bug', 'Bug'], ['idea', 'Idea'], ['content', 'Content'], ['other', 'Other']];
+const who = window.Ufq && window.Ufq.email ? window.Ufq.email() : '';
+const fbOk = s.fbMsg.trim().length >= 3 && !s.fbBusy;
+const fbMeta = (who ? 'From ' + who + ' · ' : '') + (typeof location !== 'undefined' ? location.pathname : '');
+const sendFb = () => {
+if (s.fbBusy) return;
+const U = window.Ufq;
+const usr = U && U.user ? U.user() : null;
+if (!usr || !usr.id) { const e = 'Please sign in to send feedback.'; this.setState({ fbErr: e }); if (U && U.toast) U.toast(e); return; }
+const text = s.fbMsg.trim();
+if (text.length < 3) { const e = 'Please write at least 3 characters.'; this.setState({ fbErr: e }); return; }
+if (text.length > 4000) { const e = 'Please keep feedback under 4000 characters.'; this.setState({ fbErr: e }); return; }
+try {
+const last = Number(localStorage.getItem('ufq_feedback_last_sent') || '0');
+const waitMs = 30000 - (Date.now() - last);
+if (last && waitMs > 0) {
+const e = 'Please wait ' + Math.ceil(waitMs / 1000) + 's before sending more feedback.';
+this.setState({ fbErr: e });
+if (U && U.toast) U.toast(e);
+return;
+}
+} catch (err) {}
+this.setState({ fbBusy: true, fbErr: '' });
+U.rest('/rest/v1/feedback', {
+method: 'POST',
+headers: { Prefer: 'return=minimal' },
+body: JSON.stringify({ user_id: usr.id, page: (typeof location !== 'undefined' ? location.pathname : '') || '', kind: s.fbKind || 'bug', body: text })
+}).then(() => {
+try { localStorage.setItem('ufq_feedback_last_sent', String(Date.now())); } catch (err) {}
+this.setState({ fbBusy: false, fbOpen: false, fbMsg: '', fbErr: '' });
+if (U && U.toast) U.toast('Feedback sent. Thank you!', 'ok');
+}).catch((err) => {
+const e = (err && err.message) || 'Could not send feedback.';
+this.setState({ fbBusy: false, fbErr: e });
+if (U && U.toast) U.toast(e);
+});
+};
 Object.assign(v, {
+showFb: this.state.fbOpen, openFb: () => this.setState({ fbOpen: true, fbErr: '' }), closeFb: () => this.setState({ fbOpen: false, fbErr: '' }),
+fbKinds: FB_KINDS.map(([id, label]) => ({ label, on: s.fbKind === id ? 'true' : 'false', pick: () => this.setState({ fbKind: id }) })),
+fbMsg: s.fbMsg, setFbMsg: (e) => this.setState({ fbMsg: e.target.value, fbErr: '' }),
+fbMeta, fbErr: s.fbErr, fbOp: fbOk ? '1' : '.4', fbPe: fbOk ? 'auto' : 'none',
+fbBtnLabel: s.fbBusy ? 'Sending…' : 'Send feedback', sendFb,
 showDel: this.state.del, doDelete: (e) => { if (e && e.preventDefault) e.preventDefault(); if (this.state.delText.trim() !== 'DELETE') return; window.Ufq.deleteMyData().then(() => window.Ufq.signOut()).catch((err) => window.Ufq.toast(err.message || 'Could not delete your data.')); }, openDel: () => this.setState({ del: true, delText: '' }), closeDel: () => this.setState({ del: false }), stop: (e) => { if (e && e.stopPropagation) e.stopPropagation(); },
 delText: this.state.delText, setDel: (e) => this.setState({ delText: e.target.value }), delOp: this.state.delText.trim() === 'DELETE' ? '1' : '.35', delPe: this.state.delText.trim() === 'DELETE' ? 'auto' : 'none',
 showToast: this.state.req, reqLabel: this.state.req ? 'Preparing…' : 'Download', reqOp: this.state.req ? '.5' : '1', reqData: () => { if (this.state.req) return; this.setState({ req: true }); window.Ufq.exportData().then(() => setTimeout(() => this.setState({ req: false }), 1500)).catch((err) => { this.setState({ req: false }); window.Ufq.toast(err.message || 'Could not prepare your file.'); }); }

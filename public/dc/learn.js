@@ -448,7 +448,38 @@
   /* Free books only: Project Gutenberg and openly readable Internet Archive scans, asked through /api/books.
      A book is named "pg-1342" (Gutenberg) or "ia-<id>" (Internet Archive) in the address. Everything from
      outside is set as text, never as HTML. */
-  var shelf = { q: '', lang: 'all', kind: 'books', results: null, popular: {}, token: 0 };
+  var shelf = { q: '', lang: 'all', kind: 'books', results: null, popular: {}, token: 0, overrides: null };
+  function loadBookOverrides() {
+    if (shelf.overrides) return Promise.resolve(shelf.overrides);
+    if (!window.Ufq || !window.Ufq.rest) return Promise.resolve({});
+    return window.Ufq.rest('/rest/v1/book_overrides?select=src,book_id,hidden,featured,featured_rank', { keepCache: true })
+      .then(function (rows) {
+        var map = {};
+        (rows || []).forEach(function (r) { map[r.src + '-' + r.book_id] = r; });
+        shelf.overrides = map;
+        return map;
+      })
+      .catch(function () { shelf.overrides = {}; return {}; });
+  }
+  function applyBookOverrides(list, ovMap) {
+    if (!ovMap) return list || [];
+    var indexed = (list || []).map(function (b, idx) {
+      var ov = ovMap[bookKey(b)];
+      return { b: b, idx: idx, ov: ov };
+    }).filter(function (item) { return !(item.ov && item.ov.hidden); });
+    indexed.sort(function (a, b) {
+      var af = a.ov && (a.ov.featured || Number(a.ov.featured_rank) > 0) ? 1 : 0;
+      var bf = b.ov && (b.ov.featured || Number(b.ov.featured_rank) > 0) ? 1 : 0;
+      if (af !== bf) return bf - af;
+      if (af && bf) {
+        var ar = Number(a.ov.featured_rank) || 999999;
+        var br = Number(b.ov.featured_rank) || 999999;
+        if (ar !== br) return ar - br;
+      }
+      return a.idx - b.idx;
+    });
+    return indexed.map(function (item) { return item.b; });
+  }
   var TINTS = ['#780000', '#003049', '#0B4A6B', '#7A4B00', '#2F4F3A', '#5A2A4A'];
   var BOOKS_NOTE = 'Book Box lists free books only: public-domain titles from Project Gutenberg, Uzbek Wikisource and openly readable texts from the Internet Archive. Books still under copyright are not offered.';
   var UZ_NOTE = 'Uzbek shelf: Uzbek Wikisource holds classics, poems and articles (a few full novels), and the Internet Archive adds Uzbek texts uploaded by libraries and readers, so quality varies. A book you cannot find here may still be under copyright.';
@@ -533,8 +564,9 @@
 
     function shelfOf(title, list, hint) {
       out.textContent = '';
+      var filtered = applyBookOverrides(list, shelf.overrides);
       var head = el('div', 'lh-bhead'); add(head, el('h3', 'srf', title), hint ? el('small', '', hint) : null); add(out, head);
-      var grid = el('div', 'lh-bgrid'); list.forEach(function (b) { add(grid, bookCard(b)); }); add(out, grid);
+      var grid = el('div', 'lh-bgrid'); filtered.forEach(function (b) { add(grid, bookCard(b)); }); add(out, grid);
       reveal(out);
     }
     function kindWord() { return shelf.kind === 'articles' ? 'article' : shelf.kind === 'manga' || shelf.kind === 'comics' ? 'title' : 'book'; }
@@ -556,9 +588,12 @@
       if (shelf.popular[ck]) return shelfOf(title, shelf.popular[ck], hint);
       skeleton();
       var t = ++shelf.token;
-      var popP = shelf.kind === 'manga'
-        ? fetch('/api/manga?op=popular').then(function (r) { return r.json(); })
-        : booksApi('popular', { lang: lang, kind: shelf.kind });
+      var popP = Promise.all([
+        loadBookOverrides(),
+        shelf.kind === 'manga'
+          ? fetch('/api/manga?op=popular').then(function (r) { return r.json(); })
+          : booksApi('popular', { lang: lang, kind: shelf.kind })
+      ]).then(function (res) { return res[1]; });
       popP.then(function (j) { shelf.popular[ck] = j.results || []; if (t === shelf.token && out.isConnected && !input.value.trim()) shelfOf(title, shelf.popular[ck], hint); })
         .catch(function () { if (t === shelf.token) say('The library is busy. Try the search above in a moment.'); });
     }
@@ -568,9 +603,12 @@
       if (q.length < 2) { shelf.results = null; popular(); return; }
       var t = ++shelf.token;
       skeleton();
-      var searchP = shelf.kind === 'manga'
-        ? fetch('/api/manga/search?q=' + encodeURIComponent(q)).then(function (r) { return r.json(); })
-        : booksApi('search', { q: q, lang: shelf.lang, kind: shelf.kind });
+      var searchP = Promise.all([
+        loadBookOverrides(),
+        shelf.kind === 'manga'
+          ? fetch('/api/manga/search?q=' + encodeURIComponent(q)).then(function (r) { return r.json(); })
+          : booksApi('search', { q: q, lang: shelf.lang, kind: shelf.kind })
+      ]).then(function (res) { return res[1]; });
       searchP.then(function (j) {
         if (t !== shelf.token || !out.isConnected) return;
         shelf.results = j.results || [];

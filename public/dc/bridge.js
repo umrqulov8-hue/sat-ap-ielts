@@ -175,6 +175,7 @@
   var Ufq = {
     config: cfg,
     session: read,
+    token: function () { var s = read(); return s && s.access_token || ''; },
     user: function () {
       var s = read(); if (!s) return null;
       if (s.user && s.user.id) return s.user;
@@ -776,7 +777,7 @@
   /* remove the design's sample-only areas and fix role-based links */
   var hideAdmin = document.createElement('style'); hideAdmin.textContent = 'a.nv[href="/admin"]{display:none!important}.drawer,.dlg,.dlg *{scrollbar-width:none}.drawer::-webkit-scrollbar,.dlg::-webkit-scrollbar,.dlg *::-webkit-scrollbar{display:none}'; (document.head || document.documentElement).appendChild(hideAdmin);
   function showAdminLink(role) {
-    if (role !== 'admin' && role !== 'owner') return false;
+    if (role !== 'admin' && role !== 'owner' && role !== 'teacher') return false;
     var st2 = document.createElement('style');
     st2.textContent = 'a.nv[href="/admin"]{display:flex!important}';
     document.head.appendChild(st2);
@@ -1395,6 +1396,126 @@
   Ufq.adminLog = function (action, kind) {
     var me = Ufq.user() || {};
     return Ufq.rest('/rest/v1/admin_audit', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ who: me.id, who_name: Ufq.displayName() || me.email || 'Admin', action: action, kind: kind || 'Content' }) }).catch(function () { /* log is best effort */ });
+  };
+  Ufq.announcements = function (force) {
+    var CK = 'ufq_ann_cache';
+    if (!force) {
+      try {
+        var raw = localStorage.getItem(CK);
+        if (raw) {
+          var c = JSON.parse(raw);
+          if (c && c.t && (Date.now() - c.t) < 300000 && Array.isArray(c.v)) return Promise.resolve(c.v);
+        }
+      } catch (e) {}
+    }
+    return Ufq.rest('/rest/v1/announcements?select=*&active=eq.true&order=created_at.desc')
+      .then(function (rows) {
+        var now = Date.now();
+        var list = (rows || []).filter(function (a) {
+          if (a.starts_at && new Date(a.starts_at).getTime() > now) return false;
+          if (a.ends_at && new Date(a.ends_at).getTime() < now) return false;
+          return true;
+        });
+        try { localStorage.setItem(CK, JSON.stringify({ t: now, v: list })); } catch (e) {}
+        return list;
+      })
+      .catch(function () { return []; });
+  };
+  (function () {
+    var DK = 'ufq_ann_dismissed';
+    function getDismissed() {
+      try { return JSON.parse(localStorage.getItem(DK) || '[]'); } catch (e) { return []; }
+    }
+    function dismissId(id) {
+      var list = getDismissed();
+      if (list.indexOf(id) < 0) list.push(id);
+      try { localStorage.setItem(DK, JSON.stringify(list.slice(-100))); } catch (e) {}
+    }
+    function renderBanners() {
+      var host = document.getElementById('ufq-announcements');
+      if (!host || !Ufq.isSignedIn()) return;
+      var uid = (Ufq.user() || {}).id;
+      Promise.all([
+        Ufq.announcements(),
+        uid ? Ufq.rest('/rest/v1/profiles?select=role&id=eq.' + uid, { keepCache: true }).catch(function () { return []; }) : Promise.resolve([])
+      ]).then(function (res) {
+        var list = res[0] || [], prof = res[1] && res[1][0];
+        var role = (prof && prof.role) || 'user';
+        var dismissed = getDismissed();
+        var visible = list.filter(function (a) {
+          if (dismissed.indexOf(a.id) >= 0) return false;
+          if (!a.audience || a.audience === 'all') return true;
+          if (a.audience === 'students') return role === 'user';
+          if (a.audience === 'teachers') return role === 'teacher' || role === 'admin' || role === 'owner';
+          return true;
+        });
+        host.textContent = '';
+        if (!visible.length) return;
+        var wrap = document.createElement('div');
+        wrap.style.cssText = 'display:flex;flex-direction:column;gap:8px;width:100%';
+        visible.forEach(function (a) {
+          var tone = a.level === 'warning' || a.level === 'warn'
+            ? { bg: '#F6DDB0', fg: '#780000', bd: '#780000' }
+            : a.level === 'success'
+            ? { bg: '#003049', fg: '#F1F4F7', bd: '#003049' }
+            : { bg: '#669BBC', fg: '#003049', bd: '#003049' };
+          var bar = document.createElement('div');
+          bar.setAttribute('role', 'status');
+          bar.style.cssText = 'display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px 16px;border-radius:14px;background:' + tone.bg + ';color:' + tone.fg + ';border:1px solid ' + tone.bd + '33;font-size:14px;line-height:1.4';
+          var txt = document.createElement('div');
+          txt.style.cssText = 'display:flex;flex-direction:column;gap:2px;min-width:0;flex:1';
+          if (a.title) {
+            var b = document.createElement('b');
+            b.textContent = a.title;
+            txt.appendChild(b);
+          }
+          if (a.body) {
+            var sp = document.createElement('span');
+            sp.textContent = a.body;
+            txt.appendChild(sp);
+          }
+          var close = document.createElement('button');
+          close.type = 'button';
+          close.setAttribute('aria-label', 'Dismiss announcement');
+          close.textContent = '×';
+          close.style.cssText = 'background:transparent;border:none;color:inherit;font-size:20px;line-height:1;cursor:pointer;padding:0 4px;opacity:.75;flex:none';
+          close.onclick = function () {
+            dismissId(a.id);
+            bar.remove();
+            if (!wrap.children.length) host.textContent = '';
+          };
+          bar.appendChild(txt);
+          bar.appendChild(close);
+          wrap.appendChild(bar);
+        });
+        host.appendChild(wrap);
+      }).catch(function () {});
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderBanners);
+    else setTimeout(renderBanners, 0);
+  })();
+  Ufq.adminAnalyticsV2 = function () {
+    return Promise.all([
+      rpc('admin_retention').then(function (r) { return { ok: true, rows: Array.isArray(r) ? r : [] }; }).catch(function () { return { ok: false, rows: [] }; }),
+      rpc('admin_funnel').then(function (r) { return { ok: true, rows: r && Array.isArray(r.steps) ? r.steps : [] }; }).catch(function () { return { ok: false, rows: [] }; }),
+    ]).then(function (res) {
+      return { ok: res[0].ok || res[1].ok, retention: res[0].rows, funnel: res[1].rows };
+    });
+  };
+  Ufq.adminUserDetail = function (userId) {
+    if (!userId) return Promise.resolve(null);
+    return rpc('admin_user_detail', { target: userId }).catch(function () { return null; });
+  };
+  Ufq.adminBadgeCounts = function () {
+    return Promise.all([
+      rpc('feedback_counts').catch(function () { return null; }),
+      rpc('chat_reports_list').catch(function () { return null; }),
+    ]).then(function (res) {
+      var fb = res[0], rep = res[1];
+      var fbNew = fb && typeof fb.new === 'number' ? fb.new : (Array.isArray(fb) && fb[0] && typeof fb[0].new === 'number' ? fb[0].new : 0);
+      var repList = rep && Array.isArray(rep.reports) ? rep.reports : (Array.isArray(rep) ? rep : []);
+      return { feedbackNew: fbNew, reports: repList.length };
+    });
   };
   /* true once supabase/migrations/20261209_english_prediction.sql has run */
   Ufq.hasEnglishSchema = function () {
