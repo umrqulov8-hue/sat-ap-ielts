@@ -253,6 +253,34 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 </div>
 </div>
 </sc-if>
+<div class="row" style="flex-direction: column; align-items: stretch; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-weight: 600">Parent view link</span>
+<span style="font-size: 14px; color: rgba(0,48,73,.62)">Share a read-only progress summary with a parent or guardian.</span>
+</div>
+<sc-if value="{{noParentLink}}" hint-placeholder-val="{{ true }}">
+<button type="button" class="ghost" onClick="{{genParentLink}}">Generate link</button>
+</sc-if>
+</div>
+<sc-if value="{{hasParentLink}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: 14px; background: #F4F6F8">
+<div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+<input class="inp" type="text" readonly value="{{parentUrl}}" aria-label="Parent view link" style="flex: 1; min-width: 200px; font-size: 13px; background: #FFFFFF">
+<button type="button" class="ghost" onClick="{{copyParentLink}}">Copy</button>
+<button type="button" class="ghost" onClick="{{revokeParentLink}}" style="color: #C1121F; box-shadow: inset 0 0 0 1px rgba(193,18,31,.35)">Revoke</button>
+</div>
+<div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center">
+<input class="inp" type="email" placeholder="Parent email (optional, for weekly summary)" value="{{parentEmail}}" onInput="{{setParentEmail}}" style="flex: 1; min-width: 200px; background: #FFFFFF">
+<label style="display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer">
+<button type="button" role="switch" class="sw" aria-checked="{{parentWeekly}}" onClick="{{t_parentWeekly}}" aria-label="Send weekly email to parent"></button>
+<span>Weekly email</span>
+</label>
+<button type="button" class="ghost" onClick="{{saveParentEmail}}">Save</button>
+</div>
+</div>
+</sc-if>
+</div>
 <div class="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Sign out</span><span style="font-size: 14px; color: rgba(0,48,73,.62)">You can sign back in any time with Google.</span></div><a href="/" class="btn navy" style="min-height: 44px">Sign out</a></div>
 <div class="row"><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; color: #C1121F">Delete account</span><span style="font-size: 14px; color: rgba(0,48,73,.62)">Removes your saved results, mistake log and streak for good.</span></div><button type="button" class="ghost" onClick="{{openDel}}" style="color: #C1121F; box-shadow: inset 0 0 0 1px rgba(193,18,31,.4)">Delete</button></div>
 </section>
@@ -325,14 +353,34 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
 class Component extends DCLogic {
-constructor(props) { super(props); this.state = { del: false, delText: '', req: false, fbOpen: false, fbKind: 'bug', fbMsg: '', fbBusy: false, fbErr: '', myFb: [], tab: 'study', min: 1, days: { 0: true, 1: true, 2: true, 3: true, 5: true }, lang: 0, time: 1, timer: true, hard: false, gloss: true, remind: true, weekly: true, mock: true, motion: false, big: false, contrast: false, snow: true };
+constructor(props) { super(props); this.state = { del: false, delText: '', req: false, fbOpen: false, fbKind: 'bug', fbMsg: '', fbBusy: false, fbErr: '', myFb: [], parentLink: null, parentEmail: '', parentWeekly: false, tab: 'study', min: 1, days: { 0: true, 1: true, 2: true, 3: true, 5: true }, lang: 0, time: 1, timer: true, hard: false, gloss: true, remind: true, weekly: true, mock: true, motion: false, big: false, contrast: false, snow: true };
 try { const sv = JSON.parse(localStorage.getItem('ufq_settings') || 'null'); if (sv) Object.assign(this.state, sv); } catch (e) {}
 try { this.state.snow = localStorage.getItem('ufq_snow_off') !== '1'; } catch (e) {}
 delete this.state.nm; delete this.state.nmBusy; delete this.state.myFb; this.state.myFb = []; if (location.hash === '#nickname') this.state.tab = 'account';
 const baseSet = this.setState.bind(this);
-this.setState = (p, cb) => { baseSet(p, cb); try { const st = Object.assign({}, this.state, typeof p === 'object' && p ? p : {}); delete st.del; delete st.delText; delete st.req; delete st.fbOpen; delete st.fbKind; delete st.fbMsg; delete st.fbBusy; delete st.fbErr; delete st.myFb; delete st.tab; delete st.nm; delete st.nmBusy; localStorage.setItem('ufq_settings', JSON.stringify(st)); } catch (e) {} if (p && p.motion !== undefined && window.Ufq) window.Ufq.applyPrefs(); };
+this.setState = (p, cb) => { baseSet(p, cb); try { const st = Object.assign({}, this.state, typeof p === 'object' && p ? p : {}); delete st.del; delete st.delText; delete st.req; delete st.fbOpen; delete st.fbKind; delete st.fbMsg; delete st.fbBusy; delete st.fbErr; delete st.myFb; delete st.tab; delete st.nm; delete st.nmBusy; delete st.parentLink; delete st.parentEmail; delete st.parentWeekly; localStorage.setItem('ufq_settings', JSON.stringify(st)); } catch (e) {} if (p && p.motion !== undefined && window.Ufq) window.Ufq.applyPrefs(); };
 }
-componentDidMount() { this.loadMyFb(); }
+componentDidMount() { this.loadMyFb(); this.loadParentLink(); }
+loadParentLink() {
+const U = window.Ufq;
+const u = U && U.user ? U.user() : null;
+if (!U || !u || !u.id) return;
+U.rest('/rest/v1/parent_links?select=token,parent_email,weekly_email,revoked,created_at&user_id=eq.' + encodeURIComponent(u.id) + '&revoked=eq.false&order=created_at.desc&limit=1')
+.then((rows) => {
+const row = rows && rows[0];
+this.setState({ parentLink: row || null, parentEmail: (row && row.parent_email) || '', parentWeekly: !!(row && row.weekly_email) });
+})
+.catch(() => {});
+}
+genParentToken() {
+const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+const arr = new Uint8Array(32);
+if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(arr);
+else for (let i = 0; i < 32; i++) arr[i] = Math.floor(Math.random() * 256);
+let out = '';
+for (let i = 0; i < 32; i++) out += chars[arr[i] % chars.length];
+return out;
+}
 loadMyFb() {
 const U = window.Ufq;
 const u = U && U.user ? U.user() : null;
@@ -428,7 +476,40 @@ fbMeta, fbErr: s.fbErr, fbOp: fbOk ? '1' : '.4', fbPe: fbOk ? 'auto' : 'none',
 fbBtnLabel: s.fbBusy ? 'Sending…' : 'Send feedback', sendFb,
 showDel: this.state.del, doDelete: (e) => { if (e && e.preventDefault) e.preventDefault(); if (this.state.delText.trim() !== 'DELETE') return; window.Ufq.deleteMyData().then(() => window.Ufq.signOut()).catch((err) => window.Ufq.toast(err.message || 'Could not delete your data.')); }, openDel: () => this.setState({ del: true, delText: '' }), closeDel: () => this.setState({ del: false }), stop: (e) => { if (e && e.stopPropagation) e.stopPropagation(); },
 delText: this.state.delText, setDel: (e) => this.setState({ delText: e.target.value }), delOp: this.state.delText.trim() === 'DELETE' ? '1' : '.35', delPe: this.state.delText.trim() === 'DELETE' ? 'auto' : 'none',
-showToast: this.state.req, reqLabel: this.state.req ? 'Preparing…' : 'Download', reqOp: this.state.req ? '.5' : '1', reqData: () => { if (this.state.req) return; this.setState({ req: true }); window.Ufq.exportData().then(() => setTimeout(() => this.setState({ req: false }), 1500)).catch((err) => { this.setState({ req: false }); window.Ufq.toast(err.message || 'Could not prepare your file.'); }); }
+showToast: this.state.req, reqLabel: this.state.req ? 'Preparing…' : 'Download', reqOp: this.state.req ? '.5' : '1', reqData: () => { if (this.state.req) return; this.setState({ req: true }); window.Ufq.exportData().then(() => setTimeout(() => this.setState({ req: false }), 1500)).catch((err) => { this.setState({ req: false }); window.Ufq.toast(err.message || 'Could not prepare your file.'); }); },
+hasParentLink: !!(s.parentLink && s.parentLink.token),
+noParentLink: !(s.parentLink && s.parentLink.token),
+parentUrl: s.parentLink && s.parentLink.token ? (location.origin + '/parent?token=' + s.parentLink.token) : '',
+parentEmail: s.parentEmail || '',
+parentWeekly: s.parentWeekly ? 'true' : 'false',
+setParentEmail: (e) => this.setState({ parentEmail: e.target.value }),
+t_parentWeekly: () => this.setState({ parentWeekly: !this.state.parentWeekly }),
+genParentLink: () => {
+const U = window.Ufq, usr = U && U.user ? U.user() : null;
+if (!usr || !usr.id) return;
+const token = this.genParentToken();
+U.rest('/rest/v1/parent_links', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ token, user_id: usr.id, parent_email: '', weekly_email: false, revoked: false }) })
+.then((rows) => { const r = (rows && rows[0]) || { token, parent_email: '', weekly_email: false }; this.setState({ parentLink: r, parentEmail: '', parentWeekly: false }); U.toast('Parent link created.', 'ok'); })
+.catch((err) => U.toast((err && err.message) || 'Could not create parent link.'));
+},
+copyParentLink: () => {
+if (!s.parentLink || !s.parentLink.token) return;
+const url = location.origin + '/parent?token=' + s.parentLink.token;
+if (navigator.clipboard) navigator.clipboard.writeText(url);
+window.Ufq.toast('Parent link copied.', 'ok');
+},
+revokeParentLink: () => {
+if (!s.parentLink || !s.parentLink.token) return;
+window.Ufq.rest('/rest/v1/parent_links?token=eq.' + encodeURIComponent(s.parentLink.token), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ revoked: true }) })
+.then(() => { this.setState({ parentLink: null, parentEmail: '', parentWeekly: false }); window.Ufq.toast('Parent link revoked.', 'ok'); })
+.catch((err) => window.Ufq.toast((err && err.message) || 'Could not revoke link.'));
+},
+saveParentEmail: () => {
+if (!s.parentLink || !s.parentLink.token) return;
+window.Ufq.rest('/rest/v1/parent_links?token=eq.' + encodeURIComponent(s.parentLink.token), { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ parent_email: (s.parentEmail || '').trim(), weekly_email: !!s.parentWeekly }) })
+.then(() => window.Ufq.toast('Parent email preferences saved.', 'ok'))
+.catch((err) => window.Ufq.toast((err && err.message) || 'Could not save preferences.'));
+}
 });
 return v;
 }

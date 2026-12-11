@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="/dc/fonts.css"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/Newsreader-normal-latin.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/Newsreader-italic-latin.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/InterTight-normal-latin.woff2"><script src="/dc/config.js"></script><script src="/dc/bridge.js"></script>
+<style>html{scroll-behavior:smooth}html,body{margin:0;background:#FFFFFF}</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ufq — Parent Progress View</title>
+<script src="/dc/_runtime/react.js"></script>
+<script src="/dc/_runtime/react-dom.js"></script>
+<script src="/dc/_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+*{box-sizing:border-box}
+::selection{background:#C1121F;color:#FFFFFF}
+a{color:#003049}
+.srf{font-family:'Newsreader','Times New Roman',serif;font-optical-sizing:auto;font-weight:400;letter-spacing:-0.025em}
+.cap{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.pcard{border-radius:22px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(0,48,73,.14);padding:24px;display:flex;flex-direction:column;gap:14px}
+.tbl{width:100%;border-collapse:collapse;font-size:14.5px}
+.tbl th,.tbl td{padding:11px 12px;text-align:left;border-bottom:1px solid rgba(0,48,73,.1)}
+.tbl th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:rgba(0,48,73,.6);font-weight:600}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="min-height:100vh;background:#FFFFFF;color:#003049;font-family:'Inter Tight','Helvetica Neue',Arial,sans-serif;padding:clamp(24px,4vw,52px) clamp(18px,4vw,48px)">
+<div style="max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:24px">
+<header style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+<a href="/" class="srf" style="text-decoration:none;font-size:32px;font-style:italic;color:#003049">Ufq.</a>
+<span class="cap" style="color:#669BBC">Read-only parent view</span>
+</header>
+
+<sc-if value="{{loading}}" hint-placeholder-val="{{ true }}">
+<div class="pcard" style="background:#F4F6F8;box-shadow:none">Loading student progress…</div>
+</sc-if>
+
+<sc-if value="{{invalid}}" hint-placeholder-val="{{ false }}">
+<div class="pcard" style="background:#F4F6F8;box-shadow:none">
+<span class="cap" style="color:#C1121F">Link unavailable</span>
+<h1 class="srf" style="margin:0;font-size:34px;line-height:1.1">This parent link is invalid or has been revoked.</h1>
+<p style="margin:0;color:rgba(0,48,73,.72);font-size:15px">Ask your student to generate a fresh parent view link from their Settings page.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{ready}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:20px">
+<div>
+<span class="cap" style="color:#669BBC">Progress summary</span>
+<h1 class="srf" style="margin:6px 0 0;font-size:clamp(34px,4vw,52px);line-height:1.05">{{studentName}}</h1>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">
+<div class="pcard">
+<span class="cap" style="color:#669BBC">Active study days</span>
+<div class="srf" style="font-size:44px;line-height:1">{{loginDays}}</div>
+</div>
+<div class="pcard">
+<span class="cap" style="color:#669BBC">Recent tests</span>
+<div class="srf" style="font-size:44px;line-height:1">{{testCount}}</div>
+</div>
+</div>
+
+<section class="pcard">
+<span class="cap" style="color:#669BBC">Recent practice &amp; mock tests</span>
+<sc-if value="{{hasTests}}" hint-placeholder-val="{{ false }}">
+<div style="overflow-x:auto">
+<table class="tbl">
+<thead><tr><th>Test</th><th>Subject</th><th>Score</th><th>Date</th></tr></thead>
+<tbody>
+<sc-for list="{{tests}}" as="t" hint-placeholder-count="3">
+<tr>
+<td style="font-weight:600">{{t.title}}</td>
+<td>{{t.subject}}</td>
+<td>{{t.scoreText}}</td>
+<td style="color:rgba(0,48,73,.65)">{{t.when}}</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</sc-if>
+<sc-if value="{{noTests}}" hint-placeholder-val="{{ false }}">
+<p style="margin:0;color:rgba(0,48,73,.68);font-size:14.5px">No tests completed yet.</p>
+</sc-if>
+</section>
+</div>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":800}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { loading: true, invalid: false, data: null };
+    this.load();
+  }
+  load() {
+    const params = new URLSearchParams(location.search);
+    const token = (params.get('token') || '').trim();
+    const cfg = window.UFQ_CONFIG || {};
+    if (!token || !cfg.url || !cfg.key) {
+      this.setState({ loading: false, invalid: true });
+      return;
+    }
+    fetch(cfg.url + '/rest/v1/rpc/parent_summary', {
+      method: 'POST',
+      headers: {
+        apikey: cfg.key,
+        Authorization: 'Bearer ' + cfg.key,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ p_token: token })
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data || !data.student_name) {
+          this.setState({ loading: false, invalid: true });
+        } else {
+          this.setState({ loading: false, invalid: false, data });
+        }
+      })
+      .catch(() => this.setState({ loading: false, invalid: true }));
+  }
+  renderVals() {
+    const s = this.state;
+    const d = s.data || {};
+    const rawTests = Array.isArray(d.recent_tests) ? d.recent_tests : [];
+    const tests = rawTests.map((t) => ({
+      title: t.title || 'Practice test',
+      subject: t.subject || 'SAT',
+      scoreText: (t.score != null ? t.score : '—') + (t.total ? '/' + t.total : ''),
+      when: t.taken_at ? new Date(t.taken_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : ''
+    }));
+    return {
+      loading: s.loading,
+      invalid: !s.loading && s.invalid,
+      ready: !s.loading && !s.invalid && !!s.data,
+      studentName: d.student_name || 'Student',
+      loginDays: String(d.login_days != null ? d.login_days : 0),
+      testCount: String(tests.length),
+      hasTests: tests.length > 0,
+      noTests: tests.length === 0,
+      tests
+    };
+  }
+}
+</script>
+</body>
+</html>

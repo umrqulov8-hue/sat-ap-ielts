@@ -16,10 +16,13 @@ function mail(title, body, link, label) {
 <p style="font-size:12px;color:#7a8a96;margin-top:26px">You get this because email reminders are on. <a href="${SITE}/settings" style="color:#7a8a96">Turn them off in Settings</a>.</p></div>`
 }
 
+const TIERS = ['Bronze', 'Silver', 'Gold', 'Platinum']
+
 export default async function handler(request, response) {
   const { CRON_SECRET, SUPABASE_SERVICE_ROLE_KEY: serviceKey, BREVO_API_KEY: brevo, REMINDER_FROM_EMAIL: from } = process.env
   const url = process.env.VITE_SUPABASE_URL
-  if (!CRON_SECRET || !serviceKey || !brevo || !from || !url) return response.status(503).json({ error: 'Email reminders are not configured yet.' })
+  const op = String(request.query?.op || '').trim()
+  if (!CRON_SECRET || !serviceKey || !url) return response.status(503).json({ error: 'Reminders are not configured yet.' })
   if (request.headers.authorization !== `Bearer ${CRON_SECRET}`) return response.status(401).json({ error: 'Not allowed.' })
 
   // New-style keys (sb_secret_...) go in `apikey` only: they are not tokens, so sending them as Bearer is rejected.
@@ -28,11 +31,69 @@ export default async function handler(request, response) {
   const kind = key.startsWith('sb_secret_') ? 'secret' : key.startsWith('sb_publishable_') ? 'publishable' : key.startsWith('eyJ') ? 'jwt' : 'unrecognised'
   const dbHeaders = kind === 'secret' ? { apikey: key } : { apikey: key, Authorization: `Bearer ${key}` }
 
-  const db = async path => {
-    const r = await fetch(url + path, { headers: dbHeaders, signal: AbortSignal.timeout(15000) })
+  const db = async (path, opts = {}) => {
+    const r = await fetch(url + path, {
+      ...opts,
+      headers: { ...dbHeaders, ...(opts.headers || {}) },
+      signal: AbortSignal.timeout(15000),
+    })
     if (!r.ok) throw new Error('database ' + r.status)
-    return r.json()
+    return r.status === 204 ? null : r.json()
   }
+
+  if (op === 'leagues') {
+    try {
+      const now = new Date()
+      const weekAgo = new Date(now.getTime() - 7 * 86400000).toISOString()
+      const members = await db('/rest/v1/league_members?select=user_id,tier,cohort&opt_in=eq.true')
+      const xpRows = await db(`/rest/v1/xp_events?select=user_id,amount&created_at=gte.${encodeURIComponent(weekAgo)}`)
+      const xpByUser = {}
+      for (const x of xpRows || []) {
+        xpByUser[x.user_id] = (xpByUser[x.user_id] || 0) + (Number(x.amount) || 0)
+      }
+      const groups = new Map()
+      for (const m of members || []) {
+        const gKey = `${m.tier}:${m.cohort}`
+        if (!groups.has(gKey)) groups.set(gKey, [])
+        groups.get(gKey).push({ user_id: m.user_id, tier: m.tier, xp: xpByUser[m.user_id] || 0 })
+      }
+      let promoted = 0
+      let relegated = 0
+      const updates = []
+      for (const group of groups.values()) {
+        group.sort((a, b) => (b.xp - a.xp) || String(a.user_id).localeCompare(String(b.user_id)))
+        const tierIdx = TIERS.indexOf(group[0].tier)
+        if (tierIdx < 0) continue
+        if (tierIdx < TIERS.length - 1) {
+          for (const m of group.slice(0, 5)) {
+            updates.push({ user_id: m.user_id, tier: TIERS[tierIdx + 1] })
+            promoted++
+          }
+        }
+        const bottomCount = Math.min(5, Math.max(0, group.length - 5))
+        if (tierIdx > 0 && bottomCount > 0) {
+          for (const m of group.slice(group.length - bottomCount)) {
+            updates.push({ user_id: m.user_id, tier: TIERS[tierIdx - 1] })
+            relegated++
+          }
+        }
+      }
+      const ts = now.toISOString()
+      for (const u of updates) {
+        await db(`/rest/v1/league_members?user_id=eq.${encodeURIComponent(u.user_id)}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+          body: JSON.stringify({ tier: u.tier, updated_at: ts }),
+        })
+      }
+      return response.status(200).json({ ok: true, op: 'leagues', total: (members || []).length, promoted, relegated })
+    } catch (error) {
+      console.error('leagues cron failed:', error?.message || 'Error', '| database key type:', kind)
+      return response.status(502).json({ error: 'League promotion/relegation failed.' })
+    }
+  }
+
+  if (!brevo || !from) return response.status(503).json({ error: 'Email reminders are not configured yet.' })
 
   try {
     const people = []

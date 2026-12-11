@@ -97,6 +97,10 @@
       "destination": "/dc/Help.dc.html"
     },
     {
+      "source": "/statement",
+      "destination": "/dc/Statement.dc.html"
+    },
+    {
       "source": "/admin",
       "destination": "/dc/Admin.dc.html"
     },
@@ -163,6 +167,26 @@
     {
       "source": "/games/review",
       "destination": "/dc/GameReview.dc.html"
+    },
+    {
+      "source": "/verify/:code",
+      "destination": "/dc/Verify.dc.html"
+    },
+    {
+      "source": "/verify",
+      "destination": "/dc/Verify.dc.html"
+    },
+    {
+      "source": "/teacher",
+      "destination": "/dc/Teacher.dc.html"
+    },
+    {
+      "source": "/parent",
+      "destination": "/dc/Parent.dc.html"
+    },
+    {
+      "source": "/stories",
+      "destination": "/dc/Stories.dc.html"
     },
     {
       "source": "/((?!api/|assets/|dc/|sw\\.js|favicon|robots\\.txt|sitemap\\.xml).*)",

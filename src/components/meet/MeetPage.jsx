@@ -74,6 +74,7 @@ export default function MeetPage({ miniOnly = false }) {
   const [roomId, setRoomId] = useState(() => extractRoomFromPath(window.location.pathname, window.location.search));
   const [roomTitle, setRoomTitle] = useState('');
   const [roomVis, setRoomVis] = useState(() => new URLSearchParams(window.location.search).get('v') === 'private' ? 'private' : 'public');
+  const [studyRoom, setStudyRoom] = useState(() => new URLSearchParams(window.location.search).get('study') === '1');
   const [publicRooms, setPublicRooms] = useState([]);
   const [joinCode, setJoinCode] = useState('');
   const [joinErr, setJoinErr] = useState('');
@@ -254,7 +255,17 @@ export default function MeetPage({ miniOnly = false }) {
   }
 
   function handleCreate() {
-    navigateToRoom(genRoomId(), roomVis, roomTitle.trim() || 'UFQ Live Meeting');
+    const id = genRoomId();
+    try { sessionStorage.setItem('ufq_meet_host_' + id, '1'); } catch {}
+    const q = new URLSearchParams();
+    if (roomVis === 'private') q.set('v', 'private');
+    if (studyRoom) q.set('study', '1');
+    const qs = q.toString();
+    navigateToRoom(id, roomVis, roomTitle.trim() || 'UFQ Live Meeting');
+    if (studyRoom) {
+      const nextUrl = `/meet/${encodeURIComponent(id)}${qs ? '?' + qs : ''}`;
+      window.history.replaceState(null, '', nextUrl);
+    }
   }
 
   function handleJoinSubmit(e) {
@@ -296,6 +307,8 @@ export default function MeetPage({ miniOnly = false }) {
         roomId,
         title: finalTitle,
         visibility: finalVis,
+        studyRoom: studyRoom || new URLSearchParams(window.location.search).get('study') === '1',
+        isHost: (() => { try { return sessionStorage.getItem('ufq_meet_host_' + roomId) === '1'; } catch { return false; } })(),
         token: data.token,
         url: data.url,
         username,
@@ -328,6 +341,8 @@ export default function MeetPage({ miniOnly = false }) {
       roomId={session.roomId}
       roomTitle={session.title}
       visibility={session.visibility}
+      initialStudyRoom={!!session.studyRoom}
+      isHost={!!session.isHost}
       token={session.token}
       serverUrl={session.url}
       initialAudio={session.audio}
@@ -401,6 +416,9 @@ export default function MeetPage({ miniOnly = false }) {
             </button>
             <button type="button" aria-pressed={roomVis === 'private'} onClick={() => setRoomVis('private')}>
               Private
+            </button>
+            <button type="button" aria-pressed={studyRoom} onClick={() => setStudyRoom((s) => !s)}>
+              Study room
             </button>
           </div>
           <div className="um-row">

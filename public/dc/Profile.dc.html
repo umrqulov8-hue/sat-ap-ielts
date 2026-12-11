@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<link rel="stylesheet" href="/dc/fonts.css"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/Newsreader-normal-latin.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/Newsreader-italic-latin.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/InterTight-normal-latin.woff2"><script src="/dc/config.js"></script><script src="/dc/bridge.js"></script>
+<link rel="stylesheet" href="/dc/fonts.css"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/Newsreader-normal-latin.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/Newsreader-italic-latin.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/InterTight-normal-latin.woff2"><script src="/dc/config.js"></script><script src="/dc/bridge.js"></script><script src="/dc/motivation.js" defer></script><script src="/dc/classes-widget.js" defer></script>
 <style>html{scroll-behavior:smooth}html,body{margin:0;background:#FFFFFF}</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -189,7 +189,11 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <div style="position: relative; display: flex; flex-direction: column; gap: 4px; min-width: 0">
 <span class="srf" style="font-size: 40px; line-height: 1">{{name}}</span>
 <span style="color: rgba(255,255,255,.75)">{{handle}} · member since {{since}}</span>
-<span class="cap" style="color: #F6DDB0; margin-top: 6px">Target {{target}} · {{dateLabel}}</span>
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px">
+<span class="cap" style="padding: 4px 10px; border-radius: 999px; background: #F6DDB0; color: #003049">Level {{xpLevel}} · {{xpTotal}} XP</span>
+<span class="cap" style="color: #F6DDB0">Target {{target}} · {{dateLabel}}</span>
+<button type="button" onClick="{{shareLevelCard}}" style="padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.35); background: transparent; color: #FFFFFF; font: 600 11px 'Inter Tight', sans-serif; letter-spacing: .06em; text-transform: uppercase; cursor: pointer">Share card</button>
+</div>
 </div>
 </section>
 <div class="tile ti" style="animation-delay: .06s"><span class="cap" style="color: #669BBC">Questions solved</span><span class="srf" style="font-size: 56px; line-height: .9; margin-top: auto">{{solved}}</span><span style="font-size: 14px; color: rgba(0,48,73,.7)">in your saved attempts</span></div>
@@ -230,6 +234,66 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 </sc-for>
 </div>
 </section>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 16px">
+<section class="card ti" style="animation-delay: .12s">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+<span class="cap" style="color: #669BBC">Certificates</span>
+<span style="font-size: 13px; color: rgba(0,48,73,.65)">{{certsCount}} earned</span>
+</div>
+<sc-if value="{{hasCerts}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px; margin-top: 12px">
+<sc-for list="{{certs}}" as="c" hint-placeholder-count="2">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 14px; border-radius: 14px; background: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(0,48,73,.1)">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<strong style="font-size: 15px">{{c.milestone}}</strong>
+<span style="font-size: 12px; color: rgba(0,48,73,.65)">Issued {{c.date}} · Code {{c.code}}</span>
+</div>
+<div style="display: flex; gap: 8px; align-items: center">
+<button type="button" class="chipb" onClick="{{c.download}}">Download PDF</button>
+<a href="{{c.verifyHref}}" class="lnk" style="font-size: 13px">Verify</a>
+</div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{noCerts}}" hint-placeholder-val="{{ true }}">
+<p style="margin: 10px 0 0; font-size: 14px; color: rgba(0,48,73,.7)">Reach 1,000 questions, a 600+ mock score, or a 30-day streak to earn a verified PDF certificate.</p>
+</sc-if>
+</section>
+
+<section class="card ti" style="animation-delay: .16s">
+<span class="cap" style="color: #669BBC">Invite &amp; Streak Freeze</span>
+<div style="display: flex; flex-direction: column; gap: 8px; margin-top: 10px">
+<span style="font-size: 14px; font-weight: 600">Personal referral link (+100 XP each)</span>
+<div style="display: flex; gap: 8px; align-items: center">
+<input class="inp" type="text" value="{{refUrl}}" readonly style="flex: 1; font-size: 13px">
+<button type="button" class="chipb" onClick="{{copyRef}}" aria-pressed="false">Copy</button>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(0,48,73,.1)">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span style="font-size: 14px; font-weight: 600">Gift a streak freeze</span>
+<span style="font-size: 13px; color: rgba(0,48,73,.65)">{{freezesLeft}} available</span>
+</div>
+<sc-if value="{{hasFriends}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{friends}}" as="f" hint-placeholder-count="2">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: #FFFFFF">
+<span style="font-weight: 600; font-size: 14px">{{f.name}}</span>
+<button type="button" class="chipb" onClick="{{f.gift}}">Gift a streak freeze</button>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{noFriends}}" hint-placeholder-val="{{ true }}">
+<span style="font-size: 13px; color: rgba(0,48,73,.65)">Add friends on <a href="/games/friends" class="lnk">Friends</a> to gift a streak freeze (max 1 per week).</span>
+</sc-if>
+</div>
+</section>
+</div>
+
+<div id="ufq-join-class"></div>
 <footer style="display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 12px; font-size: 12px; color: rgba(0,48,73,.5)">
 <span>Every number here comes from your saved results.</span>
 <span>SAT is a trademark of the College Board, which is not affiliated with Ufq.</span>
@@ -239,8 +303,43 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
 class Component extends DCLogic {
-constructor(props) { super(props); let goal = null; try { goal = JSON.parse(localStorage.getItem('ufq_goal') || 'null'); } catch (e) {} const dates = ['Mar 2027', 'May 2027', 'Jun 2027', 'Not sure yet']; this.state = { R: null, name: (window.Ufq && window.Ufq.displayName()) || 'Your name', handle: (window.Ufq && window.Ufq.email()) || 'yourname@gmail.com', target: goal ? goal.target : 750, date: goal && dates.indexOf(goal.date) > -1 ? dates.indexOf(goal.date) : 1 };
-window.Ufq.dashboard(false, (R) => this.setState({ R })).then((R) => this.setState({ R })).catch(() => {}); }
+constructor(props) { super(props); let goal = null; try { goal = JSON.parse(localStorage.getItem('ufq_goal') || 'null'); } catch (e) {} const dates = ['Mar 2027', 'May 2027', 'Jun 2027', 'Not sure yet']; this.state = { R: null, xpTotal: 0, certs: [], friends: [], freezes: 1, name: (window.Ufq && window.Ufq.displayName()) || 'Your name', handle: (window.Ufq && window.Ufq.email()) || 'yourname@gmail.com', target: goal ? goal.target : 750, date: goal && dates.indexOf(goal.date) > -1 ? dates.indexOf(goal.date) : 1 };
+window.Ufq.dashboard(false, (R) => this.setState({ R })).then((R) => this.setState({ R })).catch(() => {});
+this._loadMotivation(); }
+_loadMotivation() {
+  const U = window.Ufq;
+  const me = U && U.user && U.user();
+  if (!U || !me || !me.id) return;
+  const uid = encodeURIComponent(me.id);
+  Promise.all([
+    U.rest('/rest/v1/xp_events?select=amount&user_id=eq.' + uid).catch(() => []),
+    U.rest('/rest/v1/certificates?select=id,code,recipient_name,milestone,issued_at&user_id=eq.' + uid + '&order=issued_at.desc').catch(() => []),
+    U.rest('/rest/v1/profiles?select=streak_freezes&id=eq.' + uid).catch(() => []),
+    U.rest('/rest/v1/friendships?select=user_id,friend_id&status=eq.accepted&or=(user_id.eq.' + uid + ',friend_id.eq.' + uid + ')').catch(() => [])
+  ]).then(([xpRows, certs, profRows, fRows]) => {
+    const xpTotal = Array.isArray(xpRows) ? xpRows.reduce((t, r) => t + (Number(r.amount) || 0), 0) : 0;
+    const freezes = Array.isArray(profRows) && profRows[0] && typeof profRows[0].streak_freezes === 'number' ? profRows[0].streak_freezes : 1;
+    const fIds = Array.isArray(fRows) ? fRows.map((r) => (r.user_id === me.id ? r.friend_id : r.user_id)).filter(Boolean) : [];
+    const loadFriends = fIds.length
+      ? U.rest('/rest/v1/profiles?select=id,display_name&id=in.(' + fIds.map((id) => encodeURIComponent(id)).join(',') + ')').catch(() => [])
+      : Promise.resolve([]);
+    loadFriends.then((profiles) => {
+      const friends = Array.isArray(profiles) ? profiles.map((p) => ({ id: p.id, name: p.display_name || 'Friend' })) : [];
+      this.setState({ xpTotal, certs: Array.isArray(certs) ? certs : [], freezes, friends });
+    });
+  });
+}
+giftFreeze(friendId, friendName) {
+  window.Ufq.rest('/rest/v1/rpc/gift_streak_freeze', {
+    method: 'POST',
+    body: JSON.stringify({ target_user_id: friendId })
+  }).then((res) => {
+    if (res && typeof res.remaining === 'number') this.setState({ freezes: res.remaining });
+    window.Ufq.toast('Gifted a streak freeze to ' + friendName + '!', 'ok');
+  }).catch((err) => {
+    window.Ufq.toast((err && err.message) || 'Could not gift streak freeze.');
+  });
+}
 renderVals() {
 const s = this.state;
 const DATES = ['Mar 2027', 'May 2027', 'Jun 2027', 'Not sure yet'];
@@ -249,10 +348,55 @@ const solved = R.history.reduce((t, h) => t + h.max, 0), mins = R.history.reduce
 const bestSc = R.history.reduce((m, h) => Math.max(m, Math.round(h.acc * 8)), 0), started = R.domains.filter((d) => d.started).length, tgt = window.Ufq.goal().target;
 const B = [[String(Math.min(R.longest, 12)), '12-day streak', R.longest >= 12 ? 'Reached' : (12 - R.longest) + ' days to go', R.longest >= 12], ['1st', 'First practice set', R.history.length ? 'Done · ' + R.history[R.history.length - 1].t : 'Not yet', R.history.length >= 1], [String(Math.min(solved, 400)), '400 questions', solved >= 400 ? 'Solved' : (400 - solved) + ' to go', solved >= 400], [String(started), 'Domains started', started >= 4 ? 'All four' : (4 - started) + ' to go', started >= 4], ['30', '30-day streak', R.longest >= 30 ? 'Reached' : (30 - R.longest) + ' days to go', R.longest >= 30], [String(tgt), 'Target reached', bestSc >= tgt ? 'Reached' : (tgt - bestSc) + ' points to go', bestSc >= tgt]];
 const badges = B.map(([big, t, sub, got], i) => ({ big, t, s: sub, bg: got ? (i === 0 ? '#C1121F' : '#F4F6F8') : '#FFFFFF', fg: got && i === 0 ? '#FFFFFF' : got ? '#003049' : 'rgba(0,48,73,.4)', ring: got ? 'none' : 'inset 0 0 0 1px rgba(0,48,73,.15)', delay: (i * 0.05).toFixed(2) + 's' }));
+const xpLvl = window.UfqMotivate ? window.UfqMotivate.levelForXp(s.xpTotal) : Math.max(1, Math.floor(Math.sqrt(s.xpTotal / 25)) + 1);
+const me = (window.Ufq && window.Ufq.user && window.Ufq.user()) || {};
+const idPrefix = String(me.id || '').replace(/-/g, '').slice(0, 8);
+const refUrl = idPrefix ? (location.origin + '/?ref=' + idPrefix) : (location.origin + '/');
+const certs = (s.certs || []).map((c) => {
+  const d = c.issued_at ? new Date(c.issued_at) : new Date();
+  const dateStr = !isNaN(d.getTime()) ? d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '';
+  return {
+    milestone: c.milestone || 'Achievement',
+    code: c.code || '',
+    date: dateStr,
+    verifyHref: '/verify/' + encodeURIComponent(c.code || ''),
+    download: () => {
+      if (window.UfqMotivate) {
+        window.UfqMotivate.certificatePdf({ name: c.recipient_name || s.name, milestone: c.milestone, code: c.code, date: dateStr });
+      }
+    }
+  };
+});
+const friends = (s.friends || []).map((f) => ({
+  name: f.name,
+  gift: () => this.giftFreeze(f.id, f.name)
+}));
 return {
 name: s.name, handle: s.handle, initial: (s.name.trim()[0] || 'U').toUpperCase(),
 target: String(s.target), fill: Math.round((s.target - 200) / 600 * 100) + '%',
 dateLabel: DATES[s.date],
+xpLevel: String(xpLvl), xpTotal: String(s.xpTotal),
+shareLevelCard: () => {
+  if (window.UfqMotivate) {
+    window.UfqMotivate.shareCardPng({
+      title: 'UFQ LEVEL',
+      metric: 'Level ' + xpLvl,
+      subtitle: s.xpTotal + ' XP earned on Ufq Digital SAT Prep',
+      name: s.name
+    });
+  }
+},
+certsCount: String(certs.length), hasCerts: certs.length > 0, noCerts: certs.length === 0, certs,
+refUrl,
+copyRef: () => {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(refUrl).then(() => window.Ufq.toast('Referral link copied!', 'ok')).catch(() => window.Ufq.toast('Copy: ' + refUrl, 'ok'));
+  } else {
+    window.Ufq.toast('Copy: ' + refUrl, 'ok');
+  }
+},
+freezesLeft: String(s.freezes),
+hasFriends: friends.length > 0, noFriends: friends.length === 0, friends,
 setName: (e) => { const v = e.target.value; this.setState({ name: v }); clearTimeout(this._nt); this._nt = setTimeout(() => window.Ufq.saveName(v).catch((err) => window.Ufq.toast(err.message || 'Could not save your name.')), 900); }, setHandle: (e) => this.setState({ handle: e.target.value }),
 setTarget: (e) => { const v = Number(e.target.value); this.setState({ target: v }); window.Ufq.saveGoal(v, DATES[this.state.date]); },
 dates: DATES.map((label, i) => ({ label, on: s.date === i ? 'true' : 'false', pick: () => { this.setState({ date: i }); window.Ufq.saveGoal(this.state.target, DATES[i]); } })),

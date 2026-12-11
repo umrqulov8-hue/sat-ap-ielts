@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="/dc/fonts.css"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/Newsreader-normal-latin.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/Newsreader-italic-latin.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/InterTight-normal-latin.woff2"><script src="/dc/config.js"></script><script src="/dc/bridge.js"></script>
+<style>html{scroll-behavior:smooth}html,body{margin:0;background:#FFFFFF}</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ufq — Success Stories</title>
+<script src="/dc/_runtime/react.js"></script>
+<script src="/dc/_runtime/react-dom.js"></script>
+<script src="/dc/_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+*{box-sizing:border-box}
+::selection{background:#C1121F;color:#FFFFFF}
+a{color:#003049}
+.srf{font-family:'Newsreader','Times New Roman',serif;font-optical-sizing:auto;font-weight:400;letter-spacing:-0.025em}
+.cap{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:0 22px;border-radius:999px;background:#C1121F;color:#FFFFFF!important;text-decoration:none;font:600 14.5px 'Inter Tight',sans-serif;border:0;cursor:pointer}
+.btn.navy{background:#003049}
+.scard{border-radius:22px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(0,48,73,.14);padding:22px;display:flex;flex-direction:column;gap:12px}
+.inp{width:100%;min-height:42px;padding:8px 12px;border-radius:12px;border:1px solid rgba(0,48,73,.22);font:500 14.5px 'Inter Tight',sans-serif;color:#003049;background:#FFFFFF;outline:none}
+.inp:focus{border-color:#003049;box-shadow:0 0 0 3px rgba(0,48,73,.08)}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+@media (max-width: 680px){.sgrid{grid-template-columns:1fr!important}}
+</style>
+</helmet>
+<div style="min-height:100vh;background:#FFFFFF;color:#003049;font-family:'Inter Tight','Helvetica Neue',Arial,sans-serif;padding:clamp(24px,4vw,52px) clamp(18px,4vw,48px)">
+<div style="max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:28px">
+<header style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+<a href="/" class="srf" style="text-decoration:none;font-size:32px;font-style:italic;color:#003049">Ufq.</a>
+<div style="display:flex;gap:12px;align-items:center">
+<a href="/" style="font-size:14px;font-weight:600;text-decoration:none">Home</a>
+<a href="/auth" class="btn navy" style="min-height:38px;padding:0 16px;font-size:13.5px">Start practicing</a>
+</div>
+</header>
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<span class="cap" style="color:#669BBC">Student Outcomes</span>
+<h1 class="srf" style="margin:0;font-size:clamp(38px,5vw,64px);line-height:1">Real <em style="color:#C1121F">score gains.</em></h1>
+<p style="margin:0;max-width:60ch;color:rgba(0,48,73,.72);font-size:16px">How Ufq students structured their practice, fixed recurring mistakes, and raised their SAT scores.</p>
+</div>
+
+<sc-if value="{{signedIn}}" hint-placeholder-val="{{ false }}">
+<section class="scard" style="background:#F4F6F8;box-shadow:none">
+<span class="cap" style="color:#669BBC">Share your story</span>
+<h2 class="srf" style="margin:0;font-size:26px">Submit your score improvement</h2>
+<div class="sgrid" style="display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:10px">
+<input type="text" class="inp" maxlength="60" placeholder="Your name (e.g. Azizbek R.)" value="{{authorName}}" onInput="{{onAuthor}}">
+<input type="number" class="inp" min="200" max="1600" placeholder="Before (e.g. 1120)" value="{{scoreBefore}}" onInput="{{onBefore}}">
+<input type="number" class="inp" min="200" max="1600" placeholder="After (e.g. 1460)" value="{{scoreAfter}}" onInput="{{onAfter}}">
+<input type="number" class="inp" min="1" max="36" placeholder="Months (e.g. 3)" value="{{months}}" onInput="{{onMonths}}">
+</div>
+<textarea class="inp" rows="3" maxlength="2000" placeholder="What helped you most? Share your tips (10–2000 chars)…" value="{{tips}}" onInput="{{onTips}}"></textarea>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+<span style="font-size:13px;color:rgba(0,48,73,.65)">Stories appear publicly after an admin approves them.</span>
+<button type="button" class="btn" onClick="{{submitStory}}">Submit story</button>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{loading}}" hint-placeholder-val="{{ true }}">
+<div class="scard" style="background:#F4F6F8;box-shadow:none">Loading success stories…</div>
+</sc-if>
+
+<sc-if value="{{hasStories}}" hint-placeholder-val="{{ false }}">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">
+<sc-for list="{{stories}}" as="st" hint-placeholder-count="3">
+<article class="scard">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
+<span class="srf" style="font-size:32px;line-height:1;color:#C1121F">{{st.before}} → {{st.after}}</span>
+<span class="cap" style="color:#669BBC">{{st.months}} mo</span>
+</div>
+<p style="margin:0;font-size:15px;line-height:1.55;color:#003049;white-space:pre-wrap;overflow-wrap:anywhere">{{st.tips}}</p>
+<div style="margin-top:auto;padding-top:8px;border-top:1px solid rgba(0,48,73,.08);display:flex;justify-content:space-between;font-size:13px;color:rgba(0,48,73,.68)">
+<b>{{st.author}}</b>
+<span>+{{st.gain}} pts</span>
+</div>
+</article>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{noStories}}" hint-placeholder-val="{{ false }}">
+<div class="scard" style="background:#F4F6F8;box-shadow:none">No approved stories yet. Sign in to share the first one!</div>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const u = window.Ufq && window.Ufq.user && window.Ufq.user();
+    this.state = {
+      loading: true,
+      stories: [],
+      signedIn: !!(u && u.id),
+      authorName: (window.Ufq && window.Ufq.displayName && window.Ufq.displayName()) || '',
+      scoreBefore: '',
+      scoreAfter: '',
+      months: '3',
+      tips: ''
+    };
+    this.load();
+  }
+  load() {
+    const cfg = window.UFQ_CONFIG || {};
+    const u = window.Ufq && window.Ufq.user && window.Ufq.user();
+    const req = (u && u.id && window.Ufq && window.Ufq.rest)
+      ? window.Ufq.rest('/rest/v1/success_stories?select=id,author_name,score_before,score_after,months,tips,created_at&status=eq.approved&order=created_at.desc&limit=50')
+      : (cfg.url && cfg.key
+        ? fetch(cfg.url + '/rest/v1/success_stories?select=id,author_name,score_before,score_after,months,tips,created_at&status=eq.approved&order=created_at.desc&limit=50', {
+          headers: { apikey: cfg.key, Authorization: 'Bearer ' + cfg.key }
+        }).then((r) => (r.ok ? r.json() : []))
+        : Promise.resolve([]));
+    req.then((rows) => {
+      this.setState({ loading: false, stories: Array.isArray(rows) ? rows : [] });
+    }).catch(() => this.setState({ loading: false, stories: [] }));
+  }
+  submitStory() {
+    const U = window.Ufq, u = U && U.user && U.user();
+    if (!u || !u.id) { U.toast('Please sign in to submit a story.', 'err'); return; }
+    const author = (this.state.authorName || '').trim();
+    const before = Number(this.state.scoreBefore);
+    const after = Number(this.state.scoreAfter);
+    const months = Math.max(1, Number(this.state.months) || 3);
+    const tips = (this.state.tips || '').trim();
+    if (!author || !before || !after || tips.length < 10) {
+      U.toast('Fill in your name, before/after scores, and at least 10 characters of tips.', 'err');
+      return;
+    }
+    U.rest('/rest/v1/success_stories', {
+      method: 'POST',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify({
+        user_id: u.id,
+        author_name: author.slice(0, 60),
+        score_before: before,
+        score_after: after,
+        months,
+        tips: tips.slice(0, 2000),
+        status: 'pending'
+      })
+    }).then(() => {
+      U.toast('Story submitted for admin review!', 'ok');
+      this.setState({ scoreBefore: '', scoreAfter: '', tips: '' });
+    }).catch((err) => U.toast((err && err.message) || 'Could not submit story.'));
+  }
+  renderVals() {
+    const s = this.state;
+    const stories = (s.stories || []).map((st) => ({
+      author: st.author_name || 'Student',
+      before: String(st.score_before || 0),
+      after: String(st.score_after || 0),
+      gain: String(Math.max(0, (st.score_after || 0) - (st.score_before || 0))),
+      months: String(st.months || 3),
+      tips: st.tips || ''
+    }));
+    return {
+      loading: s.loading,
+      signedIn: s.signedIn,
+      hasStories: !s.loading && stories.length > 0,
+      noStories: !s.loading && stories.length === 0,
+      stories,
+      authorName: s.authorName,
+      scoreBefore: s.scoreBefore,
+      scoreAfter: s.scoreAfter,
+      months: s.months,
+      tips: s.tips,
+      onAuthor: (e) => this.setState({ authorName: e.target.value }),
+      onBefore: (e) => this.setState({ scoreBefore: e.target.value }),
+      onAfter: (e) => this.setState({ scoreAfter: e.target.value }),
+      onMonths: (e) => this.setState({ months: e.target.value }),
+      onTips: (e) => this.setState({ tips: e.target.value }),
+      submitStory: () => this.submitStory()
+    };
+  }
+}
+</script>
+</body>
+</html>

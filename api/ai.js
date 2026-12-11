@@ -1,6 +1,126 @@
 const MODEL = 'openai/gpt-4o-mini'
 const MAX_PROMPT_LENGTH = 24000
 
+const MISTAKE_TYPES = ['Calculation', 'Misread', "Didn't know", 'Ran out of time', 'Guessed wrong']
+
+const PURPOSE_CONFIG = {
+  similar_question: {
+    maxTokens: 600,
+    systemPrompt: [
+      'You are an expert Digital SAT question writer.',
+      'Given a missed SAT question (skill, domain, difficulty, stem), write ONE brand-new practice question testing the same skill at the same difficulty.',
+      'Do NOT copy the original question or numbers.',
+      'Return ONLY valid JSON with no markdown fences and no extra text:',
+      '{"stem":"...","options":["A","B","C","D"],"correct_index":0,"answer":"...","explanation":"..."}',
+      'Rules:',
+      '- For multiple choice: "options" must have exactly 4 distinct non-empty strings, "correct_index" is 0..3, and "answer" equals options[correct_index].',
+      '- For Math grid-in (student-produced response): "options" is [], "correct_index" is 0, and "answer" is a single clean number or fraction (e.g. "12", "3/4", "-2.5").',
+      '- Keep "explanation" concise (1-3 sentences) and mathematically/grammatically verified.'
+    ].join('\n'),
+  },
+  result_summary: {
+    maxTokens: 450,
+    systemPrompt: [
+      'You are an expert Digital SAT tutor.',
+      'Given a student\'s anonymized mock test summary (domain accuracy, missed skills, and timing), provide exactly 3 priorities.',
+      'For each priority, state the issue and give 1 concrete, specific action for their next study session.',
+      'Keep the total response under 220 words, clear and encouraging, using numbered items (1., 2., 3.).'
+    ].join('\n'),
+  },
+  mistake_type: {
+    maxTokens: 150,
+    systemPrompt: [
+      'You classify why a student missed an SAT question.',
+      'Choose EXACTLY ONE label from: Calculation, Misread, Didn\'t know, Ran out of time, Guessed wrong.',
+      'Return ONLY valid JSON: {"mistake_type":"...","reason":"..."} with a 1-sentence reason.'
+    ].join('\n'),
+  },
+  text_summary: {
+    maxTokens: 300,
+    systemPrompt: [
+      'You are a concise reading tutor.',
+      'Summarize the provided public-domain or Creative Commons text excerpt in about 120 words.',
+      'Focus on the main events, ideas, and tone. Do not invent details outside the excerpt.'
+    ].join('\n'),
+  },
+  personal_statement: {
+    maxTokens: 600,
+    systemPrompt: [
+      'You are a college admissions essay coach.',
+      'Review the student\'s personal statement draft and return ONLY valid JSON with no markdown fences:',
+      '{"clarity":"...","specificity":"...","story":"...","length":"...","grammar":"...","suggested_edits":[{"original":"...","suggestion":"...","why":"..."}]}',
+      'Rules:',
+      '- Give brief, constructive notes (1-2 sentences each) for clarity, specificity, story, length, and grammar.',
+      '- Provide AT MOST 3 items in "suggested_edits", each targeting a single sentence from the draft.',
+      '- NEVER rewrite the whole essay.'
+    ].join('\n'),
+  },
+}
+
+function evalSimpleNumeric(raw) {
+  const s = String(raw == null ? '' : raw).trim().replace(/,/g, '')
+  if (!s) return null
+  if (!/^[0-9+\-*/().\s]+$/.test(s)) return null
+  try {
+    const val = Function('"use strict"; return (' + s + ')')()
+    return typeof val === 'number' && Number.isFinite(val) ? val : null
+  } catch {
+    return null
+  }
+}
+
+function parseJsonObject(raw) {
+  let s = String(raw || '').trim()
+  s = s.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim()
+  const first = s.indexOf('{')
+  const last = s.lastIndexOf('}')
+  if (first >= 0 && last > first) s = s.slice(first, last + 1)
+  return JSON.parse(s)
+}
+
+function validateSimilarQuestion(rawContent, isMath) {
+  let parsed
+  try {
+    parsed = parseJsonObject(rawContent)
+  } catch {
+    return null
+  }
+  if (!parsed || typeof parsed !== 'object') return null
+
+  const stem = typeof parsed.stem === 'string' ? parsed.stem.trim() : ''
+  const explanation = typeof parsed.explanation === 'string' ? parsed.explanation.trim() : ''
+  if (stem.length < 10 || explanation.length < 5) return null
+
+  const rawOpts = Array.isArray(parsed.options) ? parsed.options : []
+  const options = rawOpts.map((o) => String(o == null ? '' : o).trim()).filter(Boolean)
+  let correctIndex = Number(parsed.correct_index)
+  let answer = String(parsed.answer == null ? '' : parsed.answer).trim()
+
+  if (options.length === 4) {
+    if (new Set(options.map((o) => o.toLowerCase())).size < 4) return null
+    if (!Number.isInteger(correctIndex) || correctIndex < 0 || correctIndex > 3) return null
+    if (!answer) answer = options[correctIndex]
+    if (isMath) {
+      const optNum = evalSimpleNumeric(options[correctIndex])
+      const ansNum = evalSimpleNumeric(answer)
+      if (optNum !== null && ansNum !== null && Math.abs(optNum - ansNum) > 1e-6) {
+        return null
+      }
+    }
+  } else if (rawOpts.length === 0) {
+    correctIndex = 0
+    if (!answer) return null
+    if (isMath) {
+      const ansNum = evalSimpleNumeric(answer)
+      if (ansNum === null) return null
+    }
+  } else {
+    return null
+  }
+
+  return { stem, options, correct_index: correctIndex, answer, explanation }
+}
+
 function serviceHeaders(serviceKey) {
   const key = serviceKey.trim()
   const isSecret = key.startsWith('sb_secret_')
@@ -94,7 +214,9 @@ export default async function handler(request, response) {
   }
 
   let userId = ''
-  const feature = String(request.body?.purpose || request.body?.feature || 'general').slice(0, 64)
+  const rawPurpose = String(request.body?.purpose || '').trim()
+  const purpose = Object.prototype.hasOwnProperty.call(PURPOSE_CONFIG, rawPurpose) ? rawPurpose : 'general'
+  const feature = (purpose !== 'general' ? purpose : String(request.body?.feature || 'general')).slice(0, 64)
 
   try {
     const authResponse = await fetch(`${supabaseUrl}/auth/v1/user`, {
@@ -111,11 +233,17 @@ export default async function handler(request, response) {
       return response.status(503).json({ error: 'The AI service is not set up yet. Try again later.' })
     }
 
-    const { systemPrompt, prompt, imageUrl, maxTokens = 1000 } = request.body || {}
-    if (typeof systemPrompt !== 'string' || typeof prompt !== 'string' || !prompt.trim()) {
+    const { systemPrompt, prompt, imageUrl, maxTokens = 1000, isMath } = request.body || {}
+    const cfg = PURPOSE_CONFIG[purpose]
+    const resolvedSystemPrompt = cfg ? cfg.systemPrompt : systemPrompt
+    const resolvedMaxTokens = cfg
+      ? Math.max(1, Math.min(Number(maxTokens) || cfg.maxTokens, cfg.maxTokens))
+      : Math.max(1, Math.min(Number(maxTokens) || 1000, 2000))
+
+    if (typeof resolvedSystemPrompt !== 'string' || typeof prompt !== 'string' || !prompt.trim()) {
       return response.status(400).json({ error: 'The AI request is incomplete.' })
     }
-    if (systemPrompt.length > 4000 || prompt.length > MAX_PROMPT_LENGTH) {
+    if (resolvedSystemPrompt.length > 4000 || prompt.length > MAX_PROMPT_LENGTH) {
       return response.status(413).json({ error: 'The AI request is too large.' })
     }
 
@@ -148,11 +276,11 @@ export default async function handler(request, response) {
       body: JSON.stringify({
         model: MODEL,
         messages: [
-          { role: 'system', content: systemPrompt },
+          { role: 'system', content: resolvedSystemPrompt },
           { role: 'user', content: userContent },
         ],
-        temperature: 0.4,
-        max_tokens: Math.max(1, Math.min(Number(maxTokens) || 1000, 2000)),
+        temperature: purpose === 'mistake_type' ? 0.2 : 0.4,
+        max_tokens: resolvedMaxTokens,
       }),
       signal: AbortSignal.timeout(45000),
     })
@@ -184,6 +312,50 @@ export default async function handler(request, response) {
         ok: false,
       })
       return response.status(502).json({ error: 'The AI service returned an empty answer.' })
+    }
+
+    if (purpose === 'similar_question') {
+      const mathHint = Boolean(isMath) || /\bmath\b/i.test(prompt.slice(0, 240))
+      const question = validateSimilarQuestion(content, mathHint)
+      if (!question) {
+        await logAiUsage(supabaseUrl, serviceKey, {
+          user_id: userId,
+          feature,
+          model: MODEL,
+          prompt_tokens: promptTokens,
+          completion_tokens: completionTokens,
+          ok: false,
+        })
+        return response.status(422).json({ error: "Couldn't make a reliable one, try again." })
+      }
+      await logAiUsage(supabaseUrl, serviceKey, {
+        user_id: userId,
+        feature,
+        model: MODEL,
+        prompt_tokens: promptTokens,
+        completion_tokens: completionTokens,
+        ok: true,
+      })
+      return response.status(200).json({ content: JSON.stringify(question), question })
+    }
+
+    if (purpose === 'mistake_type') {
+      try {
+        const parsed = parseJsonObject(content)
+        const label = MISTAKE_TYPES.find((t) => t.toLowerCase() === String(parsed?.mistake_type || '').trim().toLowerCase())
+        if (label) {
+          const normalized = { mistake_type: label, reason: String(parsed?.reason || '').trim().slice(0, 200) }
+          await logAiUsage(supabaseUrl, serviceKey, {
+            user_id: userId,
+            feature,
+            model: MODEL,
+            prompt_tokens: promptTokens,
+            completion_tokens: completionTokens,
+            ok: true,
+          })
+          return response.status(200).json({ content: JSON.stringify(normalized), ...normalized })
+        }
+      } catch { /* fall through with raw content */ }
     }
 
     await logAiUsage(supabaseUrl, serviceKey, {

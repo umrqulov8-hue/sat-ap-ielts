@@ -12,6 +12,8 @@
 <script src="/dc/_runtime/react-dom.js"></script>
 <script src="/dc/_runtime/support.js"></script>
 <script src="/dc/livemock-widget.js" defer></script>
+<script src="/dc/motivation.js" defer></script>
+<script src="/dc/classes-widget.js" defer></script>
 </head>
 <body>
 <x-dc>
@@ -369,6 +371,41 @@ a.tile:hover .go,.tile.lk:hover .go{transform:rotate(-45deg);background:#003049;
 </div>
 </section>
 
+<section class="tile ti span4" style="grid-column: span 4; animation-delay: .24s; background: #F4F6F8; padding: clamp(20px, 2.2vw, 28px); display: flex; flex-direction: column; gap: 14px" aria-label="Missions">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span class="cap" style="color: #669BBC">Missions</span>
+<h2 class="srf" style="margin: 0; font-size: clamp(26px, 2.4vw, 36px); line-height: 1">Daily &amp; weekly <em style="color: #C1121F">goals.</em></h2>
+</div>
+<span class="cap" style="color: rgba(0,48,73,.6)">+25 XP per mission</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 12px">
+<sc-for list="{{missions}}" as="m" hint-placeholder-count="4">
+<div style="background: #FFFFFF; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: inset 0 0 0 1px rgba(0,48,73,.1)">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+<span class="cap" style="color: {{m.tagColor}}; font-size: 11px">{{m.kind}}</span>
+<span style="font-size: 12px; font-weight: 600; color: rgba(0,48,73,.65); font-variant-numeric: tabular-nums">{{m.progress}}</span>
+</div>
+<span style="font-weight: 600; font-size: 15px; line-height: 1.3; color: #003049">{{m.title}}</span>
+<div aria-hidden="true" style="height: 6px; border-radius: 6px; background: rgba(0,48,73,.1); overflow: hidden">
+<div style="height: 100%; width: {{m.pct}}; background: {{m.barColor}}; transition: width .4s"></div>
+</div>
+<div style="margin-top: auto; padding-top: 4px">
+<sc-if value="{{m.canClaim}}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{m.claim}}" style="width: 100%; min-height: 36px; border-radius: 999px; border: 0; background: #C1121F; color: #FFFFFF; font: 600 13px 'Inter Tight', sans-serif; cursor: pointer">Claim XP</button>
+</sc-if>
+<sc-if value="{{m.isClaimed}}" hint-placeholder-val="{{ false }}">
+<span class="cap" style="display: inline-block; color: #003049; font-size: 11px">Claimed ✓</span>
+</sc-if>
+<sc-if value="{{m.inProgress}}" hint-placeholder-val="{{ true }}">
+<span style="font-size: 12px; color: rgba(0,48,73,.55)">In progress</span>
+</sc-if>
+</div>
+</div>
+</sc-for>
+</div>
+</section>
+
 <section class="tile ti span4" style="grid-column: span 4; animation-delay: .26s; background: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(0,48,73,.1); padding: clamp(22px, 2.4vw, 32px)">
 <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap">
 <div style="display: flex; flex-direction: column; gap: 4px"><span class="cap" style="color: #669BBC">Domain mastery</span><h2 class="srf" style="margin: 0; font-size: clamp(30px, 2.6vw, 42px); line-height: 1">Where you <em style="color: #C1121F">stand.</em></h2></div>
@@ -423,6 +460,7 @@ a.tile:hover .go,.tile.lk:hover .go{transform:rotate(-45deg);background:#003049;
 </a>
 </div>
 
+<div id="ufq-homework-card"></div>
 <footer style="display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 12px; font-size: 12px; color: rgba(0,48,73,.5)">
 <span>Everything here is calculated from your own attempts.</span>
 <span>SAT is a trademark of the College Board, which is not affiliated with Ufq.</span>
@@ -436,10 +474,55 @@ constructor(props) {
 super(props);
 let entry = ''; try { entry = sessionStorage.getItem('ufqWipe') || ''; sessionStorage.removeItem('ufqWipe'); } catch (e) {}
 this._entry = entry.indexOf('wipe') === 0; this._entryOp = entry === 'wipeW' ? '.18' : '.9';
-this.state = { done: {}, seg: 'all', day: 0, m: 11, sel: new Date().getDate(), notif: false, read: {}, R: null, qotd: null, qotdPick: null, qotdDone: false, qotdCorrect: false, qotdPct: null, qotdStreak: 0, checkState: (() => { try { const uid = (window.Ufq.user() || {}).id || 'anon'; return JSON.parse(localStorage.getItem('ufq_test_checklist_' + uid) || '{}'); } catch (e) { return {}; } })() };
+this.state = { done: {}, seg: 'all', day: 0, m: 11, sel: new Date().getDate(), notif: false, read: {}, R: null, qotd: null, qotdPick: null, qotdDone: false, qotdCorrect: false, qotdPct: null, qotdStreak: 0, missionData: { todayQ: 0, todaySets: 0, weekSets: 0, todayMv: 0, claimed: {} }, checkState: (() => { try { const uid = (window.Ufq.user() || {}).id || 'anon'; return JSON.parse(localStorage.getItem('ufq_test_checklist_' + uid) || '{}'); } catch (e) { return {}; } })() };
 const off = window.Ufq.cover('Loading your numbers…');
 window.Ufq.dashboard(false, (R) => this.setState({ R })).then((R) => { off(); this.setState({ R }); }).catch((err) => { off(); window.Ufq.toast(err.message || 'Could not load your numbers.'); this.setState({ R: { domains: [], days: {}, join: window.Ufq.today(), today: window.Ufq.today(), streak: 0, longest: 0, weekIn: 0, signedIn: 0, since: 1, history: [], last: null, accWeek: null, accPrev: null, mistakes: 0, weakest: null } }); });
 this.loadQotd();
+this.loadMissions();
+}
+loadMissions() {
+  const U = window.Ufq;
+  const u = U && U.user && U.user();
+  if (!U || !u || !u.id) return;
+  const today = U.today();
+  const now = new Date();
+  const weekAgo = new Date(now.getTime() - 7 * 86400000).toISOString();
+  Promise.all([
+    U.rest('/rest/v1/practice_tests?select=total,taken_at&user_id=eq.' + encodeURIComponent(u.id) + '&taken_at=gte.' + encodeURIComponent(weekAgo)).catch(() => []),
+    U.rest('/rest/v1/xp_events?select=kind,ref,created_at&user_id=eq.' + encodeURIComponent(u.id) + '&created_at=gte.' + encodeURIComponent(weekAgo)).catch(() => [])
+  ]).then(([tests, xps]) => {
+    let todayQ = 0, todaySets = 0, weekSets = 0, todayMv = 0;
+    const claimed = {};
+    (Array.isArray(tests) ? tests : []).forEach((t) => {
+      weekSets += 1;
+      const d = t.taken_at ? new Date(t.taken_at).toISOString().slice(0, 10) : '';
+      if (d === today) {
+        todaySets += 1;
+        todayQ += Number(t.total) || 0;
+      }
+    });
+    (Array.isArray(xps) ? xps : []).forEach((x) => {
+      if (x.kind === 'mission' && x.ref) claimed[x.ref] = true;
+      const d = x.created_at ? new Date(x.created_at).toISOString().slice(0, 10) : '';
+      if (d === today && (x.kind === 'mistake_fixed' || x.kind === 'vocab_review')) {
+        todayMv += 1;
+      }
+    });
+    this.setState({ missionData: { todayQ, todaySets, weekSets, todayMv, claimed } });
+  });
+}
+claimMission(ref) {
+  const md = this.state.missionData || { todayQ: 0, todaySets: 0, weekSets: 0, todayMv: 0, claimed: {} };
+  if (md.claimed[ref]) return;
+  const nextClaimed = Object.assign({}, md.claimed, { [ref]: true });
+  this.setState({ missionData: Object.assign({}, md, { claimed: nextClaimed }) });
+  if (window.UfqMotivate && window.UfqMotivate.award) {
+    window.UfqMotivate.award('mission', ref).then((res) => {
+      if (res && res.awarded && window.Ufq && window.Ufq.toast) {
+        window.Ufq.toast('Mission complete! +25 XP', 'ok');
+      }
+    });
+  }
 }
 loadQotd() {
   const U = window.Ufq;
@@ -622,7 +705,36 @@ const qotdOpts = q && Array.isArray(q.options) ? q.options.map((txt, idx) => {
     pick: () => this.answerQotd(idx)
   };
 }) : [];
+const todayStr = (window.Ufq && window.Ufq.today && window.Ufq.today()) || new Date().toISOString().slice(0, 10);
+const wkDate = new Date();
+const wkKey = wkDate.getFullYear() + '-W' + Math.ceil((((wkDate - new Date(wkDate.getFullYear(), 0, 1)) / 86400000) + 1) / 7);
+const md = s.missionData || { todayQ: 0, todaySets: 0, weekSets: 0, todayMv: 0, claimed: {} };
+const mvCur = md.todayMv > 0 ? md.todayMv : (R.mistakes === 0 && md.todaySets > 0 ? 1 : 0);
+const rawMissions = [
+  { kind: 'Daily', title: 'Answer 10 questions today', cur: Math.min(10, md.todayQ), goal: 10, ref: 'd_q10_' + todayStr },
+  { kind: 'Daily', title: 'Complete today’s QOTD', cur: s.qotdDone ? 1 : 0, goal: 1, ref: 'd_qotd_' + todayStr },
+  { kind: 'Daily', title: 'Fix a mistake or review vocab', cur: Math.min(1, mvCur), goal: 1, ref: 'd_mv_' + todayStr },
+  { kind: 'Weekly', title: 'Finish 5 practice sets this week', cur: Math.min(5, md.weekSets), goal: 5, ref: 'w_sets_' + wkKey }
+];
+const missions = rawMissions.map((m) => {
+  const claimed = !!md.claimed[m.ref];
+  const done = m.cur >= m.goal;
+  const pct = Math.round((m.cur / m.goal) * 100) + '%';
+  return {
+    kind: m.kind,
+    tagColor: m.kind === 'Weekly' ? '#C1121F' : '#669BBC',
+    title: m.title,
+    progress: m.cur + ' / ' + m.goal,
+    pct,
+    barColor: done ? '#003049' : '#669BBC',
+    canClaim: done && !claimed,
+    isClaimed: claimed,
+    inProgress: !done && !claimed,
+    claim: () => this.claimMission(m.ref)
+  };
+});
 return {
+missions,
 prefCls,
 hasQotd: !!q,
 qotdMeta: q ? (q.skill || 'Daily practice') : '',

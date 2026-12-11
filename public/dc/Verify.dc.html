@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="/dc/fonts.css"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/Newsreader-normal-latin.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/Newsreader-italic-latin.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/InterTight-normal-latin.woff2"><script src="/dc/config.js"></script><script src="/dc/bridge.js"></script>
+<style>html{scroll-behavior:smooth}html,body{margin:0;background:#FFFFFF}</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ufq — Verify Certificate</title>
+<script src="/dc/_runtime/react.js"></script>
+<script src="/dc/_runtime/react-dom.js"></script>
+<script src="/dc/_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+*{box-sizing:border-box}
+::selection{background:#C1121F;color:#FFFFFF}
+a{color:#003049}
+.srf{font-family:'Newsreader','Times New Roman',serif;font-optical-sizing:auto;font-weight:400;letter-spacing:-0.025em}
+.cap{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 24px;border-radius:999px;background:#003049;color:#FFFFFF!important;text-decoration:none;font:600 15px 'Inter Tight',sans-serif;border:0;cursor:pointer}
+.ghost{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 18px;border-radius:999px;border:0;background:transparent;box-shadow:inset 0 0 0 1px rgba(0,48,73,.3);color:#003049;font:600 14px 'Inter Tight',sans-serif;cursor:pointer;text-decoration:none}
+.ghost:hover{box-shadow:inset 0 0 0 1px #003049;background:#F4F6F8}
+.card{width:100%;max-width:640px;border-radius:24px;background:#F4F6F8;padding:clamp(24px,4vw,42px);border:1px solid rgba(0,48,73,.12);text-align:center;display:flex;flex-direction:column;gap:16px;align-items:center}
+</style>
+</helmet>
+<div style="background:#FFFFFF;color:#003049;font-family:'Inter Tight','Helvetica Neue',Arial,sans-serif;font-size:16px;line-height:1.5;min-height:100vh;display:flex;flex-direction:column">
+<header style="display:flex;justify-content:space-between;align-items:center;padding:22px clamp(20px,3vw,44px)">
+<a href="/" class="srf" style="text-decoration:none;font-size:32px;font-style:italic;line-height:1.1">Ufq.</a>
+<a href="/dashboard" class="ghost">Open Ufq</a>
+</header>
+<main style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px clamp(20px,3vw,44px) 64px">
+<div class="card">
+<span class="cap" style="color:#C1121F">Certificate Verification</span>
+<sc-if value="{{isLoading}}" hint-placeholder-val="{{ true }}">
+<p style="margin:12px 0;color:rgba(0,48,73,.7)">Checking certificate…</p>
+</sc-if>
+<sc-if value="{{isNotFound}}" hint-placeholder-val="{{ false }}">
+<h1 class="srf" style="margin:0;font-size:clamp(28px,4vw,40px);line-height:1.1">Certificate not found.</h1>
+<p style="margin:0;color:rgba(0,48,73,.72);max-width:44ch">The verification code could not be matched to an issued Ufq certificate.</p>
+</sc-if>
+<sc-if value="{{isFound}}" hint-placeholder-val="{{ false }}">
+<span class="cap" style="padding:6px 14px;border-radius:999px;background:#003049;color:#F6DDB0">Verified</span>
+<h1 class="srf" style="margin:4px 0 0;font-size:clamp(32px,4.5vw,46px);line-height:1.08">{{name}}</h1>
+<p style="margin:0;font-size:20px;font-weight:600;color:#003049">{{milestone}}</p>
+<p style="margin:0;font-size:14px;color:rgba(0,48,73,.7)">Issued {{issuedDate}} · Code: <strong>{{code}}</strong></p>
+</sc-if>
+<div style="margin-top:8px">
+<a href="/" class="btn">Visit Ufq</a>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { status: 'loading', code: '', name: '', milestone: '', issuedDate: '' };
+  }
+  componentDidMount() {
+    var seg = decodeURIComponent((location.pathname.split('/').pop() || '').trim());
+    if (!seg || seg === 'verify' || seg === 'Verify.dc.html') {
+      try { seg = (new URLSearchParams(location.search).get('code') || '').trim(); } catch (e) { seg = ''; }
+    }
+    if (!seg) {
+      this.setState({ status: 'not_found', code: '' });
+      return;
+    }
+    this.setState({ code: seg });
+    window.Ufq.rest('/rest/v1/rpc/verify_certificate', {
+      method: 'POST',
+      body: JSON.stringify({ p_code: seg })
+    }).then((res) => {
+      if (!res || !res.name) {
+        this.setState({ status: 'not_found' });
+        return;
+      }
+      var d = res.issued_at ? new Date(res.issued_at) : null;
+      var dateStr = d && !isNaN(d.getTime())
+        ? d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+        : '';
+      this.setState({
+        status: 'found',
+        name: res.name,
+        milestone: res.milestone || '',
+        issuedDate: dateStr
+      });
+    }).catch(() => {
+      this.setState({ status: 'not_found' });
+    });
+  }
+  renderVals() {
+    var s = this.state;
+    return {
+      isLoading: s.status === 'loading',
+      isNotFound: s.status === 'not_found',
+      isFound: s.status === 'found',
+      code: s.code,
+      name: s.name,
+      milestone: s.milestone,
+      issuedDate: s.issuedDate
+    };
+  }
+}
+</script>
+</body>
+</html>

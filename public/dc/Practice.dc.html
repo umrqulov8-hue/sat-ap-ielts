@@ -19,6 +19,8 @@
 <script src="/dc/draw.js" defer></script>
 <script src="/dc/calc-panel.js" defer></script>
 <script src="/dc/question-tools.js" defer></script>
+<script src="/dc/question-discussion.js" defer></script>
+<script src="/dc/ai-tools.js" defer></script>
 </head>
 <body>
 <x-dc>
@@ -292,9 +294,11 @@ html[data-calc-side] .split .divider{display:none!important}
 <button type="button" class="btn" onClick="{{retryMissed}}" style="min-height: 42px; padding: 0 18px; font-size: 14px">Retry only the {{missN}} you missed</button>
 </sc-if>
 <button type="button" class="ghost" onClick="{{downloadReportPdf}}" style="min-height: 42px">Download report (PDF)</button>
+<button type="button" class="ghost" onClick="{{explainMyResult}}" style="min-height: 42px">Explain my result</button>
 <button type="button" class="ghost" onClick="{{printMockPdf}}" style="min-height: 42px">Print this mock (PDF)</button>
 <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; color: #003049; cursor: pointer"><input type="checkbox" checked="{{includeKey}}" onChange="{{toggleIncludeKey}}">Include answer key</label>
 </div>
+<div id="ufq-ai-result-expl"></div>
 </div>
 </section>
 
@@ -361,6 +365,12 @@ html[data-calc-side] .split .divider{display:none!important}
 <sc-for list="{{rvSteps}}" as="st" hint-placeholder-count="3"><li><ufq-math text="{{st.t}}"></ufq-math></li></sc-for>
 </ol>
 <p style="margin: 4px 0 0; font-size: 15px; color: rgba(0,48,73,.75)"><b style="color: #C1121F">Tuzoq:</b> {{rvTrap}}</p>
+<sc-if value="{{rvCanSimilar}}" hint-placeholder-val="{{ false }}">
+<div style="margin-top: 6px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center">
+<button type="button" class="ghost" onClick="{{practiceSimilar}}" style="min-height: 38px; background: #FFFFFF">Practice a similar one</button>
+</div>
+<div id="ufq-ai-similar-box"></div>
+</sc-if>
 </section>
 </div>
 </main>
@@ -987,7 +997,7 @@ const big = qs.length > 150;
 const answers = qs.map((x, i) => { const y = ansAll[i]; const ok = okQ(x, y); return { qIdx: i, module: this._mock ? (x.english ? 1 : 2) : undefined, selected: y === undefined ? null : (x.written ? y : 'ABCD'.indexOf(y)), correct: ok, guessed: !!t.guessed[i], changes: this._changes[i] || [], question: big && ok ? { id: x.id } : x.raw }; });
 const subjectIds = [...new Set(qs.map((x) => x.subjectId))];
 window.Ufq.savePractice({ title: this._mock ? this._info.title + (this._mockSec === 'english' ? ' (English)' : this._mockSec === 'math' ? ' (Math)' : '') : (t.title || 'Practice') + ' · ' + qs.length + ' questions', subjectId: !this._mock && subjectIds.length === 1 ? subjectIds[0] : null, subjectTitle: this._mock ? 'SAT' : (t.title || 'Mixed'), score: answers.filter((a) => a.correct).length, total: qs.length, minutes: Math.max(1, Math.round((Date.now() - this._t0) / 60000)), answers })
-.then(() => { if (this._pid) window.Ufq.deleteProgress(this._pid); window.Ufq.toast('Result saved', 'ok'); }).catch((err) => { this.saved = false; window.Ufq.toast('Could not save the result: ' + (err && err.message || 'error')); });
+.then((saved) => { if (saved && saved[0] && saved[0].id) this._savedAttemptId = saved[0].id; if (this._pid) window.Ufq.deleteProgress(this._pid); window.Ufq.toast('Result saved', 'ok'); }).catch((err) => { this.saved = false; window.Ufq.toast('Could not save the result: ' + (err && err.message || 'error')); });
 }
 if (this._mock && t.fsGate) { this._modStart = Date.now(); this._qt = Date.now(); }
 this.setState({ done: true, review: false, fsGate: false });
@@ -1015,6 +1025,33 @@ downloadReportPdf: () => {
   });
 },
 printMockPdf: () => this._printMockPdf(Q, this._mock ? this._info.title : (s.title || 'Practice'), !!s.includeKey),
+explainMyResult: () => {
+  const mount = document.getElementById('ufq-ai-result-expl');
+  if (!mount || !window.UfqAI) return;
+  const attemptId = this._savedAttemptId || (String(this._mock || s.title || 'set') + ':' + satScore + ':' + total + ':' + Math.floor((this._t0 || Date.now()) / 60000));
+  window.UfqAI.renderCard({ title: 'AI Result Summary', bodyText: 'Analyzing your result…', mountEl: mount, reportContext: 'Result summary' });
+  const missedSkills = missed.slice(0, 8).map((m) => m.skill);
+  const stats = {
+    score: isPctPractice ? accN : satScore,
+    total: isPctPractice ? 100 : satScaleMax,
+    minutes: Math.max(1, Math.round(totalT / 60)),
+    domains: skills.map((k) => ({ name: k.name, score: k.score })),
+    missedSkills,
+    modules: logs.map((l) => ({ label: l.label, ok: l.ok, len: l.len }))
+  };
+  window.UfqAI.explainResult(stats, attemptId).then((res) => {
+    const lines = String(res.content || '').split('\n').filter(Boolean).map((ln) => '<p style="margin:0 0 6px">' + window.UfqAI.esc(ln) + '</p>').join('');
+    window.UfqAI.renderCard({
+      title: res.cached ? 'AI Result Summary (cached)' : 'AI Result Summary',
+      bodyHtml: lines || 'No summary returned.',
+      mountEl: mount,
+      reportContext: 'Result summary (' + attemptId + ')'
+    });
+  }).catch((err) => {
+    mount.innerHTML = '';
+    window.Ufq.toast((err && err.message) || 'Could not explain result.');
+  });
+},
 nextTopic: weak.length ? weak[0] + ' · set 2' : 'Circles · set 2',
 showTools: mode !== 'done' && mode !== 'rev',
 showFsGate: !!(this._mock && s.fsGate && testing),
@@ -1056,6 +1093,64 @@ submitLabel: this._mock && s.mockStage < stMax ? 'Finish ' + curModLabel : this.
 retry: () => { if (this._mock) { location.assign('/mock-tests'); return; } this.setState({ q: 0, ans: {}, marked: {}, crossed: {}, review: false, done: false, rev: null }); },
 rvNum: String((s.rev || 0) + 1), rvStem: R.stem, rvStemRaw: R.stemRaw || R.stem, rvHasFig: !!R.fig, rvFig: R.fig || '', rvNote: R.note || '', rvStemP: fr(R.stem), rvOpts: (R.written ? rvOptsW : rvOpts).map((o, i) => Object.assign({}, o, { p: fr(o.v), raw: !R.written && R.optsRaw ? String(R.optsRaw[i]) : o.v })),
 rvVerdict: ry ? (revOk ? 'Correct' : 'Incorrect — you chose ' + ry) : 'Omitted', rvColor: revOk ? '#003049' : '#C1121F',
+rvCanSimilar: !revOk,
+practiceSimilar: () => {
+  const mount = document.getElementById('ufq-ai-similar-box');
+  if (!mount || !window.UfqAI) return;
+  window.UfqAI.renderCard({ title: 'Similar Question', bodyText: 'Generating a similar question…', mountEl: mount, reportContext: 'Similar question' });
+  window.UfqAI.similarQuestion(R).then((sq) => {
+    const wrap = document.createElement('div');
+    const stemEl = document.createElement('p');
+    stemEl.style.cssText = 'margin:0 0 10px;font-weight:500';
+    stemEl.textContent = sq.stem;
+    wrap.appendChild(stemEl);
+    const fb = document.createElement('div');
+    fb.style.cssText = 'margin-top:10px;font-size:13px;display:none';
+    const opts = Array.isArray(sq.options) ? sq.options : [];
+    if (opts.length) {
+      opts.forEach((optText, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.style.cssText = 'display:block;width:100%;text-align:left;padding:9px 12px;margin:6px 0;border-radius:10px;border:1px solid rgba(0,48,73,.18);background:#F4F6F8;color:#003049;cursor:pointer;font:inherit';
+        b.textContent = 'ABCD'[idx] + '. ' + optText;
+        b.onclick = () => {
+          const ok = idx === Number(sq.correct_index);
+          b.style.background = ok ? '#E6F4EA' : '#FDECEC';
+          b.style.borderColor = ok ? '#137333' : '#C1121F';
+          fb.style.display = 'block';
+          fb.innerHTML = '<strong style="color:' + (ok ? '#137333' : '#C1121F') + '">' + (ok ? 'Correct!' : 'Incorrect — Answer: ' + 'ABCD'[Number(sq.correct_index)]) + '</strong> ' + window.UfqAI.esc(sq.explanation || '');
+        };
+        wrap.appendChild(b);
+      });
+    } else {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;gap:8px;align-items:center';
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.placeholder = 'Enter answer…';
+      inp.style.cssText = 'padding:8px 10px;border-radius:10px;border:1px solid rgba(0,48,73,.2);font:inherit';
+      const chk = document.createElement('button');
+      chk.type = 'button';
+      chk.className = 'ufq-ai-btn pri';
+      chk.textContent = 'Check';
+      chk.onclick = () => {
+        const ok = window.Ufq && typeof window.Ufq.isWrittenCorrect === 'function'
+          ? window.Ufq.isWrittenCorrect(inp.value, sq.answer)
+          : inp.value.trim() === String(sq.answer || '').trim();
+        fb.style.display = 'block';
+        fb.innerHTML = '<strong style="color:' + (ok ? '#137333' : '#C1121F') + '">' + (ok ? 'Correct!' : 'Answer: ' + window.UfqAI.esc(sq.answer)) + '</strong> ' + window.UfqAI.esc(sq.explanation || '');
+      };
+      row.appendChild(inp);
+      row.appendChild(chk);
+      wrap.appendChild(row);
+    }
+    wrap.appendChild(fb);
+    window.UfqAI.renderCard({ title: 'Similar Question', bodyEl: wrap, mountEl: mount, reportContext: 'Similar question: ' + sq.stem.slice(0, 80) });
+  }).catch((err) => {
+    mount.innerHTML = '';
+    window.Ufq.toast((err && err.message) || "Couldn't make a reliable one, try again.");
+  });
+},
 rvSteps: (R.explRaw && !R.written ? [R.explRaw] : R.steps).map(t => ({ t, p: [] })), rvTrap: R.trap || 'Check each option against exactly what the question asks.'
 };
 this._submit = V.submit;

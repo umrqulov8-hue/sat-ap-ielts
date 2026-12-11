@@ -843,14 +843,33 @@
     add(tools, btn('lh-pill', 'A−', function () { size = Math.max(15, size - 2); keep(); }), btn('lh-pill', 'A+', function () { size = Math.min(34, size + 2); keep(); }));
     [['paper', 'Paper'], ['sepia', 'Sepia'], ['night', 'Night']].forEach(function (t) { add(tools, btn('lh-pill lh-theme lh-th-' + t[0], t[1], function () { theme = t[0]; keep(); })); });
     var status = el('span', 'lh-bstatus'), pdfBtn = btn('lh-pill', 'PDF', function () { makePdf(b, pdfBtn, status); });
-    add(tools, pdfBtn);
+    var sumBox = el('div');
+    var sumBtn = btn('lh-pill', 'Summarize', function () {
+      if (!window.UfqAI || typeof window.UfqAI.summarizeText !== 'function') return;
+      var raw = (text.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 12000);
+      if (!raw) {
+        if (window.Ufq && window.Ufq.toast) window.Ufq.toast('Wait for the text to load first.');
+        return;
+      }
+      sumBtn.disabled = true;
+      window.UfqAI.renderCard({ title: 'Summary', bodyText: 'Summarizing…', mountEl: sumBox, reportContext: 'Book summary: ' + (b.title || '') });
+      window.UfqAI.summarizeText(raw, { title: b.title || '' }).then(function (res) {
+        sumBtn.disabled = false;
+        window.UfqAI.renderCard({ title: 'Summary', bodyText: res.content || 'No summary returned.', mountEl: sumBox, reportContext: 'Book summary: ' + (b.title || '') });
+      }).catch(function (err) {
+        sumBtn.disabled = false;
+        sumBox.innerHTML = '';
+        if (window.Ufq && window.Ufq.toast) window.Ufq.toast((err && err.message) || 'Could not summarize.');
+      });
+    });
+    add(tools, pdfBtn, sumBtn);
     var prog = el('div', 'lh-rprog'), fill = el('i'); add(prog, fill);
     var sheet = el('article', 'lh-rsheet'), title = el('h1', 'lh-rtitle srf', b.title);
     add(sheet, title, el('p', 'lh-bauthor', b.author || ''));
     var text = el('div', 'lh-rtext'); add(sheet, text);
     var tail = el('div', 'lh-rtail', 'Loading…'); add(sheet, tail);
     var dock = el('div', 'lh-rdock'); add(dock, tools, prog);
-    add(body, dock, status, sheet);
+    add(body, dock, status, sumBox, sheet);
     fit();
     var total = 0, loading = false, ended = false, startOff = saved && saved.off > 0 ? saved.off : 0, chunks = [];
     function loadNext(off) {

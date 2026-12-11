@@ -262,4 +262,19 @@ test.describe('Signed-in routes & API stubs', () => {
     expect(pageErrors).toEqual([]);
     expect(consoleErrors).toEqual([]);
   });
+
+  test('Wave 3 pages (/verify/TEST123, /parent?token=abc, /stories, /statement, /teacher) load cleanly', async ({ page }) => {
+    await mockSupabase(page, { role: 'teacher' });
+    const { pageErrors, consoleErrors } = attachErrorCollectors(page);
+
+    for (const p of ['/verify/TEST123', '/parent?token=abc', '/stories', '/statement', '/teacher']) {
+      const res = await page.goto(p, { waitUntil: 'domcontentloaded' });
+      if (res) expect(res.status()).toBe(200);
+      await page.waitForLoadState('networkidle', { timeout: 3000 }).catch(() => {});
+      const txt = await page.evaluate(() => (document.body ? document.body.innerText.trim() : ''));
+      expect(txt.length).toBeGreaterThan(0);
+    }
+    expect(pageErrors).toEqual([]);
+    expect(consoleErrors).toEqual([]);
+  });
 });

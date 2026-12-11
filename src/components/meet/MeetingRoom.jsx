@@ -83,7 +83,7 @@ function isFriendOnline(f) {
   return f && f.lastSeen !== null && f.lastSeen !== undefined && Number(f.lastSeen) <= 90;
 }
 
-function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChange, onLeave, onDeviceChange, deviceFailure }) {
+function ActiveStage({ roomId, roomTitle, visibility, initialStudyRoom = false, isHost = false, minimized, onMinimizeChange, onLeave, onDeviceChange, deviceFailure }) {
   const connectionState = useConnectionState();
   const participants = useParticipants();
   const { localParticipant } = useLocalParticipant();
@@ -192,6 +192,68 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
       .then(() => sendReactionData(bytes, { reliable: true }))
       .catch(() => setNotice('The reaction was not sent. Press again once the connection is back.'));
   }
+
+  /* Study room shared Pomodoro timer (25/5 default, adjustable by host, synced via LiveKit data channel) */
+  const [pomo, setPomo] = useState(() => ({
+    open: !!initialStudyRoom,
+    running: false,
+    phase: 'focus',
+    workMin: 25,
+    breakMin: 5,
+    remainSec: 25 * 60,
+  }));
+  const reduceMotion = useMemo(() => {
+    try {
+      const mq = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const sv = JSON.parse(localStorage.getItem('ufq_settings') || 'null');
+      return !!(mq || (sv && sv.motion));
+    } catch { return false; }
+  }, []);
+
+  const { send: sendPomodoroData } = useDataChannel('ufq-pomodoro', (msg) => {
+    try {
+      const data = JSON.parse(new TextDecoder().decode(msg.payload));
+      if (data && typeof data.remainSec === 'number') {
+        setPomo((prev) => ({
+          ...prev,
+          open: data.open !== undefined ? !!data.open : true,
+          running: !!data.running,
+          phase: data.phase === 'break' ? 'break' : 'focus',
+          workMin: Number(data.workMin) || 25,
+          breakMin: Number(data.breakMin) || 5,
+          remainSec: Math.max(0, Number(data.remainSec)),
+        }));
+      }
+    } catch { /* ignore */ }
+  });
+
+  function broadcastPomo(next) {
+    setPomo(next);
+    const bytes = new TextEncoder().encode(JSON.stringify(next));
+    Promise.resolve()
+      .then(() => sendPomodoroData(bytes, { reliable: true }))
+      .catch(() => {});
+  }
+
+  useEffect(() => {
+    if (!pomo.open || !pomo.running) return undefined;
+    const iv = setInterval(() => {
+      setPomo((prev) => {
+        if (!prev.running) return prev;
+        if (prev.remainSec > 1) return { ...prev, remainSec: prev.remainSec - 1 };
+        const nextPhase = prev.phase === 'focus' ? 'break' : 'focus';
+        const nextSec = (nextPhase === 'focus' ? prev.workMin : prev.breakMin) * 60;
+        return { ...prev, phase: nextPhase, remainSec: nextSec, running: false };
+      });
+    }, 1000);
+    return () => clearInterval(iv);
+  }, [pomo.open, pomo.running]);
+
+  const fmtPomo = (sec) => {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  };
 
   /* Mini-Meet drag & edge-dock state (defaults to bottom-right right above Music player) */
   const MINI_POS_KEY = 'ufq_meet_mini_pos_v2';
@@ -571,6 +633,15 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
           {connectionState === ConnectionState.Reconnecting && (
             <span className="um-pill reconn">Reconnecting…</span>
           )}
+          <button
+            type="button"
+            className="um-pill"
+            aria-pressed={pomo.open ? 'true' : 'false'}
+            onClick={() => broadcastPomo({ ...pomo, open: !pomo.open })}
+            title="Toggle Study room Pomodoro timer"
+          >
+            <span>{pomo.open ? `Study · ${fmtPomo(pomo.remainSec)}` : 'Study room'}</span>
+          </button>
         </div>
         <button type="button" className="um-pill" onClick={() => setPanel(panel === 'people' ? '' : 'people')}>
           <UsersIcon size={15} />
@@ -774,6 +845,109 @@ function ActiveStage({ roomId, roomTitle, visibility, minimized, onMinimizeChang
       </div>
 
       {sky}
+      {pomo.open && (
+        <div
+          role="region"
+          aria-label="Study room Pomodoro timer"
+          style={{
+            position: 'fixed',
+            top: 66,
+            left: '50%',
+            transform: 'translateX(-50%)',
+            zIndex: 35,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 10,
+            flexWrap: 'wrap',
+            padding: '8px 14px',
+            borderRadius: 999,
+            background: 'rgba(0,48,73,.92)',
+            color: '#FFFFFF',
+            boxShadow: '0 12px 32px -12px rgba(0,0,0,.45)',
+            transition: reduceMotion ? 'none' : 'all .2s ease',
+          }}
+        >
+          <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.08em', color: pomo.phase === 'focus' ? '#F6DDB0' : '#90E0EF' }}>
+            {pomo.phase === 'focus' ? 'Focus' : 'Break'}
+          </span>
+          <b style={{ fontSize: 18, fontVariantNumeric: 'tabular-nums' }}>{fmtPomo(pomo.remainSec)}</b>
+          {isHost && (
+            <>
+              <button
+                type="button"
+                className="um-pill"
+                onClick={() => broadcastPomo({ ...pomo, running: !pomo.running })}
+              >
+                {pomo.running ? 'Pause' : 'Start'}
+              </button>
+              <button
+                type="button"
+                className="um-pill"
+                onClick={() => broadcastPomo({
+                  ...pomo,
+                  running: false,
+                  remainSec: (pomo.phase === 'focus' ? pomo.workMin : pomo.breakMin) * 60,
+                })}
+              >
+                Reset
+              </button>
+              <button
+                type="button"
+                className="um-pill"
+                onClick={() => {
+                  const nextPhase = pomo.phase === 'focus' ? 'break' : 'focus';
+                  broadcastPomo({
+                    ...pomo,
+                    running: false,
+                    phase: nextPhase,
+                    remainSec: (nextPhase === 'focus' ? pomo.workMin : pomo.breakMin) * 60,
+                  });
+                }}
+              >
+                {pomo.phase === 'focus' ? 'Break' : 'Focus'}
+              </button>
+              <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12 }}>
+                <span>Work</span>
+                <input
+                  type="number"
+                  min={5}
+                  max={90}
+                  value={pomo.workMin}
+                  onChange={(e) => {
+                    const wm = Math.max(5, Math.min(90, Number(e.target.value) || 25));
+                    broadcastPomo({
+                      ...pomo,
+                      workMin: wm,
+                      running: false,
+                      remainSec: pomo.phase === 'focus' ? wm * 60 : pomo.remainSec,
+                    });
+                  }}
+                  style={{ width: 48, borderRadius: 8, border: '1px solid rgba(255,255,255,.25)', background: 'rgba(255,255,255,.12)', color: '#fff', padding: '2px 6px', fontSize: 12 }}
+                />
+              </label>
+              <label style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12 }}>
+                <span>Break</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={30}
+                  value={pomo.breakMin}
+                  onChange={(e) => {
+                    const bm = Math.max(1, Math.min(30, Number(e.target.value) || 5));
+                    broadcastPomo({
+                      ...pomo,
+                      breakMin: bm,
+                      running: false,
+                      remainSec: pomo.phase === 'break' ? bm * 60 : pomo.remainSec,
+                    });
+                  }}
+                  style={{ width: 44, borderRadius: 8, border: '1px solid rgba(255,255,255,.25)', background: 'rgba(255,255,255,.12)', color: '#fff', padding: '2px 6px', fontSize: 12 }}
+                />
+              </label>
+            </>
+          )}
+        </div>
+      )}
       <div className="um-banners">{banners}</div>
 
       {trayOpen && (
@@ -889,6 +1063,8 @@ export default function MeetingRoom({
   roomId,
   roomTitle = 'UFQ Meet',
   visibility = 'public',
+  initialStudyRoom = false,
+  isHost = false,
   token,
   serverUrl,
   initialAudio,
@@ -921,6 +1097,8 @@ export default function MeetingRoom({
         roomId={roomId}
         roomTitle={roomTitle}
         visibility={visibility}
+        initialStudyRoom={initialStudyRoom}
+        isHost={isHost}
         minimized={minimized}
         onMinimizeChange={onMinimizeChange}
         onLeave={onLeave}

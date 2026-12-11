@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="/dc/fonts.css"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/Newsreader-normal-latin.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/Newsreader-italic-latin.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/InterTight-normal-latin.woff2"><script src="/dc/config.js"></script><script src="/dc/bridge.js"></script>
+<style>html{scroll-behavior:smooth}html,body{margin:0;background:#FFFFFF}</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ufq — Teacher Dashboard</title>
+<script src="/dc/_runtime/react.js"></script>
+<script src="/dc/_runtime/react-dom.js"></script>
+<script src="/dc/_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+*{box-sizing:border-box}
+::selection{background:#C1121F;color:#FFFFFF}
+a{color:#003049}
+.srf{font-family:'Newsreader','Times New Roman',serif;font-optical-sizing:auto;font-weight:400;letter-spacing:-0.025em}
+.cap{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.mask{display:block;overflow:hidden;padding:.06em 0 .14em;margin:-.06em 0 -.14em}
+.mask>span{display:block}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:0 20px;border-radius:999px;background:#C1121F;color:#FFFFFF!important;text-decoration:none;font:600 14.5px 'Inter Tight',sans-serif;border:0;cursor:pointer;position:relative;overflow:hidden;isolation:isolate;transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+.btn::before{content:"";position:absolute;inset:0;background:#780000;transform:scaleX(0);transform-origin:right;transition:transform .4s cubic-bezier(.16,1,.3,1);z-index:-1}
+.btn:hover::before{transform:scaleX(1);transform-origin:left}
+.btn:active{transform:scale(.98)}
+.btn.navy{background:#003049}.btn.navy::before{background:#0B4A6B}
+.ghost{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:0 14px;border-radius:999px;border:0;background:transparent;box-shadow:inset 0 0 0 1px rgba(0,48,73,.3);color:#003049;font:600 13.5px 'Inter Tight',sans-serif;cursor:pointer;text-decoration:none;transition:box-shadow .25s,background .25s}
+.ghost:hover{box-shadow:inset 0 0 0 1px #003049;background:#F4F6F8}
+@keyframes rise{from{transform:translateY(110%)}to{transform:none}}
+.ld>span{animation:rise 1s cubic-bezier(.16,1,.3,1) both}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+.side a.nv{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 14px;border-radius:12px;text-decoration:none;font-weight:500;font-size:15px;color:rgba(0,48,73,.72);transition:background .3s,color .3s}
+.side a.nv:hover{background:#F4F6F8;color:#003049}
+.side a.nv[aria-current="page"]{background:#003049;color:#FFFFFF}
+.side a.nv svg{flex:none}
+.side.dk{background:#003049;color:#FFFFFF;border-right:0!important;overflow:hidden;isolation:isolate}
+.side.dk>.sbg{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.side.dk .srf{color:#FFFFFF}
+.side.dk a.nv{color:rgba(255,255,255,.74)}
+.side.dk a.nv:hover{background:rgba(255,255,255,.12);color:#FFFFFF}
+.side.dk a.nv[aria-current="page"]{background:#FFFFFF;color:#003049;box-shadow:0 10px 24px -14px rgba(0,0,0,.5)}
+.side.dk .acct{color:#FFFFFF}
+.side.dk .acct:hover{background:rgba(255,255,255,.12)}
+.side.dk .gear{color:rgba(255,255,255,.8)}
+.side.dk .gear:hover{background:#FFFFFF;color:#003049}
+.ownb{margin-left:auto;font:600 9px 'Inter Tight',sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:3px 7px;border-radius:999px;background:rgba(246,221,176,.22);color:#F6DDB0}
+.tcard{border-radius:20px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(0,48,73,.14);padding:20px;display:flex;flex-direction:column;gap:14px}
+.inp{width:100%;min-height:42px;padding:8px 12px;border-radius:12px;border:1px solid rgba(0,48,73,.22);font:500 14.5px 'Inter Tight',sans-serif;color:#003049;background:#FFFFFF;outline:none}
+.inp:focus{border-color:#003049;box-shadow:0 0 0 3px rgba(0,48,73,.08)}
+.seg{min-height:36px;padding:0 14px;border-radius:999px;border:0;background:#F4F6F8;font:600 13px 'Inter Tight',sans-serif;color:#003049;cursor:pointer;transition:background .2s,color .2s}
+.seg[aria-pressed="true"]{background:#003049;color:#FFFFFF}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th,.tbl td{padding:9px 10px;text-align:left;border-bottom:1px solid rgba(0,48,73,.1)}
+.tbl th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:rgba(0,48,73,.65);font-weight:600}
+.hm{display:inline-block;min-width:44px;text-align:center;padding:3px 8px;border-radius:8px;font-weight:600;font-size:12.5px}
+.hm-hi{background:rgba(15,118,110,.14);color:#0F766E}
+.hm-mid{background:rgba(102,155,188,.18);color:#003049}
+.hm-lo{background:rgba(193,18,31,.14);color:#C1121F}
+.hm-na{background:#F4F6F8;color:rgba(0,48,73,.45)}
+@media (max-width: 820px){.shell{grid-template-columns:1fr!important}.side{position:static!important;height:auto!important;flex-direction:row!important;overflow-x:auto;border-right:0!important;border-bottom:1px solid rgba(0,48,73,.1)}.side .sideExtra{display:none!important}.side a.nv{white-space:nowrap;flex:none;padding:0 11px!important;font-size:14px!important}.side{scrollbar-width:none}.side::-webkit-scrollbar{display:none}.tgrid{grid-template-columns:1fr!important}}
+</style>
+</helmet>
+<div class="shell" style="background:#FFFFFF;color:#003049;font-family:'Inter Tight','Helvetica Neue',Arial,sans-serif;font-size:16px;line-height:1.5;min-height:100vh;display:grid;grid-template-columns:248px minmax(0,1fr)">
+<aside class="side dk" style="position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px;padding:22px 16px">
+<div class="sbg" aria-hidden="true"><div style="position:absolute;inset:0;overflow:hidden"><div aria-hidden="true" style="position:absolute;left:-12%;right:-12%;top:0;height:100vh"><img src="/dc/assets/d30958deea0f2c30d185036d50b38dc8.webp" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:25% 50%;opacity:.9"></div><div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,48,73,.5) 0%,rgba(0,48,73,.7) 38%,rgba(0,48,73,.94) 100%)"></div></div></div>
+<a href="/" class="srf" style="text-decoration:none;font-size:32px;font-style:italic;line-height:1.1;padding:0 14px 22px">Ufq.</a>
+<a class="nv" href="/dashboard"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg>Today</a>
+<a class="nv" href="/teacher" aria-current="page"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7l10-4 10 4-10 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path><path d="M6 10v6c0 2 3 3 6 3s6-1 6-3v-6" fill="none" stroke="currentColor" stroke-width="1.8"></path></svg>Teacher</a>
+<a class="nv" href="/practice"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5a1 1 0 0 1 1-1h11l4 4v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM8 9h6M8 13h8M8 17h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>Practice</a>
+<a class="nv" href="/mock-tests"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="1.8"></circle><path d="M12 9v4l2 2M10 2h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>Mock tests</a>
+<a class="nv" href="/admin"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>Admin<span class="ownb">Staff</span></a>
+<div class="sideExtra" style="margin-top:auto;display:flex;flex-direction:column;gap:12px">
+<a class="nv" href="/help"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"></circle><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.2v.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>Help</a>
+<div style="display:flex;align-items:center;gap:6px">
+<a href="/profile" class="acct" style="flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:8px 6px;border-radius:14px;text-decoration:none"><span aria-hidden="true" style="flex:none;width:38px;height:38px;border-radius:50%;background:#F6DDB0;color:#003049;display:grid;place-items:center;font-weight:600">T</span><span style="display:flex;flex-direction:column;line-height:1.25;min-width:0"><span style="font-weight:600;font-size:14px">Profile</span></span></a>
+<a href="/settings" class="gear" aria-label="Settings" style="flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></a>
+</div>
+</div>
+</aside>
+
+<main style="padding:clamp(20px,2.6vw,36px);display:flex;flex-direction:column;gap:22px;min-width:0">
+<header style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+<div style="display:flex;flex-direction:column;gap:6px">
+<span class="cap" style="color:#669BBC">Teacher Portal</span>
+<h1 class="srf" style="margin:0;font-size:clamp(34px,4vw,56px);line-height:1"><span class="mask ld"><span>Class <em style="color:#C1121F">dashboard.</em></span></span></h1>
+</div>
+<sc-if value="{{hasActiveClass}}" hint-placeholder-val="{{ false }}">
+<button type="button" class="ghost" onClick="{{exportCsv}}">Export CSV</button>
+</sc-if>
+</header>
+
+<sc-if value="{{loading}}" hint-placeholder-val="{{ true }}">
+<div style="padding:32px;border-radius:20px;background:#F4F6F8;color:rgba(0,48,73,.7)">Loading teacher workspace…</div>
+</sc-if>
+
+<sc-if value="{{denied}}" hint-placeholder-val="{{ false }}">
+<div style="padding:32px;border-radius:24px;background:#F4F6F8;display:flex;flex-direction:column;gap:12px;align-items:flex-start">
+<span class="cap" style="color:#C1121F">Teacher access required</span>
+<h2 class="srf" style="margin:0;font-size:28px">Sign in with a teacher or admin account.</h2>
+<p style="margin:0;color:rgba(0,48,73,.72);font-size:15px">Only accounts with the teacher, admin, or owner role can manage classes and view student results.</p>
+<a href="/dashboard" class="btn navy">Back to Today →</a>
+</div>
+</sc-if>
+
+<sc-if value="{{allowed}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:20px">
+
+<!-- F27: Classes bar & Create class -->
+<section class="tcard">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+<div>
+<span class="cap" style="color:#669BBC">F27 · Your Classes</span>
+<h2 class="srf" style="margin:4px 0 0;font-size:24px">Classes &amp; join codes</h2>
+</div>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+<input type="text" class="inp" style="width:220px" placeholder="New class name (e.g. SAT Fall A)" value="{{newClassName}}" onInput="{{onNewClassName}}">
+<button type="button" class="btn" onClick="{{createClass}}">Create class</button>
+</div>
+</div>
+<sc-if value="{{hasClasses}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+<sc-for list="{{classTabs}}" as="c" hint-placeholder-count="2">
+<button type="button" class="seg" aria-pressed="{{c.on}}" onClick="{{c.pick}}">{{c.label}}</button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{noClasses}}" hint-placeholder-val="{{ false }}">
+<p style="margin:0;color:rgba(0,48,73,.65);font-size:14.5px">No classes yet. Create one above to get a 6-character join code for your students.</p>
+</sc-if>
+<sc-if value="{{hasActiveClass}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;border-radius:14px;background:#F4F6F8">
+<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+<span style="font-weight:600">{{activeClassName}}</span>
+<span class="cap" style="padding:4px 10px;border-radius:999px;background:#003049;color:#FFFFFF">Code: {{activeClassCode}}</span>
+<button type="button" class="ghost" style="min-height:32px;font-size:12.5px" onClick="{{copyJoinCode}}">Copy code</button>
+<span style="font-size:13.5px;color:rgba(0,48,73,.7)">{{memberCount}} student(s)</span>
+</div>
+<button type="button" class="ghost" style="min-height:32px;font-size:12.5px;color:#C1121F;box-shadow:inset 0 0 0 1px rgba(193,18,31,.3)" onClick="{{deleteClass}}">Delete class</button>
+</div>
+</sc-if>
+</section>
+
+<sc-if value="{{hasActiveClass}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:20px">
+
+<!-- F28: Assign Homework -->
+<section class="tcard">
+<span class="cap" style="color:#669BBC">F28 · Homework</span>
+<h2 class="srf" style="margin:0;font-size:24px">Assign homework</h2>
+<div class="tgrid" style="display:grid;grid-template-columns:150px 1fr 160px 170px auto;gap:10px;align-items:center">
+<select class="inp" value="{{hwKind}}" onChange="{{onHwKind}}">
+<option value="practice">Practice set</option>
+<option value="mock">Mock test</option>
+<option value="video">Video lesson</option>
+<option value="vocab">Vocab unit</option>
+</select>
+<input type="text" class="inp" placeholder="Title (e.g. Linear Equations · 15 medium Qs)" value="{{hwTitle}}" onInput="{{onHwTitle}}">
+<input type="text" class="inp" placeholder="Spec / skill (optional)" value="{{hwSpec}}" onInput="{{onHwSpec}}">
+<input type="date" class="inp" value="{{hwDue}}" onChange="{{onHwDue}}">
+<button type="button" class="btn navy" onClick="{{createAssignment}}">Assign</button>
+</div>
+<sc-if value="{{hasAssignments}}" hint-placeholder-val="{{ false }}">
+<div style="overflow-x:auto">
+<table class="tbl">
+<thead><tr><th>Type</th><th>Title</th><th>Spec</th><th>Due</th><th>Completed</th><th></th></tr></thead>
+<tbody>
+<sc-for list="{{assignmentRows}}" as="a" hint-placeholder-count="2">
+<tr>
+<td><span class="cap" style="padding:3px 8px;border-radius:999px;background:#F4F6F8">{{a.kind}}</span></td>
+<td style="font-weight:600">{{a.title}}</td>
+<td style="color:rgba(0,48,73,.7)">{{a.specText}}</td>
+<td>{{a.dueText}}</td>
+<td>{{a.doneText}}</td>
+<td><button type="button" class="ghost" style="min-height:30px;font-size:12px;color:#C1121F" onClick="{{a.remove}}">Remove</button></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</sc-if>
+</section>
+
+<!-- F29: Needs Help + Domain Mastery Heatmap + Recent Mocks -->
+<div class="tgrid" style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
+<section class="tcard">
+<span class="cap" style="color:#C1121F">F29 · Needs Help</span>
+<h2 class="srf" style="margin:0;font-size:24px">Students needing attention</h2>
+<sc-if value="{{hasNeedsHelp}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{needsHelpRows}}" as="n" hint-placeholder-count="2">
+<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(193,18,31,.06)">
+<div>
+<div style="font-weight:600;font-size:14.5px">{{n.name}}</div>
+<div style="font-size:12.5px;color:rgba(0,48,73,.7)">{{n.reason}}</div>
+</div>
+<span class="cap" style="color:#C1121F">{{n.badge}}</span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{noNeedsHelp}}" hint-placeholder-val="{{ false }}">
+<p style="margin:0;color:rgba(0,48,73,.65);font-size:14px">All students in this class are active and above 60% average mastery.</p>
+</sc-if>
+</section>
+
+<section class="tcard">
+<span class="cap" style="color:#669BBC">F29 · Recent Mocks</span>
+<h2 class="srf" style="margin:0;font-size:24px">Recent student tests</h2>
+<sc-if value="{{hasRecentMocks}}" hint-placeholder-val="{{ false }}">
+<div style="overflow-x:auto">
+<table class="tbl">
+<thead><tr><th>Student</th><th>Test</th><th>Score</th><th>Date</th></tr></thead>
+<tbody>
+<sc-for list="{{recentMockRows}}" as="m" hint-placeholder-count="3">
+<tr>
+<td style="font-weight:600">{{m.student}}</td>
+<td>{{m.title}}</td>
+<td>{{m.score}}</td>
+<td style="color:rgba(0,48,73,.65)">{{m.when}}</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</sc-if>
+<sc-if value="{{noRecentMocks}}" hint-placeholder-val="{{ false }}">
+<p style="margin:0;color:rgba(0,48,73,.65);font-size:14px">No practice or mock tests recorded by members yet.</p>
+</sc-if>
+</section>
+</div>
+
+<section class="tcard">
+<span class="cap" style="color:#669BBC">F29 · Mastery Heat-Map</span>
+<h2 class="srf" style="margin:0;font-size:24px">Students × domain mastery &amp; homework</h2>
+<sc-if value="{{hasMembers}}" hint-placeholder-val="{{ false }}">
+<div style="overflow-x:auto">
+<table class="tbl">
+<thead>
+<tr>
+<th>Student</th>
+<th>Homework</th>
+<sc-for list="{{domainCols}}" as="d" hint-placeholder-count="4">
+<th>{{d.title}}</th>
+</sc-for>
+</tr>
+</thead>
+<tbody>
+<sc-for list="{{heatmapRows}}" as="r" hint-placeholder-count="3">
+<tr>
+<td style="font-weight:600">{{r.name}}</td>
+<td>{{r.hwText}}</td>
+<sc-for list="{{r.cells}}" as="cell" hint-placeholder-count="4">
+<td><span class="{{cell.cls}}">{{cell.val}}</span></td>
+</sc-for>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</sc-if>
+<sc-if value="{{noMembers}}" hint-placeholder-val="{{ false }}">
+<p style="margin:0;color:rgba(0,48,73,.65);font-size:14px">Share the 6-character join code above so students can join this class.</p>
+</sc-if>
+</section>
+
+<!-- F30: Private Teacher Notes -->
+<section class="tcard">
+<span class="cap" style="color:#669BBC">F30 · Private Teacher Notes</span>
+<h2 class="srf" style="margin:0;font-size:24px">Write a private note to a student</h2>
+<div class="tgrid" style="display:grid;grid-template-columns:1fr 150px 1fr;gap:10px">
+<select class="inp" value="{{noteStudentId}}" onChange="{{onNoteStudent}}">
+<option value="">Select student…</option>
+<sc-for list="{{memberOptions}}" as="opt" hint-placeholder-count="2">
+<option value="{{opt.id}}">{{opt.name}}</option>
+</sc-for>
+</select>
+<select class="inp" value="{{noteKind}}" onChange="{{onNoteKind}}">
+<option value="assignment">Assignment</option>
+<option value="attempt">Attempt</option>
+</select>
+<input type="text" class="inp" placeholder="Target ID (assignment or test ID)" value="{{noteTargetId}}" onInput="{{onNoteTargetId}}">
+</div>
+<div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap">
+<textarea class="inp" rows="2" style="flex:1;min-width:240px" placeholder="Private feedback (up to 1000 characters)…" value="{{noteText}}" onInput="{{onNoteText}}"></textarea>
+<button type="button" class="btn" onClick="{{saveNote}}">Send note</button>
+</div>
+<sc-if value="{{hasNotes}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:8px;margin-top:6px">
+<sc-for list="{{noteRows}}" as="nt" hint-placeholder-count="2">
+<div style="padding:10px 12px;border-radius:12px;background:#F4F6F8;font-size:13.5px">
+<div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px">
+<b>{{nt.student}} · {{nt.kind}} ({{nt.target}})</b>
+<span style="color:rgba(0,48,73,.55);font-size:12px">{{nt.when}}</span>
+</div>
+<div>{{nt.note}}</div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+</section>
+
+</div>
+</sc-if>
+</div>
+</sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      loading: true,
+      allowed: false,
+      denied: false,
+      classes: [],
+      activeClassId: '',
+      newClassName: '',
+      members: [],
+      subjects: [],
+      scores: [],
+      mocks: [],
+      assignments: [],
+      statuses: [],
+      notes: [],
+      hwKind: 'practice',
+      hwTitle: '',
+      hwSpec: '',
+      hwDue: '',
+      noteStudentId: '',
+      noteKind: 'assignment',
+      noteTargetId: '',
+      noteText: ''
+    };
+    this.init();
+  }
+  init() {
+    const u = window.Ufq && window.Ufq.user && window.Ufq.user();
+    if (!u || !u.id) { this.setState({ loading: false, denied: true }); return; }
+    Promise.all([
+      window.Ufq.rest('/rest/v1/profiles?select=role&id=eq.' + encodeURIComponent(u.id)),
+      window.Ufq.subjects().catch(() => [])
+    ]).then(([prof, subs]) => {
+      const role = prof && prof[0] && prof[0].role;
+      if (!['teacher', 'admin', 'owner'].includes(role)) {
+        this.setState({ loading: false, denied: true });
+        return;
+      }
+      this.setState({ allowed: true, subjects: (subs || []).slice(0, 8) });
+      return this.loadClasses();
+    }).catch(() => this.setState({ loading: false, denied: true }));
+  }
+  loadClasses() {
+    const u = window.Ufq.user();
+    return window.Ufq.rest('/rest/v1/classes?select=id,name,code,created_at&teacher_id=eq.' + encodeURIComponent(u.id) + '&order=created_at.desc').then((rows) => {
+      const list = rows || [];
+      const activeId = (this.state.activeClassId && list.some((c) => c.id === this.state.activeClassId))
+        ? this.state.activeClassId
+        : (list[0] ? list[0].id : '');
+      this.setState({ loading: false, classes: list, activeClassId: activeId });
+      if (activeId) return this.loadClassDetail(activeId);
+    }).catch(() => this.setState({ loading: false }));
+  }
+  loadClassDetail(classId) {
+    if (!classId) return;
+    return Promise.all([
+      window.Ufq.rest('/rest/v1/class_members?select=user_id,joined_at&class_id=eq.' + encodeURIComponent(classId)),
+      window.Ufq.rest('/rest/v1/assignments?select=id,kind,title,spec,due_at,created_at&class_id=eq.' + encodeURIComponent(classId) + '&order=created_at.desc'),
+      window.Ufq.rest('/rest/v1/teacher_notes?select=id,student_id,target_kind,target_id,note,created_at&order=created_at.desc&limit=30').catch(() => [])
+    ]).then(([memRows, hwRows, noteRows]) => {
+      const uids = (memRows || []).map((m) => m.user_id);
+      const hwIds = (hwRows || []).map((a) => a.id);
+      if (!uids.length) {
+        this.setState({ members: [], scores: [], mocks: [], assignments: hwRows || [], statuses: [], notes: noteRows || [] });
+        return;
+      }
+      const inUids = 'in.(' + uids.map((x) => encodeURIComponent(x)).join(',') + ')';
+      const statusReq = hwIds.length
+        ? window.Ufq.rest('/rest/v1/assignment_status?select=assignment_id,user_id,completed_at,score,total&assignment_id=in.(' + hwIds.map((x) => encodeURIComponent(x)).join(',') + ')').catch(() => [])
+        : Promise.resolve([]);
+      return Promise.all([
+        window.Ufq.rest('/rest/v1/profiles?select=id,display_name&id=' + inUids).catch(() => []),
+        window.Ufq.rest('/rest/v1/user_scores?select=user_id,subject_id,score,max_score,last_updated&user_id=' + inUids).catch(() => []),
+        window.Ufq.rest('/rest/v1/practice_tests?select=id,user_id,title,subject,score,total,taken_at&user_id=' + inUids + '&order=taken_at.desc&limit=40').catch(() => []),
+        statusReq
+      ]).then(([profs, sc, mk, st]) => {
+        const nameMap = {};
+        (profs || []).forEach((p) => { nameMap[p.id] = p.display_name || 'Student'; });
+        const members = (memRows || []).map((m) => ({
+          id: m.user_id,
+          name: nameMap[m.user_id] || 'Student',
+          joined_at: m.joined_at
+        }));
+        this.setState({
+          members,
+          scores: sc || [],
+          mocks: mk || [],
+          assignments: hwRows || [],
+          statuses: st || [],
+          notes: noteRows || []
+        });
+      });
+    });
+  }
+  genCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let out = '';
+    for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+    return out;
+  }
+  createClass() {
+    const u = window.Ufq.user();
+    const name = (this.state.newClassName || '').trim();
+    if (!name) { window.Ufq.toast('Enter a class name.', 'err'); return; }
+    const code = this.genCode();
+    window.Ufq.rest('/rest/v1/classes', {
+      method: 'POST',
+      headers: { Prefer: 'return=representation' },
+      body: JSON.stringify({ teacher_id: u.id, name: name.slice(0, 80), code })
+    }).then((rows) => {
+      const created = rows && rows[0];
+      window.Ufq.toast('Class created: ' + code, 'ok');
+      this.setState({ newClassName: '', activeClassId: created ? created.id : this.state.activeClassId });
+      return this.loadClasses();
+    }).catch((err) => window.Ufq.toast(err.message || 'Could not create class.'));
+  }
+  deleteClass() {
+    const id = this.state.activeClassId;
+    if (!id || !window.confirm('Delete this class and its assignments?')) return;
+    window.Ufq.rest('/rest/v1/classes?id=eq.' + encodeURIComponent(id), {
+      method: 'DELETE',
+      headers: { Prefer: 'return=minimal' }
+    }).then(() => {
+      window.Ufq.toast('Class deleted.', 'ok');
+      this.setState({ activeClassId: '' });
+      return this.loadClasses();
+    }).catch((err) => window.Ufq.toast(err.message || 'Could not delete class.'));
+  }
+  createAssignment() {
+    const u = window.Ufq.user();
+    const classId = this.state.activeClassId;
+    const title = (this.state.hwTitle || '').trim();
+    if (!classId || !title) { window.Ufq.toast('Enter a homework title.', 'err'); return; }
+    const dueAt = this.state.hwDue ? new Date(this.state.hwDue + 'T23:59:00').toISOString() : null;
+    const specText = (this.state.hwSpec || '').trim();
+    window.Ufq.rest('/rest/v1/assignments', {
+      method: 'POST',
+      headers: { Prefer: 'return=representation' },
+      body: JSON.stringify({
+        class_id: classId,
+        teacher_id: u.id,
+        kind: this.state.hwKind,
+        title,
+        spec: specText ? { note: specText } : {},
+        due_at: dueAt
+      })
+    }).then(() => {
+      window.Ufq.toast('Homework assigned.', 'ok');
+      this.setState({ hwTitle: '', hwSpec: '', hwDue: '' });
+      return this.loadClassDetail(classId);
+    }).catch((err) => window.Ufq.toast(err.message || 'Could not assign homework.'));
+  }
+  removeAssignment(id) {
+    window.Ufq.rest('/rest/v1/assignments?id=eq.' + encodeURIComponent(id), {
+      method: 'DELETE',
+      headers: { Prefer: 'return=minimal' }
+    }).then(() => {
+      window.Ufq.toast('Assignment removed.', 'ok');
+      return this.loadClassDetail(this.state.activeClassId);
+    }).catch((err) => window.Ufq.toast(err.message || 'Could not remove assignment.'));
+  }
+  saveNote() {
+    const u = window.Ufq.user();
+    const sid = this.state.noteStudentId;
+    const tid = (this.state.noteTargetId || '').trim() || 'general';
+    const note = (this.state.noteText || '').trim();
+    if (!sid || !note) { window.Ufq.toast('Pick a student and write a note.', 'err'); return; }
+    window.Ufq.rest('/rest/v1/teacher_notes', {
+      method: 'POST',
+      headers: { Prefer: 'return=representation' },
+      body: JSON.stringify({
+        teacher_id: u.id,
+        student_id: sid,
+        target_kind: this.state.noteKind,
+        target_id: tid,
+        note: note.slice(0, 1000)
+      })
+    }).then(() => {
+      window.Ufq.toast('Private note sent.', 'ok');
+      this.setState({ noteText: '', noteTargetId: '' });
+      return this.loadClassDetail(this.state.activeClassId);
+    }).catch((err) => window.Ufq.toast(err.message || 'Could not send note.'));
+  }
+  exportCsv() {
+    const s = this.state;
+    const cls = s.classes.find((c) => c.id === s.activeClassId);
+    const cols = ['Student', 'Homework Done', 'Total Homework'].concat(s.subjects.map((sub) => sub.title));
+    const lines = [cols.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(',')];
+    s.members.forEach((m) => {
+      const done = s.statuses.filter((st) => st.user_id === m.id).length;
+      const row = [m.name, done, s.assignments.length].concat(s.subjects.map((sub) => {
+        const sc = s.scores.find((x) => x.user_id === m.id && x.subject_id === sub.id);
+        return sc ? Math.round((sc.score / (sc.max_score || 800)) * 100) + '%' : '';
+      }));
+      lines.push(row.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(','));
+    });
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = ((cls && cls.name) || 'class').replace(/[^a-z0-9_-]+/gi, '_') + '_results.csv';
+    a.click();
+  }
+  renderVals() {
+    const s = this.state;
+    const activeCls = s.classes.find((c) => c.id === s.activeClassId) || null;
+    const nameMap = {};
+    s.members.forEach((m) => { nameMap[m.id] = m.name; });
+    const nowMs = Date.now();
+    const sevenDays = 7 * 86400000;
+
+    const heatmapRows = s.members.map((m) => {
+      const doneCount = s.statuses.filter((st) => st.user_id === m.id).length;
+      const cells = s.subjects.map((sub) => {
+        const sc = s.scores.find((x) => x.user_id === m.id && x.subject_id === sub.id);
+        if (!sc) return { cls: 'hm hm-na', val: '—' };
+        const pct = Math.round((sc.score / (sc.max_score || 800)) * 100);
+        return {
+          cls: pct >= 75 ? 'hm hm-hi' : pct >= 55 ? 'hm hm-mid' : 'hm hm-lo',
+          val: pct + '%'
+        };
+      });
+      return { name: m.name, hwText: doneCount + '/' + s.assignments.length, cells };
+    });
+
+    const needsHelpRows = [];
+    s.members.forEach((m) => {
+      const mScores = s.scores.filter((x) => x.user_id === m.id);
+      const avgPct = mScores.length
+        ? Math.round(mScores.reduce((acc, x) => acc + (x.score / (x.max_score || 800)) * 100, 0) / mScores.length)
+        : null;
+      const latestTest = s.mocks.find((mk) => mk.user_id === m.id);
+      const latestScore = mScores.reduce((mx, x) => Math.max(mx, x.last_updated ? new Date(x.last_updated).getTime() : 0), 0);
+      const latestActivity = Math.max(latestTest ? new Date(latestTest.taken_at).getTime() : 0, latestScore);
+      const inactive = latestActivity > 0 ? (nowMs - latestActivity > sevenDays) : (nowMs - new Date(m.joined_at).getTime() > sevenDays);
+      if ((avgPct !== null && avgPct < 60) || inactive) {
+        needsHelpRows.push({
+          name: m.name,
+          reason: (avgPct !== null && avgPct < 60 ? 'Avg mastery ' + avgPct + '%' : 'No recent mastery') + (inactive ? ' · Inactive 7+ days' : ''),
+          badge: avgPct !== null && avgPct < 60 ? avgPct + '%' : '7d+'
+        });
+      }
+    });
+
+    const assignmentRows = s.assignments.map((a) => ({
+      kind: a.kind,
+      title: a.title,
+      specText: (a.spec && a.spec.note) || '—',
+      dueText: a.due_at ? new Date(a.due_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'No due date',
+      doneText: s.statuses.filter((st) => st.assignment_id === a.id).length + '/' + s.members.length,
+      remove: () => this.removeAssignment(a.id)
+    }));
+
+    const recentMockRows = s.mocks.slice(0, 12).map((mk) => ({
+      student: nameMap[mk.user_id] || 'Student',
+      title: mk.title || mk.subject || 'Practice test',
+      score: (mk.score != null ? mk.score : '—') + (mk.total ? '/' + mk.total : ''),
+      when: mk.taken_at ? new Date(mk.taken_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''
+    }));
+
+    const noteRows = s.notes.filter((n) => !s.members.length || nameMap[n.student_id]).slice(0, 10).map((n) => ({
+      student: nameMap[n.student_id] || 'Student',
+      kind: n.target_kind,
+      target: n.target_id,
+      note: n.note,
+      when: n.created_at ? new Date(n.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''
+    }));
+
+    return {
+      loading: s.loading,
+      denied: !s.loading && s.denied,
+      allowed: !s.loading && s.allowed,
+      hasClasses: s.classes.length > 0,
+      noClasses: s.classes.length === 0,
+      hasActiveClass: !!activeCls,
+      activeClassName: activeCls ? activeCls.name : '',
+      activeClassCode: activeCls ? activeCls.code : '',
+      memberCount: s.members.length,
+      hasMembers: s.members.length > 0,
+      noMembers: s.members.length === 0,
+      hasAssignments: s.assignments.length > 0,
+      hasNeedsHelp: needsHelpRows.length > 0,
+      noNeedsHelp: needsHelpRows.length === 0,
+      hasRecentMocks: recentMockRows.length > 0,
+      noRecentMocks: recentMockRows.length === 0,
+      hasNotes: noteRows.length > 0,
+      classTabs: s.classes.map((c) => ({
+        label: c.name + ' (' + c.code + ')',
+        on: c.id === s.activeClassId ? 'true' : 'false',
+        pick: () => { this.setState({ activeClassId: c.id }); this.loadClassDetail(c.id); }
+      })),
+      domainCols: s.subjects.map((sub) => ({ title: sub.title })),
+      heatmapRows,
+      needsHelpRows,
+      assignmentRows,
+      recentMockRows,
+      memberOptions: s.members.map((m) => ({ id: m.id, name: m.name })),
+      noteRows,
+      newClassName: s.newClassName,
+      hwKind: s.hwKind,
+      hwTitle: s.hwTitle,
+      hwSpec: s.hwSpec,
+      hwDue: s.hwDue,
+      noteStudentId: s.noteStudentId,
+      noteKind: s.noteKind,
+      noteTargetId: s.noteTargetId,
+      noteText: s.noteText,
+      onNewClassName: (e) => this.setState({ newClassName: e.target.value }),
+      createClass: () => this.createClass(),
+      copyJoinCode: () => {
+        if (!activeCls) return;
+        navigator.clipboard && navigator.clipboard.writeText(activeCls.code);
+        window.Ufq.toast('Copied ' + activeCls.code, 'ok');
+      },
+      deleteClass: () => this.deleteClass(),
+      exportCsv: () => this.exportCsv(),
+      onHwKind: (e) => this.setState({ hwKind: e.target.value }),
+      onHwTitle: (e) => this.setState({ hwTitle: e.target.value }),
+      onHwSpec: (e) => this.setState({ hwSpec: e.target.value }),
+      onHwDue: (e) => this.setState({ hwDue: e.target.value }),
+      createAssignment: () => this.createAssignment(),
+      onNoteStudent: (e) => this.setState({ noteStudentId: e.target.value }),
+      onNoteKind: (e) => this.setState({ noteKind: e.target.value }),
+      onNoteTargetId: (e) => this.setState({ noteTargetId: e.target.value }),
+      onNoteText: (e) => this.setState({ noteText: e.target.value }),
+      saveNote: () => this.saveNote()
+    };
+  }
+}
+</script>
+</body>
+</html>

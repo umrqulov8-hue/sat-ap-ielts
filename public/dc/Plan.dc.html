@@ -195,6 +195,15 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 </div>
 <p class="swap" style="margin: 0; max-width: 720px; color: rgba(0,48,73,.75)">{{phaseNote}}</p>
 </div>
+<sc-if value="{{hasTopMistake}}" hint-placeholder-val="{{ false }}">
+<div class="tile ti" style="background: #EEF2F5; color: #003049; padding: 14px 18px; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap">
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+<span class="cap" style="padding: 3px 9px; border-radius: 999px; background: #003049; color: #FFFFFF; font-size: 11px">Mistake focus</span>
+<span style="font-weight: 600; font-size: 15px">{{topMistakeTip}}</span>
+</div>
+<a href="/mistakes" class="lnk">Open mistake log</a>
+</div>
+</sc-if>
 
 <section style="display: flex; flex-direction: column; gap: 6px">
 <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; border-top: 1px solid #003049; padding: 18px 0 10px">
@@ -227,9 +236,27 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
 class Component extends DCLogic {
-constructor(props) { super(props); this.state = { open: 0, phase: null, R: null };
+constructor(props) { super(props); this.state = { open: 0, phase: null, R: null, topMistake: '' };
 const off = window.Ufq.cover('Building your plan…');
-window.Ufq.dashboard(false, (R) => this.setState({ R })).then((R) => { const pl = window.Ufq.plan(R); off(); this.setState({ R, open: pl.week - 1 }); }).catch(() => { window.Ufq?.toast?.('Could not load study plan.'); off(); }); }
+const u = window.Ufq.user && window.Ufq.user();
+const tagsP = u && u.id
+  ? window.Ufq.rest('/rest/v1/mistake_tags?select=mistake_type&user_id=eq.' + encodeURIComponent(u.id)).catch(() => [])
+  : Promise.resolve([]);
+Promise.all([
+  window.Ufq.dashboard(false, (R) => this.setState({ R })),
+  tagsP
+]).then(([R, tagRows]) => {
+  const pl = window.Ufq.plan(R);
+  const counts = {};
+  (Array.isArray(tagRows) ? tagRows : []).forEach((r) => {
+    if (r && r.mistake_type) counts[r.mistake_type] = (counts[r.mistake_type] || 0) + 1;
+  });
+  let topMistake = '';
+  let best = 0;
+  Object.keys(counts).forEach((k) => { if (counts[k] > best) { best = counts[k]; topMistake = k; } });
+  off();
+  this.setState({ R, open: pl.week - 1, topMistake });
+}).catch(() => { window.Ufq?.toast?.('Could not load study plan.'); off(); }); }
 renderVals() {
 const s = this.state;
 const PH = [['Foundation', 'Weeks 1–4', 'Close the widest gaps first: Geometry, Problem-Solving and systems of equations. One mock early to set your baseline.'], ['Build', 'Weeks 5–9', 'Mixed practice across all four domains, harder second-module questions, a mock every other week.'], ['Sharpen', 'Weeks 10–13', 'Timed modules, pace work and the mistake log. Two full mocks under test conditions.'], ['Taper', 'Week 14', 'Light review only. Sleep, logistics, a calm final day.']];
@@ -276,7 +303,15 @@ toggle: () => this.setState({ open: this.state.open === i ? -1 : i })
 };
 });
 const mark = ((cur + 0.5) / total * 100).toFixed(2) + '%';
-return { phases, weeks, cols, mark, phaseNote: PH[shown][2], totalWeeks: String(plan.total), weekNo: String(plan.week) };
+const MISTAKE_TIPS = {
+  'Misread': 'Most misses are misreads \u2192 slow down on the stem and underline what is asked.',
+  'Calculation': 'Most misses are calculation slips \u2192 write out one extra step and re-check signs.',
+  "Didn't know": 'Most misses are concept gaps \u2192 review the matching lesson before another timed set.',
+  'Ran out of time': 'Most misses are time pressure \u2192 flag and skip after 75 seconds, then return.',
+  'Guessed wrong': 'Most misses are guesses \u2192 cross out two wrong choices before committing.'
+};
+const topMistakeTip = s.topMistake ? (MISTAKE_TIPS[s.topMistake] || ('Top mistake type: ' + s.topMistake)) : '';
+return { phases, weeks, cols, mark, phaseNote: PH[shown][2], totalWeeks: String(plan.total), weekNo: String(plan.week), hasTopMistake: !!topMistakeTip, topMistakeTip };
 }
 }
 </script>

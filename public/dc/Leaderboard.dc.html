@@ -630,6 +630,44 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <p style="margin: 0; font-size: 13px; color: rgba(0,48,73,.6)">{{rule}}</p>
 </sc-if>
 
+<sc-if value="{{isLeague}}" hint-placeholder-val="{{ false }}">
+<section style="display: flex; flex-direction: column; gap: 14px" aria-label="Weekly XP League">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 18px 22px; border-radius: 20px; background: #003049; color: #FFFFFF">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span class="cap" style="color: #F6DDB0">Weekly XP League</span>
+<span class="srf" style="font-size: clamp(28px, 3.2vw, 38px); line-height: 1.05">{{leagueTier}} Tier <span style="font-size: 16px; opacity: .75; font-family: 'Inter Tight', sans-serif">· Cohort #{{leagueCohort}}</span></span>
+</div>
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="font-size: 14px; color: rgba(255,255,255,.85)">{{leagueOptLabel}}</span>
+<button type="button" role="switch" class="swi" aria-checked="{{leagueOptOn}}" aria-label="Join weekly league" onClick="{{toggleLeagueOpt}}"></button>
+</div>
+</div>
+<p style="margin: 0; font-size: 13px; color: rgba(0,48,73,.7)">Top 5 promote up a tier every Monday 00:00 Tashkent. Bottom 5 relegate down a tier (except Bronze).</p>
+<sc-if value="{{leagueEmpty}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 24px; border-radius: 20px; background: #F4F6F8; color: rgba(0,48,73,.75); font-size: 15px">No opted-in members in this cohort yet. Turn on the league toggle above to join!</div>
+</sc-if>
+<sc-if value="{{leagueHasRows}}" hint-placeholder-val="{{ false }}">
+<section class="lblist" aria-label="League standings">
+<sc-for list="{{leagueRows}}" as="lr" hint-placeholder-count="5">
+<div class="lbrow" data-me="{{lr.meS}}" style="border-left: 4px solid {{lr.zoneColor}}">
+<span class="srf" style="font-size: 20px">{{lr.rank}}</span>
+<span style="display: flex; align-items: center; gap: 10px; min-width: 0">
+<span class="av sm" style="background: {{lr.bg}}; color: {{lr.fg}}">{{lr.ini}}</span>
+<span style="font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{lr.name}}</span>
+<sc-if value="{{lr.isMe}}" hint-placeholder-val="{{ false }}"><span class="pill2" style="background: #C1121F; color: #FFFFFF; padding: 2px 8px">You</span></sc-if>
+<sc-if value="{{lr.isPromo}}" hint-placeholder-val="{{ false }}"><span class="pill2 hide-xs" style="background: #E8F5E9; color: #1B5E20; padding: 2px 8px">Promotion zone</span></sc-if>
+<sc-if value="{{lr.isReleg}}" hint-placeholder-val="{{ false }}"><span class="pill2 hide-xs" style="background: #FDECEA; color: #C1121F; padding: 2px 8px">Relegation zone</span></sc-if>
+</span>
+<span class="lbbar hide-xs"><span style="transform: scaleX({{lr.w}})"></span></span>
+<span class="dlt" style="color: {{lr.zoneColor}}">{{lr.zoneTag}}</span>
+<span style="text-align: right; font-weight: 600">{{lr.xp}} XP</span>
+</div>
+</sc-for>
+</section>
+</sc-if>
+</section>
+</sc-if>
+
 <section class="fu" style="animation-delay: .2s; display: flex; flex-direction: column; gap: 12px" aria-labelledby="rw">
 <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap"><h2 id="rw" class="srf" style="margin: 0; font-size: clamp(30px, 3.4vw, 44px); line-height: 1">This week’s <em style="color: #C1121F">rewards.</em></h2><span style="font-size: 14px; color: rgba(0,48,73,.7)">{{rewardLine}}</span></div>
 <div class="rwgrid">
@@ -817,7 +855,7 @@ const MEDAL = {
   navy: { metal: '#669BBC', ink: '#FFFFFF', ribbon: '#F6DDB0', glyph: 'M25 40l5 5 10-11' }
 };
 class Component extends DCLogic {
-constructor(p) { super(p); this._enter = Wipe.read(); this.navRef = (el) => { this.navA = el; }; this.state = { st: 'loading', tab: 'overall', mode: 60, lb: null, offline: false, err: '', sw: false, editing: false, nick: '', nickErr: '', saving: false, k: 0, cu: 0 }; }
+constructor(p) { super(p); this._enter = Wipe.read(); this.navRef = (el) => { this.navA = el; }; this.state = { st: 'loading', tab: 'overall', mode: 60, lb: null, league: null, leagueOptIn: false, offline: false, err: '', sw: false, editing: false, nick: '', nickErr: '', saving: false, k: 0, cu: 0 }; }
 componentDidMount() {
   this.setState({ offline: typeof navigator !== 'undefined' && navigator.onLine === false });
   this._on = () => this.setState({ offline: false }); this._off = () => this.setState({ offline: true });
@@ -829,8 +867,40 @@ componentWillUnmount() { if (this._cu) cancelAnimationFrame(this._cu); clearInte
 load(tab, mode) {
   this._sim = this.props.simulate; GameData.simulate = this.props.simulate || 'none';
   this.setState({ st: 'loading', tab, mode, err: '' });
+  if (tab === 'league') {
+    const me = (window.Ufq && window.Ufq.user && window.Ufq.user()) || {};
+    Promise.all([
+      window.Ufq.rest('/rest/v1/rpc/get_weekly_league', { method: 'POST', body: '{}' }).catch(() => ({ tier: 'Bronze', cohort: 1, members: [] })),
+      me.id ? window.Ufq.rest('/rest/v1/league_members?select=tier,cohort,opt_in&user_id=eq.' + encodeURIComponent(me.id)).catch(() => []) : Promise.resolve([])
+    ]).then(([league, memRows]) => {
+      const myMem = Array.isArray(memRows) && memRows[0];
+      this.setState({
+        st: 'ready',
+        league: league || { tier: 'Bronze', cohort: 1, members: [] },
+        leagueOptIn: !!(myMem && myMem.opt_in)
+      });
+    }).catch(e => this.setState({ st: 'error', err: e.message || 'error' }));
+    return;
+  }
   GameData.getLeaderboard(tab, tab === 'speed' ? mode : undefined).then(lb => { this.setState({ st: lb.empty ? 'empty' : 'ready', lb, nick: this.state.nick || lb.profile.nick || '', k: this.state.k + 1, cu: 0 }); countUp(this, 'cu', 1000, 1300); })
     .catch(e => this.setState({ st: 'error', err: e.message }));
+}
+toggleLeague() {
+  const me = (window.Ufq && window.Ufq.user && window.Ufq.user()) || {};
+  if (!me.id || this.state.saving) return;
+  const next = !this.state.leagueOptIn;
+  this.setState({ saving: true });
+  window.Ufq.rest('/rest/v1/league_members?on_conflict=user_id', {
+    method: 'POST',
+    headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: JSON.stringify({ user_id: me.id, opt_in: next, updated_at: new Date().toISOString() })
+  }).then(() => {
+    this.setState({ saving: false, leagueOptIn: next });
+    this.load('league', this.state.mode);
+  }).catch(() => {
+    this.setState({ saving: false });
+    if (window.Ufq && window.Ufq.toast) window.Ufq.toast('Could not update league preference.');
+  });
 }
 join() {
   if (this.state.saving) return;
@@ -862,11 +932,45 @@ _rv() {
   const histPath = h.map((v, i) => (i ? 'L' : 'M') + px(i) + ' ' + py(v)).join(' ');
   const rewards = GameData.getRewards().map((r, i) => { const got = me ? (r.id === 'crown' ? me.rank === 1 : r.id === 'podium' ? me.rank <= 3 : r.id === 'climber' ? me.rank <= 10 : me.pts >= 1000) : false; return Object.assign({}, r, MEDAL[r.tone], { got: got ? 'true' : 'false', isGot: got, delay: (0.3 + i * 0.1) + 's' }); });
   const toTen = me && me.rank > 10 ? me.rank - 10 : 0;
-  const tabs = [['overall', 'Overall'], ['speed', 'Speed Round'], ['survival', 'Survival']];
+  const tabs = [['overall', 'Overall'], ['speed', 'Speed Round'], ['survival', 'Survival'], ['league', 'League']];
+  const lg = s.league || { tier: 'Bronze', cohort: 1, members: [] };
+  const lgMembers = Array.isArray(lg.members) ? lg.members : [];
+  const lgMax = lgMembers.length ? Math.max(1, lgMembers[0].weekly_xp || 0) : 1;
+  const lgLen = lgMembers.length;
+  const leagueRows = lgMembers.map((m, idx) => {
+    const rank = idx + 1;
+    const isPromo = lg.tier !== 'Platinum' && rank <= 5;
+    const isReleg = lg.tier !== 'Bronze' && lgLen > 10 && rank > lgLen - 5;
+    const av = avatar(m.name || 'Student', !!m.is_me);
+    return {
+      rank: String(rank),
+      name: m.name || 'Student',
+      xp: fmt(m.weekly_xp || 0),
+      isMe: !!m.is_me,
+      meS: m.is_me ? 'true' : 'false',
+      isPromo,
+      isReleg,
+      zoneColor: isPromo ? '#1B5E20' : isReleg ? '#C1121F' : 'transparent',
+      zoneTag: isPromo ? '▲ UP' : isReleg ? '▼ DOWN' : '—',
+      w: String(Math.max(0.02, (m.weekly_xp || 0) / lgMax)),
+      bg: av.bg,
+      fg: av.fg,
+      ini: av.ini
+    };
+  });
   return {
     offline: s.offline, weekRange: md(d0) + ' – ' + md(d1), resetIn: fmtLeft(w.resetsAt - Date.now()),
-    isLoading: s.st === 'loading', isError: s.st === 'error', isEmpty: s.st === 'empty', reload: () => this.load(s.tab, s.mode),
-    viewA: s.st === 'ready' && s.k % 2 === 1, viewB: s.st === 'ready' && s.k % 2 === 0,
+    isLoading: s.st === 'loading', isError: s.st === 'error', isEmpty: s.tab !== 'league' && s.st === 'empty', reload: () => this.load(s.tab, s.mode),
+    viewA: s.tab !== 'league' && s.st === 'ready' && s.k % 2 === 1, viewB: s.tab !== 'league' && s.st === 'ready' && s.k % 2 === 0,
+    isLeague: s.tab === 'league' && s.st === 'ready',
+    leagueTier: lg.tier || 'Bronze',
+    leagueCohort: String(lg.cohort || 1),
+    leagueOptOn: s.leagueOptIn ? 'true' : 'false',
+    leagueOptLabel: s.leagueOptIn ? 'Opted in' : 'Join league',
+    toggleLeagueOpt: () => this.toggleLeague(),
+    leagueEmpty: leagueRows.length === 0,
+    leagueHasRows: leagueRows.length > 0,
+    leagueRows,
     errMsg: s.err === 'offline' ? 'You’re offline, so the leaderboard can’t update right now.' : 'We couldn’t load the leaderboard. Please try again.',
     tabs: tabs.map(([t, label]) => ({ label, on: s.tab === t ? 'true' : 'false', go: () => this.load(t, s.mode) })),
     isSpeed: s.tab === 'speed', modeX: (SPEED_MODES.indexOf(s.mode) * 100) + '%', modes: SPEED_MODES.map(m => ({ label: m / 60 + ' min', on: s.mode === m ? 'true' : 'false', go: () => this.load('speed', m) })),

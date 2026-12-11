@@ -628,6 +628,44 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 </div>
 </sc-if>
 
+<sc-if value="{{isBuddy}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div class="fcard" style="padding: 18px; border-radius: 18px; background: #F4F6F8; display: flex; flex-direction: column; gap: 12px">
+<span class="cap" style="color: #669BBC">Study buddy profile</span>
+<div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center">
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600">Target score
+<input type="number" min="400" max="1600" step="10" value="{{buddyTarget}}" onInput="{{onBuddyTarget}}" style="min-height: 38px; padding: 0 10px; border-radius: 10px; border: 1px solid rgba(0,48,73,.2); width: 120px">
+</label>
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600">Test month
+<input type="month" value="{{buddyMonth}}" onInput="{{onBuddyMonth}}" style="min-height: 38px; padding: 0 10px; border-radius: 10px; border: 1px solid rgba(0,48,73,.2)">
+</label>
+<div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600">Study days
+<div style="display: flex; gap: 4px; flex-wrap: wrap">
+<sc-for list="{{buddyDays}}" as="bd" hint-placeholder-count="7"><button type="button" class="fbtn {{bd.cls}}" onClick="{{bd.toggle}}" style="min-height: 34px; padding: 0 10px">{{bd.label}}</button></sc-for>
+</div>
+</div>
+</div>
+<div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap">
+<button type="button" class="fbtn {{buddyOptCls}}" onClick="{{toggleBuddyOpt}}">{{buddyOptLabel}}</button>
+<button type="button" class="fbtn nv" onClick="{{saveBuddy}}">Save &amp; find matches</button>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span class="cap" style="color: #669BBC">Suggested study buddies (within ±50 target score)</span>
+<sc-for list="{{buddyMatches}}" as="m" hint-placeholder-count="2">
+<div class="frow">
+<div style="flex: 1; min-width: 0">
+<b>{{m.name}}</b>
+<div style="font-size: 13px; color: rgba(0,48,73,.65)">Target {{m.target}}{{m.monthText}}{{m.daysText}}</div>
+</div>
+<button type="button" class="fbtn red" onClick="{{m.request}}">Send friend request</button>
+</div>
+</sc-for>
+<sc-if value="{{noBuddyMatches}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; color: rgba(0,48,73,.65)">No matches within ±50 points yet. Opt in above or adjust your target score.</p></sc-if>
+</div>
+</div>
+</sc-if>
+
 <sc-if value="{{hasHint}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13px; color: #780000; background: #FCE9E6; padding: 12px 16px; border-radius: 14px">Scores, activity and messages need one more setup step: run supabase/migrations/20261202_friends_plus.sql.</p></sc-if>
 
 <sc-if value="{{drawer}}" hint-placeholder-val="{{ false }}"><div class="fveil" onClick="{{closeP}}"><div class="fdrawer" role="dialog" aria-modal="true" aria-label="Friend profile" onClick="{{stop}}">
@@ -653,11 +691,58 @@ const num = (v) => Number(v || 0).toLocaleString('en-US');
 const ago = (sec) => sec === null || sec === undefined ? 'a while ago' : sec < 90 ? 'just now' : sec < 3600 ? Math.round(sec / 60) + ' min ago' : sec < 86400 ? Math.round(sec / 3600) + ' h ago' : Math.round(sec / 86400) + ' d ago';
 const NUDGE = { play: 'Let’s play', study: 'Study?', gg: 'GG' };
 class Component extends DCLogic {
-constructor(props) { super(props); const add = new URLSearchParams(location.search).get('add') || ''; if (add) history.replaceState(null, '', location.pathname); this.state = { d: null, hub: null, noHub: false, name: '', add: add.slice(0, 20), msg: add ? 'Press “Send request” to add ' + add.slice(0, 20) + '.' : '', busy: '', tab: 'friends', q: '', only: false, open: '', copied: '', pq: '', people: null, total: 0, peopleErr: false, dms: [] }; }
+constructor(props) { super(props); const add = new URLSearchParams(location.search).get('add') || ''; if (add) history.replaceState(null, '', location.pathname); this.state = { d: null, hub: null, noHub: false, name: '', add: add.slice(0, 20), msg: add ? 'Press “Send request” to add ' + add.slice(0, 20) + '.' : '', busy: '', tab: 'friends', q: '', only: false, open: '', copied: '', pq: '', people: null, total: 0, peopleErr: false, dms: [], buddyTarget: 1400, buddyMonth: '', buddyDays: ['Mon', 'Wed', 'Fri'], buddyOpt: false, buddyMatches: [] }; }
 componentDidMount() {
 this._off = window.Ufq.friends.onUpdate((d) => this.setState({ d }));
 window.Ufq.friends.ping(); this.loadHub(); this._iv = setInterval(() => { if (!document.hidden) this.loadHub(); }, 20000);
 this.loadDms(); this._dm = setInterval(() => { if (!document.hidden) this.loadDms(); }, 8000);
+this.loadBuddy();
+}
+loadBuddy() {
+const U = window.Ufq, u = U && U.user ? U.user() : null;
+if (!U || !u || !u.id) return;
+U.rest('/rest/v1/study_buddy_profiles?select=target_score,test_month,study_days,opt_in&user_id=eq.' + encodeURIComponent(u.id))
+.then((rows) => {
+const mine = rows && rows[0];
+const target = mine ? Number(mine.target_score || 1400) : 1400;
+const month = mine ? (mine.test_month || '') : '';
+const days = mine && Array.isArray(mine.study_days) ? mine.study_days : ['Mon', 'Wed', 'Fri'];
+const opt = !!(mine && mine.opt_in);
+this.setState({ buddyTarget: target, buddyMonth: month, buddyDays: days, buddyOpt: opt });
+return U.rest('/rest/v1/study_buddy_profiles?select=user_id,display_name,target_score,test_month,study_days&opt_in=eq.true&user_id=neq.' + encodeURIComponent(u.id) + '&target_score=gte.' + (target - 50) + '&target_score=lte.' + (target + 50) + '&limit=25');
+})
+.then((cands) => {
+const myDays = new Set(this.state.buddyDays || []);
+const scored = (cands || []).map((c) => {
+const overlap = (c.study_days || []).filter((d) => myDays.has(d)).length;
+const monthMatch = this.state.buddyMonth && c.test_month === this.state.buddyMonth ? 5 : 0;
+return { c, score: overlap + monthMatch - Math.abs((c.target_score || 1400) - Number(this.state.buddyTarget || 1400)) / 50 };
+}).sort((a, b) => b.score - a.score).slice(0, 5).map((x) => x.c);
+this.setState({ buddyMatches: scored });
+})
+.catch(() => {});
+}
+saveBuddy() {
+const U = window.Ufq, u = U && U.user ? U.user() : null;
+if (!U || !u || !u.id) return;
+const target = Math.max(400, Math.min(1600, Number(this.state.buddyTarget || 1400)));
+const name = (U.displayName && U.displayName()) || 'Student';
+U.rest('/rest/v1/study_buddy_profiles?on_conflict=user_id', {
+method: 'POST',
+headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+body: JSON.stringify({
+user_id: u.id,
+display_name: name,
+target_score: target,
+test_month: (this.state.buddyMonth || '').trim(),
+study_days: this.state.buddyDays || [],
+opt_in: !!this.state.buddyOpt,
+updated_at: new Date().toISOString()
+})
+}).then(() => {
+U.toast('Study buddy profile saved.', 'ok');
+this.loadBuddy();
+}).catch((err) => U.toast((err && err.message) || 'Could not save study buddy profile.'));
 }
 loadDms() {
 window.Ufq.friends.dmList().then((list) => {
@@ -747,7 +832,7 @@ invite: () => this.invite(pf.nick), remove: () => { if (window.confirm('Remove '
 }
 const link = location.origin + '/games/friends?add=' + encodeURIComponent(d.username);
 const nReq = d.incoming.length;
-const tabs = [['friends', 'Friends', unreadAll], ['people', 'People', 0], ['board', 'Leaderboard', 0], ['feed', 'Activity', 0], ['requests', 'Requests', nReq]].map(([k, label, badge]) => ({ label, badge: badge ? String(badge) : '', on: s.tab === k ? 'true' : 'false', pick: () => { this.setState({ tab: k }); if (k === 'people') this.loadPeople(); } }));
+const tabs = [['friends', 'Friends', unreadAll], ['people', 'People', 0], ['buddy', 'Study buddy', 0], ['board', 'Leaderboard', 0], ['feed', 'Activity', 0], ['requests', 'Requests', nReq]].map(([k, label, badge]) => ({ label, badge: badge ? String(badge) : '', on: s.tab === k ? 'true' : 'false', pick: () => { this.setState({ tab: k }); if (k === 'people') this.loadPeople(); if (k === 'buddy') this.loadBuddy(); } }));
 return {
 needName: !!s.d && !d.username, hasName: !!d.username, username: d.username, myIni: av(d.username || '?').ini,
 summary: all.length + (all.length === 1 ? ' friend' : ' friends') + ' · ' + online + ' online' + (myRank && all.length ? ' · you are #' + myRank + ' this week' : ''),
@@ -759,7 +844,32 @@ add: s.add, setAdd: (e) => this.setState({ add: e.target.value, msg: '' }), addK
 isPeople: s.tab === 'people', pq: s.pq, setPq: (e) => this.searchPeople(e.target.value), people,
 peopleTxt: s.people === null ? 'Loading…' : s.total + (s.total === 1 ? ' person' : ' people'), noPeople: s.people !== null && !people.length, noPeopleTxt: s.peopleErr ? 'The People list needs the new setup step (run the SQL in Supabase).' : 'Nobody found.',
 morePeople: (s.people || []).length < s.total, loadMore: () => this.loadPeople(true),
-tabs, isFriends: s.tab === 'friends', isBoard: s.tab === 'board', isFeed: s.tab === 'feed', isRequests: s.tab === 'requests',
+tabs, isFriends: s.tab === 'friends', isBuddy: s.tab === 'buddy', isBoard: s.tab === 'board', isFeed: s.tab === 'feed', isRequests: s.tab === 'requests',
+buddyTarget: s.buddyTarget,
+onBuddyTarget: (e) => this.setState({ buddyTarget: e.target.value }),
+buddyMonth: s.buddyMonth,
+onBuddyMonth: (e) => this.setState({ buddyMonth: e.target.value }),
+buddyDays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => ({
+label: d,
+cls: (s.buddyDays || []).indexOf(d) > -1 ? 'nv' : '',
+toggle: () => {
+const cur = s.buddyDays || [];
+const next = cur.indexOf(d) > -1 ? cur.filter((x) => x !== d) : cur.concat([d]);
+this.setState({ buddyDays: next });
+}
+})),
+buddyOptCls: s.buddyOpt ? 'nv' : '',
+buddyOptLabel: s.buddyOpt ? 'Opted in ✓' : 'Opt in to matching',
+toggleBuddyOpt: () => this.setState({ buddyOpt: !this.state.buddyOpt }),
+saveBuddy: () => this.saveBuddy(),
+buddyMatches: (s.buddyMatches || []).map((m) => ({
+name: m.display_name || 'Student',
+target: m.target_score || 1400,
+monthText: m.test_month ? ' · ' + m.test_month : '',
+daysText: m.study_days && m.study_days.length ? ' · ' + m.study_days.join(', ') : '',
+request: () => this.sendReq(m.display_name)
+})),
+noBuddyMatches: !(s.buddyMatches && s.buddyMatches.length),
 q: s.q, setQ: (e) => this.setState({ q: e.target.value }), toggleOnline: () => this.setState({ only: !s.only }), onlyOn: s.only ? 'true' : 'false', onlyCls: s.only ? 'nv' : '',
 onlineTxt: online + ' online · ' + all.length + ' total', cards, noFriends: !!s.d && all.length === 0, noMatch: all.length > 0 && cards.length === 0,
 hasRecent: (hub.recent || []).length > 0, recent: (hub.recent || []).map((nick) => ({ nick, add: () => this.sendReq(nick) })),
