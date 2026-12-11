@@ -16,22 +16,36 @@ const BACKUP_KEEP_COUNT = 8;
 
 const BACKUP_TABLES = [
   { name: 'profiles', select: '*' },
+  { name: 'questions', select: '*' },
+  { name: 'subjects', select: '*' },
   { name: 'practice_tests', select: '*' },
+  { name: 'practice_progress', select: '*' },
   { name: 'user_scores', select: '*' },
   { name: 'user_total_scores', select: '*' },
+  { name: 'user_activity', select: '*' },
   { name: 'login_streaks', select: '*' },
+  { name: 'learning_progress', select: '*' },
   { name: 'mock_tests', select: '*' },
   { name: 'mock_test_questions', select: '*' },
+  { name: 'videos', select: '*' },
+  { name: 'articles', select: '*' },
+  { name: 'vocab_words', select: '*' },
+  { name: 'vocab_edits', select: '*' },
+  { name: 'book_overrides', select: '*' },
   { name: 'admin_audit', select: '*' },
   { name: 'invites', select: '*' },
   { name: 'announcements', select: '*' },
+  { name: 'announcement_views', select: '*' },
   { name: 'feedback', select: '*' },
-  { name: 'book_overrides', select: '*' },
-  { name: 'vocab_edits', select: '*' },
+  { name: 'ai_usage', select: '*' },
+  { name: 'game_profiles', select: '*' },
+  { name: 'game_runs', select: '*' },
+  { name: 'friendships', select: '*' },
+  { name: 'music_tracks', select: '*' },
   { name: 'chats', select: '*' },
   { name: 'chat_members', select: '*' },
   { name: 'chat_messages', select: 'id,chat_id,user_id,kind,body,created_at' },
-  { name: 'articles', select: '*' },
+  { name: 'chat_reports', select: '*' },
 ];
 
 let healthCache = null;
@@ -88,14 +102,26 @@ async function pingService(target) {
   }
 }
 
+/* Page through a table in a stable order so no row is skipped or repeated between pages.
+   Tables without an "id" column fall back to "user_id", then to no order. */
+const ORDER_TRY = ['id.asc', 'user_id.asc', ''];
+
 async function exportTable(supabaseUrl, dbHeaders, table, select) {
+  for (const order of ORDER_TRY) {
+    const out = await exportTableOrdered(supabaseUrl, dbHeaders, table, select, order);
+    if (out !== 'bad-order') return out;
+  }
+  throw new Error(`Export failed for ${table}`);
+}
+
+async function exportTableOrdered(supabaseUrl, dbHeaders, table, select, order) {
   const rows = [];
   let offset = 0;
   const pageSize = 1000;
 
   while (true) {
     const res = await fetch(
-      `${supabaseUrl}/rest/v1/${encodeURIComponent(table)}?select=${encodeURIComponent(select)}`,
+      `${supabaseUrl}/rest/v1/${encodeURIComponent(table)}?select=${encodeURIComponent(select)}${order ? '&order=' + order : ''}`,
       {
         method: 'GET',
         headers: {
@@ -110,6 +136,10 @@ async function exportTable(supabaseUrl, dbHeaders, table, select) {
     if (res.status === 404) {
       return { rows: [], skipped: true };
     }
+    /* asked past the last row (the table has an exact multiple of pageSize rows) */
+    if (res.status === 416) break;
+    /* the order column does not exist in this table: try the next one */
+    if (res.status === 400 && order && offset === 0) return 'bad-order';
     if (!res.ok) {
       throw new Error(`Export failed for ${table} (${res.status})`);
     }

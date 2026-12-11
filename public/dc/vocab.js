@@ -17,7 +17,7 @@
   function norm(w) { return String(w || '').toLowerCase().replace(/^[^a-z]+|[^a-z]+$/g, '').replace(/\s+/g, ' '); }
 
   /* [word, definition, example, synonyms] */
-  function words() {
+  function slots() {
     if (!listP) {
       var baseP = fetch('/dc/vocab.json').then(function (r) { if (!r.ok) throw new Error('Could not load the word list.'); return r.json(); });
       var editsP = (U() && typeof U().rest === 'function')
@@ -37,7 +37,8 @@
           if (k) seen[k] = true;
           var ed = by[k];
           if (!ed) { out.push(x); return; }
-          if (ed.hidden === true) return;
+          /* keep the slot so the words after it stay in the same unit */
+          if (ed.hidden === true) { out.push(null); return; }
           out.push([
             x[0],
             ed.definition != null ? ed.definition : (x[1] || ''),
@@ -62,10 +63,12 @@
     }
     return listP;
   }
+  /* listP keeps a null where an admin hid a word, so units keep their words; callers never see the nulls */
+  function words() { return slots().then(function (all) { return all.filter(Boolean); }); }
   function units() {
-    return words().then(function (all) {
+    return slots().then(function (all) {
       var out = [];
-      for (var i = 0; i < all.length; i += SIZE) out.push({ n: out.length + 1, words: all.slice(i, i + SIZE) });
+      for (var i = 0; i < all.length; i += SIZE) out.push({ n: out.length + 1, words: all.slice(i, i + SIZE).filter(Boolean) });
       return out;
     });
   }

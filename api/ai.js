@@ -7,11 +7,13 @@ function serviceHeaders(serviceKey) {
   return isSecret ? { apikey: key } : { apikey: key, Authorization: `Bearer ${key}` }
 }
 
-function logAiUsage(supabaseUrl, serviceKey, payload) {
+/* Waits for the insert (at most 2 s) before the answer is sent: Vercel may stop the function
+   as soon as the response is out, which would lose a fire-and-forget write. Never throws. */
+async function logAiUsage(supabaseUrl, serviceKey, payload) {
   if (!supabaseUrl || !serviceKey || !payload?.user_id) return
   try {
     const baseUrl = supabaseUrl.replace(/\/+$/, '')
-    void fetch(`${baseUrl}/rest/v1/ai_usage`, {
+    await fetch(`${baseUrl}/rest/v1/ai_usage`, {
       method: 'POST',
       headers: {
         ...serviceHeaders(serviceKey),
@@ -19,8 +21,8 @@ function logAiUsage(supabaseUrl, serviceKey, payload) {
         Prefer: 'return=minimal',
       },
       body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(5000),
-    }).catch(() => {})
+      signal: AbortSignal.timeout(2000),
+    })
   } catch {
     // Ignore logging errors so AI responses are never affected
   }
@@ -144,7 +146,7 @@ export default async function handler(request, response) {
     })
     if (!providerResponse.ok) {
       console.error('AI provider request failed:', providerResponse.status)
-      logAiUsage(supabaseUrl, serviceKey, {
+      await logAiUsage(supabaseUrl, serviceKey, {
         user_id: userId,
         feature,
         model: MODEL,
@@ -161,7 +163,7 @@ export default async function handler(request, response) {
     const completionTokens = Number(result?.usage?.completion_tokens) || 0
 
     if (typeof content !== 'string' || !content) {
-      logAiUsage(supabaseUrl, serviceKey, {
+      await logAiUsage(supabaseUrl, serviceKey, {
         user_id: userId,
         feature,
         model: MODEL,
@@ -172,7 +174,7 @@ export default async function handler(request, response) {
       return response.status(502).json({ error: 'The AI service returned an empty answer.' })
     }
 
-    logAiUsage(supabaseUrl, serviceKey, {
+    await logAiUsage(supabaseUrl, serviceKey, {
       user_id: userId,
       feature,
       model: MODEL,
@@ -183,7 +185,7 @@ export default async function handler(request, response) {
     return response.status(200).json({ content })
   } catch (error) {
     console.error('AI function request failed:', error?.name || 'Error')
-    logAiUsage(supabaseUrl, serviceKey, {
+    await logAiUsage(supabaseUrl, serviceKey, {
       user_id: userId,
       feature,
       model: MODEL,
