@@ -35,7 +35,7 @@
   /* keep what the admin typed when a validation error re-draws the form */
   function show() {
     var snap = {};
-    Array.prototype.forEach.call(host.querySelectorAll('#cp-form [name]'), function (i) { snap[i.name] = i.value; });
+    Array.prototype.forEach.call(host.querySelectorAll('#cp-form [name]'), function (i) { if (i.value !== i.defaultValue) snap[i.name] = i.value; });
     render();
     Array.prototype.forEach.call(host.querySelectorAll('#cp-form [name]'), function (i) { if (i.name in snap) i.value = snap[i.name]; });
   }

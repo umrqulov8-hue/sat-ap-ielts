@@ -1,6 +1,9 @@
 /* UFQ winter: layered snowfall moved by the graphics card (no per-frame script), snow-draped card tops, frost ornaments in the corners. */
 (function () {
   'use strict';
+  /* This file is added from bridge.js and can run (from the cache) before <body> exists, mostly in Safari:
+     wait for the body, otherwise the snow silently never appears on that page. */
+  function main() {
   if (window.__ufqSnowInit) return;
   window.__ufqSnowInit = true;
 
@@ -452,4 +455,6 @@
     if (e.key === KEY) setSnowOn(e.newValue !== '1');
   });
 
+  }
+  if (document.body) main(); else document.addEventListener('DOMContentLoaded', main);
 })();

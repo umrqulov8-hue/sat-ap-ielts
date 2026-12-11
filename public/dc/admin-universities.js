@@ -21,19 +21,20 @@
 
   /* keep what the admin typed when a validation error re-draws the forms */
   function show() {
+    if (!host) return;
     var snap = {};
-    Array.prototype.forEach.call(host.querySelectorAll('#un-form [name], #gd-form [name]'), function (i) { snap[i.form.id + i.name] = i.value; });
+    Array.prototype.forEach.call(host.querySelectorAll('#un-form [name], #gd-form [name]'), function (i) { if (i.value !== i.defaultValue) snap[i.form.id + i.name] = i.value; });
     render();
     Array.prototype.forEach.call(host.querySelectorAll('#un-form [name], #gd-form [name]'), function (i) { var k = i.form.id + i.name; if (k in snap) i.value = snap[k]; });
   }
 
   function load() {
     U.rest('/rest/v1/universities_extra?select=*&order=name.asc&limit=500')
-      .then(function (r) { rows = Array.isArray(r) ? r : []; err = ''; render(); })
-      .catch(function (e) { rows = []; err = isMissing(e) ? 'missing' : 'failed'; render(); });
+      .then(function (r) { rows = Array.isArray(r) ? r : []; err = ''; show(); })
+      .catch(function (e) { rows = []; err = isMissing(e) ? 'missing' : 'failed'; show(); });
     U.rest('/rest/v1/guides?slug=eq.financial-aid&select=slug,title,body&limit=1')
-      .then(function (r) { guide = (Array.isArray(r) && r[0]) || { slug: 'financial-aid', title: 'Financial Aid Guide (FAFSA & CSS Profile)', body: '' }; render(); })
-      .catch(function () { guide = { slug: 'financial-aid', title: '', body: '' }; render(); });
+      .then(function (r) { guide = (Array.isArray(r) && r[0]) || { slug: 'financial-aid', title: 'Financial Aid Guide (FAFSA & CSS Profile)', body: '' }; show(); })
+      .catch(function () { guide = { slug: 'financial-aid', title: '', body: '' }; show(); });
   }
 
   function save(form) {
@@ -53,7 +54,9 @@
     };
     formErr = '';
     U.rest('/rest/v1/universities_extra', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(row) })
-      .then(function () { log((editing ? 'edited' : 'added') + ' the curated university "' + name + '"'); editing = null; msg = 'Saved.'; load(); })
+      .then(function () { log((editing ? 'edited' : 'added') + ' the curated university "' + name + '"'); editing = null; msg = 'Saved.';
+        Array.prototype.forEach.call(host.querySelectorAll('#un-form [name]'), function (i) { i.value = ''; });
+        load(); })
       .catch(function (e) { formErr = isMissing(e) ? 'Run the v4 wave 4 SQL first.' : ((e && e.message) || 'Could not save.'); show(); });
   }
   function remove(id, name) {

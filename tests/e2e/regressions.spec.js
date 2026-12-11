@@ -73,3 +73,23 @@ test('every serverless function loads (a bad import takes the whole function, an
     expect(typeof mod.default, f).toBe('function')
   }
 })
+
+test('snow waits for <body>: a cached script that runs early crashed it in Safari, so the snow vanished after navigation', () => {
+  const snow = read('public/dc/snow.js')
+  expect(snow).toMatch(/if \(document\.body\) main\(\); else document\.addEventListener\('DOMContentLoaded', main\)/)
+})
+
+test('every app page shows the same side menu, in the same order, so buttons never jump between pages', () => {
+  const dir = path.join(root, 'public/dc')
+  const lists = {}
+  for (const f of fs.readdirSync(dir).filter((n) => n.endsWith('.dc.html') && n !== 'Teacher.dc.html')) {
+    const m = /<aside class="side[^"]*"[^>]*>([\s\S]*?)<\/aside>/.exec(fs.readFileSync(path.join(dir, f), 'utf8'))
+    if (!m || !/class="nv"/.test(m[1])) continue
+    lists[f] = [...m[1].matchAll(/<a class="nv" href="([^"]+)"/g)].map((x) => x[1]).filter((h) => h !== '/help').join(' ')
+  }
+  const names = Object.keys(lists)
+  expect(names.length).toBeGreaterThan(20)
+  const first = lists[names[0]]
+  expect(first).toContain('/universities')
+  for (const n of names) expect(lists[n], n).toBe(first)
+})
