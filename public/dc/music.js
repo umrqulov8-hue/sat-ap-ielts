@@ -396,7 +396,7 @@
   function nowRow(big) {
     var wrap = el('div'); wrap.style.cssText = 'display:flex;flex-direction:column;gap:6px;flex:none';
     var top = el('div', 'row');
-    var art = document.createElement('img'); art.className = 'art'; art.alt = ''; art.style.display = 'none';
+    var art = document.createElement('img'); art.className = 'art'; art.alt = ''; art.loading = 'lazy'; art.decoding = 'async'; art.style.display = 'none';
     var meta = el('div', 'meta'), t = el('b'), a = el('span'); meta.appendChild(t); meta.appendChild(a);
     var shufBtn = btn('ic', '⇄', 'Shuffle', core.toggleShuffle);
     var repBtn = btn('ic', '↻', 'Repeat', core.toggleRepeat);
@@ -443,7 +443,7 @@
     var b = btn('item', '', 'Play ' + t.t, function () { var s = core.state(); if (s.track && s.track.id === t.id) core.toggle(); else core.play(tracks, i, category); });
     var num = el('span', 'num', String(i + 1)), meta = el('span', 'meta'); meta.appendChild(el('b', '', t.t)); meta.appendChild(el('span', '', t.a));
     b.appendChild(num);
-    if (t.thumb) { var im = document.createElement('img'); im.className = 'thumb'; im.src = t.thumb; im.alt = ''; im.loading = 'lazy'; b.appendChild(im); }
+    if (t.thumb) { var im = document.createElement('img'); im.className = 'thumb'; im.src = t.thumb; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; b.appendChild(im); }
     b.appendChild(meta); b.appendChild(el('span', 'time', clock(t.d)));
     b.dataset.id = t.id; b.dataset.n = i + 1;
     return b;

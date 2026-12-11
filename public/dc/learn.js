@@ -225,7 +225,7 @@
           var card = nav('vcard sr fly', null, 'video/' + v.id);
           var shot = el('div', 'lh-shot');
           var thumb = v.thumbnail_url || U.ytThumb(v.video_url) || '';
-          if (thumb) { var img = el('img'); img.src = thumb; img.alt = ''; img.loading = 'lazy'; add(shot, img); } else add(shot, el('span', 'srf', 'Ufq.'));
+          if (thumb) { var img = el('img'); img.src = thumb; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; add(shot, img); } else add(shot, el('span', 'srf', 'Ufq.'));
           add(shot, el('i', '', done['video:' + v.id] ? '✓' : '▶'), el('span', 'lh-partno', 'Part ' + (vi + 1)));
           var body = el('div', 'lh-vbody');
           add(body, el('span', 'cap', 'Part ' + (vi + 1) + ' of ' + g.items.length), el('span', 'srf lh-vtitle', v.title), v.description ? el('span', 'lh-desc', v.description) : null);

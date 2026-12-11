@@ -331,6 +331,8 @@
       var img = document.createElement('img');
       img.src = b.cover;
       img.alt = b.title || 'Book cover';
+      img.loading = 'lazy';
+      img.decoding = 'async';
       img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;';
       img.onerror = function () {
         coverBox.textContent = src.toUpperCase() || 'BOOK';

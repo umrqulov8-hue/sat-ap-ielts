@@ -208,7 +208,7 @@ html[data-calc-side] .split .divider{display:none!important}
 
 <sc-if value="{{hasPassage}}" hint-placeholder-val="{{ true }}">
 <section style="padding: clamp(28px, 4vw, 56px) clamp(20px, 4vw, 56px); display: flex; justify-content: center">
-<div class="qIn {{figBoxCls}}"><sc-if value="{{hasFig}}" hint-placeholder-val="{{ true }}"><img src="{{fig}}" alt="Figure for question {{num}}"></sc-if><sc-if value="{{figNote}}" hint-placeholder-val="{{ false }}"><p class="fignote">{{figNote}}</p></sc-if><sc-if value="{{hasText}}" hint-placeholder-val="{{ false }}"><div style="width: 100%; font-size: 17px; line-height: 1.7; text-align: left; color: #003049"><ufq-math text="{{passage}}" style="display: block"></ufq-math></div></sc-if></div>
+<div class="qIn {{figBoxCls}}"><sc-if value="{{hasFig}}" hint-placeholder-val="{{ true }}"><img src="{{fig}}" alt="Figure for question {{num}}" decoding="async"></sc-if><sc-if value="{{figNote}}" hint-placeholder-val="{{ false }}"><p class="fignote">{{figNote}}</p></sc-if><sc-if value="{{hasText}}" hint-placeholder-val="{{ false }}"><div style="width: 100%; font-size: 17px; line-height: 1.7; text-align: left; color: #003049"><ufq-math text="{{passage}}" style="display: block"></ufq-math></div></sc-if></div>
 </section>
 <div class="divider" aria-hidden="true" style="position: absolute; left: 50%; top: 64px; bottom: 64px; width: 1px; background: rgba(0,48,73,.22)"></div>
 </sc-if>
@@ -331,7 +331,7 @@ html[data-calc-side] .split .divider{display:none!important}
 <span class="verd" style="color: {{rvColor}}"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: {{rvColor}}"></span>{{rvVerdict}}</span>
 </div></div>
 <sc-if value="{{rvHasText}}" hint-placeholder-val="{{ false }}"><div style="border-left: 3px solid #669BBC; padding-left: 16px; font-size: 16px; line-height: 1.6"><ufq-math text="{{rvPassage}}" style="display: block"></ufq-math></div></sc-if>
-<p style="margin: 0; font-size: 18px; line-height: 1.55; font-weight: 500"><sc-if value="{{rvHasFig}}" hint-placeholder-val="{{ false }}"><span class="figbox" style="display: block; margin: 0 auto 14px"><img src="{{rvFig}}" alt="Figure"><sc-if value="{{rvNote}}" hint-placeholder-val="{{ false }}"><span class="fignote" style="display: block">{{rvNote}}</span></sc-if></span></sc-if><ufq-math text="{{rvStemRaw}}"></ufq-math></p>
+<p style="margin: 0; font-size: 18px; line-height: 1.55; font-weight: 500"><sc-if value="{{rvHasFig}}" hint-placeholder-val="{{ false }}"><span class="figbox" style="display: block; margin: 0 auto 14px"><img src="{{rvFig}}" alt="Figure" loading="lazy" decoding="async"><sc-if value="{{rvNote}}" hint-placeholder-val="{{ false }}"><span class="fignote" style="display: block">{{rvNote}}</span></sc-if></span></sc-if><ufq-math text="{{rvStemRaw}}"></ufq-math></p>
 <div style="display: flex; flex-direction: column; gap: 12px">
 <sc-for list="{{rvOpts}}" as="o" hint-placeholder-count="4">
 <div class="opt" style="cursor: default; box-shadow: {{o.ring}}; background: {{o.bg}}"><span class="let" style="background: {{o.lbg}}; color: {{o.lfg}}; box-shadow: inset 0 0 0 1.5px {{o.lring}}">{{o.k}}</span><span class="txt" style="flex: 1"><ufq-math text="{{o.raw}}"></ufq-math></span><span class="cap" style="color: {{o.tagc}}">{{o.tag}}</span></div>

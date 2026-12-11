@@ -15,6 +15,8 @@
 <script src="/dc/admin-feedback.js" defer></script>
 <script src="/dc/admin-announce.js" defer></script>
 <script src="/dc/admin-health.js" defer></script>
+<script src="/dc/admin-errors.js" defer></script>
+<script src="/dc/admin-settings.js" defer></script>
 <link rel="stylesheet" href="/dc/katex/katex.min.css">
 <link rel="stylesheet" href="/dc/katex/ufq-math.css">
 <script src="/dc/math.js" defer></script>
@@ -436,7 +438,7 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <div style="display: flex; flex-direction: column; gap: 10px">
 <sc-for list="{{qRows}}" as="x" hint-placeholder-count="8"><div class="qrow ti" style="animation-delay: {{x.dl}}">
 <span class="qid">{{x.id}}</span>
-<sc-if value="{{x.hasImg}}" hint-placeholder-val="{{ false }}"><span class="qthumb"><img src="{{x.img}}" alt=""></span></sc-if>
+<sc-if value="{{x.hasImg}}" hint-placeholder-val="{{ false }}"><span class="qthumb"><img src="{{x.img}}" alt="" loading="lazy" decoding="async"></span></sc-if>
 <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1"><span class="qstem"><ufq-math text="{{x.raw}}"></ufq-math></span><span style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 12px; color: rgba(0,48,73,.65)"><span class="ktag">{{x.dom}}</span><span>{{x.sk}}</span><span>·</span><span>{{x.t}}</span><span>·</span><span class="dots" aria-label="{{x.dl2}}"><i style="opacity: 1"></i><i style="opacity: {{x.o2}}"></i><i style="opacity: {{x.o3}}"></i></span><span>{{x.dl2}}</span><sc-if value="{{x.hasImg}}" hint-placeholder-val="{{ false }}"><span class="ktag fig">{{x.figL}}</span></sc-if></span></div>
 <div class="crbox"><span class="num" style="font-weight: 600; color: {{x.crc}}">{{x.cr}}</span><span class="crbar"><span style="width: {{x.crw}}; background: {{x.crc}}"></span></span><span style="font-size: 11px; color: rgba(0,48,73,.55)">answer correctly</span></div>
 <span class="pill p-{{x.stk}}">{{x.st}}</span>
@@ -474,6 +476,8 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <sc-if value="{{pFeedback}}" hint-placeholder-val="{{ false }}"><div class="pane"><div id="ufq-admin-feedback"></div></div></sc-if>
 <sc-if value="{{pAnnounce}}" hint-placeholder-val="{{ false }}"><div class="pane"><div id="ufq-admin-announce"></div></div></sc-if>
 <sc-if value="{{pHealth}}" hint-placeholder-val="{{ false }}"><div class="pane"><div id="ufq-admin-health"></div></div></sc-if>
+<sc-if value="{{pErrors}}" hint-placeholder-val="{{ false }}"><div class="pane"><div id="ufq-admin-errors"></div></div></sc-if>
+<sc-if value="{{pSettings}}" hint-placeholder-val="{{ false }}"><div class="pane"><div id="ufq-admin-settings"></div></div></sc-if>
 <sc-if value="{{pVideos}}" hint-placeholder-val="{{ false }}">
 <div class="pane" style="display: flex; flex-direction: column; gap: 16px">
 <div class="acard" style="display: flex; flex-direction: column; gap: 12px">
@@ -481,7 +485,7 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <label class="flab">Title<input class="ainp" type="text" value="{{vT}}" onInput="{{setVT}}" placeholder="e.g. Linear functions & slope-intercept"></label>
 <label class="flab">Topic / Sub-skill<input class="ainp" type="text" value="{{vTag}}" onInput="{{setVTag}}" placeholder="e.g. Linear functions, Polynomial functions, Desmos regression"></label>
 <label class="flab">YouTube or video link<input class="ainp" type="url" value="{{vU}}" onInput="{{setVU}}" placeholder="https://www.youtube.com/watch?v=…"></label>
-<sc-if value="{{vHasThumb}}" hint-placeholder-val="{{ false }}"><img src="{{vThumb}}" alt="" style="width: 220px; aspect-ratio: 16/9; object-fit: cover; border-radius: 12px; border: 1px solid rgba(0,48,73,.12)"></sc-if>
+<sc-if value="{{vHasThumb}}" hint-placeholder-val="{{ false }}"><img src="{{vThumb}}" alt="" loading="lazy" decoding="async" style="width: 220px; aspect-ratio: 16/9; object-fit: cover; border-radius: 12px; border: 1px solid rgba(0,48,73,.12)"></sc-if>
 <label class="flab">Short description<input class="ainp" type="text" value="{{vD}}" onInput="{{setVD}}" placeholder="Optional"></label>
 <div class="segs" style="flex-wrap: wrap"><sc-for list="{{vDoms}}" as="r" hint-placeholder-count="10"><button type="button" class="sg" aria-pressed="{{r.on}}" onClick="{{r.pick}}">{{r.l}}</button></sc-for></div>
 <sc-if value="{{vHasSkills}}" hint-placeholder-val="{{ false }}"><div class="segs" style="flex-wrap: wrap"><sc-for list="{{vSkills}}" as="k" hint-placeholder-count="3"><button type="button" class="sg" aria-pressed="{{k.on}}" onClick="{{k.pick}}">{{k.l}}</button></sc-for></div></sc-if>
@@ -694,7 +698,7 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <div style="display: flex; flex-direction: column; gap: 16px; min-width: 0">
 <div class="flab">Figure <span style="font-weight: 500; color: rgba(0,48,73,.55)">· optional — a triangle, graph, table or a photo of the question</span></div>
 <sc-if value="{{edNoImg}}" hint-placeholder-val="{{ true }}"><label class="drop"><input type="file" accept="image/*" onChange="{{onFile}}" style="position: absolute; inset: 0; opacity: 0; cursor: pointer" aria-label="Upload a figure"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg><span style="font-weight: 600">Upload an image</span><span style="font-size: 13px; opacity: .7">PNG, JPG or SVG · up to 4 MB · the layout is picked from its shape</span></label></sc-if>
-<sc-if value="{{edHasImg}}" hint-placeholder-val="{{ false }}"><div class="imgcard"><img src="{{edImg}}" alt="Uploaded figure"><div style="display: flex; flex-direction: column; gap: 8px; min-width: 0; flex: 1"><span style="font-size: 13px; color: rgba(0,48,73,.6)">{{edImgInfo}}</span><div class="segs"><sc-for list="{{edLays}}" as="r" hint-placeholder-count="3"><button type="button" class="sg" aria-pressed="{{r.on}}" onClick="{{r.pick}}">{{r.l}}</button></sc-for></div><div style="display: flex; gap: 6px"><label class="ib" style="position: relative; display: inline-flex; align-items: center; overflow: hidden">Replace<input type="file" accept="image/*" onChange="{{onFile}}" style="position: absolute; inset: 0; opacity: 0; cursor: pointer" aria-label="Replace figure"></label><button type="button" class="ib" onClick="{{rmImg}}">Remove</button></div></div></div></sc-if>
+<sc-if value="{{edHasImg}}" hint-placeholder-val="{{ false }}"><div class="imgcard"><img src="{{edImg}}" alt="Uploaded figure" loading="lazy" decoding="async"><div style="display: flex; flex-direction: column; gap: 8px; min-width: 0; flex: 1"><span style="font-size: 13px; color: rgba(0,48,73,.6)">{{edImgInfo}}</span><div class="segs"><sc-for list="{{edLays}}" as="r" hint-placeholder-count="3"><button type="button" class="sg" aria-pressed="{{r.on}}" onClick="{{r.pick}}">{{r.l}}</button></sc-for></div><div style="display: flex; gap: 6px"><label class="ib" style="position: relative; display: inline-flex; align-items: center; overflow: hidden">Replace<input type="file" accept="image/*" onChange="{{onFile}}" style="position: absolute; inset: 0; opacity: 0; cursor: pointer" aria-label="Replace figure"></label><button type="button" class="ib" onClick="{{rmImg}}">Remove</button></div></div></div></sc-if>
 <div style="display: flex; flex-direction: column; gap: 8px"><span class="flab">Section</span><div class="segs"><sc-for list="{{edSecs}}" as="r" hint-placeholder-count="2"><button type="button" class="sg" aria-pressed="{{r.on}}" onClick="{{r.pick}}">{{r.l}}</button></sc-for></div></div>
 <sc-if value="{{edEng}}" hint-placeholder-val="{{ false }}"><label class="flab">Reading text<textarea class="ainp ta" value="{{ed.passage}}" onInput="{{edPassage}}" placeholder="The passage students read before the question. Leave an empty line between paragraphs." aria-label="Reading text" style="min-height: 150px"></textarea></label></sc-if>
 <label class="flab">Question<textarea class="ainp ta" value="{{ed.stem}}" onInput="{{edStem}}" placeholder="Write the question as students will see it" aria-label="Question text"></textarea></label>
@@ -710,8 +714,8 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 <span class="cap" style="color: #669BBC">Student preview</span>
 <div class="pq"><span class="pnum">1</span><span style="flex: 1; height: 1px; background: repeating-linear-gradient(90deg, rgba(0,48,73,.35) 0 4px, transparent 4px 8px)"></span></div>
 <sc-if value="{{pvText}}" hint-placeholder-val="{{ false }}"><div style="max-height: 220px; overflow: auto; font-size: 14px; line-height: 1.6"><ufq-math text="{{edPrevPassage}}" style="display: block"></ufq-math></div></sc-if>
-<sc-if value="{{pvSide}}" hint-placeholder-val="{{ false }}"><div class="pvside"><div class="pvfig"><img src="{{edImg}}" alt="Figure"></div><div class="pvq"><div class="pvstem"><ufq-math text="{{edPrevStem}}"></ufq-math></div><sc-if value="{{edMC}}" hint-placeholder-val="{{ true }}"><sc-for list="{{edChoices}}" as="c" hint-placeholder-count="4"><div class="pch" aria-current="{{c.on}}"><span class="pcl">{{c.L}}</span><span><ufq-math text="{{c.pv}}"></ufq-math></span></div></sc-for></sc-if><sc-if value="{{edGrid}}" hint-placeholder-val="{{ false }}"><div class="pch" style="justify-content: space-between"><span>Answer box</span><b><ufq-math text="{{edPrevAns}}"></ufq-math></b></div></sc-if></div></div></sc-if>
-<sc-if value="{{pvStack}}" hint-placeholder-val="{{ false }}"><div class="pvfig wide"><img src="{{edImg}}" alt="Figure"></div></sc-if>
+<sc-if value="{{pvSide}}" hint-placeholder-val="{{ false }}"><div class="pvside"><div class="pvfig"><img src="{{edImg}}" alt="Figure" loading="lazy" decoding="async"></div><div class="pvq"><div class="pvstem"><ufq-math text="{{edPrevStem}}"></ufq-math></div><sc-if value="{{edMC}}" hint-placeholder-val="{{ true }}"><sc-for list="{{edChoices}}" as="c" hint-placeholder-count="4"><div class="pch" aria-current="{{c.on}}"><span class="pcl">{{c.L}}</span><span><ufq-math text="{{c.pv}}"></ufq-math></span></div></sc-for></sc-if><sc-if value="{{edGrid}}" hint-placeholder-val="{{ false }}"><div class="pch" style="justify-content: space-between"><span>Answer box</span><b><ufq-math text="{{edPrevAns}}"></ufq-math></b></div></sc-if></div></div></sc-if>
+<sc-if value="{{pvStack}}" hint-placeholder-val="{{ false }}"><div class="pvfig wide"><img src="{{edImg}}" alt="Figure" loading="lazy" decoding="async"></div></sc-if>
 <sc-if value="{{pvPlainOrStack}}" hint-placeholder-val="{{ true }}"><div class="pvq"><div class="pvstem"><ufq-math text="{{edPrevStem}}"></ufq-math></div><sc-if value="{{edMC}}" hint-placeholder-val="{{ true }}"><sc-for list="{{edChoices}}" as="c" hint-placeholder-count="4"><div class="pch" aria-current="{{c.on}}"><span class="pcl">{{c.L}}</span><span><ufq-math text="{{c.pv}}"></ufq-math></span></div></sc-for></sc-if><sc-if value="{{edGrid}}" hint-placeholder-val="{{ false }}"><div class="pch" style="justify-content: space-between"><span>Answer box</span><b><ufq-math text="{{edPrevAns}}"></ufq-math></b></div></sc-if></div></sc-if>
 <div style="border-radius: 12px; background: #FFFFFF; padding: 12px 14px; font-size: 14px; color: rgba(0,48,73,.8)"><ufq-math text="{{edPrevEx}}"></ufq-math></div>
 </div>
@@ -902,7 +906,7 @@ const rk = (r) => r.toLowerCase();
 const stC = (st) => (st === 'Online' || st === 'Active') ? '#16A34A' : st === 'Suspended' ? RED : st === 'Invited' ? '#F6DDB0' : '#94A3B8';
 const av = (u) => u.r === 'Owner' ? ['#780000', '#F6DDB0'] : u.r === 'Admin' ? [NAVY, '#FFFFFF'] : u.r === 'Teacher' ? [BLUE, '#FFFFFF'] : ['#EEF2F5', NAVY];
 const nFlag = 0;
-const ALL_T = [['overview', 'Overview'], ['users', 'Users'], ['questions', 'Questions'], ['tests', 'Tests'], ['videos', 'Videos'], ['books', 'Book Box'], ['vocab', 'Vocabulary'], ['reports', 'Reports'], ['feedback', 'Feedback'], ['announce', 'Announcements'], ['analytics', 'Analytics'], ['health', 'System'], ['roles', 'Roles'], ['activity', 'Activity']];
+const ALL_T = [['overview', 'Overview'], ['users', 'Users'], ['questions', 'Questions'], ['tests', 'Tests'], ['videos', 'Videos'], ['books', 'Book Box'], ['vocab', 'Vocabulary'], ['reports', 'Reports'], ['feedback', 'Feedback'], ['announce', 'Announcements'], ['analytics', 'Analytics'], ['health', 'System'], ['errors', 'Errors'], ['settings', 'Settings'], ['roles', 'Roles'], ['activity', 'Activity']];
 const T = isTeacher ? ALL_T.filter(([k]) => ['overview', 'users', 'reports', 'analytics'].indexOf(k) >= 0) : ALL_T;
 const tabs = T.map(([k, label]) => ({ label, on: s.tab === k ? 'true' : 'false', badge: k === 'questions' && nFlag ? String(nFlag) : k === 'reports' && s.nReports ? String(s.nReports) : k === 'feedback' && s.nFeedback ? String(s.nFeedback) : '', pick: () => this.setState({ tab: k, sel: 0 }) }));
 const go = (k) => () => this.setState({ tab: k });
@@ -1216,7 +1220,7 @@ const audSegs = AF.map(a => ({ l: a, on: s.af === a ? 'true' : 'false', pick: ()
 const audAll = s.aud.filter(a => s.af === 'All' || a.k === s.af).map(audMap);
 return {
 meRole: me.r, meRoleK: rk(me.r), tabs, canManageUsers,
-pOverview: s.tab === 'overview', pUsers: s.tab === 'users', pQuestions: s.tab === 'questions', pTests: s.tab === 'tests', pVideos: s.tab === 'videos', pBooks: s.tab === 'books', pVocab: s.tab === 'vocab', pReports: s.tab === 'reports', pFeedback: s.tab === 'feedback', pAnnounce: s.tab === 'announce', pHealth: s.tab === 'health',
+pOverview: s.tab === 'overview', pUsers: s.tab === 'users', pQuestions: s.tab === 'questions', pTests: s.tab === 'tests', pVideos: s.tab === 'videos', pBooks: s.tab === 'books', pVocab: s.tab === 'vocab', pReports: s.tab === 'reports', pFeedback: s.tab === 'feedback', pAnnounce: s.tab === 'announce', pHealth: s.tab === 'health', pErrors: s.tab === 'errors', pSettings: s.tab === 'settings',
 vidRows: (s.vids || []).map((v) => {
   const TRACKS = { 'algebra': 'Algebra', 'advanced-math': 'Advanced Math', 'problem-solving': 'Problem-Solving & Data', 'data-analysis': 'Problem-Solving & Data', 'geometry': 'Geometry & Trig', 'desmos': 'Desmos', 'desmos-guide': 'Desmos', 'prediction': 'Prediction', 'information-ideas': 'Information and Ideas', 'craft-structure': 'Craft and Structure', 'expression-ideas': 'Expression of Ideas', 'english-conventions': 'Standard English Conventions' };
   const slug = v.track || Object.keys(s.idBySlug).find((k) => s.idBySlug[k] === v.subject_id) || '';

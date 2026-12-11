@@ -218,7 +218,7 @@
   function mediaCard(item) {
     var card = btn('', 'mcard', function () { openMedia(item); });
     var pic = el('span', 'mpic poster');
-    if (item.poster) { var img = el('img'); img.src = item.poster; img.alt = item.title; img.loading = 'lazy'; pic.appendChild(img); }
+    if (item.poster) { var img = el('img'); img.src = item.poster; img.alt = item.title; img.loading = 'lazy'; img.decoding = 'async'; pic.appendChild(img); }
     pic.appendChild(el('i', 'mq', item.type === 'tv' ? 'Serial' : 'Film'));
     if (item.rating) pic.appendChild(el('i', 'mrate', '★ ' + item.rating));
     if (isComingSoon(item)) pic.appendChild(el('i', 'msoon', 'Coming soon · ' + (item.releaseDate || item.year)));

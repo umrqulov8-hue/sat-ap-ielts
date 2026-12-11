@@ -199,12 +199,15 @@
         .then(function (j) { return save(j); });
     },
     signUp: function (email, password, name) {
-      return api('/auth/v1/signup', {
-        method: 'POST', headers: authHeaders(),
-        body: JSON.stringify({ email: email, password: password, data: { display_name: name, full_name: name } }),
-      }).then(function (j) {
-        if (j && j.access_token) { save(j); return { signedIn: true }; }
-        return { signedIn: false, needsConfirm: true };
+      return Ufq.siteSettings().then(function (st) {
+        if (st && st.signups_open === false) throw new Error('Sign-ups are closed for now.');
+        return api('/auth/v1/signup', {
+          method: 'POST', headers: authHeaders(),
+          body: JSON.stringify({ email: email, password: password, data: { display_name: name, full_name: name } }),
+        }).then(function (j) {
+          if (j && j.access_token) { save(j); return { signedIn: true }; }
+          return { signedIn: false, needsConfirm: true };
+        });
       });
     },
     resetPassword: function (email) {
@@ -675,7 +678,7 @@
           var mine = (a.selected === null || a.selected === undefined || a.selected === '') ? '—' : wr ? String(a.selected) : 'ABCD'[a.selected] + ' · ' + opts[a.selected];
           var right = wr ? String(q.explanation || '') : 'ABCD'[q.correct_index] + ' · ' + opts[q.correct_index];
           var why = wr ? 'The correct answer is ' + (q.explanation || '') + '.' : (String(q.explanation || '').split(/(?<=[.!?])\s+(?=[A-Z])/)[0] || 'Open the review for this question to see the steps.');
-          var shown = (q.passage ? Ufq.paragraphs(q.passage) : '') + String(q.question_text || ''); if (q.image_url) { var sp2 = Ufq.figNote(shown); shown = sp2.stem + '<div><img src="' + String(q.image_url).replace(/"/g, '') + '" alt="Figure"></div>' + (sp2.note ? '<p style="text-align:center">' + sp2.note + '</p>' : ''); }
+          var shown = (q.passage ? Ufq.paragraphs(q.passage) : '') + String(q.question_text || ''); if (q.image_url) { var sp2 = Ufq.figNote(shown); shown = sp2.stem + '<div><img src="' + String(q.image_url).replace(/"/g, '') + '" alt="Figure" loading="lazy" decoding="async"></div>' + (sp2.note ? '<p style="text-align:center">' + sp2.note + '</p>' : ''); }
           var group = t.subject === 'English' ? null : GROUPS[t.subject];
           var row = [mine === '—' ? 'time' : 'concept', group || 'Algebra', ago(t.ts), shown, mine, right, why, streak[q.id] || 0, q.id];
           if (!group) unknown.push(row);
@@ -1940,4 +1943,140 @@
     var t = document.getElementById(id);
     if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth' }); }
   });
+
+  /* F60: Site settings (ai_daily_limit, signups_open, maintenance) */
+  Ufq.siteSettings = function (force) {
+    var CK = 'ufq_site_settings';
+    var DEF = { ai_daily_limit: 200, signups_open: true, maintenance: { on: false, message: 'Ufq is undergoing scheduled maintenance. Please check back shortly.' } };
+    if (!force) {
+      try {
+        var raw = localStorage.getItem(CK);
+        if (raw) {
+          var c = JSON.parse(raw);
+          if (c && c.t && (Date.now() - c.t) < 60000 && c.v) return Promise.resolve(c.v);
+        }
+      } catch (e) {}
+    }
+    if (!cfg || !cfg.url || !cfg.key) return Promise.resolve(DEF);
+    return fetch(cfg.url + '/rest/v1/site_settings?select=key,value', {
+      headers: { apikey: cfg.key, Accept: 'application/json' }
+    }).then(function (r) {
+      if (!r.ok) return DEF;
+      return r.json().then(function (rows) {
+        var out = { ai_daily_limit: 200, signups_open: true, maintenance: { on: false, message: DEF.maintenance.message } };
+        (rows || []).forEach(function (row) {
+          var v = row.value || {};
+          if (row.key === 'ai_daily_limit' && v.limit != null) out.ai_daily_limit = Number(v.limit) || 200;
+          if (row.key === 'signups_open' && typeof v.open === 'boolean') out.signups_open = v.open;
+          if (row.key === 'maintenance') out.maintenance = { on: !!v.on, message: String(v.message || DEF.maintenance.message) };
+        });
+        try { localStorage.setItem(CK, JSON.stringify({ t: Date.now(), v: out })); } catch (e) {}
+        return out;
+      });
+    }).catch(function () { return DEF; });
+  };
+
+  (function () {
+    function checkMaint() {
+      if (window.self !== window.top) return;
+      if (/^\/(auth|reset-password)/.test(location.pathname)) return;
+      Ufq.siteSettings().then(function (st) {
+        if (!st || !st.maintenance || !st.maintenance.on) return;
+        var uid = (Ufq.user() || {}).id;
+        var roleP = uid && Ufq.isSignedIn()
+          ? Ufq.rest('/rest/v1/profiles?select=role&id=eq.' + uid, { keepCache: true }).then(function (rows) { return rows && rows[0] && rows[0].role; }).catch(function () { return 'user'; })
+          : Promise.resolve('anon');
+        roleP.then(function (role) {
+          if (role === 'admin' || role === 'owner') {
+            if (document.getElementById('ufq-maint-banner')) return;
+            var bar = document.createElement('div');
+            bar.id = 'ufq-maint-banner';
+            bar.setAttribute('role', 'status');
+            bar.textContent = 'Maintenance mode is on — only admins and the owner can use the site.';
+            bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:2147483500;background:#C1121F;color:#FFFFFF;text-align:center;padding:6px 12px;font:600 12px/1.3 Inter Tight,sans-serif';
+            document.body.appendChild(bar);
+            return;
+          }
+          if (document.getElementById('ufq-maint-overlay')) return;
+          var ov = document.createElement('div');
+          ov.id = 'ufq-maint-overlay';
+          ov.style.cssText = 'position:fixed;inset:0;z-index:2147483640;background:#F1F4F7;color:#003049;display:grid;place-items:center;padding:24px;text-align:center;font-family:Inter Tight,sans-serif';
+          var box = document.createElement('div');
+          box.style.cssText = 'max-width:460px;background:#FFFFFF;border-radius:22px;padding:32px;box-shadow:inset 0 0 0 1px rgba(0,48,73,.12);display:flex;flex-direction:column;gap:12px';
+          var h = document.createElement('h1');
+          h.className = 'srf';
+          h.textContent = 'We’ll be right back.';
+          h.style.cssText = 'margin:0;font-size:36px;line-height:1.05;color:#003049';
+          var p = document.createElement('p');
+          p.textContent = st.maintenance.message || 'Ufq is undergoing scheduled maintenance.';
+          p.style.cssText = 'margin:0;font-size:15px;line-height:1.5;color:rgba(0,48,73,.75)';
+          var a = document.createElement('a');
+          a.href = '/auth';
+          a.textContent = 'Admin sign in →';
+          a.style.cssText = 'margin-top:6px;font-size:13px;font-weight:600;color:#669BBC;text-decoration:none';
+          box.appendChild(h); box.appendChild(p); box.appendChild(a);
+          ov.appendChild(box);
+          document.body.appendChild(ov);
+        });
+      }).catch(function () {});
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', checkMaint);
+    else setTimeout(checkMaint, 0);
+  })();
+
+  /* F65: Client-side error tracking (once per message per page load, max 20/session) */
+  (function () {
+    var sentThisPage = {};
+    var SK = 'ufq_err_cnt';
+    function sendErr(message, stack) {
+      if (!cfg || !cfg.url || !cfg.key) return;
+      var msg = String(message || '').replace(/\s+/g, ' ').trim().slice(0, 2000);
+      if (!msg || sentThisPage[msg]) return;
+      var cnt = 0;
+      try { cnt = Number(sessionStorage.getItem(SK) || '0') || 0; } catch (e) {}
+      if (cnt >= 20) return;
+      sentThisPage[msg] = 1;
+      try { sessionStorage.setItem(SK, String(cnt + 1)); } catch (e) {}
+      var u = Ufq.user ? Ufq.user() : null;
+      var s = read ? read() : null;
+      var headers = { apikey: cfg.key, 'Content-Type': 'application/json', Prefer: 'return=minimal' };
+      if (s && s.access_token) headers.Authorization = 'Bearer ' + s.access_token;
+      var payload = {
+        user_id: (u && u.id) || null,
+        page: String(location.pathname || '/').slice(0, 300),
+        message: msg,
+        stack: String(stack || '').slice(0, 8000),
+        ua: String(navigator.userAgent || '').slice(0, 500)
+      };
+      try {
+        fetch(cfg.url + '/rest/v1/client_errors', {
+          method: 'POST', headers: headers, body: JSON.stringify(payload), keepalive: true
+        }).catch(function () {});
+      } catch (e) {}
+    }
+    window.addEventListener('error', function (ev) {
+      var err = ev && ev.error;
+      sendErr((ev && ev.message) || (err && err.message), err && err.stack);
+    });
+    window.addEventListener('unhandledrejection', function (ev) {
+      var r = ev && ev.reason;
+      sendErr((r && (r.message || String(r))) || 'Unhandled promise rejection', r && r.stack);
+    });
+  })();
+
+  /* F66: Staging / Preview pill when not on production satap.vercel.app */
+  (function () {
+    function mountPill() {
+      if (window.self !== window.top) return;
+      if (location.host === 'satap.vercel.app') return;
+      if (!document.body || document.getElementById('ufq-preview-pill')) return;
+      var pill = document.createElement('span');
+      pill.id = 'ufq-preview-pill';
+      pill.textContent = 'Preview';
+      pill.style.cssText = 'position:fixed;bottom:10px;left:10px;z-index:2147483000;padding:4px 10px;border-radius:999px;background:#F6DDB0;color:#780000;font:600 11px/1 Inter Tight,sans-serif;letter-spacing:.06em;text-transform:uppercase;box-shadow:inset 0 0 0 1px rgba(120,0,0,.25);pointer-events:none';
+      document.body.appendChild(pill);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountPill);
+    else setTimeout(mountPill, 0);
+  })();
 })();

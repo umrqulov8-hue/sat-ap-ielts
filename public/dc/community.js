@@ -168,7 +168,7 @@
   function media(m) {
     var box = el('div', 'cmedia');
     if (m.kind === 'image') {
-      var img = el('img', 'cimg'); img.alt = m.fileName || 'Photo'; img.loading = 'lazy'; box.appendChild(img);
+      var img = el('img', 'cimg'); img.alt = m.fileName || 'Photo'; img.loading = 'lazy'; img.decoding = 'async'; box.appendChild(img);
       signedUrl(m.path).then(function (u) { var stick = nearBottom(); img.onload = function () { if (stick) toBottom(); }; img.src = u; img.onclick = function () { window.open(u, '_blank', 'noopener'); }; }).catch(function () { img.alt = 'Photo unavailable'; });
     } else if (m.kind === 'voice') {
       var audio = el('audio'); audio.controls = true; audio.preload = 'none';

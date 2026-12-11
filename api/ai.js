@@ -30,7 +30,7 @@ async function logAiUsage(supabaseUrl, serviceKey, payload) {
 
 async function isOverDailyCap(supabaseUrl, serviceKey, userId) {
   if (!supabaseUrl || !serviceKey || !userId) return false
-  const dailyLimit = Number(process.env.AI_DAILY_LIMIT) || 200
+  let dailyLimit = Number(process.env.AI_DAILY_LIMIT) || 200
   const baseUrl = supabaseUrl.replace(/\/+$/, '')
   const headers = serviceHeaders(serviceKey)
 
@@ -44,6 +44,18 @@ async function isOverDailyCap(supabaseUrl, serviceKey, userId) {
       const role = Array.isArray(rows) ? rows[0]?.role : rows?.role
       if (role === 'admin' || role === 'owner') return false
     }
+
+    try {
+      const limRes = await fetch(
+        `${baseUrl}/rest/v1/site_settings?key=eq.ai_daily_limit&select=value`,
+        { headers, signal: AbortSignal.timeout(2500) }
+      )
+      if (limRes.ok) {
+        const limRows = await limRes.json()
+        const v = Array.isArray(limRows) ? limRows[0]?.value : limRows?.value
+        if (v && Number(v.limit) > 0) dailyLimit = Number(v.limit)
+      }
+    } catch { /* fallback to env */ }
 
     const todayStart = new Date().toISOString().slice(0, 10) + 'T00:00:00.000Z'
     const countRes = await fetch(

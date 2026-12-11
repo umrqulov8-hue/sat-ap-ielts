@@ -14,3 +14,5 @@ public/companion/orbi-*.png
 public/bg/*.png
 .env.local
 .env*
+test-results/
+playwright-report/
