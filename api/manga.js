@@ -197,6 +197,62 @@ async function wcChaptersByTitle(title, directId) {
   return res;
 }
 
+async function mkChaptersByTitle(title, directUrl) {
+  const ckey = 'mkch:' + (directUrl || normTitle(title));
+  const hit = recall(ckey);
+  if (hit) return hit;
+
+  let seriesUrl = directUrl || '';
+  let html = '';
+  if (!seriesUrl) {
+    const searchUrl = `https://mangakatana.com/?search=${encodeURIComponent(title)}&search_by=book_name`;
+    const ctrl = new AbortController();
+    const tid = setTimeout(() => ctrl.abort(), 9000);
+    let r;
+    try {
+      r = await fetch(searchUrl, { headers: { 'User-Agent': UA }, signal: ctrl.signal, redirect: 'follow' });
+      html = await r.text();
+    } finally { clearTimeout(tid); }
+    if (r.url && /mangakatana\.com\/manga\/[^/?#]+/.test(r.url)) {
+      seriesUrl = r.url.split('?')[0].replace(/\/+$/, '');
+    } else {
+      const m = /href="(https:\/\/mangakatana\.com\/manga\/[^"]+)"[^>]*>([^<]+)<\/a>/gi;
+      const cands = [];
+      let hitM;
+      while ((hitM = m.exec(html))) {
+        if (!/\/c\d/.test(hitM[1])) cands.push({ id: hitM[1], title: hitM[2].trim() });
+      }
+      const best = pickBestTitleMatch(cands, title);
+      if (!best) return [];
+      seriesUrl = best.id;
+      html = await fetchText(seriesUrl, {}, 9000);
+    }
+  } else {
+    html = await fetchText(seriesUrl, {}, 9000);
+  }
+
+  const slug = seriesUrl.replace(/^https?:\/\/mangakatana\.com/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp(`href="(https://mangakatana\\.com${slug}/c[^"]+)"[^>]*>([^<]+)<`, 'gi');
+  const mapped = [];
+  let cm;
+  while ((cm = re.exec(html))) {
+    const chUrl = cm[1], label = cm[2].trim();
+    const num = parseChNum(label, label);
+    mapped.push({
+      id: chUrl,
+      ch: Number.isFinite(num) ? String(num) : label,
+      num,
+      title: /^chapter\s+\d/i.test(label) ? '' : label,
+      lang: 'en',
+      pages: 0,
+      provider: 'mk'
+    });
+  }
+  const res = sortAndDedupeEnglishChapters(mapped);
+  if (res.length) remember(ckey, res, 3600 * 1000);
+  return res;
+}
+
 async function ckChaptersByTitle(title, directId) {
   const ckey = 'ckch:' + (directId || normTitle(title));
   const hit = recall(ckey);
@@ -243,6 +299,10 @@ async function getUnifiedChapters({ id, src = 'md', title = '' }) {
     } catch {}
   }
 
+  if (src === 'mk') {
+    const chapters = await mkChaptersByTitle(mdTitle, id).catch(() => []);
+    return remember(ckey, { provider: 'mk', title: mdTitle, chapters }, chapters.length ? 3600 * 1000 : 1000);
+  }
   if (src === 'wc') {
     let wcErr = '';
     const chapters = await wcChaptersByTitle(mdTitle, id).catch((e) => { wcErr = e.message; return []; });
@@ -251,8 +311,8 @@ async function getUnifiedChapters({ id, src = 'md', title = '' }) {
   if (src === 'ck') {
     const ckCh = await ckChaptersByTitle(mdTitle, id).catch(() => []);
     if (ckCh.length >= 10 || !mdTitle) return remember(ckey, { provider: 'ck', title: mdTitle, chapters: ckCh }, 3600 * 1000);
-    const wcCh = await wcChaptersByTitle(mdTitle).catch(() => []);
-    const best = wcCh.length > ckCh.length ? { provider: 'wc', chapters: wcCh } : { provider: 'ck', chapters: ckCh };
+    const mkCh = await mkChaptersByTitle(mdTitle).catch(() => []);
+    const best = mkCh.length > ckCh.length ? { provider: 'mk', chapters: mkCh } : { provider: 'ck', chapters: ckCh };
     return remember(ckey, { title: mdTitle, ...best }, 3600 * 1000);
   }
 
@@ -260,14 +320,14 @@ async function getUnifiedChapters({ id, src = 'md', title = '' }) {
   if (mdCh.length >= 15 || !mdTitle) return remember(ckey, { provider: 'md', title: mdTitle, chapters: mdCh }, 3600 * 1000);
 
   let wcErr = '';
-  const [wcCh, ckCh] = await Promise.all([
-    wcChaptersByTitle(mdTitle).catch((e) => { wcErr = e.message; return []; }),
-    ckChaptersByTitle(mdTitle).catch(() => [])
+  const [mkCh, wcCh] = await Promise.all([
+    mkChaptersByTitle(mdTitle).catch(() => []),
+    wcChaptersByTitle(mdTitle).catch((e) => { wcErr = e.message; return []; })
   ]);
   const candidates = [
+    { provider: 'mk', chapters: mkCh },
     { provider: 'wc', chapters: wcCh },
-    { provider: 'md', chapters: mdCh },
-    { provider: 'ck', chapters: ckCh }
+    { provider: 'md', chapters: mdCh }
   ].sort((a, b) => b.chapters.length - a.chapters.length);
 
   return remember(ckey, { title: mdTitle, provider: candidates[0].provider, chapters: candidates[0].chapters, ...(wcErr ? { wcErr } : {}) }, candidates[0].chapters.length ? 3600 * 1000 : 1000);
@@ -278,6 +338,17 @@ async function getChapterPages({ cid, provider = 'md' }) {
   const hit = recall(ckey);
   if (hit) return hit;
 
+  if (provider === 'mk') {
+    const html = await fetchText(cid, {}, 9000);
+    const arrM = /var\s+thzq\s*=\s*\[([^\]]+)\]/.exec(html);
+    if (!arrM) return [];
+    const pages = arrM[1]
+      .split(',')
+      .map((s) => s.replace(/["'\s]/g, '').trim())
+      .filter((u) => /^https?:\/\//.test(u))
+      .map((u) => proxyImgUrl(u, 'https://mangakatana.com/'));
+    return remember(ckey, pages, 1800 * 1000);
+  }
   if (provider === 'wc') {
     let pages = [];
     try {
@@ -402,7 +473,7 @@ export default async function handler(req, res) {
     if (op === 'read') {
       const cid = String(q.cid || '').trim();
       const provider = String(q.provider || 'md').trim();
-      if (!cid || !['md', 'wc', 'ck'].includes(provider)) return sendJson(res, 400, { error: 'Invalid request.' });
+      if (!cid || !['md', 'wc', 'ck', 'mk'].includes(provider)) return sendJson(res, 400, { error: 'Invalid request.' });
       return sendJson(res, 200, { provider, pages: await getChapterPages({ cid, provider }) }, 1800);
     }
 

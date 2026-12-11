@@ -899,7 +899,7 @@
 
     fetch('/api/manga/chapters?id=' + encodeURIComponent(b.id) + '&src=' + encodeURIComponent(b.src || 'md') + '&title=' + encodeURIComponent(b.title || '')).then(function (r) { return r.json(); }).then(function (d) {
       chapters = (d && d.chapters) || [];
-      var pName = d.provider === 'wc' ? 'WeebCentral' : d.provider === 'ck' ? 'ComicK' : 'MangaDex';
+      var pName = d.provider === 'mk' ? 'MangaKatana' : d.provider === 'wc' ? 'WeebCentral' : d.provider === 'ck' ? 'ComicK' : 'MangaDex';
       srcBadge.textContent = pName + ' · ' + chapters.length + ' EN ch';
       if (!chapters.length) { pages.textContent = ''; add(pages, el('p', 'lh-quiet', 'No English chapters found across providers.')); return; }
       chSel.textContent = '';
