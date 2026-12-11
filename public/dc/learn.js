@@ -602,7 +602,7 @@
       body.textContent = '';
       if (mode === 'read' && b.src === 'pc') { bar.firstChild.replaceWith(nav('lh-pill', '← ' + b.title.slice(0, 30), 'books/' + ref)); return readComic(wrap, body, b); }
       if (mode === 'read' && b.src === 'md') { bar.firstChild.replaceWith(nav('lh-pill', '← ' + b.title.slice(0, 30), 'books/' + ref)); return readManga(wrap, body, b); }
-      if (mode === 'read') { bar.firstChild.replaceWith(nav('lh-pill', '← ' + b.title.slice(0, 30), 'books/' + ref)); return readBook(wrap, body, b); }
+      if (mode === 'read') { bar.firstChild.replaceWith(nav('lh-pill', '← ' + b.title.slice(0, 30), 'books/' + ref)); return readBook(wrap, bar, body, b); }
       writeState({ last: { hash: 'books/' + ref, label: 'Book · ' + b.title } });
       var left = el('div', 'lh-bleft'); add(left, bookCover(b, true));
       var right = el('div', 'lh-bright');
