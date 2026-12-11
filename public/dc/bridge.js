@@ -1021,7 +1021,7 @@
     return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : m < 2880 ? 'Yesterday' : Math.round(m / 1440) + ' days ago';
   }
   /* notifications worked out from the user's own activity */
-  Ufq.notifications = function (R, tests) {
+  Ufq.notifications = function (R, tests, deadlines) {
     var out = [], id = 0, g = function (ts) { return Date.now() - ts < 86400000 ? 'Today' : 'Earlier'; };
     var wk = R.weakest, plan = Ufq.plan(R);
     var doneToday = (R.history || []).some(function (h) { return Ufq.today() === ymd(new Date(h.ts)); });
@@ -1031,6 +1031,13 @@
     if (R.mistakes) out.push({ id: ++id, key: 'mist-' + R.mistakes, k: 'mistake', t: R.mistakes + ' mistake' + (R.mistakes === 1 ? '' : 's') + ' ready to redo', s: 'Practice them again to clear them from your log.', when: 'Today', g: 'Today', unread: true, href: '/mistakes', cta: 'Redo mistakes' });
     var ready = (tests || []).filter(function (t) { return !t.attempt; })[0];
     if (ready) out.push({ id: ++id, key: 'mock-' + ready.id, k: 'test', t: ready.title + ' is ready', s: 'A full-length test with ' + ready.questions + ' questions.', when: 'Available', g: 'Earlier', unread: true, href: '/mock-tests', cta: 'Open mock tests' });
+    (deadlines || []).forEach(function (d) {
+      var due = new Date(String(d.due_date) + 'T00:00:00'), t0 = new Date(); t0.setHours(0, 0, 0, 0);
+      var left = Math.round((due.getTime() - t0.getTime()) / 86400000);
+      if (!(left >= 0 && left <= 14)) return;
+      var bucket = left <= 1 ? 1 : left <= 3 ? 3 : left <= 7 ? 7 : 14;
+      out.push({ id: ++id, key: 'dl-' + d.id + '-' + bucket, k: 'plan', t: (d.kind || 'Deadline') + ' deadline: ' + d.uni_name, s: left === 0 ? 'Due today.' : left === 1 ? 'Due tomorrow.' : 'Due in ' + left + ' days.', when: left === 0 ? 'Today' : left + ' d', g: 'Today', unread: true, href: '/universities', cta: 'Open deadlines' });
+    });
     out.push({ id: ++id, key: 'week-' + plan.week, k: 'plan', t: 'Week ' + plan.week + ' of ' + plan.total, s: plan.daysLeft !== null ? plan.daysLeft + ' days to your test. Keep the pace.' : 'Set your test date in Settings to see the countdown.', when: 'This week', g: 'Earlier', unread: true, href: '/plan', cta: 'Open plan' });
     var readSet = {}; try { readSet = JSON.parse(localStorage.getItem('ufq_notif_read') || '{}'); } catch (e) { readSet = {}; }
     var dropped = {}; try { dropped = JSON.parse(localStorage.getItem('ufq_notif_gone') || '{}'); } catch (e) { dropped = {}; }

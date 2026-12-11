@@ -189,3 +189,57 @@ test.describe('Universities', () => {
     }
   });
 });
+
+test.describe('Universities: reminders and admin', () => {
+  test('a deadline due within two weeks shows up in Notifications', async ({ page }) => {
+    const db = await setup(page);
+    const d = new Date();
+    d.setDate(d.getDate() + 3);
+    const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    db.deadlines.push({ id: 7, user_id: USER_ID, uni_name: 'MIT', kind: 'EA', due_date: iso });
+    await page.goto('/notifications');
+    await expect(page.getByText('EA deadline: MIT')).toBeVisible();
+    await expect(page.getByText('Due in 3 days.')).toBeVisible();
+  });
+
+  test('admin can add a curated university and edit the aid guide', async ({ page }) => {
+    const saved = { uni: null, guide: null };
+    await page.addInitScript((s) => localStorage.setItem('satap_session', JSON.stringify(s)), SESSION);
+    await page.route('**/*%7B%7B*', (r) => r.fulfill({ status: 204, body: '' }));
+    await page.route('https://*.supabase.co/**', async (route) => {
+      const req = route.request();
+      const p = new URL(req.url()).pathname;
+      const json = (b, st = 200) => route.fulfill({ status: st, contentType: 'application/json', body: JSON.stringify(b) });
+      if (p.includes('/rest/v1/profiles')) return json([{ id: USER_ID, role: 'admin', suspended: false }]);
+      if (p.includes('/rest/v1/universities_extra')) {
+        if (req.method() === 'POST') { saved.uni = JSON.parse(req.postData()); return route.fulfill({ status: 201, body: '' }); }
+        return json(saved.uni ? [saved.uni] : []);
+      }
+      if (p.includes('/rest/v1/guides')) {
+        if (req.method() === 'POST') { saved.guide = JSON.parse(req.postData()); return route.fulfill({ status: 201, body: '' }); }
+        return json([{ slug: 'financial-aid', title: 'Aid', body: '## Hi\nSome text here that is long enough.' }]);
+      }
+      return json([]);
+    });
+    await page.goto('/admin');
+    await page.getByRole('tab', { name: 'Universities' }).click();
+    await expect(page.locator('#un-form')).toBeVisible();
+    await page.locator('#un-form [name=name]').fill('University of Oxford');
+    await page.locator('#un-form [name=adm]').fill('17');
+    await page.locator('#un-form [name=rw25]').fill('900'); // out of range → blocked
+    await page.getByRole('button', { name: 'Add university' }).click();
+    await expect(page.getByText('out of range')).toBeVisible();
+    expect(saved.uni).toBeNull();
+    await page.locator('#un-form [name=rw25]').fill('700');
+    await page.locator('#un-form [name=rw75]').fill('770');
+    await page.locator('#un-form [name=site]').fill('ox.ac.uk');
+    await page.getByRole('button', { name: 'Add university' }).click();
+    await expect.poll(() => saved.uni && saved.uni.id).toBe('x:university-of-oxford');
+    expect(saved.uni.admission_rate).toBeCloseTo(0.17);
+    expect(saved.uni.website).toBe('https://ox.ac.uk');
+    await page.locator('#gd-form [name=gt]').fill('Aid guide v2');
+    await page.getByRole('button', { name: 'Save guide' }).click();
+    await expect.poll(() => saved.guide && saved.guide.title).toBe('Aid guide v2');
+    expect(saved.guide.slug).toBe('financial-aid');
+  });
+});

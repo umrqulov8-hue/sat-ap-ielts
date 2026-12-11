@@ -32,15 +32,23 @@
       .catch(function (e) { checkpoints[id] = []; err = isMissing(e) ? 'missing' : 'failed'; render(); });
   }
 
+  /* keep what the admin typed when a validation error re-draws the form */
+  function show() {
+    var snap = {};
+    Array.prototype.forEach.call(host.querySelectorAll('#cp-form [name]'), function (i) { snap[i.name] = i.value; });
+    render();
+    Array.prototype.forEach.call(host.querySelectorAll('#cp-form [name]'), function (i) { if (i.name in snap) i.value = snap[i.name]; });
+  }
+
   function add(form) {
     var at = parseTime(form.t.value);
     var prompt = form.q.value.trim();
     var choices = [form.a.value, form.b.value, form.c.value, form.d.value].map(function (x) { return x.trim(); }).filter(Boolean);
     var right = Number(form.r.value);
-    if (at === null) { draftErr = 'Time looks like 1:30 or 90.'; return render(); }
-    if (prompt.length < 5) { draftErr = 'Write the question.'; return render(); }
-    if (choices.length < 2) { draftErr = 'Give at least two choices.'; return render(); }
-    if (!(right >= 0 && right < choices.length)) { draftErr = 'Pick which choice is right (it must be one you filled in).'; return render(); }
+    if (at === null) { draftErr = 'Time looks like 1:30 or 90.'; return show(); }
+    if (prompt.length < 5) { draftErr = 'Write the question.'; return show(); }
+    if (choices.length < 2) { draftErr = 'Give at least two choices.'; return show(); }
+    if (!(right >= 0 && right < choices.length)) { draftErr = 'Pick which choice is right (it must be one you filled in).'; return show(); }
     draftErr = '';
     var custom = { prompt: prompt, choices: choices, answer: right, explanation: form.e.value.trim() };
     U.rest('/rest/v1/video_checkpoints', {
@@ -51,7 +59,7 @@
       log('added a checkpoint at ' + stamp(at) + ' to video "' + (v ? v.title : pick) + '"');
       if (U.toast) U.toast('Checkpoint added.', 'ok');
       loadCheckpoints();
-    }).catch(function (e) { draftErr = isMissing(e) ? 'Run the v4 wave 4 SQL first.' : ((e && e.message) || 'Could not save.'); render(); });
+    }).catch(function (e) { draftErr = isMissing(e) ? 'Run the v4 wave 4 SQL first.' : ((e && e.message) || 'Could not save.'); show(); });
   }
   function remove(id, at) {
     U.rest('/rest/v1/video_checkpoints?id=eq.' + encodeURIComponent(id), { method: 'DELETE', headers: { Prefer: 'return=minimal' } })

@@ -289,7 +289,8 @@ class Component extends DCLogic {
 constructor(props) { super(props); this.state = { f: 'all', items: [], prefs: P0, tm: '19:00', toast: '' };
 try { const sv = JSON.parse(localStorage.getItem('ufq_notif_prefs') || 'null'); if (sv) this.state = Object.assign(this.state, sv); } catch (e) {}
 const off = window.Ufq.cover('Checking what’s new…');
-Promise.all([window.Ufq.dashboard(), window.Ufq.satTests().catch(() => [])]).then(([R, tests]) => { off(); this.setState({ items: window.Ufq.notifications(R, tests) }); }).catch(() => { off(); });
+const nowD = new Date(); const todayIso = nowD.getFullYear() + '-' + String(nowD.getMonth() + 1).padStart(2, '0') + '-' + String(nowD.getDate()).padStart(2, '0');
+Promise.all([window.Ufq.dashboard(), window.Ufq.satTests().catch(() => []), window.Ufq.rest('/rest/v1/university_deadlines?select=id,uni_name,kind,due_date&due_date=gte.' + todayIso + '&order=due_date.asc&limit=20').catch(() => [])]).then(([R, tests, dls]) => { off(); this.setState({ items: window.Ufq.notifications(R, tests, dls) }); }).catch(() => { off(); });
 }
 persist(extra) { try { localStorage.setItem('ufq_notif_prefs', JSON.stringify({ prefs: this.state.prefs, tm: this.state.tm })); } catch (e) {} }
 say(m) { clearTimeout(this._t); this.setState({ toast: m }); this._t = setTimeout(() => this.setState({ toast: '' }), 2200); }
