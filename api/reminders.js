@@ -3,7 +3,7 @@
    Run by Vercel cron in vercel.json.
    Server env: CRON_SECRET, SUPABASE_SERVICE_ROLE_KEY, BREVO_API_KEY, REMINDER_FROM_EMAIL,
    VITE_SUPABASE_URL, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT. */
-import webpush from 'web-push'
+import * as webpush from 'web-push'
 
 const SITE = 'https://ufq-sat.vercel.app'
 const MAX_SENDS = 280 // Brevo's free plan allows 300 a day

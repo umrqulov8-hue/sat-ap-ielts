@@ -62,3 +62,14 @@ test('feedback_reply no longer writes a column that does not exist', () => {
   const sql = read('supabase/migrations/20261214_feedback_reply_fix.sql').replace(/^--.*$/gm, '')
   expect(sql).not.toMatch(/updated_at/)
 })
+
+test('every serverless function loads (a bad import takes the whole function, and its crons, down)', async () => {
+  const files = []
+  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).forEach((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith('.js') && files.push(path.join(d, e.name))))
+  walk(path.join(root, 'api'))
+  expect(files.length).toBeGreaterThan(8)
+  for (const f of files) {
+    const mod = await import(f)
+    expect(typeof mod.default, f).toBe('function')
+  }
+})
