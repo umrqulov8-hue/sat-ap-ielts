@@ -324,6 +324,131 @@ async function wpBook(id) {
   return remember('wp:' + id, { title: pg.title, author: 'Wikipedia', body }, 30 * 60 * 1000);
 }
 
+/* ---------- Nature Scientific Reports (Open Access, CC BY 4.0) ---------- */
+const NR_ID_RE = /^s\d{5}-\d{3}-\d{4,6}-[\dxX]$/;
+const NR_SKIP = /^(inline recommendations|references|acknowledgements|funding|author information|ethics declarations|additional information|rights and permissions|about this article)$/i;
+function nrCards(html, note) {
+  const out = [], seen = {};
+  const re = /<article\b[^>]*>([\s\S]*?)<\/article>/gi;
+  let m;
+  while ((m = re.exec(html)) && out.length < 16) {
+    const block = m[1];
+    const lm = /href="(?:https?:\/\/www\.nature\.com)?\/articles\/(s\d{5}-\d{3}-\d{4,6}-[\dxX]+)"[^>]*>([\s\S]*?)<\/a>/i.exec(block);
+    if (!lm) continue;
+    const id = lm[1];
+    if (seen[id]) continue;
+    seen[id] = 1;
+    const title = plain(lm[2]);
+    if (!title) continue;
+    const imgM = /<img[^>]+src="(https:\/\/media\.springernature\.com\/[^"]+)"/i.exec(block);
+    const authors = [];
+    const authRe = /<li[^>]+itemprop="creator"[^>]*>([\s\S]*?)<\/li>/gi;
+    let am;
+    while ((am = authRe.exec(block)) && authors.length < 3) {
+      const name = plain(am[1]);
+      if (name) authors.push(name);
+    }
+    const ym = /<time[^>]+datetime="(\d{4})/i.exec(block);
+    const sumM = /<div[^>]+data-test="article-description"[^>]*>([\s\S]*?)<\/div>/i.exec(block);
+    out.push({
+      src: 'nr',
+      id,
+      title,
+      author: authors.join(', ') + (authors.length >= 3 ? ' et al.' : ''),
+      year: ym ? ym[1] : '',
+      cover: imgM ? decode(imgM[1]) : '',
+      lang: 'en',
+      note: note || 'Scientific Reports · Open Access',
+      summary: sumM ? plain(sumM[1]) : ''
+    });
+  }
+  return out;
+}
+async function nrPopular() {
+  const hit = recall('nrpop');
+  if (hit) return hit;
+  const hub = await fetchText('https://www.nature.com/srep/highlights/top-articles', 9000);
+  const cols = [], seen = {};
+  const colRe = /href="(?:https?:\/\/www\.nature\.com)?(\/collections\/[a-z0-9]+)\/?/gi;
+  let m;
+  while ((m = colRe.exec(hub)) && cols.length < 2) {
+    if (!seen[m[1]]) { seen[m[1]] = 1; cols.push(m[1]); }
+  }
+  if (!cols.length) cols.push('/collections/afjdaicdhg');
+  const pages = await Promise.all(cols.map((p) => fetchText('https://www.nature.com' + p, 9000).catch(() => '')));
+  const list = [], idSeen = {};
+  for (const html of pages) {
+    for (const c of nrCards(html, 'Scientific Reports · Top Articles')) {
+      if (!idSeen[c.id]) { idSeen[c.id] = 1; list.push(c); }
+    }
+  }
+  return remember('nrpop', list.slice(0, 16), 6 * 3600 * 1000);
+}
+async function nrSearch(text) {
+  const html = await fetchText('https://www.nature.com/search?' + new URLSearchParams({ journal: 'srep', q: text }).toString(), 9000);
+  return nrCards(html, 'Scientific Reports · Open Access').slice(0, 12);
+}
+function nrMetas(html, name) {
+  const out = [];
+  const re = new RegExp('<meta[^>]+name="' + name + '"[^>]+content="([^"]*)"', 'gi');
+  let m;
+  while ((m = re.exec(html))) out.push(decode(m[1]).trim());
+  return out;
+}
+async function nrInfo(id) {
+  if (!NR_ID_RE.test(id)) return null;
+  const html = await fetchText('https://www.nature.com/articles/' + id, 10000);
+  const title = nrMetas(html, 'citation_title')[0] || plain((/<h1[^>]*>([\s\S]*?)<\/h1>/i.exec(html) || [])[1] || '');
+  if (!title) return null;
+  const authors = nrMetas(html, 'citation_author');
+  const author = authors.slice(0, 3).join(', ') + (authors.length > 3 ? ' et al.' : '');
+  const pubDate = nrMetas(html, 'citation_publication_date')[0] || '';
+  const absM = /<div[^>]+id="Abs1-content"[^>]*>([\s\S]*?)<\/div>/i.exec(html);
+  const desc = absM ? plain(absM[1]) : (nrMetas(html, 'description')[0] || '');
+  return {
+    src: 'nr',
+    id,
+    title,
+    author: author || 'Scientific Reports',
+    year: pubDate.slice(0, 4),
+    cover: '',
+    language: 'English',
+    summary: desc,
+    subjects: ['Scientific Reports', 'Research'],
+    license: 'CC BY 4.0',
+    source: 'https://www.nature.com/articles/' + id
+  };
+}
+async function nrBook(id) {
+  const hit = recall('nr:' + id);
+  if (hit) return hit;
+  if (!NR_ID_RE.test(id)) throw new Error('missing');
+  const html = await fetchText('https://www.nature.com/articles/' + id, 12000);
+  const title = nrMetas(html, 'citation_title')[0] || plain((/<h1[^>]*>([\s\S]*?)<\/h1>/i.exec(html) || [])[1] || '');
+  const authors = nrMetas(html, 'citation_author');
+  const author = (authors.slice(0, 3).join(', ') + (authors.length > 3 ? ' et al.' : '')) || 'Scientific Reports';
+  const out = [];
+  const secRe = /<section[^>]+data-title="([^"]+)"[^>]*>([\s\S]*?)<\/section>/gi;
+  let m;
+  while ((m = secRe.exec(html))) {
+    const secTitle = decode(m[1]).trim();
+    if (NR_SKIP.test(secTitle)) continue;
+    out.push('§ ' + secTitle);
+    const secHtml = m[2];
+    const blkRe = /<(h3|h4|p)[^>]*>([\s\S]*?)<\/\1>/gi;
+    let bm;
+    while ((bm = blkRe.exec(secHtml))) {
+      const txt = plain(bm[2]).replace(/\s+/g, ' ').trim();
+      if (!txt) continue;
+      if (bm[1].toLowerCase() === 'h3' || bm[1].toLowerCase() === 'h4') out.push('§ ' + txt);
+      else out.push(txt);
+    }
+  }
+  const body = out.join('\n\n');
+  if (body.length < 60) throw new Error('empty');
+  return remember('nr:' + id, { title: title || id, author, body }, 30 * 60 * 1000);
+}
+
 /* ---------- Manga (MangaDex): information pages only, with links to read it on MangaDex or at the official publisher ---------- */
 function plain(html) {
   return decode(String(html || '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '')).replace(/\n{3,}/g, '\n\n').trim();
@@ -485,8 +610,13 @@ export default async function handler(req, res) {
       if (q.kind === 'manga') return send(res, 200, { results: await mdSearch(text) }, CACHE);
       if (q.kind === 'comics') return send(res, 200, { results: await pcSearch(text) }, CACHE);
       if (q.kind === 'articles') {
-        const [e, u] = await Promise.all([lang === 'uz' ? [] : wpSearch('en', text).catch(() => []), lang === 'en' ? [] : wpSearch('uz', text).catch(() => [])]);
-        const results = lang === 'all' ? e.slice(0, 8).concat(u.slice(0, 8)) : e.concat(u);
+        const [e, nr, u] = await Promise.all([
+          lang === 'uz' ? [] : wpSearch('en', text).catch(() => []),
+          lang === 'uz' ? [] : nrSearch(text).catch(() => []),
+          lang === 'en' ? [] : wpSearch('uz', text).catch(() => [])
+        ]);
+        const en = nr.slice(0, 6).concat(e.slice(0, 6));
+        const results = lang === 'all' ? en.slice(0, 8).concat(u.slice(0, 8)) : en.concat(u);
         return send(res, 200, { results }, CACHE);
       }
       const [en, uz] = await Promise.all([lang === 'uz' ? null : enSearch(text), lang === 'en' ? null : uzSearch(text)]);
@@ -541,8 +671,13 @@ export default async function handler(req, res) {
     if (op === 'popular' && q.kind === 'comics') return send(res, 200, { results: (await pcEpisodes()).map(pcCard) }, CACHE);
     if (op === 'popular' && q.kind === 'manga') return send(res, 200, { results: await mdPopular() }, CACHE);
     if (op === 'popular' && q.kind === 'articles') {
-      const [e, u] = await Promise.all([lang === 'uz' ? [] : wpPopular('en').catch(() => []), lang === 'en' ? [] : wpPopular('uz').catch(() => [])]);
-      return send(res, 200, { results: lang === 'all' ? e.slice(0, 6).concat(u.slice(0, 6)) : e.concat(u) }, CACHE);
+      const [e, nr, u] = await Promise.all([
+        lang === 'uz' ? [] : wpPopular('en').catch(() => []),
+        lang === 'uz' ? [] : nrPopular().catch(() => []),
+        lang === 'en' ? [] : wpPopular('uz').catch(() => [])
+      ]);
+      const en = nr.slice(0, 6).concat(e.slice(0, 6));
+      return send(res, 200, { results: lang === 'all' ? en.slice(0, 8).concat(u.slice(0, 8)) : en.concat(u) }, CACHE);
     }
     if (op === 'popular') return send(res, 200, { results: lang === 'uz' ? await uzPopular() : await pgPopular() }, CACHE);
     if (op === 'info') {
@@ -559,6 +694,7 @@ export default async function handler(req, res) {
       if (src === 'pc' && /^ep\d+_[\w-]+$/.test(id)) { const b = await pcInfo(id); return b ? send(res, 200, b, CACHE) : send(res, 404, { error: 'Not found.' }); }
       if (src === 'md' && /^[0-9a-f-]{36}$/.test(id)) { const b = await mdInfo(id); return b ? send(res, 200, b, CACHE) : send(res, 404, { error: 'Not found.' }); }
       if (src === 'wp') { const b = await wpInfo(id); return b ? send(res, 200, b, CACHE) : send(res, 404, { error: 'Article not found.' }); }
+      if (src === 'nr') { const b = await nrInfo(id); return b ? send(res, 200, b, CACHE) : send(res, 404, { error: 'Article not found.' }); }
       return send(res, 400, { error: 'Unknown book.' });
     }
     if (op === 'text') {
@@ -567,6 +703,10 @@ export default async function handler(req, res) {
       if (String(q.src || 'pg') === 'wp') {
         if (!wpRef(id)) return send(res, 400, { error: 'Unknown article.' });
         return send(res, 200, slice(await wpBook(id), offset), CACHE);
+      }
+      if (String(q.src || 'pg') === 'nr') {
+        if (!NR_ID_RE.test(id)) return send(res, 400, { error: 'Unknown article.' });
+        return send(res, 200, slice(await nrBook(id), offset), CACHE);
       }
       if (String(q.src || 'pg') === 'ws') {
         if (!/^[^\n|<>{}\[\]#]{1,150}$/.test(id)) return send(res, 400, { error: 'Unknown book.' });

@@ -645,7 +645,7 @@
     var wrap = el('section', 'lh-panel lh-books lh-bookpage');
     var bar = el('div', 'lh-bar'); add(bar, nav('lh-pill', '← Book Box', 'books'));
     var body = el('div', 'lh-bookbody'); add(wrap, bar, body);
-    if (!ids || (ids.src !== 'pg' && ids.src !== 'ia' && ids.src !== 'ws' && ids.src !== 'wp' && ids.src !== 'md' && ids.src !== 'wc' && ids.src !== 'ck' && ids.src !== 'mk' && ids.src !== 'pc')) { add(body, el('p', 'lh-quiet', 'This book is not here.')); return wrap; }
+    if (!ids || (ids.src !== 'pg' && ids.src !== 'ia' && ids.src !== 'ws' && ids.src !== 'wp' && ids.src !== 'nr' && ids.src !== 'md' && ids.src !== 'wc' && ids.src !== 'ck' && ids.src !== 'mk' && ids.src !== 'pc')) { add(body, el('p', 'lh-quiet', 'This book is not here.')); return wrap; }
     add(body, el('p', 'lh-quiet', 'Opening the book…'));
     wrap.ready = bookInfo(ids.src, ids.id).then(function (b) {
       body.textContent = '';
@@ -655,7 +655,7 @@
       writeState({ last: { hash: 'books/' + ref, label: 'Book · ' + b.title } });
       var left = el('div', 'lh-bleft'); add(left, bookCover(b, true));
       var right = el('div', 'lh-bright');
-      var from = b.src === 'pg' ? 'Project Gutenberg · public domain' : b.src === 'ws' ? 'Uzbek Wikisource · public domain' : b.src === 'wp' ? 'Wikipedia · CC BY-SA 4.0' : (b.src === 'md' || b.src === 'wc' || b.src === 'ck' || b.src === 'mk') ? 'Manga · English' : b.src === 'pc' ? 'Free comic · CC BY 4.0' : 'Internet Archive · open scan';
+      var from = b.src === 'pg' ? 'Project Gutenberg · public domain' : b.src === 'ws' ? 'Uzbek Wikisource · public domain' : b.src === 'wp' ? 'Wikipedia · CC BY-SA 4.0' : b.src === 'nr' ? 'Scientific Reports · CC BY 4.0' : (b.src === 'md' || b.src === 'wc' || b.src === 'ck' || b.src === 'mk') ? 'Manga · English' : b.src === 'pc' ? 'Free comic · CC BY 4.0' : 'Internet Archive · open scan';
       add(right, el('span', 'cap', from), el('h1', 'srf', b.title), el('p', 'lh-bauthor', b.src === 'wp' ? 'Encyclopedia article' : (b.author || ((b.src === 'md' || b.src === 'wc' || b.src === 'ck' || b.src === 'mk') ? ' ' : 'Unknown author'))));
       var facts = el('div', 'lh-bfacts');
       if (b.year) add(facts, el('i', '', String(b.year)));
@@ -675,7 +675,7 @@
         add(acts, extLink('lh-pill', b.sourceLabel, b.source));
       } else if (b.src === 'md' || b.src === 'wc' || b.src === 'ck' || b.src === 'mk') {
         add(acts, nav('btn', 'Read now →', 'books/' + ref + '/read'));
-      } else if (b.src === 'pg' || b.src === 'ws' || b.src === 'wp') {
+      } else if (b.src === 'pg' || b.src === 'ws' || b.src === 'wp' || b.src === 'nr') {
         add(acts, nav('btn', 'Read now →', 'books/' + ref + '/read'));
         var pdfBtn = btn('btn navy', 'Download PDF', function () { makePdf(b, pdfBtn, status); });
         add(acts, pdfBtn);
@@ -685,7 +685,7 @@
       } else { add(acts, nav('btn', 'Read now →', 'books/' + ref + '/read')); add(acts, extLink('btn navy', 'Open on Internet Archive', 'https://archive.org/details/' + encodeURIComponent(b.id))); }
       add(right, acts, status);
       if (b.credit) add(right, el('p', 'lh-bnote', b.credit));
-      if ((b.src === 'ws' || b.src === 'wp') && b.source) { var mw = el('div', 'lh-bmore'); add(mw, el('span', 'cap', 'Source'), extLink('lh-pill', b.src === 'wp' ? 'Open on Wikipedia' : 'Open on Wikisource', b.source)); add(right, mw); }
+      if ((b.src === 'ws' || b.src === 'wp' || b.src === 'nr') && b.source) { var mw = el('div', 'lh-bmore'); add(mw, el('span', 'cap', 'Source'), extLink('lh-pill', b.src === 'wp' ? 'Open on Wikipedia' : b.src === 'nr' ? 'Open on Nature' : 'Open on Wikisource', b.source)); add(right, mw); }
       if (b.formats) {
         var more = el('div', 'lh-bmore'); add(more, el('span', 'cap', 'Other formats'));
         [['EPUB', b.formats.epub], ['Kindle', b.formats.kindle], ['Plain text', b.formats.txt], ['Web page', b.formats.html]].forEach(function (f) { add(more, extLink('lh-pill', f[0], f[1])); });
@@ -766,7 +766,7 @@
         var sec = el('section', 'lh-chunk'); sec.setAttribute('data-off', j.offset); sec.setAttribute('data-len', j.text.length);
         paragraphs(sec, j.text); add(text, sec); chunks.push(sec);
         loading = false;
-        if (j.next === null) { ended = true; tail.textContent = ''; add(tail, el('b', 'srf', 'The end.'), b.src === 'wp' && b.source ? extLink('lh-pill', 'Wikipedia · CC BY-SA 4.0', b.source) : null, nav('lh-pill', '← Back to ' + b.title.slice(0, 28), 'books/' + key)); }
+        if (j.next === null) { ended = true; tail.textContent = ''; add(tail, el('b', 'srf', 'The end.'), (b.src === 'wp' || b.src === 'nr') && b.source ? extLink('lh-pill', b.src === 'nr' ? 'Scientific Reports · CC BY 4.0' : 'Wikipedia · CC BY-SA 4.0', b.source) : null, nav('lh-pill', '← Back to ' + b.title.slice(0, 28), 'books/' + key)); }
         else { sec._next = j.next; tail._next = j.next; }
         return j;
       }).catch(function () { loading = false; tail.textContent = ''; add(tail, btn('lh-pill', 'Could not load more. Tap to retry', function () { tail.textContent = 'Loading…'; loadNext(tail._next || startOff); })); });
@@ -1010,7 +1010,7 @@
       var tl = doc.splitTextToSize(safe(b.title), width); doc.text(tl, W / 2, H * 0.3, { align: 'center' });
       doc.setFontSize(14); doc.setFont(FONT, 'normal');
       doc.text(safe(b.author || ''), W / 2, H * 0.3 + tl.length * 30 + 16, { align: 'center' });
-      doc.setFontSize(9); doc.text((b.src === 'ws' ? 'Public-domain text from Uzbek Wikisource' : b.src === 'wp' ? 'Text from Wikipedia, CC BY-SA 4.0 · wikipedia.org' : 'Public-domain text from Project Gutenberg') + ' · Book Box', W / 2, H - 50, { align: 'center' });
+      doc.setFontSize(9); doc.text((b.src === 'ws' ? 'Public-domain text from Uzbek Wikisource' : b.src === 'wp' ? 'Text from Wikipedia, CC BY-SA 4.0 · wikipedia.org' : b.src === 'nr' ? 'Open-access article from Scientific Reports, CC BY 4.0 · nature.com' : 'Public-domain text from Project Gutenberg') + ' · Book Box', W / 2, H - 50, { align: 'center' });
       doc.addPage(); doc.setFontSize(11);
       var paras = pieces.join('').split(/\n{2,}/), i = 0;
       function newPage() { doc.addPage(); y = M; }

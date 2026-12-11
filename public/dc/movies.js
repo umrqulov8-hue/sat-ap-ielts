@@ -16,9 +16,15 @@
     { name: 'VidSrc', url: function (id, s, e) { return 'https://vidsrc.to/embed/tv/' + encodeURIComponent(id) + '/' + s + '/' + e; } }
   ];
 
+  var ANIME_SERVERS = [
+    { name: 'VidLink (Sub)', url: function (id, s, e) { return 'https://vidlink.pro/anime/' + encodeURIComponent(id) + '/' + (e || 1) + '/sub?nextbutton=true'; } },
+    { name: 'VidLink (Dub)', url: function (id, s, e) { return 'https://vidlink.pro/anime/' + encodeURIComponent(id) + '/' + (e || 1) + '/dub?nextbutton=true'; } },
+    { name: 'VidSrc', url: function (id, s, e) { return 'https://vidsrc.icu/embed/anime/' + encodeURIComponent(id) + '/' + (e || 1) + '/0'; } }
+  ];
+
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined && text !== null) n.textContent = text; return n; }
   function btn(label, cls, fn) { var b = el('button', cls || 'mbtn', label); b.type = 'button'; if (fn) b.onclick = fn; return b; }
-  function serversFor(type) { return type === 'tv' ? TV_SERVERS : MOVIE_SERVERS; }
+  function serversFor(type) { return type === 'anime' ? ANIME_SERVERS : type === 'tv' ? TV_SERVERS : MOVIE_SERVERS; }
   function isComingSoon(item) {
     if (!item || !item.releaseDate) return false;
     var today = new Date().toISOString().slice(0, 10);
@@ -104,7 +110,16 @@
     tvSeasons = [{ season_number: 1, name: 'Season 1', episode_count: 12 }];
     renderPlayer();
     if (playerBox && playerBox.scrollIntoView) playerBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    if (item.type === 'tv') {
+    if (item.type === 'anime') {
+      var asels = el('div', 'tsels');
+      var aeCount = Math.max(1, Math.min(2000, Number(item.episodes || 24)));
+      var aeSel = el('select'); aeSel.setAttribute('aria-label', 'Episode');
+      for (var aep = 1; aep <= aeCount; aep++) { var aeo = el('option', '', 'Episode ' + aep); aeo.value = aep; aeSel.appendChild(aeo); }
+      aeSel.value = String(curEpisode);
+      aeSel.onchange = function () { curEpisode = Number(aeSel.value) || 1; renderPlayer(); };
+      asels.appendChild(aeSel);
+      srvBar.appendChild(asels);
+    } else if (item.type === 'tv') {
       fetch('/api/tmdb/tv?id=' + encodeURIComponent(item.id))
         .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
         .then(function (j) {
@@ -153,7 +168,16 @@
       b.setAttribute('aria-pressed', idx === activeSrv ? 'true' : 'false');
       srvBar.appendChild(b);
     });
-    if (item.type === 'tv') {
+    if (item.type === 'anime') {
+      var asels = el('div', 'tsels');
+      var aeCount = Math.max(1, Math.min(2000, Number(item.episodes || 24)));
+      var aeSel = el('select'); aeSel.setAttribute('aria-label', 'Episode');
+      for (var aep = 1; aep <= aeCount; aep++) { var aeo = el('option', '', 'Episode ' + aep); aeo.value = aep; aeSel.appendChild(aeo); }
+      aeSel.value = String(curEpisode);
+      aeSel.onchange = function () { curEpisode = Number(aeSel.value) || 1; renderPlayer(); };
+      asels.appendChild(aeSel);
+      srvBar.appendChild(asels);
+    } else if (item.type === 'tv') {
       var sels = el('div', 'tsels');
       var sSel = el('select'); sSel.setAttribute('aria-label', 'Season');
       tvSeasons.forEach(function (sn) { var o = el('option', '', sn.name || ('Season ' + sn.season_number)); o.value = sn.season_number; sSel.appendChild(o); });
@@ -175,7 +199,7 @@
     var det = el('div', 'tdetails');
     var left = el('div'); left.style.flex = '1'; left.style.minWidth = '220px';
     var meta = el('div', 'tmeta');
-    meta.appendChild(el('span', '', item.type === 'tv' ? 'Serial' : 'Film'));
+    meta.appendChild(el('span', '', item.type === 'anime' ? 'Anime' : item.type === 'tv' ? 'Serial' : 'Film'));
     if (item.year) meta.appendChild(el('span', '', '· ' + item.year));
     if (item.rating) meta.appendChild(el('span', '', '· ★ ' + item.rating));
     left.appendChild(meta);
