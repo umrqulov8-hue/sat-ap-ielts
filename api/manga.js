@@ -127,6 +127,18 @@ function pickBestTitleMatch(results, targetTitle) {
   return pref || results[0];
 }
 
+async function fetchText(url, headers = {}, ms = 9000) {
+  const ctrl = new AbortController();
+  const tid = setTimeout(() => ctrl.abort(), ms);
+  try {
+    const r = await fetch(url, { headers: { 'User-Agent': UA, ...headers }, signal: ctrl.signal });
+    if (!r.ok) throw new Error('upstream ' + r.status);
+    return await r.text();
+  } finally {
+    clearTimeout(tid);
+  }
+}
+
 async function wcChaptersByTitle(title, directId) {
   const ckey = 'wcch:' + (directId || normTitle(title));
   const hit = recall(ckey);
@@ -140,21 +152,49 @@ async function wcChaptersByTitle(title, directId) {
     if (!match) return [];
     mangaId = match.id;
   }
-  const info = await Promise.race([wc.fetchMangaInfo(mangaId), new Promise((_, rej) => setTimeout(() => rej(new Error('wc info timeout')), 9000))]);
-  const chs = (info && info.chapters) || [];
-  const mapped = chs.map((c, idx) => {
-    const num = parseChNum(c.chapterNumber, c.title);
-    return {
-      id: c.id,
-      ch: Number.isFinite(num) ? String(num) : (c.title || String(idx + 1)),
-      num,
-      title: c.title && !/^chapter\s+\d/i.test(c.title) ? c.title : '',
-      lang: 'en',
-      pages: 0,
-      provider: 'wc'
-    };
-  });
-  return remember(ckey, sortAndDedupeEnglishChapters(mapped), 3600 * 1000);
+  const cleanId = String(mangaId).split('/')[0];
+  let mapped = [];
+  try {
+    const html = await fetchText(`https://weebcentral.com/series/${encodeURIComponent(cleanId)}/full-chapter-list`, {
+      'HX-Request': 'true',
+      'HX-Target': 'chapter-list',
+      'HX-Current-URL': `https://weebcentral.com/series/${mangaId}`,
+      Referer: `https://weebcentral.com/series/${mangaId}`
+    }, 9000);
+    const re = /href="[^"]*\/chapters\/([A-Za-z0-9_-]+)"[\s\S]*?<span[^>]*>\s*([^<]+?)\s*<\/span>/gi;
+    let m;
+    while ((m = re.exec(html))) {
+      const cid = m[1], label = m[2].trim();
+      const num = parseChNum(label, label);
+      mapped.push({
+        id: cid,
+        ch: Number.isFinite(num) ? String(num) : label,
+        num,
+        title: /^chapter\s+\d/i.test(label) ? '' : label,
+        lang: 'en',
+        pages: 0,
+        provider: 'wc'
+      });
+    }
+  } catch (e) {
+    const info = await Promise.race([wc.fetchMangaInfo(mangaId), new Promise((_, rej) => setTimeout(() => rej(new Error('wc info timeout')), 9000))]);
+    const chs = (info && info.chapters) || [];
+    mapped = chs.map((c, idx) => {
+      const num = parseChNum(c.chapterNumber, c.title);
+      return {
+        id: c.id,
+        ch: Number.isFinite(num) ? String(num) : (c.title || String(idx + 1)),
+        num,
+        title: c.title && !/^chapter\s+\d/i.test(c.title) ? c.title : '',
+        lang: 'en',
+        pages: 0,
+        provider: 'wc'
+      };
+    });
+  }
+  const res = sortAndDedupeEnglishChapters(mapped);
+  if (res.length) remember(ckey, res, 3600 * 1000);
+  return res;
 }
 
 async function ckChaptersByTitle(title, directId) {
@@ -204,8 +244,9 @@ async function getUnifiedChapters({ id, src = 'md', title = '' }) {
   }
 
   if (src === 'wc') {
-    const chapters = await wcChaptersByTitle(mdTitle, id).catch(() => []);
-    return remember(ckey, { provider: 'wc', title: mdTitle, chapters }, 3600 * 1000);
+    let wcErr = '';
+    const chapters = await wcChaptersByTitle(mdTitle, id).catch((e) => { wcErr = e.message; return []; });
+    return remember(ckey, { provider: 'wc', title: mdTitle, chapters, ...(wcErr ? { wcErr } : {}) }, chapters.length ? 3600 * 1000 : 1000);
   }
   if (src === 'ck') {
     const ckCh = await ckChaptersByTitle(mdTitle, id).catch(() => []);
@@ -218,17 +259,18 @@ async function getUnifiedChapters({ id, src = 'md', title = '' }) {
   const mdCh = /^[0-9a-f-]{36}$/.test(id) ? await mdChaptersAll(id).catch(() => []) : [];
   if (mdCh.length >= 15 || !mdTitle) return remember(ckey, { provider: 'md', title: mdTitle, chapters: mdCh }, 3600 * 1000);
 
+  let wcErr = '';
   const [wcCh, ckCh] = await Promise.all([
-    wcChaptersByTitle(mdTitle).catch(() => []),
+    wcChaptersByTitle(mdTitle).catch((e) => { wcErr = e.message; return []; }),
     ckChaptersByTitle(mdTitle).catch(() => [])
   ]);
   const candidates = [
-    { provider: 'md', chapters: mdCh },
     { provider: 'wc', chapters: wcCh },
+    { provider: 'md', chapters: mdCh },
     { provider: 'ck', chapters: ckCh }
   ].sort((a, b) => b.chapters.length - a.chapters.length);
 
-  return remember(ckey, { title: mdTitle, provider: candidates[0].provider, chapters: candidates[0].chapters }, 3600 * 1000);
+  return remember(ckey, { title: mdTitle, provider: candidates[0].provider, chapters: candidates[0].chapters, ...(wcErr ? { wcErr } : {}) }, candidates[0].chapters.length ? 3600 * 1000 : 1000);
 }
 
 async function getChapterPages({ cid, provider = 'md' }) {
@@ -237,9 +279,24 @@ async function getChapterPages({ cid, provider = 'md' }) {
   if (hit) return hit;
 
   if (provider === 'wc') {
-    const wc = new MANGA.WeebCentral();
-    const raw = await Promise.race([wc.fetchChapterPages(cid), new Promise((_, rej) => setTimeout(() => rej(new Error('wc pages timeout')), 9000))]);
-    const pages = (raw || []).map((p) => proxyImgUrl(typeof p === 'string' ? p : p.img, (p && p.headerForImage && p.headerForImage.Referer) || 'https://weebcentral.com'));
+    let pages = [];
+    try {
+      const html = await fetchText(`https://weebcentral.com/chapters/${encodeURIComponent(cid)}/images?is_prev=False&current_page=1&reading_style=long_strip`, {
+        'HX-Request': 'true',
+        'HX-Current-URL': `https://weebcentral.com/chapters/${cid}`,
+        Referer: `https://weebcentral.com/chapters/${cid}`
+      }, 9000);
+      const re = /<img[^>]+src="([^"]+)"/gi;
+      let m;
+      while ((m = re.exec(html))) {
+        const u = m[1];
+        if (u && !u.includes('broken_image.jpg')) pages.push(proxyImgUrl(u, 'https://weebcentral.com'));
+      }
+    } catch {
+      const wc = new MANGA.WeebCentral();
+      const raw = await Promise.race([wc.fetchChapterPages(cid), new Promise((_, rej) => setTimeout(() => rej(new Error('wc pages timeout')), 9000))]);
+      pages = (raw || []).map((p) => proxyImgUrl(typeof p === 'string' ? p : p.img, (p && p.headerForImage && p.headerForImage.Referer) || 'https://weebcentral.com'));
+    }
     return remember(ckey, pages, 1800 * 1000);
   }
   if (provider === 'ck') {
