@@ -320,7 +320,7 @@
       /* an empty item at the far end of the panel, taking no room of its own */
       pin.style.cssText = row
         ? 'right:0;width:0;margin-left:auto;margin-right:' + -gap + 'px'
-        : 'bottom:0;height:0;margin-top:auto;margin-bottom:' + -gap + 'px';
+        : 'bottom:0;height:0;margin-top:0;margin-bottom:' + -gap + 'px'; /* no auto margin: it would share the free space with the menu's own bottom block and lift Profile off the bottom */
       box.style.cssText = 'width:' + el.clientWidth + 'px;height:' + el.clientHeight + 'px;' + (row
         ? 'top:-' + cs.paddingTop + ';right:-' + cs.paddingRight
         : 'left:-' + cs.paddingLeft + ';bottom:-' + cs.paddingBottom);

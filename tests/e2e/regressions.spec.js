@@ -93,3 +93,8 @@ test('every app page shows the same side menu, in the same order, so buttons nev
   expect(first).toContain('/universities')
   for (const n of names) expect(lists[n], n).toBe(first)
 })
+
+test('snow holder in the side menu takes no auto margin (it lifted Profile off the bottom)', () => {
+  const snow = read('public/dc/snow.js')
+  expect(snow).not.toMatch(/'bottom:0;height:0;margin-top:auto/)
+})
