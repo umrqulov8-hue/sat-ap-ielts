@@ -368,8 +368,10 @@ async function getUnifiedChapters({ id, src = 'md', title = '' }) {
   }
   if (src === 'wc') {
     let wcErr = '';
-    const chapters = await wcChaptersByTitle(mdTitle, id).catch((e) => { wcErr = e.message; return []; });
-    return remember(ckey, { provider: 'wc', title: mdTitle, chapters, ...(wcErr ? { wcErr } : {}) }, chapters.length ? 3600 * 1000 : 1000);
+    const wcCh = await wcChaptersByTitle(mdTitle, id).catch((e) => { wcErr = e.message; return []; });
+    if (wcCh.length) return remember(ckey, { provider: 'wc', title: mdTitle, chapters: wcCh }, 3600 * 1000);
+    const mkCh = mdTitle ? await mkChaptersByTitle(mdTitle).catch(() => []) : [];
+    return remember(ckey, { provider: mkCh.length ? 'mk' : 'wc', title: mdTitle, chapters: mkCh.length ? mkCh : wcCh, ...(wcErr && !mkCh.length ? { wcErr } : {}) }, mkCh.length ? 3600 * 1000 : 1000);
   }
   if (src === 'ck') {
     const ckCh = await ckChaptersByTitle(mdTitle, id).catch(() => []);
