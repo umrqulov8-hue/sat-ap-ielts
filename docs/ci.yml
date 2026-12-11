@@ -25,7 +25,7 @@ jobs:
 
       - name: Syntax check JS files
         run: |
-          for f in public/dc/*.js api/*.js api/**/*.js; do
+          for f in public/dc/*.js public/sw.js api/*.js api/*/*.js; do
             [ -f "$f" ] && node --check "$f"
           done
 
