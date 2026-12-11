@@ -1,6 +1,26 @@
 {
   "rewrites": [
     {
+      "source": "/api/manga/search",
+      "destination": "/api/manga?op=search"
+    },
+    {
+      "source": "/api/manga/info",
+      "destination": "/api/manga?op=info"
+    },
+    {
+      "source": "/api/manga/chapters",
+      "destination": "/api/manga?op=chapters"
+    },
+    {
+      "source": "/api/manga/read",
+      "destination": "/api/manga?op=read"
+    },
+    {
+      "source": "/api/manga/image-proxy",
+      "destination": "/api/manga?op=image-proxy"
+    },
+    {
       "source": "/auth",
       "destination": "/dc/Auth.dc.html"
     },
