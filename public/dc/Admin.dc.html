@@ -389,13 +389,13 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 </div>
 <div class="acard" style="padding: 6px 0; overflow-x: auto">
 <table class="at">
-<thead><tr><th>User</th><th>Role</th><th>Status</th><th>Mock</th><th>Streak</th><th>Last active</th><th aria-label="Open"></th></tr></thead>
+<thead><tr><th>User</th><th>Role</th><th>Status</th><th>Mock</th><th>Streak</th><th aria-label="Open"></th></tr></thead>
 <tbody>
 <sc-for list="{{userRows}}" as="u" hint-placeholder-count="10"><tr class="urow" onClick="{{u.open}}" style="animation-delay: {{u.dl}}">
 <td><div style="display: flex; align-items: center; gap: 12px"><span class="uav" style="background: {{u.avb}}; color: {{u.avc}}">{{u.ini}}</span><span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 600">{{u.n}}</span><span style="font-size: 13px; color: rgba(0,48,73,.6)">{{u.e}}</span></span></div></td>
 <td><span class="rb r-{{u.rk}}">{{u.r}}</span></td>
 <td><span class="stt"><span class="sdot" style="background: {{u.sc}}"></span>{{u.s}}</span></td>
-<td class="num">{{u.m}}</td><td class="num">{{u.k}}</td><td style="color: rgba(0,48,73,.65); white-space: nowrap">{{u.la}}</td>
+<td class="num">{{u.m}}</td><td class="num">{{u.k}}</td>
 <td style="text-align: right; color: rgba(0,48,73,.4)">→</td>
 </tr></sc-for>
 </tbody>
@@ -672,10 +672,15 @@ const errText = (err) => { const m = String((err && err.message) || err || ''); 
 class Component extends DCLogic {
 constructor(props) {
 super(props);
-this.state = { tab: 'overview', q: '', rf: 'All', sf: 'All', sel: 0, users: [{ id: 1, rid: null, n: 'You', e: window.Ufq.email(), r: 'Admin', s: 'Active', j: '—', la: 'Now', m: '—', k: '—', qd: '—', ac: '—' }], qs: [], ts: [], total: 0, idBySlug: {}, slugById: {}, kpi: { students: 0, active: 0, tests7: 0, avgScore: 0 }, sig: new Array(30).fill(0), wauS: new Array(8).fill(0), histS: [], domS: [], hardQ: [], sec: 'math', po: false, bankBySlug: {}, predBySlug: {}, schema: true, imp: null, qlim: 20, aud: [], dlg: '', conf: '', toast: '', qq: '', df: 'All', dif: 'All', af: 'All', invE: '', invR: 'Student', ed: null, tb: null, delq: null, delt: null, qBusy: false, bank: null, used: {}, stats: {}, vids: null, vT: '', vU: '', vD: '', vTag: '', vS: 'Algebra' };
+this.state = { tab: 'overview', q: '', rf: 'All', sf: 'All', sel: 0, users: [{ id: 1, rid: null, n: 'You', e: window.Ufq.email(), r: 'Admin', s: 'Online', j: '—', la: 'Now', m: '—', k: '—', qd: '—', ac: '—' }], qs: [], ts: [], total: 0, idBySlug: {}, slugById: {}, kpi: { students: 0, active: 0, tests7: 0, avgScore: 0 }, sig: new Array(30).fill(0), wauS: new Array(8).fill(0), histS: [], domS: [], hardQ: [], sec: 'math', po: false, bankBySlug: {}, predBySlug: {}, schema: true, imp: null, qlim: 20, aud: [], dlg: '', conf: '', toast: '', qq: '', df: 'All', dif: 'All', af: 'All', invE: '', invR: 'Student', ed: null, tb: null, delq: null, delt: null, qBusy: false, bank: null, used: {}, stats: {}, vids: null, vT: '', vU: '', vD: '', vTag: '', vS: 'Algebra' };
 window.Ufq.videos().then((vids) => this.setState({ vids })).catch(() => this.setState({ vids: [] }));
 const off = window.Ufq.cover('Loading the admin data…');
 window.Ufq.adminLoad().then((D) => { off(); this.setState({ bankBySlug: D.bankBySlug, predBySlug: D.predBySlug, schema: D.schema, users: D.users, qs: D.questions, ts: D.tests, total: D.total, idBySlug: D.idBySlug, slugById: D.slugById, aud: D.aud, kpi: D.kpi, used: D.used || {}, stats: D.stats || {}, sig: D.sig, wauS: D.wau, histS: D.hist, domS: D.domAcc, hardQ: D.hardest }); }).catch((err) => { off(); window.Ufq.toast(errText(err)); });
+this._uTimer = setInterval(() => {
+  if (this.state.tab === 'users' && !document.hidden) {
+    window.Ufq.adminLoad().then((D) => { this.setState({ users: D.users }); }).catch(() => {});
+  }
+}, 20000);
 }
 reloadQs(over) {
 const f = Object.assign({}, this.state, over || {});
@@ -733,7 +738,7 @@ if (!this._kh && typeof window !== 'undefined') { this._kh = (ev) => { if (ev.ke
 const me = s.users.find(u => u.id === 1);
 const isOwner = me.r === 'Owner';
 const rk = (r) => r.toLowerCase();
-const stC = (st) => st === 'Active' ? BLUE : st === 'Suspended' ? RED : '#F6DDB0';
+const stC = (st) => (st === 'Online' || st === 'Active') ? '#16A34A' : st === 'Suspended' ? RED : st === 'Invited' ? '#F6DDB0' : '#94A3B8';
 const av = (u) => u.r === 'Owner' ? ['#780000', '#F6DDB0'] : u.r === 'Admin' ? [NAVY, '#FFFFFF'] : u.r === 'Teacher' ? [BLUE, '#FFFFFF'] : ['#EEF2F5', NAVY];
 const nFlag = 0;
 const T = [['overview', 'Overview'], ['users', 'Users'], ['questions', 'Questions'], ['tests', 'Tests'], ['videos', 'Videos'], ['articles', 'Articles'], ['analytics', 'Analytics'], ['roles', 'Roles'], ['activity', 'Activity']];
@@ -766,8 +771,9 @@ const audTop = s.aud.slice(0, 5).map(audMap);
 const qn = s.q.trim().toLowerCase();
 const RF = ['All', 'Owner', 'Admin', 'Teacher', 'Student'];
 const roleSegs = RF.map(r => ({ l: r === 'All' ? 'All' : r + (r === 'Owner' ? '' : 's'), n: r === 'All' ? s.users.length : s.users.filter(u => u.r === r).length, on: s.rf === r ? 'true' : 'false', pick: () => this.setState({ rf: r }) }));
-const statSegs = ['All', 'Active', 'Suspended', 'Invited'].map(r => ({ l: r, on: s.sf === r ? 'true' : 'false', pick: () => this.setState({ sf: r }) }));
-const filtered = s.users.filter(u => (s.rf === 'All' || u.r === s.rf) && (s.sf === 'All' || u.s === s.sf) && (!qn || (u.n + ' ' + u.e).toLowerCase().indexOf(qn) >= 0));
+const statSegs = ['All', 'Online', 'Offline', 'Suspended', 'Invited'].map(r => ({ l: r, on: s.sf === r ? 'true' : 'false', pick: () => this.setState({ sf: r }) }));
+const matchStat = (st) => s.sf === 'All' || (s.sf === 'Online' ? st === 'Online' : s.sf === 'Offline' ? /^(Last seen|Never)/.test(st) : st === s.sf);
+const filtered = s.users.filter(u => (s.rf === 'All' || u.r === s.rf) && matchStat(u.s) && (!qn || (u.n + ' ' + u.e).toLowerCase().indexOf(qn) >= 0));
 const userRows = filtered.map((u, i) => { const c = av(u); return { n: u.n, e: u.e, r: u.r, rk: rk(u.r), s: u.s, sc: stC(u.s), m: u.m, k: u.k, la: u.la, ini: ini(u.n), avb: c[0], avc: c[1], dl: Math.min(i * 0.03, 0.36) + 's', open: () => this.setState({ sel: u.id }) }; });
 /* drawer */
 const du0 = s.users.find(u => u.id === s.sel);
@@ -810,7 +816,7 @@ if (d === 'delq') { const x = s.delq; if (!x) return; window.Ufq.adminDeleteQues
 if (d === 'delt') { const t = s.delt; if (!t) return; window.Ufq.adminDeleteMock(t.id).then(() => { const used = Object.assign({}, s.used); Object.keys(used).forEach((k) => { if (used[k] === t.id) delete used[k]; }); this.say('“' + t.n + '” was deleted.', { ts: s.ts.filter((y) => y.id !== t.id), used, delt: null, dlg: '', conf: '', aud: this.log('deleted mock test ' + t.n, 'Content') }); }).catch(fail); return; }
 if (!du0) return;
 if (d === 'transfer') window.Ufq.adminTransfer(du0.rid).then(() => this.say(du0.n + ' is now the Owner.', { users: s.users.map(u => u.id === du0.id ? Object.assign({}, u, { r: 'Owner' }) : u.r === 'Owner' ? Object.assign({}, u, { r: 'Admin' }) : u), aud: this.log('transferred ownership to ' + du0.n, 'Roles'), dlg: '', conf: '' })).catch(fail);
-else if (d === 'suspend') { const flag = du0.s !== 'Suspended'; window.Ufq.adminSuspend(du0.rid, flag).then(() => this.say(du0.n + (flag ? ' is suspended.' : ' is active again.'), { users: this.setU(du0.id, { s: flag ? 'Suspended' : 'Active' }), aud: this.log((flag ? 'suspended ' : 'reactivated ') + du0.n, 'Users'), dlg: '' })).catch(fail); }
+else if (d === 'suspend') { const flag = du0.s !== 'Suspended'; const restSt = du0.la === 'Now' ? 'Online' : (du0.la && du0.la !== 'Never' ? 'Last seen ' + du0.la : 'Never active'); window.Ufq.adminSuspend(du0.rid, flag).then(() => this.say(du0.n + (flag ? ' is suspended.' : ' is active again.'), { users: this.setU(du0.id, { s: flag ? 'Suspended' : restSt }), aud: this.log((flag ? 'suspended ' : 'reactivated ') + du0.n, 'Users'), dlg: '' })).catch(fail); }
 else if (d === 'remove') { const inv = du0.s === 'Invited'; (inv ? window.Ufq.adminRemoveInvite(du0.e) : window.Ufq.adminRemove(du0.rid)).then(() => this.say(inv ? 'Invite cancelled.' : du0.n + ' was removed.', { users: s.users.filter(u => u.id !== du0.id), aud: this.log((inv ? 'cancelled the invite for ' + du0.e : 'removed ' + du0.n), 'Users'), dlg: '', conf: '', sel: 0 })).catch(fail); }
 };
 /* invite */

@@ -1232,7 +1232,19 @@
   if (Ufq.isSignedIn() && page && !PUBLIC[page]) {
     var loop = function () { clearTimeout(fTimer); takeLiveChatInvites(); fPing().then(function () { if (!fOff) fTimer = setTimeout(loop, document.hidden ? 60000 : 12000); }); };
     setTimeout(loop, 2500);
-    document.addEventListener('visibilitychange', function () { if (!document.hidden && !fOff) loop(); });
+    function goOffline() {
+      var s = read();
+      if (!s || !s.access_token || !cfg.url || fOff) return;
+      try {
+        fetch(cfg.url + '/rest/v1/rpc/presence_offline', {
+          method: 'POST', keepalive: true,
+          headers: { apikey: cfg.key, Authorization: 'Bearer ' + s.access_token, 'Content-Type': 'application/json' },
+          body: '{}'
+        }).catch(function () {});
+      } catch (e) {}
+    }
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && !fOff) loop(); else if (document.hidden) goOffline(); });
+    window.addEventListener('pagehide', goOffline);
   }
   /* "Back" buttons: return to the previous page of this site, or the given parent page when opened directly */
   var backCss = document.createElement('style');
@@ -1315,8 +1327,10 @@
         soft(Ufq.adminMocks(), { tests: [], rows: [] }),
         soft(Ufq.rest('/rest/v1/admin_audit?select=*&order=created_at.desc&limit=300'), []),
         soft(Ufq.rest('/rest/v1/invites?select=*&order=created_at.desc'), []),
+        soft(rpc('get_all_presence'), []),
       ]).then(function (r) {
-        var profiles = r[0] || [], attempts = r[1] || [], logins = r[2] || [], statRows = r[3] || [], bank = r[4], sats = r[5] || [], audit = r[6] || [], invites = r[7] || [];
+        var profiles = r[0] || [], attempts = r[1] || [], logins = r[2] || [], statRows = r[3] || [], bank = r[4], sats = r[5] || [], audit = r[6] || [], invites = r[7] || [], presRows = r[8] || [];
+        var presBy = {}; presRows.forEach(function (x) { if (x.user_id && x.last_seen) presBy[x.user_id] = new Date(x.last_seen).getTime(); });
         var stats = {}; statRows.forEach(function (x) { stats[x.question_id] = { attempts: Number(x.attempts), correct: Number(x.correct) }; });
         var total = Object.keys(bank).reduce(function (t, k) { return t + bank[k]; }, 0);
         var today = new Date(); var dayKey = function (d) { return ymd(d); };
@@ -1325,17 +1339,20 @@
         var streakOf = function (days) { var c = 0, d = new Date(); if (!days[dayKey(d)]) d.setDate(d.getDate() - 1); while (days[dayKey(d)]) { c++; d.setDate(d.getDate() - 1); } return c; };
         var users = profiles.map(function (p) {
           var mine = p.id === me.id, d = new Date(p.created_at), A = attBy[p.id] || [], days = loginsBy[p.id] || {};
-          var lastTs = Math.max.apply(null, [0].concat(A.map(function (a) { return new Date(a.taken_at).getTime(); }), Object.keys(days).map(function (k) { return new Date(k + 'T00:00:00').getTime(); })));
+          var presTs = presBy[p.id] || 0;
+          var lastTs = Math.max.apply(null, [0, presTs].concat(A.map(function (a) { return new Date(a.taken_at).getTime(); }), Object.keys(days).map(function (k) { return new Date(k + 'T00:00:00').getTime(); })));
           var sumT = A.reduce(function (t, a) { return t + a.total; }, 0), sumC = A.reduce(function (t, a) { return t + a.score; }, 0);
           var best = A.reduce(function (m, a) { return Math.max(m, a.total ? Math.round(a.score / a.total * 800) : 0); }, 0);
+          var isOnline = mine || (presTs && (Date.now() - presTs) <= 90000);
+          var statusText = p.suspended ? 'Suspended' : isOnline ? 'Online' : lastTs ? ((Date.now() - lastTs) < 300000 ? 'Last seen recently' : 'Last seen ' + agoMin(lastTs)) : 'Never active';
           return { id: mine ? 1 : p.id, rid: p.id, n: mine ? 'You' : (p.display_name || (p.email || 'Student').split('@')[0]), e: p.email || '—',
-            r: p.role === 'owner' ? 'Owner' : p.role === 'admin' ? 'Admin' : p.role === 'teacher' ? 'Teacher' : 'Student', s: p.suspended ? 'Suspended' : 'Active',
-            j: MON3[d.getMonth()] + ' ' + d.getFullYear(), la: lastTs ? (mine ? 'Now' : agoMin(lastTs)) : 'Never', m: best || '—', k: Object.keys(days).length ? streakOf(days) : '—', qd: sumT || '—', ac: sumT ? Math.round(sumC / sumT * 100) + '%' : '—' };
+            r: p.role === 'owner' ? 'Owner' : p.role === 'admin' ? 'Admin' : p.role === 'teacher' ? 'Teacher' : 'Student', s: statusText,
+            j: MON3[d.getMonth()] + ' ' + d.getFullYear(), la: isOnline ? 'Now' : lastTs ? agoMin(lastTs) : 'Never', m: best || '—', k: Object.keys(days).length ? streakOf(days) : '—', qd: sumT || '—', ac: sumT ? Math.round(sumC / sumT * 100) + '%' : '—' };
         });
         invites.filter(function (i) { return !i.accepted; }).forEach(function (i) {
           users.push({ id: 'inv:' + i.email, rid: null, n: i.email.split('@')[0], e: i.email, r: i.role === 'admin' ? 'Admin' : i.role === 'teacher' ? 'Teacher' : 'Student', s: 'Invited', j: MON3[new Date(i.created_at).getMonth()] + ' ' + new Date(i.created_at).getFullYear(), la: 'Not yet', m: '—', k: '—', qd: '—', ac: '—' });
         });
-        if (!users.some(function (u) { return u.id === 1; })) users.unshift({ id: 1, rid: me.id, n: 'You', e: me.email || '', r: 'Admin', s: 'Active', j: '—', la: 'Now', m: '—', k: '—', qd: '—', ac: '—' });
+        if (!users.some(function (u) { return u.id === 1; })) users.unshift({ id: 1, rid: me.id, n: 'You', e: me.email || '', r: 'Admin', s: 'Online', j: '—', la: 'Now', m: '—', k: '—', qd: '—', ac: '—' });
         // charts
         var daysBack = function (n) { var d = new Date(); d.setDate(d.getDate() - n); return d; };
         var signSeries = []; for (var i = 29; i >= 0; i--) { var key = dayKey(daysBack(i)); signSeries.push(logins.filter(function (l) { return l.login_date === key; }).length); }
