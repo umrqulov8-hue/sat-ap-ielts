@@ -634,16 +634,6 @@
         add(acts, extLink('lh-pill', b.sourceLabel, b.source));
       } else if (b.src === 'md' || b.src === 'wc' || b.src === 'ck') {
         add(acts, nav('btn', 'Read now →', 'books/' + ref + '/read'));
-        var trInfoBtn = btn('btn navy', 'Tarjima (O‘zbekcha)', function () {
-          if (!window.Ufq || !window.Ufq.ai) return;
-          trInfoBtn.disabled = true; trInfoBtn.textContent = 'Tarjima qilinmoqda…';
-          window.Ufq.ai('Translate the manga title and synopsis accurately into natural Uzbek (O‘zbekcha).', b.title + '\n\n' + (b.summary || ''), 700)
-            .then(function (txt) { if (sumEl) sumEl.textContent = txt; trInfoBtn.textContent = 'Tarjima qilindi ✓'; })
-            .catch(function (e) { trInfoBtn.disabled = false; trInfoBtn.textContent = 'Tarjima (O‘zbekcha)'; status.textContent = e.message || 'Tarjima xatosi'; });
-        });
-        add(acts, trInfoBtn);
-        if (b.source) add(acts, extLink('lh-pill', b.sourceLabel || 'MangaDex', b.source));
-        (b.links || []).forEach(function (l) { add(acts, extLink('lh-pill', l.label, l.url)); });
       } else if (b.src === 'pg' || b.src === 'ws' || b.src === 'wp') {
         add(acts, nav('btn', 'Read now →', 'books/' + ref + '/read'));
         var pdfBtn = btn('btn navy', 'Download PDF', function () { makePdf(b, pdfBtn, status); });
@@ -1074,7 +1064,11 @@
     else if (SECTIONS[parts[0]] && parts.length === 1) node = section(parts[0]);
     else if (parts[0] === 'english' || parts[0] === 'math') node = topic(parts[0], parts[1], parts[2]);
     else if (parts[0] === 'vocab') node = vocabPage(parts[1], parts[2]);
-    else if (parts[0] === 'books') node = book(parts[1], parts[2]);
+    else if (parts[0] === 'books') {
+      var isRead = parts.length > 2 && parts[parts.length - 1] === 'read';
+      var bRef = isRead ? parts.slice(1, -1).join('/') : parts.slice(1).join('/');
+      node = book(bRef, isRead ? 'read' : '');
+    }
     else if (parts[0] === 'articles') node = section('books');
     else if (parts[0] === 'video') node = player(parts[1]);
     return node || hub();
