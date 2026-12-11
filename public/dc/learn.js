@@ -481,7 +481,7 @@
   function bookCard(b) {
     var card = nav('lh-bcard sr fly', null, 'books/' + bookKey(b));
     var tags = el('span', 'lh-btags');
-    if (b.src === 'md') add(tags, el('i', '', 'Manga'));
+    if (b.src === 'md' || b.src === 'wc' || b.src === 'ck') add(tags, el('i', '', 'Manga'));
     else if (b.src === 'pc') add(tags, el('i', '', 'Comic'), el('i', '', 'Read'));
     else add(tags, el('i', '', 'Read'), el('i', '', 'PDF'));
     if (b.src === 'pg') add(tags, el('i', '', 'EPUB'));
@@ -565,7 +565,10 @@
       if (q.length < 2) { shelf.results = null; popular(); return; }
       var t = ++shelf.token;
       skeleton();
-      booksApi('search', { q: q, lang: shelf.lang, kind: shelf.kind }).then(function (j) {
+      var searchP = shelf.kind === 'manga'
+        ? fetch('/api/manga/search?q=' + encodeURIComponent(q)).then(function (r) { return r.json(); })
+        : booksApi('search', { q: q, lang: shelf.lang, kind: shelf.kind });
+      searchP.then(function (j) {
         if (t !== shelf.token || !out.isConnected) return;
         shelf.results = j.results || [];
         if (!shelf.results.length) say(shelf.kind === 'manga' ? 'Nothing found for “' + q + '”. Try the English or the romaji title.' : shelf.kind === 'articles' ? 'No Wikipedia article for “' + q + '” was found. Try a shorter or different word.' : shelf.lang === 'uz' ? 'No free Uzbek copy of “' + q + '” was found. Try the author’s name or another spelling (o‘, g‘ and ’ are matched loosely). Books that are still under copyright cannot be offered here.' : 'No free copy of “' + q + '” was found. Books that are still under copyright cannot be offered here, but you may be able to borrow one.', shelf.lang === 'uz' ? ['Search Uzbek Wikisource →', 'https://wikisource.org/w/index.php?search=' + encodeURIComponent(q)] : ['Look on Open Library →', 'https://openlibrary.org/search?q=' + encodeURIComponent(q)]);
@@ -585,7 +588,12 @@
   var bookMemo = {};
   function bookInfo(src, id) {
     var key = src + '-' + id;
-    if (!bookMemo[key]) bookMemo[key] = booksApi('info', { src: src, id: id }).catch(function (e) { delete bookMemo[key]; throw e; });
+    if (!bookMemo[key]) {
+      var p = (src === 'wc' || src === 'ck')
+        ? fetch('/api/manga/info?src=' + encodeURIComponent(src) + '&id=' + encodeURIComponent(id)).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j && j.error) || 'Not found.'); return j; }); })
+        : booksApi('info', { src: src, id: id });
+      bookMemo[key] = p.catch(function (e) { delete bookMemo[key]; throw e; });
+    }
     return bookMemo[key];
   }
   function splitBook(ref) { var i = String(ref || '').indexOf('-'); return i < 1 ? null : { src: ref.slice(0, i), id: ref.slice(i + 1) }; }
@@ -596,18 +604,18 @@
     var wrap = el('section', 'lh-panel lh-books lh-bookpage');
     var bar = el('div', 'lh-bar'); add(bar, nav('lh-pill', '← Book Box', 'books'));
     var body = el('div', 'lh-bookbody'); add(wrap, bar, body);
-    if (!ids || (ids.src !== 'pg' && ids.src !== 'ia' && ids.src !== 'ws' && ids.src !== 'wp' && ids.src !== 'md' && ids.src !== 'pc')) { add(body, el('p', 'lh-quiet', 'This book is not here.')); return wrap; }
+    if (!ids || (ids.src !== 'pg' && ids.src !== 'ia' && ids.src !== 'ws' && ids.src !== 'wp' && ids.src !== 'md' && ids.src !== 'wc' && ids.src !== 'ck' && ids.src !== 'pc')) { add(body, el('p', 'lh-quiet', 'This book is not here.')); return wrap; }
     add(body, el('p', 'lh-quiet', 'Opening the book…'));
     wrap.ready = bookInfo(ids.src, ids.id).then(function (b) {
       body.textContent = '';
       if (mode === 'read' && b.src === 'pc') { bar.firstChild.replaceWith(nav('lh-pill', '← ' + b.title.slice(0, 30), 'books/' + ref)); return readComic(wrap, body, b); }
-      if (mode === 'read' && b.src === 'md') { bar.firstChild.replaceWith(nav('lh-pill', '← ' + b.title.slice(0, 30), 'books/' + ref)); return readManga(wrap, body, b); }
+      if (mode === 'read' && (b.src === 'md' || b.src === 'wc' || b.src === 'ck')) { bar.firstChild.replaceWith(nav('lh-pill', '← ' + b.title.slice(0, 30), 'books/' + ref)); return readManga(wrap, body, b); }
       if (mode === 'read') { bar.firstChild.replaceWith(nav('lh-pill', '← ' + b.title.slice(0, 30), 'books/' + ref)); return readBook(wrap, bar, body, b); }
       writeState({ last: { hash: 'books/' + ref, label: 'Book · ' + b.title } });
       var left = el('div', 'lh-bleft'); add(left, bookCover(b, true));
       var right = el('div', 'lh-bright');
-      var from = b.src === 'pg' ? 'Project Gutenberg · public domain' : b.src === 'ws' ? 'Uzbek Wikisource · public domain' : b.src === 'wp' ? 'Wikipedia · CC BY-SA 4.0' : b.src === 'md' ? 'MangaDex · manga' : b.src === 'pc' ? 'Free comic · CC BY 4.0' : 'Internet Archive · open scan';
-      add(right, el('span', 'cap', from), el('h1', 'srf', b.title), el('p', 'lh-bauthor', b.src === 'wp' ? 'Encyclopedia article' : (b.author || (b.src === 'md' ? ' ' : 'Unknown author'))));
+      var from = b.src === 'pg' ? 'Project Gutenberg · public domain' : b.src === 'ws' ? 'Uzbek Wikisource · public domain' : b.src === 'wp' ? 'Wikipedia · CC BY-SA 4.0' : (b.src === 'md' || b.src === 'wc' || b.src === 'ck') ? 'Manga · English' : b.src === 'pc' ? 'Free comic · CC BY 4.0' : 'Internet Archive · open scan';
+      add(right, el('span', 'cap', from), el('h1', 'srf', b.title), el('p', 'lh-bauthor', b.src === 'wp' ? 'Encyclopedia article' : (b.author || ((b.src === 'md' || b.src === 'wc' || b.src === 'ck') ? ' ' : 'Unknown author'))));
       var facts = el('div', 'lh-bfacts');
       if (b.year) add(facts, el('i', '', String(b.year)));
       if (b.language) add(facts, el('i', '', b.language));
@@ -624,7 +632,7 @@
       if (b.src === 'pc') {
         add(acts, nav('btn', 'Read now →', 'books/' + ref + '/read'));
         add(acts, extLink('lh-pill', b.sourceLabel, b.source));
-      } else if (b.src === 'md') {
+      } else if (b.src === 'md' || b.src === 'wc' || b.src === 'ck') {
         add(acts, nav('btn', 'Read now →', 'books/' + ref + '/read'));
         var trInfoBtn = btn('btn navy', 'Tarjima (O‘zbekcha)', function () {
           if (!window.Ufq || !window.Ufq.ai) return;
@@ -634,7 +642,7 @@
             .catch(function (e) { trInfoBtn.disabled = false; trInfoBtn.textContent = 'Tarjima (O‘zbekcha)'; status.textContent = e.message || 'Tarjima xatosi'; });
         });
         add(acts, trInfoBtn);
-        add(acts, extLink('lh-pill', b.sourceLabel || 'MangaDex', b.source));
+        if (b.source) add(acts, extLink('lh-pill', b.sourceLabel || 'MangaDex', b.source));
         (b.links || []).forEach(function (l) { add(acts, extLink('lh-pill', l.label, l.url)); });
       } else if (b.src === 'pg' || b.src === 'ws' || b.src === 'wp') {
         add(acts, nav('btn', 'Read now →', 'books/' + ref + '/read'));
@@ -851,13 +859,13 @@
     void idx; paint();
   }
 
-  /* in-site MangaDex reader with chapters + AI page translation */
+  /* Multi-source English Manga reader with full chapters + image-proxy + AI page translation */
   function readManga(wrap, body, b) {
     body.className = 'lh-bookbody lh-rbody lh-comic';
-    writeState({ last: { hash: 'books/md-' + b.id + '/read', label: 'Reading · ' + b.title } });
+    writeState({ last: { hash: 'books/' + b.src + '-' + b.id + '/read', label: 'Reading · ' + b.title } });
     var trLang = readState().trLang || 'uz';
     var bar = el('div', 'lh-rtools');
-    var langSel = el('select', 'lh-clang'); langSel.setAttribute('aria-label', 'Chapter language');
+    var srcBadge = el('span', 'lh-chip quiet', 'EN');
     var chSel = el('select', 'lh-clang'); chSel.setAttribute('aria-label', 'Chapter');
     var trSel = el('select', 'lh-clang'); trSel.setAttribute('aria-label', 'Tarjima tili');
     TR_LANGS.forEach(function (pair) { var o = el('option', '', 'Tarjima: ' + pair[1]); o.value = pair[0]; trSel.appendChild(o); });
@@ -865,29 +873,29 @@
     trSel.onchange = function () { trLang = trSel.value; writeState({ trLang: trLang }); };
     var prevBtn = btn('lh-pill', '← Prev', function () {});
     var nextBtn = btn('lh-pill', 'Next →', function () {});
-    add(bar, langSel, chSel, prevBtn, nextBtn, trSel);
+    add(bar, srcBadge, chSel, prevBtn, nextBtn, trSel);
 
     var pages = el('div', 'lh-cpages');
-    add(pages, el('p', 'lh-quiet', 'Loading chapters…'));
+    add(pages, el('p', 'lh-quiet', 'Loading English chapters across sources…'));
     var foot = el('div', 'lh-rtail');
-    var credit = el('p', 'lh-bnote', b.credit || 'Manga pages via MangaDex.');
+    var credit = el('p', 'lh-bnote', b.credit || 'Multi-source English Manga reader.');
     add(body, el('h1', 'lh-rtitle srf', b.title), bar, pages, foot, credit);
 
-    var allCh = [], filtered = [], curIdx = 0;
+    var chapters = [], curIdx = 0;
     function loadChapter(idx) {
-      if (!filtered.length) { pages.textContent = ''; add(pages, el('p', 'lh-quiet', 'No readable chapters found in this language.')); return; }
-      curIdx = Math.max(0, Math.min(filtered.length - 1, idx));
+      if (!chapters.length) { pages.textContent = ''; add(pages, el('p', 'lh-quiet', 'No English chapters found for this title.')); return; }
+      curIdx = Math.max(0, Math.min(chapters.length - 1, idx));
       chSel.value = String(curIdx);
       prevBtn.disabled = curIdx <= 0;
-      nextBtn.disabled = curIdx >= filtered.length - 1;
-      var ch = filtered[curIdx];
+      nextBtn.disabled = curIdx >= chapters.length - 1;
+      var ch = chapters[curIdx];
       pages.textContent = ''; add(pages, el('p', 'lh-quiet', 'Loading Chapter ' + (ch.ch || (curIdx + 1)) + '…'));
-      fetch('/api/books?op=mdpages&cid=' + encodeURIComponent(ch.id)).then(function (r) { return r.json(); }).then(function (d) {
+      fetch('/api/manga/read?cid=' + encodeURIComponent(ch.id) + '&provider=' + encodeURIComponent(ch.provider || 'md')).then(function (r) { return r.json(); }).then(function (d) {
         pages.textContent = '';
         var list = (d && d.pages) || [];
         if (!list.length) { add(pages, el('p', 'lh-quiet', 'Could not load chapter pages.')); return; }
         list.forEach(function (src, i) {
-          var cardObj = renderPageCard(src, 'Ch. ' + (ch.ch || (curIdx + 1)) + ' · Page ' + (i + 1) + ' / ' + list.length, 'md:' + ch.id + ':' + i, function () { return trLang; }, i < 2);
+          var cardObj = renderPageCard(src, 'Ch. ' + (ch.ch || (curIdx + 1)) + ' · Page ' + (i + 1) + ' / ' + list.length, (ch.provider || 'md') + ':' + ch.id + ':' + i, function () { return trLang; }, i < 2);
           add(pages, cardObj.card);
         });
       }).catch(function () {
@@ -895,31 +903,21 @@
       });
     }
 
-    function applyLang() {
-      var want = langSel.value;
-      filtered = want === 'all' ? allCh : allCh.filter(function (c) { return c.lang === want; });
-      chSel.textContent = '';
-      filtered.forEach(function (c, i) {
-        var lbl = (c.ch ? 'Ch. ' + c.ch : 'Oneshot') + (c.title ? ' · ' + c.title.slice(0, 28) : '') + ' [' + c.lang.toUpperCase() + ']';
-        var o = el('option', '', lbl); o.value = String(i); chSel.appendChild(o);
-      });
-      loadChapter(0);
-    }
-
     prevBtn.onclick = function () { loadChapter(curIdx - 1); scrollTo(0, 0); };
     nextBtn.onclick = function () { loadChapter(curIdx + 1); scrollTo(0, 0); };
     chSel.onchange = function () { loadChapter(Number(chSel.value)); };
-    langSel.onchange = applyLang;
 
-    fetch('/api/books?op=mdchapters&id=' + encodeURIComponent(b.id)).then(function (r) { return r.json(); }).then(function (d) {
-      allCh = (d && d.chapters) || [];
-      if (!allCh.length) { pages.textContent = ''; add(pages, el('p', 'lh-quiet', 'No chapters hosted directly on MangaDex for this title.')); return; }
-      var langs = [];
-      allCh.forEach(function (c) { if (langs.indexOf(c.lang) < 0) langs.push(c.lang); });
-      var oAll = el('option', '', 'All languages (' + allCh.length + ')'); oAll.value = 'all'; langSel.appendChild(oAll);
-      langs.forEach(function (lc) { var o = el('option', '', lc.toUpperCase()); o.value = lc; langSel.appendChild(o); });
-      langSel.value = langs.indexOf('en') >= 0 ? 'en' : langs[0];
-      applyLang();
+    fetch('/api/manga/chapters?id=' + encodeURIComponent(b.id) + '&src=' + encodeURIComponent(b.src || 'md') + '&title=' + encodeURIComponent(b.title || '')).then(function (r) { return r.json(); }).then(function (d) {
+      chapters = (d && d.chapters) || [];
+      var pName = d.provider === 'wc' ? 'WeebCentral' : d.provider === 'ck' ? 'ComicK' : 'MangaDex';
+      srcBadge.textContent = pName + ' · ' + chapters.length + ' EN ch';
+      if (!chapters.length) { pages.textContent = ''; add(pages, el('p', 'lh-quiet', 'No English chapters found across providers.')); return; }
+      chSel.textContent = '';
+      chapters.forEach(function (c, i) {
+        var lbl = (c.ch ? 'Ch. ' + c.ch : 'Oneshot') + (c.title ? ' · ' + c.title.slice(0, 30) : '');
+        var o = el('option', '', lbl); o.value = String(i); chSel.appendChild(o);
+      });
+      loadChapter(0);
     }).catch(function () {
       pages.textContent = ''; add(pages, el('p', 'lh-quiet', 'Could not load chapter list.'));
     });
