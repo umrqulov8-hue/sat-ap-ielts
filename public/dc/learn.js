@@ -638,7 +638,7 @@
   var BOOKS_NOTE = 'Book Box lists free books only: public-domain titles from Project Gutenberg, Uzbek Wikisource and openly readable texts from the Internet Archive. Books still under copyright are not offered.';
   var UZ_NOTE = 'Uzbek shelf: Uzbek Wikisource holds classics, poems and articles (a few full novels), and the Internet Archive adds Uzbek texts uploaded by libraries and readers, so quality varies. A book you cannot find here may still be under copyright.';
   var ARTICLES_NOTE = 'Articles come from Wikipedia, in English and in Uzbek. They are free to read and share under the CC BY-SA licence, so the full text opens here and every PDF names its source.';
-  var COMICS_NOTE = 'Read full English comic series (Marvel, DC, Spider-Man, Batman, Avengers, and free CC comics) with all issues and AI page translation.';
+  var COMICS_NOTE = 'Browse and search comics from around the world (Marvel, DC, manhwa, manhua, manga, and CC comics) with all issues and AI page translation.';
   var ANIME_NOTE = 'Manga pages come from MangaDex. They show the story and genres in English, then send you to MangaDex or the official publisher to read the chapters.';
   var AUDIO_NOTE = 'Audiobooks come from LibriVox: public-domain recordings read by volunteers worldwide.';
 
@@ -951,7 +951,7 @@
     var chips = el('div', 'lh-bchips');
     var ART_NAMES = { en: ['Photosynthesis', 'French Revolution', 'Black hole', 'Climate change', 'Great Depression', 'Mitochondrion', 'Silk Road', 'Shakespeare'],
       uz: ['Amir Temur', 'Fotosintez', 'Toshkent', 'Alisher Navoiy', 'Buxoro', 'Quyosh tizimi', 'Bobur', 'Oʻzbekiston'] };
-    var FUN_NAMES = { comics: ['Marvel', 'Batman', 'Spider-Man', 'Avengers', 'Superman', 'Deadpool', 'Justice League', 'Iron Man'],
+    var FUN_NAMES = { comics: ['Batman', 'Spider-Man', 'Solo Leveling', 'Avengers', 'One Piece', 'Superman', 'Omniscient Reader', 'Deadpool'],
       manga: ['One Piece', 'Vagabond', 'Slam Dunk', 'Monster', 'Akira', 'Chainsaw Man', 'Blue Lock', 'Haikyu'],
       audio: ['Sherlock Holmes', 'Pride and Prejudice', 'Frankenstein', 'Jane Austen', 'Shakespeare', 'Charles Dickens', 'Mark Twain', 'Aesop'] };
     var NAMES = { en: ['Pride and Prejudice', 'Sherlock Holmes', 'Frankenstein', 'Jane Austen', 'Charles Dickens', 'Great Expectations', 'Shakespeare', 'Mark Twain'],
@@ -969,7 +969,7 @@
         add(chips, btn('lh-chip', name, function () { input.value = name; run(name); }));
       });
       note.textContent = shelf.kind === 'audio' ? AUDIO_NOTE : shelf.kind === 'comics' ? COMICS_NOTE : fun ? ANIME_NOTE : shelf.kind === 'articles' ? ARTICLES_NOTE : shelf.lang === 'uz' ? UZ_NOTE : BOOKS_NOTE;
-      input.placeholder = shelf.kind === 'audio' ? 'Search an audiobook…' : fun ? (shelf.kind === 'comics' ? 'Search Marvel, DC, Batman, Spider-Man, X-Men…' : 'Search a manga…') : shelf.kind === 'articles' ? (shelf.lang === 'uz' ? 'Maqola mavzusini qidiring…' : 'Search an article topic…') : shelf.lang === 'uz' ? 'Kitob yoki muallifni qidiring…' : 'Search a book or an author…';
+      input.placeholder = shelf.kind === 'audio' ? 'Search an audiobook…' : fun ? (shelf.kind === 'comics' ? 'Search any comic worldwide…' : 'Search a manga…') : shelf.kind === 'articles' ? (shelf.lang === 'uz' ? 'Maqola mavzusini qidiring…' : 'Search an article topic…') : shelf.lang === 'uz' ? 'Kitob yoki muallifni qidiring…' : 'Search a book or an author…';
     }
     var cont = el('div', 'lh-cont'); cont.hidden = true;
     var out = el('div', 'lh-bout');

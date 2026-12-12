@@ -427,10 +427,7 @@ async function getUnifiedChapters({ id, src = 'md', title = '' }) {
   }
   if (src === 'ck') {
     const ckCh = await ckChaptersByTitle(mdTitle, id).catch(() => []);
-    if (ckCh.length >= 10 || !mdTitle) return remember(ckey, { provider: 'ck', title: mdTitle, chapters: ckCh }, 3600 * 1000);
-    const mkCh = await mkChaptersByTitle(mdTitle).catch(() => []);
-    const best = mkCh.length > ckCh.length ? { provider: 'mk', chapters: mkCh } : { provider: 'ck', chapters: ckCh };
-    return remember(ckey, { title: mdTitle, ...best }, 3600 * 1000);
+    return remember(ckey, { provider: 'ck', title: mdTitle, chapters: ckCh }, ckCh.length ? 3600 * 1000 : 1000);
   }
 
   const mdCh = /^[0-9a-f-]{36}$/.test(id) ? await mdChaptersAll(id).catch(() => []) : [];
@@ -490,7 +487,12 @@ async function getChapterPages({ cid, provider = 'md' }) {
   if (provider === 'ck') {
     const ck = new MANGA.ComicK();
     const raw = await Promise.race([ck.fetchChapterPages(cid), new Promise((_, rej) => setTimeout(() => rej(new Error('ck pages timeout')), 9000))]);
-    const pages = (raw || []).map((p) => proxyImgUrl(typeof p === 'string' ? p : p.img, (p && p.headerForImage && p.headerForImage.Referer) || 'https://comick.io'));
+    const pages = (raw || []).map((p) => {
+      const u = typeof p === 'string' ? p : p.img;
+      const rawRef = p && p.headerForImage && p.headerForImage.Referer;
+      const ref = (rawRef && !/comick\.io/i.test(rawRef)) ? rawRef : 'https://comick.art';
+      return proxyImgUrl(u, ref);
+    });
     return remember(ckey, pages, 1800 * 1000);
   }
 
@@ -513,23 +515,28 @@ export default async function handler(req, res) {
 
   try {
     if (op === 'comics_popular') {
-      const ckey = 'cpop:all';
+      const ckey = 'cpop:world';
       const hit = recall(ckey);
       if (hit) return sendJson(res, 200, { results: hit }, 3600);
-      const seeds = ['Batman', 'Spider-Man', 'Avengers', 'Deadpool', 'Superman', 'Justice League', 'Marvel'];
-      const groups = await Promise.all(seeds.map((s) => ckSearch(s).catch(() => [])));
+      const [p1, p2] = await Promise.all([
+        fetchJson('https://comick.art/api/search?page=1&sort=follow', 8000).catch(() => ({ data: [] })),
+        fetchJson('https://comick.art/api/search?page=2&sort=follow', 8000).catch(() => ({ data: [] }))
+      ]);
       const seen = new Set(), merged = [];
-      for (let i = 0; i < 10; i++) {
-        for (const g of groups) {
-          const item = g[i];
-          if (!item) continue;
-          const k = normTitle(item.title);
-          if (!k || seen.has(k)) continue;
-          seen.add(k);
-          merged.push(item);
-          if (merged.length >= 36) break;
-        }
-        if (merged.length >= 36) break;
+      for (const r of (p1.data || []).concat(p2.data || [])) {
+        if (!r || !r.slug) continue;
+        const k = normTitle(r.title || r.slug);
+        if (!k || seen.has(k)) continue;
+        seen.add(k);
+        merged.push({
+          src: 'ck',
+          id: r.slug,
+          title: r.title || 'Untitled',
+          cover: r.default_thumbnail ? proxyImgUrl(r.default_thumbnail, 'https://comick.art') : '',
+          lang: 'en',
+          note: 'ComicK · Worldwide'
+        });
+        if (merged.length >= 60) break;
       }
       return sendJson(res, 200, { results: remember(ckey, merged, 3600 * 1000) }, 3600);
     }
