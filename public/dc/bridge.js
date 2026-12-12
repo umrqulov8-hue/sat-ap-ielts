@@ -12,7 +12,7 @@
     Lesson: '/lesson', PracticeHub: '/practice', Practice: '/practice/session', MockTests: '/mock-tests',
     MockTest: '/mock-test', Plan: '/plan', Mistakes: '/mistakes', Report: '/report', History: '/history',
     Profile: '/profile', Settings: '/settings', Notifications: '/notifications', Help: '/help', Admin: '/admin', Games: '/games', SpeedRound: '/games/speed', Survival: '/games/survival', Leaderboard: '/games/leaderboard', Duel: '/games/duel', GameReview: '/games/review', Friends: '/games/friends', Community: '/community', Music: '/music', Movies: '/theater', Theater: '/theater', LiveChat: '/meet', Meet: '/meet', Learning: '/learning', Statement: '/statement',
-    NotFound: '/404', Verify: '/verify', Teacher: '/teacher', Parent: '/parent', Stories: '/stories', Universities: '/universities', SatTopic: '/sat', Blog: '/blog',
+    NotFound: '/404', Verify: '/verify', Teacher: '/teacher', Parent: '/parent', Stories: '/stories', Universities: '/universities', Saved: '/saved', SatTopic: '/sat', Blog: '/blog',
   };
   var PUBLIC = { Main: 1, Auth: 1, ResetPassword: 1, NotFound: 1, Help: 1, Verify: 1, Parent: 1, Stories: 1, SatTopic: 1, Blog: 1 };
   var KEY = 'satap_session';
@@ -23,6 +23,40 @@
   var cleanPath = location.pathname.replace(/\/+$/, '') || '/';
   var page = m ? m[1] : (BY_PATH[cleanPath] || (cleanPath.indexOf('/meet/') === 0 ? 'Meet' : (cleanPath.indexOf('/verify') === 0 ? 'Verify' : (cleanPath.indexOf('/sat/') === 0 ? 'SatTopic' : (cleanPath.indexOf('/blog/') === 0 ? 'Blog' : null)))));
   var cfg = window.UFQ_CONFIG || { url: '', key: '' };
+
+  /* Pages used to paint twice: first the design's sample numbers (or "Loading…"), then the real ones a moment
+     later, shifting everything under them. The main column of a data page now stays invisible until its first
+     requests have settled (or 1.3 s, whichever comes first) and then fades in once. */
+  var GATED = { Dashboard: 1, Plan: 1, Learning: 1, PracticeHub: 1, Mistakes: 1, MockTests: 1, Universities: 1, Games: 1, Community: 1, Music: 1, Movies: 1, Theater: 1, Friends: 1, Report: 1, History: 1, Profile: 1, Settings: 1, Notifications: 1, Saved: 1, Leaderboard: 1 };
+  try {
+    var gateCss = document.createElement('style');
+    /* placeholders that are filled by scripts must not take a gap in the column while empty: they used to
+       vanish a moment later and pull the page up by one gap */
+    gateCss.textContent = '#ufq-announcements:empty,#ufq-live-mock-card:empty,#ufq-homework-card:empty,#ufq-join-class:empty{display:none!important}' +
+      (GATED[page] ? 'html.ufq-wait main{opacity:0!important}main{transition:opacity .32s ease}' : '');
+    (document.head || document.documentElement).appendChild(gateCss);
+    if (GATED[page]) {
+      var rootEl = document.documentElement;
+      rootEl.classList.add('ufq-wait');
+      var gOpen = false, gBusy = 0, gSeen = false, gTimer = 0, gDom = document.readyState !== 'loading';
+      var gRelease = function () { if (gOpen) return; gOpen = true; clearTimeout(gTimer); rootEl.classList.remove('ufq-wait'); };
+      var gCheck = function () { clearTimeout(gTimer); if (!gOpen && gDom && gBusy === 0) gTimer = setTimeout(gRelease, gSeen ? 180 : 450); };
+      if (!gDom) document.addEventListener('DOMContentLoaded', function () { gDom = true; gCheck(); });
+      setTimeout(gRelease, 1300);
+      var rawFetch = window.fetch;
+      if (rawFetch) {
+        window.fetch = function (input) {
+          var pr = rawFetch.apply(this, arguments);
+          if (!gOpen) {
+            var u = ''; try { u = typeof input === 'string' ? input : (input && input.url) || ''; } catch (e) { u = ''; }
+            if (/supabase\.co|\/api\//.test(u)) { gBusy++; gSeen = true; clearTimeout(gTimer); var fin = function () { gBusy--; gCheck(); }; pr.then(fin, fin); }
+          }
+          return pr;
+        };
+      }
+      gCheck();
+    }
+  } catch (e) { /* never block a page on this */ document.documentElement.classList.remove('ufq-wait'); }
 
   /* the design runtime re-fetches the current page to refresh its template; on a normal page load
      the HTML is already complete, so skip that extra full-page download. Admin is the exception: the
