@@ -804,7 +804,11 @@ nudge(nick, kind) {
 window.Ufq.friends.nudge(nick, kind).then((r) => { if (r.error) window.Ufq.toast(r.error === 'slow' ? 'Wait a few seconds before sending another.' : 'Could not send it.'); else window.Ufq.toast('“' + NUDGE[kind] + '” sent to ' + nick + '.', 'ok'); }).catch(() => window.Ufq.toast('Messages need the new setup step first.'));
 }
 renderVals() {
-const s = this.state, d = s.d || { username: '', friends: [], incoming: [], outgoing: [] }, hub = s.hub || { me: {}, friends: [], feed: [], recent: [] };
+const s = this.state, hub0 = s.hub;
+/* an empty or odd answer from the server (an array, null, missing lists) must never crash the page */
+const d = Object.assign({ username: '', friends: [], incoming: [], outgoing: [] }, s.d && typeof s.d === 'object' && !Array.isArray(s.d) ? s.d : {});
+['friends', 'incoming', 'outgoing'].forEach((k) => { if (!Array.isArray(d[k])) d[k] = []; });
+const hub = Object.assign({ me: {}, friends: [], feed: [], recent: [] }, hub0 && typeof hub0 === 'object' && !Array.isArray(hub0) ? hub0 : {});
 const stats = {}; (hub.friends || []).forEach((f) => { stats[f.nick] = f; });
 const all = d.friends.map((f) => Object.assign({ h2h: { wins: 0, losses: 0, draws: 0 } }, stats[f.nick] || {}, f));
 const online = all.filter((f) => f.online).length;

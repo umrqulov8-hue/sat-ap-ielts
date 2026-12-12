@@ -33,7 +33,9 @@
     /* placeholders that are filled by scripts must not take a gap in the column while empty: they used to
        vanish a moment later and pull the page up by one gap */
     gateCss.textContent = '#ufq-announcements:empty,#ufq-live-mock-card:empty,#ufq-homework-card:empty,#ufq-join-class:empty{display:none!important}' +
-      (GATED[page] ? 'html.ufq-wait main{opacity:0!important}main{transition:opacity .32s ease}' : '');
+      (GATED[page] ? 'html.ufq-wait main{opacity:0!important}main{transition:opacity .32s ease}' +
+        /* between two app pages the side menu and the snow stay where they are; only the page crossfades (browsers without cross-document view transitions just navigate as before) */
+        '@view-transition{navigation:auto}.side{view-transition-name:ufq-side}#ufq-snow{view-transition-name:ufq-snow}::view-transition-group(root){animation-duration:.18s}' : '');
     (document.head || document.documentElement).appendChild(gateCss);
     if (GATED[page]) {
       var rootEl = document.documentElement;

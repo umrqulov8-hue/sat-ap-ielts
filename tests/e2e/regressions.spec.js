@@ -121,3 +121,9 @@ test('data pages are held back until their first requests settle, and empty scri
   expect(js).toContain('setTimeout(gRelease, 1300)') // never longer than 1.3 s
   expect(js).toMatch(/#ufq-announcements:empty,#ufq-live-mock-card:empty,#ufq-homework-card:empty/)
 })
+
+test('Friends survives an empty or odd answer from the server', () => {
+  const html = read('public/dc/Friends.dc.html')
+  expect(html).toContain("!Array.isArray(s.d)")
+  expect(html).toContain("['friends', 'incoming', 'outgoing'].forEach")
+})

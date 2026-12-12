@@ -198,7 +198,7 @@ a.tile:hover .go{transform:rotate(-45deg);background:#003049;color:#FFFFFF}
 </div>
 </section>
 <div class="tile ti" style="animation-delay: .06s"><span class="cap" style="color: #669BBC">Questions solved</span><span class="srf" style="font-size: 56px; line-height: .9; margin-top: auto">{{solved}}</span><span style="font-size: 14px; color: rgba(0,48,73,.7)">in your saved attempts</span></div>
-<div class="tile ti" style="animation-delay: .12s"><span class="cap" style="color: #669BBC">Study time</span><span class="srf" style="font-size: 56px; line-height: .9; margin-top: auto">{{studyTime}}</span><span style="font-size: 14px; color: rgba(0,48,73,.7)">best streak {{bestStreak}} days</span></div>
+<div class="tile ti" style="animation-delay: .12s"><span class="cap" style="color: #669BBC">Study time</span><span class="srf" style="font-size: 56px; line-height: .9; margin-top: auto">{{studyTime}}</span><span style="font-size: 14px; color: rgba(0,48,73,.7)">best streak {{bestStreak}}</span></div>
 </div>
 
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 16px">
@@ -403,7 +403,7 @@ hasFriends: friends.length > 0, noFriends: friends.length === 0, friends,
 setName: (e) => { const v = e.target.value; this.setState({ name: v }); clearTimeout(this._nt); this._nt = setTimeout(() => window.Ufq.saveName(v).catch((err) => window.Ufq.toast(err.message || 'Could not save your name.')), 900); }, setHandle: (e) => this.setState({ handle: e.target.value }),
 setTarget: (e) => { const v = Number(e.target.value); this.setState({ target: v }); window.Ufq.saveGoal(v, DATES[this.state.date]); },
 dates: DATES.map((label, i) => ({ label, on: s.date === i ? 'true' : 'false', pick: () => { this.setState({ date: i }); window.Ufq.saveGoal(this.state.target, DATES[i]); } })),
-solved: String(solved), studyTime: mins >= 60 ? Math.floor(mins / 60) + ' h ' + (mins % 60 ? (mins % 60) + ' m' : '') : mins + ' min', bestStreak: String(R.longest), since: R.join,
+solved: String(solved), studyTime: mins >= 60 ? Math.floor(mins / 60) + ' h ' + (mins % 60 ? (mins % 60) + ' m' : '') : mins + ' min', bestStreak: R.longest + (R.longest === 1 ? ' day' : ' days'), since: R.join,
 badges, earned: String(B.filter(b => b[3]).length)
 };
 }
