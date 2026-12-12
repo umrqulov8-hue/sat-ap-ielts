@@ -103,6 +103,8 @@ footer{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;z-i
 .qbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px;border-radius:10px;background:#EEF2F5}
 .qnum{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:8px;background:#003049;color:#FFFFFF;font:700 17px 'Inter Tight',sans-serif}
 .qbar .tool{min-height:40px;padding:0 14px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(0,48,73,.18)}
+.qbar .tool.flagBtn{min-height:28px;padding:0 10px;font-size:12px;font-weight:500;opacity:.75;box-shadow:none;background:transparent}
+.qbar .tool.flagBtn:hover{opacity:1;background:#FFFFFF}
 .qbar .tool:hover{box-shadow:inset 0 0 0 1px #003049;background:#FFFFFF}
 .qbar .tool[aria-pressed="true"]{background:#003049;color:#FFFFFF;box-shadow:none}
 .qrule{border-bottom:2px dashed rgba(0,48,73,.28);padding-bottom:12px}
@@ -226,9 +228,7 @@ html[data-calc-side] .split .divider{display:none!important}
 <div class="qrule"><div class="qbar">
 <span class="qnum">{{num}}</span>
 <button type="button" class="tool" onClick="{{toggleMark}}" aria-pressed="{{markedNow}}"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1h12v14l-6-4-6 4z" fill="{{markFill}}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path></svg>Mark for review</button>
-<button type="button" class="tool" onClick="{{toggleGuess}}" aria-pressed="{{guessedNow}}">I guessed</button>
-<button type="button" class="tool" onClick="{{bookmarkQ}}" aria-pressed="{{bookmarkedNow}}" title="Save question">Bookmark</button>
-<button type="button" class="tool" onClick="{{flagQ}}" title="Report question">Flag</button>
+<button type="button" class="tool flagBtn" onClick="{{flagQ}}" title="Report a problem with this question" aria-label="Report this question">Flag</button>
 <button type="button" class="tool" onClick="{{toggleCross}}" aria-pressed="{{crossMode}}" aria-label="Answer eliminator" title="Eliminate answers" style="margin-left: auto; text-decoration: line-through; letter-spacing: .04em">ABC</button>
 </div></div>
 <p style="margin: 0; font-size: 18px; line-height: 1.55; font-weight: 500"><ufq-math text="{{stemRaw}}"></ufq-math></p>
