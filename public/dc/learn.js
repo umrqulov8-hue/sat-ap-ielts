@@ -26,7 +26,9 @@
   ];
 
   /* ---------------- helpers ---------------- */
-  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; }
+  var ENT = /&(#\d+|#x[0-9a-f]+|[a-z][a-z0-9]{1,9});/i, entBox = null;
+  function plain(t) { if (typeof t !== 'string' || t.indexOf('&') < 0 || !ENT.test(t)) return t; entBox = entBox || document.createElement('textarea'); entBox.innerHTML = t.replace(/</g, '&lt;'); return entBox.value; }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = plain(text); return e; }
   function add(parent) { for (var i = 1; i < arguments.length; i++) if (arguments[i]) parent.appendChild(arguments[i]); return parent; }
   function btn(cls, label, fn) { var b = el('button', cls, label); b.type = 'button'; if (fn) b.onclick = fn; return b; }
   function link(cls, label, href) { var a = el('a', cls, label); a.href = href; return a; }

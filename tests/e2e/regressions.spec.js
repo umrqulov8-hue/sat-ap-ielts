@@ -118,7 +118,7 @@ test('card frost waits for the card to be seen and plays slowly; background snow
 test('data pages are held back until their first requests settle, and empty script placeholders take no gap', () => {
   const js = read('public/dc/bridge.js')
   expect(js).toContain('html.ufq-wait main{opacity:0!important}')
-  expect(js).toContain('setTimeout(gRelease, 1300)') // never longer than 1.3 s
+  expect(js).toContain('setTimeout(gRelease, 1000)') // never longer than 1.3 s
   expect(js).toMatch(/#ufq-announcements:empty,#ufq-live-mock-card:empty,#ufq-homework-card:empty/)
 })
 
@@ -206,4 +206,23 @@ test('a failed question count is an error, not zero', async ({ page }) => {
   await page.goto('/help')
   const out = await page.evaluate(() => window.Ufq.restCount('/rest/v1/questions?select=id').then(() => 'ok', (e) => e.message))
   expect(out).toMatch(/Count failed \(500\)/)
+})
+
+test('the loading gate ignores writes, rpc and side checks, and the role check no longer waits for the invite', () => {
+  const js = read('public/dc/bridge.js')
+  expect(js).toMatch(/gm === 'GET' && !\/\\\/rpc\\\//)
+  expect(js).toContain('var checkMe = function ()')
+  expect(js).not.toMatch(/claim\.then\(function \(\) \{ return Ufq\.rest\('\/rest\/v1\/profiles\?select=role,suspended/)
+})
+
+test('book text: every HTML entity is decoded on the server (named, decimal, hex, twice-encoded)', () => {
+  const src = read('api/books.js')
+  const a = src.indexOf('const LATIN1'), b = src.indexOf('function pgCover')
+  const run = new Function(src.slice(a, b) + '; return { decode, entities }')
+  const { decode, entities } = run()
+  expect(decode('I&#039;m here')).toBe("I'm here")
+  expect(decode('La G&eacute;nisse, la Ch&egrave;vre')).toBe('La Génisse, la Chèvre')
+  expect(decode('It&amp;#039;s &quot;ok&quot; &mdash; &#x27;hi&#x27;')).toBe('It\'s "ok" — \'hi\'')
+  expect(entities('AT&T and R&D; &unknown;')).toBe('AT&T and R&D; &unknown;')
+  expect(read('public/dc/learn.js')).toContain('textContent = plain(text)')
 })

@@ -174,7 +174,9 @@
 
   /* the card that confirms an added word and lets the meaning be corrected */
   var card = null;
-  function el(tag, text, css) { var e = document.createElement(tag); if (text) e.textContent = text; if (css) e.style.cssText = css; return e; }
+  var ENT = /&(#\d+|#x[0-9a-f]+|[a-z][a-z0-9]{1,9});/i, entBox = null;
+  function plain(t) { if (typeof t !== 'string' || t.indexOf('&') < 0 || !ENT.test(t)) return t; entBox = entBox || document.createElement('textarea'); entBox.innerHTML = t.replace(/</g, '&lt;'); return entBox.value; }
+  function el(tag, text, css) { var e = document.createElement(tag); if (text) e.textContent = plain(text); if (css) e.style.cssText = css; return e; }
   function showCard(word, sentence, source) {
     if (card) card.remove();
     var box = card = el('div', '', 'position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9600;width:min(360px,calc(100vw - 24px));background:#003049;color:#fff;border-radius:18px;padding:16px;box-shadow:0 24px 60px -20px rgba(0,0,0,.55);font:14px/1.45 "Inter Tight",system-ui,sans-serif');

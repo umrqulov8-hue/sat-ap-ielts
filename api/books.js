@@ -30,12 +30,25 @@ async function fetchText(url, ms) {
     return await r.text();
   } finally { clearTimeout(timer); }
 }
+/* every HTML entity a book site may send: named (&eacute; &rsquo;), decimal (&#039;) and hex (&#x27;), even twice-encoded (&amp;#039;) */
+const LATIN1 = 'nbsp iexcl cent pound curren yen brvbar sect uml copy ordf laquo not shy reg macr deg plusmn sup2 sup3 acute micro para middot cedil sup1 ordm raquo frac14 frac12 frac34 iquest Agrave Aacute Acirc Atilde Auml Aring AElig Ccedil Egrave Eacute Ecirc Euml Igrave Iacute Icirc Iuml ETH Ntilde Ograve Oacute Ocirc Otilde Ouml times Oslash Ugrave Uacute Ucirc Uuml Yacute THORN szlig agrave aacute acirc atilde auml aring aelig ccedil egrave eacute ecirc euml igrave iacute icirc iuml eth ntilde ograve oacute ocirc otilde ouml divide oslash ugrave uacute ucirc uuml yacute thorn yuml'.split(' ');
+const NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", ndash: '\u2013', mdash: '\u2014', lsquo: '\u2018', rsquo: '\u2019', sbquo: '\u201A', ldquo: '\u201C', rdquo: '\u201D', bdquo: '\u201E', hellip: '\u2026', bull: '\u2022', trade: '\u2122', euro: '\u20AC', oelig: '\u0153', OElig: '\u0152', scaron: '\u0161', Scaron: '\u0160', dagger: '\u2020', prime: '\u2032', Prime: '\u2033', larr: '\u2190', rarr: '\u2192', minus: '\u2212', ensp: ' ', emsp: ' ', thinsp: ' ', zwnj: '', zwj: '' };
+LATIN1.forEach((n, i) => { NAMED[n] = String.fromCharCode(160 + i); });
+NAMED.nbsp = ' ';
+function entityOnce(s) {
+  return s.replace(/&(?:#(\d{1,7})|#[xX]([0-9a-fA-F]{1,6})|([A-Za-z][A-Za-z0-9]{1,9}));/g, (m, d, h, n) => {
+    if (n) return Object.prototype.hasOwnProperty.call(NAMED, n) ? NAMED[n] : m;
+    const c = d ? Number(d) : parseInt(h, 16);
+    if (!c || c > 0x10FFFF || (c >= 0xD800 && c <= 0xDFFF)) return '';
+    return c === 160 ? ' ' : String.fromCodePoint(c);
+  });
+}
+function entities(s) {
+  s = entityOnce(String(s == null ? '' : s));
+  return /&(?:amp;)?(?:#\d|#[xX][0-9a-fA-F]|[A-Za-z]{2,9};)/.test(s) ? entityOnce(s) : s; /* twice-encoded: &amp;#039; */
+}
 function decode(s) {
-  return String(s || '')
-    .replace(/<[^>]+>/g, '')
-    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
-    .replace(/&#(\d+);/g, (m, n) => String.fromCharCode(Number(n)))
-    .replace(/\s+/g, ' ').trim();
+  return entities(String(s || '').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
 }
 function pgCover(id) { return PG + '/cache/epub/' + id + '/pg' + id + '.cover.medium.jpg'; }
 
@@ -209,9 +222,6 @@ function stripBraces(s) {
     if (!depth) out += s[i];
   }
   return out;
-}
-function entities(s) {
-  return s.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&#(\d+);/g, (m, n) => String.fromCharCode(Number(n)));
 }
 function wikiToText(wiki) {
   let s = stripBraces(String(wiki).replace(/<!--[\s\S]*?-->/g, '')).replace(/\{\|[\s\S]*?\|\}/g, '');
@@ -564,14 +574,14 @@ function slice(book, offset) {
   const body = book.body;
   let end = Math.min(body.length, offset + 60000);
   if (end < body.length) { const cut = body.indexOf('\n\n', end); end = cut === -1 || cut - end > 4000 ? end : cut; }
-  return { title: book.title, author: book.author, total: body.length, offset, text: body.slice(offset, end), next: end < body.length ? end : null };
+  return { title: decode(book.title), author: decode(book.author), total: body.length, offset, text: entities(body.slice(offset, end)), next: end < body.length ? end : null };
 }
 
 /* ---------- LibriVox: public-domain audiobooks ---------- */
 const LV = 'https://librivox.org/api/feed/audiobooks/';
 function lvAuthors(b) {
   if (!Array.isArray(b && b.authors)) return '';
-  return b.authors.map((a) => [a.first_name, a.last_name].filter(Boolean).join(' ').trim()).filter(Boolean).join(', ');
+  return b.authors.map((a) => [a.first_name, a.last_name].filter(Boolean).join(' ').trim()).filter(Boolean).map(decode).join(', ');
 }
 function lvCard(b) {
   return {

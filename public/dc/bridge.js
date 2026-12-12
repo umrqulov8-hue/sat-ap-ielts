@@ -46,14 +46,16 @@
       var gRelease = function () { if (gOpen) return; gOpen = true; clearTimeout(gTimer); rootEl.classList.remove('ufq-wait'); };
       var gCheck = function () { clearTimeout(gTimer); if (!gOpen && gDom && gBusy === 0) gTimer = setTimeout(gRelease, gSeen ? 180 : 450); };
       if (!gDom) document.addEventListener('DOMContentLoaded', function () { gDom = true; gCheck(); });
-      setTimeout(gRelease, 1300);
+      setTimeout(gRelease, 1000);
       var rawFetch = window.fetch;
       if (rawFetch) {
         window.fetch = function (input) {
           var pr = rawFetch.apply(this, arguments);
           if (!gOpen) {
             var u = ''; try { u = typeof input === 'string' ? input : (input && input.url) || ''; } catch (e) { u = ''; }
-            if (/supabase\.co|\/api\//.test(u)) { gBusy++; gSeen = true; clearTimeout(gTimer); var fin = function () { gBusy--; gCheck(); }; pr.then(fin, fin); }
+            var gm = ''; try { gm = String((arguments[1] && arguments[1].method) || (input && input.method) || 'GET').toUpperCase(); } catch (e) { gm = 'GET'; }
+            /* only the requests that fill the page keep it hidden: writes, rpc calls, sign-in plumbing and side checks (role, tour, banners) never do */
+            if (/supabase\.co|\/api\//.test(u) && gm === 'GET' && !/\/rpc\/|\/auth\/v1\/|profiles\?select=(role|tour_done)|site_settings|announcements|teacher_notes|live_mocks|\/api\/(reminders|admin)/.test(u)) { gBusy++; gSeen = true; clearTimeout(gTimer); var fin = function () { gBusy--; gCheck(); }; pr.then(fin, fin); }
           }
           return pr;
         };
@@ -1229,11 +1231,17 @@
     var me0 = Ufq.user() || {};
     var claimed = ''; try { claimed = sessionStorage.getItem('ufq_claimed') || ''; } catch (e) { /* ignore */ }
     var claim = claimed === me0.id ? Promise.resolve() : Ufq.rest('/rest/v1/rpc/claim_invite', { method: 'POST', body: '{}' }).then(function () { try { sessionStorage.setItem('ufq_claimed', me0.id); } catch (e) { /* ignore */ } }).catch(function () { /* migration not applied yet */ });
-    claim.then(function () { return Ufq.rest('/rest/v1/profiles?select=role,suspended&id=eq.' + me0.id).catch(function () { return Ufq.rest('/rest/v1/profiles?select=role&id=eq.' + me0.id); }); }).then(function (rows) {
-      var row = rows && rows[0] || {};
-      if (row.suspended) { Ufq.signOut('/auth?suspended=1'); return; }
-      if (!showAdminLink(row.role) && page === 'Admin') location.replace('/dashboard');
-    }).catch(function () { if (page === 'Admin') location.replace('/dashboard'); });
+    /* the role check does not wait for the invite: they run side by side, and the check repeats only when an invite was really picked up */
+    var checkMe = function () {
+      return Ufq.rest('/rest/v1/profiles?select=role,suspended&id=eq.' + me0.id).catch(function () { return Ufq.rest('/rest/v1/profiles?select=role&id=eq.' + me0.id); }).then(function (rows) {
+        var row = rows && rows[0] || {};
+        if (row.suspended) { Ufq.signOut('/auth?suspended=1'); return; }
+        if (!showAdminLink(row.role) && page === 'Admin') location.replace('/dashboard');
+      }).catch(function () { if (page === 'Admin') location.replace('/dashboard'); });
+    };
+    if (claimed === me0.id) checkMe();
+    else if (page === 'Admin') claim.then(checkMe); /* Admin must know the role after the invite */
+    else { checkMe(); claim.then(function () { return Ufq.rest('/rest/v1/profiles?select=role&id=eq.' + me0.id + '&_=1'); }).then(function (rows) { if (rows && rows[0]) showAdminLink(rows[0].role); }).catch(function () { /* ignore */ }); }
   }
   /* study reminders as browser notifications, shown while Ufq is open (no email service is connected) */
   Ufq.reminders = function () {
