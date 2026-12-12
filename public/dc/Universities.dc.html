@@ -605,7 +605,11 @@ function initialsOf(name) {
 /* campus photo and facts: built-in schools come ready from universities-media.js (Wikipedia / Wikimedia Commons);
    any other school (added in Admin, found through Scorecard) is looked up on Wikipedia once and remembered on this device */
 function mediaOf(u, looked) {
-  const slug = String(u.id || '').indexOf('b:') === 0 ? String(u.id).slice(2) : '';
+  let slug = String(u.id || '').indexOf('b:') === 0 ? String(u.id).slice(2) : '';
+  if (!slug && Array.isArray(window.UFQ_UNIS)) { /* a Scorecard school with the same name as a built-in one reuses its photo */
+    const hit = window.UFQ_UNIS.filter((r) => String(r[1]).toLowerCase() === String(u.name || '').toLowerCase())[0];
+    if (hit) slug = hit[0];
+  }
   const base = (window.UFQ_UNI_MEDIA && slug && window.UFQ_UNI_MEDIA[slug]) || (looked && looked[String(u.name || '').toLowerCase()]) || null;
   return base || {};
 }
@@ -689,6 +693,7 @@ class Component extends DCLogic {
   /* schools without a ready-made photo are looked up on Wikipedia, a few at a time, after the page has been drawn */
   wantMedia(u, md) {
     if (!u || !u.name || (md && (md.img || md.desc)) || (window.UFQ_UNI_MEDIA && String(u.id || '').indexOf('b:') === 0)) return;
+    if (window.UFQ_UNI_MEDIA && Array.isArray(window.UFQ_UNIS) && window.UFQ_UNIS.some((r) => String(r[1]).toLowerCase() === String(u.name).toLowerCase())) return;
     this._asked = this._asked || {};
     const k = String(u.name).toLowerCase();
     if (this._asked[k]) return;
