@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<link rel="stylesheet" href="/dc/fonts.css"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/Newsreader-normal-latin.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/Newsreader-italic-latin.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/InterTight-normal-latin.woff2"><script src="/dc/config.js"></script><script src="/dc/bridge.js"></script><script src="/dc/universities-data.js"></script>
+<link rel="stylesheet" href="/dc/fonts.css"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/Newsreader-normal-latin.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/Newsreader-italic-latin.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="/dc/fonts/InterTight-normal-latin.woff2"><script src="/dc/config.js"></script><script src="/dc/bridge.js"></script><script src="/dc/universities-data.js"></script><script src="/dc/universities-media.js"></script>
 <style>html{scroll-behavior:smooth}html,body{margin:0;background:#FFFFFF}</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -47,6 +47,20 @@ a{color:#003049}
 .side.dk .gear:hover{background:#FFFFFF;color:#003049}
 .ownb{margin-left:auto;font:600 9px 'Inter Tight',sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:3px 7px;border-radius:999px;background:rgba(246,221,176,.22);color:#F6DDB0}
 .ucard{border-radius:18px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(0,48,73,.14);padding:18px;display:flex;flex-direction:column;gap:12px}
+.uph{position:relative;margin:-18px -18px 4px;height:196px;border-radius:18px 18px 0 0;overflow:hidden;background:linear-gradient(135deg,#003049,#669BBC)}
+.uph.sm{height:112px}
+.uph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s ease}
+.ucard:hover .uph img{transform:scale(1.035)}
+.uph-ph{position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.9);font-size:54px;font-style:italic;letter-spacing:.02em}
+.uph-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,24,38,0) 45%,rgba(0,24,38,.62) 100%);pointer-events:none}
+.uph-state{position:absolute;left:14px;bottom:12px;max-width:calc(100% - 28px);padding:4px 11px;border-radius:999px;background:rgba(255,255,255,.94);color:#003049;font:600 12px 'Inter Tight',sans-serif;box-shadow:0 6px 18px -8px rgba(0,0,0,.5)}
+.uph-cr{position:absolute;right:10px;bottom:8px;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 10px 'Inter Tight',sans-serif;color:rgba(255,255,255,.82);text-decoration:none;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.uph-cr:hover{color:#fff;text-decoration:underline}
+.udesc{margin:0;font-size:13.5px;color:rgba(0,48,73,.78)}
+.uabout{margin:0;font-size:13.5px;line-height:1.55;color:rgba(0,48,73,.85);padding:12px 14px;border-radius:12px;background:#F4F6F8}
+.ulinks{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}
+.ulinks a{font-weight:600;text-decoration:none}
+@media (max-width: 420px){.uph{margin:-14px -14px 4px;height:170px}}
 .tabs{display:flex;gap:8px;flex-wrap:wrap}
 .tab{min-height:40px;padding:0 16px;border-radius:999px;border:0;background:#F4F6F8;color:#003049;font:600 14px 'Inter Tight',sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:background .2s,color .2s}
 .tab[aria-selected="true"]{background:#003049;color:#FFFFFF}
@@ -197,6 +211,13 @@ a{color:#003049}
 <div class="ugrid">
 <sc-for list="{{uniCards}}" as="u" hint-placeholder-count="4">
 <article class="ucard">
+<div class="uph">
+<sc-if value="{{u.hasImg}}" hint-placeholder-val="{{ true }}"><img src="{{u.img}}" alt="{{u.imgAlt}}" loading="lazy" decoding="async" width="900" height="560"></sc-if>
+<sc-if value="{{u.noImg}}" hint-placeholder-val="{{ false }}"><div class="uph-ph srf" aria-hidden="true">{{u.initials}}</div></sc-if>
+<div class="uph-shade"></div>
+<span class="uph-state">{{u.stateName}}</span>
+<sc-if value="{{u.hasImg}}" hint-placeholder-val="{{ true }}"><a class="uph-cr" href="{{u.imgPage}}" target="_blank" rel="noopener noreferrer" title="{{u.creditFull}}">Photo: {{u.credit}} · {{u.license}}</a></sc-if>
+</div>
 <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px">
 <div style="min-width: 0">
 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
@@ -207,6 +228,7 @@ a{color:#003049}
 </div>
 <button type="button" class="{{u.saveBtnClass}}" onClick="{{u.toggleSave}}">{{u.saveLabel}}</button>
 </div>
+<sc-if value="{{u.hasDesc}}" hint-placeholder-val="{{ true }}"><p class="udesc">{{u.desc}}</p></sc-if>
 <div class="mgrid">
 <div style="padding: 10px; border-radius: 12px; background: #F4F6F8">
 <div class="cap" style="font-size: 10px; color: #669BBC">Admission</div>
@@ -234,6 +256,17 @@ a{color:#003049}
 <button type="button" class="ghost" style="min-height: 32px; padding: 0 12px; font-size: 12.5px" onClick="{{u.quickDeadline}}">+ Deadline</button>
 </div>
 </div>
+<sc-if value="{{u.hasAbout}}" hint-placeholder-val="{{ true }}">
+<button type="button" class="ghost" style="min-height: 34px; font-size: 13px" onClick="{{u.toggleMore}}" aria-expanded="{{u.isOpen}}">{{u.moreLabel}}</button>
+</sc-if>
+<sc-if value="{{u.isOpen}}" hint-placeholder-val="{{ false }}">
+<p class="uabout">{{u.about}}</p>
+<div class="ulinks">
+<sc-if value="{{u.hasMap}}" hint-placeholder-val="{{ true }}"><a href="{{u.mapUrl}}" target="_blank" rel="noopener noreferrer">Map &#8599;</a></sc-if>
+<sc-if value="{{u.hasWiki}}" hint-placeholder-val="{{ true }}"><a href="{{u.wikiUrl}}" target="_blank" rel="noopener noreferrer">Wikipedia &#8599;</a></sc-if>
+<sc-if value="{{u.hasWebsite}}" hint-placeholder-val="{{ true }}"><a href="{{u.websiteUrl}}" target="_blank" rel="noopener noreferrer">Official site &#8599;</a></sc-if>
+</div>
+</sc-if>
 </article>
 </sc-for>
 </div>
@@ -274,6 +307,12 @@ a{color:#003049}
 <div class="ugrid">
 <sc-for list="{{savedCards}}" as="s" hint-placeholder-count="3">
 <article class="ucard">
+<div class="uph sm">
+<sc-if value="{{s.hasImg}}" hint-placeholder-val="{{ true }}"><img src="{{s.img}}" alt="{{s.imgAlt}}" loading="lazy" decoding="async" width="900" height="560"></sc-if>
+<sc-if value="{{s.noImg}}" hint-placeholder-val="{{ false }}"><div class="uph-ph srf" style="font-size: 38px" aria-hidden="true">{{s.initials}}</div></sc-if>
+<div class="uph-shade"></div>
+<span class="uph-state">{{s.stateName}}</span>
+</div>
 <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px">
 <div style="min-width: 0">
 <h2 class="srf" style="margin: 0; font-size: 22px; line-height: 1.2">{{s.name}}</h2>
@@ -551,6 +590,49 @@ function builtinUnis() {
   }));
 }
 
+const STATE_NAMES = { AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',DC:'Washington, D.C.',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming',PR:'Puerto Rico' };
+
+function stateNameOf(u) {
+  const st = String(u.state || '').toUpperCase();
+  return STATE_NAMES[st] || u.state || (u.country && u.country !== 'US' ? u.country : '') || 'United States';
+}
+
+function initialsOf(name) {
+  const w = String(name || '').replace(/\b(of|the|at|in|and|for)\b/gi, ' ').split(/[^A-Za-z]+/).filter(Boolean);
+  return (w.length > 1 ? w[0][0] + w[1][0] : (w[0] || '?').slice(0, 2)).toUpperCase();
+}
+
+/* campus photo and facts: built-in schools come ready from universities-media.js (Wikipedia / Wikimedia Commons);
+   any other school (added in Admin, found through Scorecard) is looked up on Wikipedia once and remembered on this device */
+function mediaOf(u, looked) {
+  const slug = String(u.id || '').indexOf('b:') === 0 ? String(u.id).slice(2) : '';
+  const base = (window.UFQ_UNI_MEDIA && slug && window.UFQ_UNI_MEDIA[slug]) || (looked && looked[String(u.name || '').toLowerCase()]) || null;
+  return base || {};
+}
+
+const WIKI_KEY = 'ufq_uni_wiki:';
+function wikiLookup(name) {
+  const key = WIKI_KEY + String(name).toLowerCase();
+  try { const c = JSON.parse(localStorage.getItem(key) || 'null'); if (c && Date.now() - c.t < 2592000000) return Promise.resolve(c.v); } catch (e) { /* ignore */ }
+  return fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(String(name).replace(/ /g, '_')) + '?redirect=true', { headers: { Accept: 'application/json' } })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => {
+      let v = {};
+      if (d && d.type === 'standard' && /universit|college|institute|school/i.test((d.description || '') + ' ' + (d.title || ''))) {
+        const th = d.thumbnail && d.thumbnail.source ? d.thumbnail.source : '';
+        const okImg = th && !/logo|seal|arms|crest|wordmark|\.svg/i.test(th);
+        v = {
+          img: okImg ? th.replace(/\/(\d+)px-/, '/960px-').replace(/\?.*$/, '') : '', credit: 'Wikipedia', license: 'see page', imgPage: d.content_urls && d.content_urls.desktop ? d.content_urls.desktop.page : '',
+          desc: d.description || '', about: (d.extract || '').split(/(?<=[.!?])\s+/).slice(0, 3).join(' ').slice(0, 520),
+          lat: d.coordinates ? d.coordinates.lat : null, lon: d.coordinates ? d.coordinates.lon : null, wiki: d.content_urls && d.content_urls.desktop ? d.content_urls.desktop.page : ''
+        };
+      }
+      try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), v })); } catch (e) { /* storage full */ }
+      return v;
+    })
+    .catch(() => ({}));
+}
+
 const PAGE_SIZE = 12;
 
 function satRangeOf(u) {
@@ -581,6 +663,8 @@ class Component extends DCLogic {
       scorecardUnis: [],
       scorecardOn: false,
       builtinUnis: builtinUnis(),
+      openUni: '',
+      looked: {},
       extraUnis: [],
       savedRows: [],
       deadlines: [],
@@ -600,6 +684,26 @@ class Component extends DCLogic {
       guideBody: FALLBACK_GUIDE_BODY
     };
     this.bootstrap();
+  }
+
+  /* schools without a ready-made photo are looked up on Wikipedia, a few at a time, after the page has been drawn */
+  wantMedia(u, md) {
+    if (!u || !u.name || (md && (md.img || md.desc)) || (window.UFQ_UNI_MEDIA && String(u.id || '').indexOf('b:') === 0)) return;
+    this._asked = this._asked || {};
+    const k = String(u.name).toLowerCase();
+    if (this._asked[k]) return;
+    this._asked[k] = true;
+    this._queue = (this._queue || []).concat([u.name]);
+    if (this._qTimer) return;
+    this._qTimer = setTimeout(() => {
+      const names = (this._queue || []).splice(0, 12);
+      this._qTimer = null;
+      Promise.all(names.map((n) => wikiLookup(n).then((v) => [n.toLowerCase(), v]))).then((pairs) => {
+        const looked = Object.assign({}, this.state.looked);
+        pairs.forEach((p) => { looked[p[0]] = p[1]; });
+        this.setState({ looked });
+      });
+    }, 150);
   }
 
   isMissing(err) {
@@ -823,8 +927,17 @@ class Component extends DCLogic {
       const sr = satRangeOf(u);
       const rwText = (u.sat_rw_25 != null && u.sat_rw_75 != null) ? ('R&W ' + u.sat_rw_25 + '–' + u.sat_rw_75) : '';
       const mathText = (u.sat_math_25 != null && u.sat_math_75 != null) ? ('Math ' + u.sat_math_25 + '–' + u.sat_math_75) : '';
-      const locParts = [u.city, u.state, u.country && u.country !== 'US' ? u.country : ''].filter(Boolean);
+      const locParts = [u.city, stateNameOf(u), u.country && u.country !== 'US' ? u.country : ''].filter(Boolean);
+      const md = mediaOf(u, s.looked);
+      this.wantMedia(u, md);
+      const open = s.openUni === u.id;
       return {
+        hasImg: !!md.img, noImg: !md.img, img: md.img || '', imgAlt: u.name + ' campus', initials: initialsOf(u.name), stateName: stateNameOf(u),
+        credit: md.credit || '', license: md.license || '', imgPage: md.imgPage || '#', creditFull: 'Photo: ' + (md.credit || '') + ' (' + (md.license || '') + ') via Wikimedia Commons',
+        hasDesc: !!md.desc, desc: md.desc || '', hasAbout: !!md.about, about: md.about || '', isOpen: open, moreLabel: open ? 'Show less' : 'More about this university',
+        toggleMore: () => this.setState({ openUni: open ? '' : u.id }),
+        hasMap: md.lat != null && md.lon != null, mapUrl: md.lat != null ? 'https://www.openstreetmap.org/?mlat=' + md.lat + '&mlon=' + md.lon + '#map=15/' + md.lat + '/' + md.lon : '#',
+        hasWiki: !!md.wiki, wikiUrl: md.wiki || '#',
         name: u.name,
         location: locParts.join(', ') || 'Location not reported',
         sourceLabel: u.source === 'scorecard' ? 'Scorecard' : (u.source === 'curated' ? 'Curated' : 'Built-in'),
@@ -870,8 +983,12 @@ class Component extends DCLogic {
           chanceDetail = 'Your estimated SAT (' + s.bestSat + ') is below the 25th percentile (' + sr[0] + ').';
         }
       }
-      const locParts = [u.city, u.state, u.country && u.country !== 'US' ? u.country : ''].filter(Boolean);
+      const locParts = [u.city, stateNameOf(u), u.country && u.country !== 'US' ? u.country : ''].filter(Boolean);
+      const bmatch = s.builtinUnis.filter((b) => b.name === u.name)[0];
+      const md = mediaOf(bmatch || u, s.looked);
+      this.wantMedia(bmatch || u, md);
       return {
+        hasImg: !!md.img, noImg: !md.img, img: md.img || '', imgAlt: u.name + ' campus', initials: initialsOf(u.name), stateName: stateNameOf(u),
         name: u.name,
         location: locParts.join(', ') || 'Saved university',
         chanceLabel: chanceLabel,

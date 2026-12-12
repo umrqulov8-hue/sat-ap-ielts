@@ -230,3 +230,19 @@ test('book text: every HTML entity is decoded on the server (named, decimal, hex
   expect(entities('AT&T and R&D; &unknown;')).toBe('AT&T and R&D; &unknown;')
   expect(read('public/dc/learn.js')).toContain('textContent = plain(text)')
 })
+
+test('every built-in university has a campus photo with its credit and licence, and the page loads them', () => {
+  const w = {}
+  new Function('window', read('public/dc/universities-media.js'))(w)
+  const media = w.UFQ_UNI_MEDIA
+  const slugs = [...read('public/dc/universities-data.js').matchAll(/^\['([a-z0-9]+)'/gm)].map((m) => m[1])
+  expect(slugs.length).toBeGreaterThan(60)
+  for (const slug of slugs) {
+    const m = media[slug]
+    expect(m, slug).toBeTruthy()
+    expect(m.img, slug).toMatch(/^https:\/\/thumb\.wikimedia\.org\//)
+    expect(m.license, slug).toBeTruthy()
+    expect(m.desc.length, slug).toBeGreaterThan(5)
+  }
+  expect(read('public/dc/Universities.dc.html')).toContain('universities-media.js')
+})

@@ -77,9 +77,8 @@ test.describe('Universities', () => {
     await page.locator('select').nth(1).selectOption('MA');
     const names = await cards(page).locator('h2').allTextContents();
     expect(names.length).toBeGreaterThan(3);
-    for (const l of await cards(page).locator('p').allTextContents()) {
-      if (/, (MA|[A-Z]{2})$/.test(l)) expect(l).toMatch(/, MA$/);
-    }
+    for (const l of await cards(page).locator('.uph-state').allTextContents()) expect(l).toBe('Massachusetts');
+    await expect(cards(page).first().locator('.uph img')).toBeVisible();
 
     // SAT window + sort
     await page.getByRole('button', { name: 'Reset' }).click();
