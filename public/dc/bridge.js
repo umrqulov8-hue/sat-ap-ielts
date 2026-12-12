@@ -34,6 +34,8 @@
        vanish a moment later and pull the page up by one gap */
     gateCss.textContent = '#ufq-announcements:empty,#ufq-live-mock-card:empty,#ufq-homework-card:empty,#ufq-join-class:empty{display:none!important}' +
       (GATED[page] ? 'html.ufq-wait main{opacity:0!important}main{transition:opacity .32s ease}' +
+        /* the entrance animations of the cards wait too, so they play when the page appears instead of finishing unseen */
+        'html.ufq-wait main,html.ufq-wait main *,html.ufq-wait main *::before,html.ufq-wait main *::after{animation-play-state:paused!important}' +
         /* between two app pages the side menu and the snow stay where they are; only the page crossfades (browsers without cross-document view transitions just navigate as before) */
         '@view-transition{navigation:auto}.side{view-transition-name:ufq-side}#ufq-snow{view-transition-name:ufq-snow}::view-transition-group(root){animation-duration:.18s}' : '');
     (document.head || document.documentElement).appendChild(gateCss);

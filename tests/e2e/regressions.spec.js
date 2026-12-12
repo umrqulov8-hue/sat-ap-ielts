@@ -147,3 +147,8 @@ test('only mocks get a SAT score: practice shows a percentage, a mock is 200-800
   expect(r.fullGuess).toMatchObject({ score: 1600, max: 1600 })
   expect(r.sectionGuess).toMatchObject({ score: 800, max: 800 })
 })
+
+test('entrance animations are paused while the page gate hides main, so they play at reveal', () => {
+  const js = read('public/dc/bridge.js')
+  expect(js).toMatch(/html\.ufq-wait main \*[^`'"]*animation-play-state:paused/)
+})

@@ -329,7 +329,7 @@
   }
   function loadList() {
     return rpc('chat_list').then(function (r) {
-      me.admin = r.admin; me.nick = r.nick; chats = r.chats;
+      r = r && typeof r === 'object' ? r : {}; me.admin = r.admin; me.nick = r.nick; chats = Array.isArray(r.chats) ? r.chats : [];
       if (cur) { var again = chats.filter(function (c) { return c.id === cur.id; })[0]; if (again) { var changed = again.muted !== cur.muted || again.closed !== cur.closed; Object.assign(cur, again, { unread: 0 }); if (changed) renderComposer(); } else { openChat(null); } }
       renderList();
       var line = root.querySelector('.cinfo'); if (line && cur) line.textContent = info(cur);
