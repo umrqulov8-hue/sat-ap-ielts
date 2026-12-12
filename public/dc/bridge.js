@@ -314,7 +314,7 @@
       }).then(function (res) {
         if (key) cachePut(key, res); else if (method !== 'GET' && !opts.keepCache) cacheClear();
         /* results changed: the remembered numbers are out of date */
-        if (method !== 'GET' && /\/rest\/v1\/(practice_tests|user_scores)\b/.test(path)) { savedForget('dash'); savedForget('history'); }
+        if (method !== 'GET' && /\/rest\/v1\/(practice_tests|user_scores)\b/.test(path)) { savedForget('dash2'); savedForget('history2'); }
         return res;
       });
       if (method === 'GET') {
@@ -687,13 +687,31 @@
   var DOMAIN_INDEX = { 'Algebra': 0, 'Advanced Math': 1, 'Problem Solving': 2, 'Data Analysis': 2, 'Geometry': 3 };
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   /* real practice attempts, newest first, in the shape the History page uses */
+  /* One section of the SAT on the 200-800 scale, from how many it got right in its two modules.
+     The result screen and the history both use this, so a mock shows the same number everywhere.
+     Practice sets are never turned into a score: they show a percentage. */
+  Ufq.satSection = function (ok, len, variant) {
+    var r = ok / Math.max(1, len);
+    if (variant === 'easy') return Math.max(200, Math.min(630, 200 + Math.round(r * 43) * 10));
+    return Math.max(200, Math.min(800, 200 + Math.round(Math.pow(r, 0.90) * 60) * 10));
+  };
+  /* the mock score of a history row: what was saved with it, or an estimate for mocks saved before that */
+  Ufq.mockScaled = function (h) {
+    if (h.mock && h.mock.s) return { score: h.mock.s, max: h.mock.max || 800, rw: h.mock.rw, math: h.mock.math };
+    var single = /\((English|Math)\)\s*$/.test(h.t || '');
+    var sec = Ufq.satSection(h.sc, h.max, 'hard');
+    return single ? { score: sec, max: 800 } : { score: sec * 2, max: 1600 };
+  };
   Ufq.history = function () {
-    return Ufq.rest('/rest/v1/practice_tests?select=id,title,subject,score,total,duration,taken_at&order=taken_at.desc&limit=200').then(function (rows) {
+    return Ufq.rest('/rest/v1/practice_tests?select=id,title,subject,score,total,duration,taken_at,mock:answers->0->mock&order=taken_at.desc&limit=200').then(function (rows) {
       var list = rows.map(function (r, i) {
         var d = new Date(r.taken_at);
         var acc = r.total ? Math.round(r.score / r.total * 100) : 0;
         var dom = [0, 0, 0, 0]; var di = DOMAIN_INDEX[r.subject]; if (di !== undefined) dom[di] = acc;
-        return { id: i + 1, rid: r.id, d: MON[d.getMonth()] + ' ' + d.getDate(), t: r.title, ty: r.subject === 'SAT' ? 'mock' : 'practice', acc: acc, min: Math.max(1, Number(r.duration) || 1), sc: r.score, max: r.total, ts: d.getTime(), subject: r.subject, dom: dom, answers: null, note: 'Saved from your practice set.' };
+        var row = { id: i + 1, rid: r.id, d: MON[d.getMonth()] + ' ' + d.getDate(), t: r.title, ty: r.subject === 'SAT' ? 'mock' : 'practice', acc: acc, min: Math.max(1, Number(r.duration) || 1), sc: r.score, max: r.total, ts: d.getTime(), subject: r.subject, dom: dom, answers: null, note: 'Saved from your practice set.', mock: r.mock && typeof r.mock === 'object' ? r.mock : null };
+        /* a mock has a real SAT score: scaled on its own scale (800 for one section, 1600 for both), and norm on the 200-800 scale for comparing with the target */
+        if (row.ty === 'mock') { var ms = Ufq.mockScaled(row); row.scaled = ms.score; row.smax = ms.max; row.norm = Math.round(ms.score / (ms.max / 800)); }
+        return row;
       });
       list.forEach(function (x, i) {
         var prev = list.slice(i + 1).find(function (y) { return y.subject === x.subject; });
@@ -825,10 +843,10 @@
     Ufq.dashboard = function (fresh, onFresh) {
       if (fresh || !Ufq._dashP || Date.now() - Ufq._dashT >= 20000) {
         Ufq._dashT = Date.now();
-        Ufq._dashP = raw().then(function (R) { savedPut('dash', R); return R; });
+        Ufq._dashP = raw().then(function (R) { savedPut('dash2', R); return R; });
         Ufq._dashP.catch(function () { Ufq._dashT = 0; });
       }
-      var live = Ufq._dashP, old = !fresh && onFresh && savedGet('dash');
+      var live = Ufq._dashP, old = !fresh && onFresh && savedGet('dash2');
       if (!old) return live;
       var shown = Object.assign({}, old.v, { today: Ufq.today() });
       live.then(function (R) { if (JSON.stringify(R) !== JSON.stringify(shown)) onFresh(R); }).catch(function () { /* offline: the saved copy stays */ });

@@ -632,7 +632,7 @@ _downloadReportPdf(info) {
     line('Ufq Practice Report', 22, true, [0, 48, 73]);
     line(name + ' · ' + dateStr + ' · ' + info.title, 11, false, [102, 155, 188]);
     y += 8;
-    line('Estimated Score: ' + info.scoreText + (info.rangeText ? ' (Range: ' + info.rangeText + ')' : ''), 15, true, [193, 18, 31]);
+    line((/%$/.test(info.scoreText) ? 'Result: ' : 'Estimated Score: ') + info.scoreText + (info.rangeText ? ' (Range: ' + info.rangeText + ')' : ''), 15, true, [193, 18, 31]);
     line(info.summaryLine, 11, false);
     y += 10;
     if (info.modules && info.modules.length) {
@@ -795,13 +795,9 @@ Q.forEach((x, i) => {
 const changesSummary = 'Changed answers: ' + changedX + ' · right→wrong ' + r2w + ' · wrong→right ' + w2r;
 const accN = Math.round(effCorrectN / total * 100);
 const totalT = TM.reduce((a, b) => a + b, 0);
-const calcSecScore = (ok, len, variant) => {
-  const r = ok / Math.max(1, len);
-  if (variant === 'easy') return Math.max(200, Math.min(630, 200 + Math.round(r * 43) * 10));
-  return Math.max(200, Math.min(800, 200 + Math.round(Math.pow(r, 0.90) * 60) * 10));
-};
+const calcSecScore = (ok, len, variant) => window.Ufq.satSection(ok, len, variant);
 const logs = this._modLogs || [];
-const isPctPractice = !this._mock && total < 20;
+const isPctPractice = !this._mock; /* only a mock is turned into a 200-800 / 400-1600 score; every practice set shows a percentage */
 const isFullMock = !!(this._mock && this._mockSec === 'both' && logs.length >= 4);
 let satScore, satScaleMax = 800, satScaleLabel = 'out of 800', satPct, statTiles, mockSubNote = '';
 if (this._mock && logs.length >= 2) {
@@ -996,6 +992,17 @@ this.saved = true; if (!this._mock) this.tm[this._q] = (this.tm[this._q] || 0) +
 const big = qs.length > 150;
 const answers = qs.map((x, i) => { const y = ansAll[i]; const ok = okQ(x, y); return { qIdx: i, module: this._mock ? (x.english ? 1 : 2) : undefined, selected: y === undefined ? null : (x.written ? y : 'ABCD'.indexOf(y)), correct: ok, guessed: !!t.guessed[i], changes: this._changes[i] || [], question: big && ok ? { id: x.id } : x.raw }; });
 const subjectIds = [...new Set(qs.map((x) => x.subjectId))];
+if (this._mock) {
+  const lg = this._modLogs || [], U = window.Ufq;
+  const sum = (name, k) => lg.filter((l) => l.section === name).reduce((n, l) => n + l[k], 0);
+  const rwLen = sum('english', 'len'), mLen = sum('math', 'len');
+  const rwS = rwLen ? U.satSection(sum('english', 'ok'), rwLen, this._rwVariant || 'hard') : 0;
+  const mS = mLen ? U.satSection(sum('math', 'ok'), mLen, this._mathVariant || 'hard') : 0;
+  if (rwLen || mLen) {
+    const mockMeta = rwLen && mLen ? { s: rwS + mS, max: 1600, rw: rwS, math: mS } : { s: rwS || mS, max: 800 };
+    if (answers[0]) answers[0] = Object.assign({}, answers[0], { mock: mockMeta });
+  }
+}
 window.Ufq.savePractice({ title: this._mock ? this._info.title + (this._mockSec === 'english' ? ' (English)' : this._mockSec === 'math' ? ' (Math)' : '') : (t.title || 'Practice') + ' · ' + qs.length + ' questions', subjectId: !this._mock && subjectIds.length === 1 ? subjectIds[0] : null, subjectTitle: this._mock ? 'SAT' : (t.title || 'Mixed'), score: answers.filter((a) => a.correct).length, total: qs.length, minutes: Math.max(1, Math.round((Date.now() - this._t0) / 60000)), answers })
 .then((saved) => { if (saved && saved[0] && saved[0].id) this._savedAttemptId = saved[0].id; if (this._pid) window.Ufq.deleteProgress(this._pid); window.Ufq.toast('Result saved', 'ok'); }).catch((err) => { this.saved = false; window.Ufq.toast('Could not save the result: ' + (err && err.message || 'error')); });
 }

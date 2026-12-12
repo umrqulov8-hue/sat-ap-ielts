@@ -263,7 +263,7 @@ const TAGS = { mock: ['Mock test', '#C1121F'], practice: ['Practice set', '#669B
 class Component extends DCLogic {
 constructor(props) { super(props); this.state = { f: 'all', sort: 'new', open: 0, H: null };
 const off = window.Ufq.cover('Loading your history…');
-window.Ufq.swr('history', window.Ufq.history, (H) => this.setState({ H })).then((H) => { off(); this.setState({ H, open: H.length ? H[0].id : 0 }); }).catch((err) => { off(); window.Ufq.toast(err.message || 'Could not load your history.'); this.setState({ H: [] }); });
+window.Ufq.swr('history2', window.Ufq.history, (H) => this.setState({ H })).then((H) => { off(); this.setState({ H, open: H.length ? H[0].id : 0 }); }).catch((err) => { off(); window.Ufq.toast(err.message || 'Could not load your history.'); this.setState({ H: [] }); });
 }
 renderVals() {
 const s = this.state;
@@ -274,7 +274,7 @@ const avg = all.length ? Math.round(all.reduce((t, x) => t + x.acc, 0) / all.len
 const mins = all.reduce((t, x) => t + x.min, 0);
 const sums = [
 { label: 'Attempts', v: String(all.length), sub: mocks.length + ' mocks · ' + (all.length - mocks.length) + ' practice sets' },
-{ label: 'Best mock', v: mocks.length ? String(Math.max.apply(null, mocks.map(x => x.sc))) : '—', sub: 'of 800 · Math' },
+(() => { const bm = mocks.length ? (mocks.some((x) => x.smax === 1600) ? mocks.filter((x) => x.smax === 1600) : mocks).slice().sort((a, b) => b.scaled - a.scaled || b.ts - a.ts)[0] : null; return { label: 'Best mock', v: bm ? String(bm.scaled) : '—', sub: bm ? 'of ' + bm.smax + (bm.smax === 1600 ? ' · full SAT' : ' · one section') : 'take a mock to get a score' }; })(),
 { label: 'Average accuracy', v: avg + '%', sub: 'across every attempt' },
 { label: 'Time studied', v: Math.floor(mins / 60) + ' h ' + (mins % 60) + ' m', sub: 'in these attempts' }
 ].map((m, i) => Object.assign(m, { delay: (i * 0.08) + 's' }));
@@ -283,7 +283,7 @@ const ssegs = [['new', 'Newest'], ['best', 'Best accuracy']].map(([k, label]) =>
 const col = (v) => v >= 75 ? '#003049' : v >= 60 ? '#669BBC' : '#C1121F';
 const rows = list.map((x, i) => { const isOpen = s.open === x.id; const pos = x.delta[0] === '+' || x.delta === 'First';
 return { delay: (i * 0.05) + 's', date: x.d, title: x.t, tag: TAGS[x.ty][0], tagFg: TAGS[x.ty][1], acc: x.acc + '%', accW: x.acc + '%', accC: col(x.acc), time: x.min + ' min',
-score: x.ty === 'mock' ? String(x.sc) : x.sc + '/' + x.max, delta: x.delta === 'First' ? 'first attempt' : x.delta + ' vs last', dFg: pos ? '#003049' : '#C1121F',
+score: x.ty === 'mock' ? x.scaled + '/' + x.smax : x.sc + '/' + x.max, delta: x.delta === 'First' ? 'first attempt' : x.delta + ' vs last', dFg: pos ? '#003049' : '#C1121F',
 open: isOpen ? 'true' : 'false', isOpen, rot: isOpen ? '180deg' : '0deg', toggle: () => this.setState({ open: isOpen ? 0 : x.id }),
 doms: x.dom.map((v, k) => ({ n: DN[k], v: v ? v + '%' : '—', w: v + '%', c: col(v) })).filter((d, k) => x.dom[k] > 0), note: x.note,
 again: x.ty === 'mock' ? '/mock-tests' : '/practice' }; });

@@ -127,3 +127,23 @@ test('Friends survives an empty or odd answer from the server', () => {
   expect(html).toContain("!Array.isArray(s.d)")
   expect(html).toContain("['friends', 'incoming', 'outgoing'].forEach")
 })
+
+test('only mocks get a SAT score: practice shows a percentage, a mock is 200-800 or 400-1600', async ({ page }) => {
+  expect(read('public/dc/Practice.dc.html')).toContain('const isPctPractice = !this._mock;')
+  await page.goto('/help')
+  const r = await page.evaluate(() => {
+    const U = window.Ufq
+    return {
+      perfect: U.satSection(27, 27, 'hard'), none: U.satSection(0, 27, 'hard'), easyCap: U.satSection(27, 27, 'easy'),
+      saved: U.mockScaled({ t: 'Mock 1', sc: 50, max: 98, mock: { s: 1280, max: 1600 } }),
+      fullGuess: U.mockScaled({ t: 'Mock 1', sc: 98, max: 98 }),
+      sectionGuess: U.mockScaled({ t: 'Mock 1 (Math)', sc: 44, max: 44 }),
+    }
+  })
+  expect(r.perfect).toBe(800)
+  expect(r.none).toBe(200)
+  expect(r.easyCap).toBe(630)
+  expect(r.saved).toMatchObject({ score: 1280, max: 1600 })
+  expect(r.fullGuess).toMatchObject({ score: 1600, max: 1600 })
+  expect(r.sectionGuess).toMatchObject({ score: 800, max: 800 })
+})

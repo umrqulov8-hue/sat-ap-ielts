@@ -327,7 +327,7 @@
     { sel: 'a[href="/dashboard"]', title: 'Your Dashboard', body: 'See your daily study plan, target score progress, and streak at a glance.' },
     { sel: 'a[href="/practice"]', title: 'Focused Practice', body: 'Drill specific SAT & AP skills or start a quick 10-question set.' },
     { sel: 'a[href="/mistakes"]', title: 'Mistake Log', body: 'Missed questions stay here until you answer them right twice in a row.' },
-    { sel: 'a[href="/mock-tests"]', title: 'Mock Tests', body: 'Take full-length timed mocks and track your estimated 200–800 score.' },
+    { sel: 'a[href="/mock-tests"]', title: 'Mock Tests', body: 'Take full-length timed mocks and get a real SAT score: 200–800 for one section, 400–1600 for the full test.' },
     { sel: 'a[href="/learning"]', title: 'Learning Hub', body: 'Explore concise lessons, vocabulary decks, and exam strategy guides.' }
   ];
 

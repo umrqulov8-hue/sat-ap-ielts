@@ -281,13 +281,13 @@ a.tile:hover .go,.tile.lk:hover .go{transform:rotate(-45deg);background:#003049;
 </svg>
 <div style="position: absolute; inset: 0; display: grid; place-items: center; text-align: center">
 <div style="display: flex; flex-direction: column; align-items: center; line-height: 1">
-<span class="srf cnt" style="--n: {{lastScore}}; font-size: 52px" role="img" aria-label="Latest score {{lastScore}}"></span>
+<span class="srf cnt" style="--n: {{lastScore}}; font-size: 52px; display: {{cntDisp}}" role="img" aria-label="Latest mock score {{lastScore}}"></span><span class="srf" style="font-size: 52px; display: {{dashDisp}}" aria-hidden="true">—</span>
 <a href="/practice" class="letsgo">Let's practice <span aria-hidden="true">→</span></a>
 </div>
 </div>
 </div>
 <div style="display: flex; flex-direction: column; gap: 10px; min-width: 200px; flex: 1">
-<span class="cap" style="color: #669BBC">Latest attempt</span>
+<span class="cap" style="color: #669BBC">Latest mock test</span>
 <span class="srf" style="font-size: 30px; line-height: 1.1">{{lastTitle}}</span>
 <span style="color: rgba(0,48,73,.7); font-size: 15px">{{lastNote}}</span>
 <span style="color: #669BBC; font-size: 13.5px; font-weight: 600">{{forecastText}}</span>
@@ -450,7 +450,7 @@ a.tile:hover .go,.tile.lk:hover .go{transform:rotate(-45deg);background:#003049;
 <span class="go" aria-hidden="true" style="box-shadow: inset 0 0 0 1px rgba(255,255,255,.5)">→</span>
 <span class="cap" style="color: rgba(255,255,255,.8)">Full mock test</span>
 <span class="srf" style="font-size: 64px; line-height: .9; margin-top: auto">70 <span style="font-size: 26px">min</span></span>
-<span style="font-size: 14px; color: rgba(255,255,255,.85)">Full length, timed and scored out of 800.</span>
+<span style="font-size: 14px; color: rgba(255,255,255,.85)">Full length, timed and scored like the real SAT.</span>
 </a>
 
 <a href="/mistakes" class="tile ti" style="animation-delay: .44s">
@@ -614,7 +614,7 @@ const stats = [{ v: String(R.signedIn), l: 'days signed in of ' + R.since }, { v
 const NT = window.Ufq.notifications(R, []).slice(0, 4).map((x) => [x.t, x.s, x.when, x.href]);
 const STAGES = ['Needs practice', 'Familiar', 'Proficient', 'Mastered'];
 const D = (R.domains.length ? R.domains : [{ name: 'Algebra', score: 0, stage: 0, started: false }, { name: 'Advanced Math', score: 0, stage: 0, started: false }, { name: 'Problem-Solving & Data', score: 0, stage: 0, started: false }, { name: 'Geometry & Trig', score: 0, stage: 0, started: false }])
-.map((d) => [d.name, d.started ? d.score + ' of 800' : 'Not started', d.stage, d.stage >= 3 ? 'Mastered — keep it sharp' : d.started ? (([400, 550, 700][d.stage]) - d.score) + ' points to ' + STAGES[d.stage + 1] : 'Start with 10 questions']);
+.map((d) => [d.name, d.started ? Math.round(d.score / 8) + '% correct' : 'Not started', d.stage, d.stage >= 3 ? 'Mastered — keep it sharp' : d.started ? (([50, 69, 88][d.stage]) - Math.round(d.score / 8)) + ' more points of accuracy to reach ' + STAGES[d.stage + 1] : 'Start with 10 questions']);
 const colorOf = (st) => st === 0 ? '#C1121F' : st === 1 ? '#669BBC' : '#003049';
 const doms = D.map(([name, sec, st, next], i) => {
 const c = colorOf(st);
@@ -643,14 +643,19 @@ let sv = null; try { sv = JSON.parse(localStorage.getItem('ufq_settings') || 'nu
 const prefCls = [sv && sv.big ? 'ufq-big' : '', sv && sv.contrast ? 'ufq-hc' : ''].filter(Boolean).join(' ');
 const goal = window.Ufq.goal();
 const tgt = goal.target;
+/* the score ring and the forecast come from mock tests only; the target is per section, so a 1600-point mock is compared with twice the target */
+const mocksAll = (R.history || []).filter((h) => h.ty === 'mock');
+const lastMock = mocksAll[0] || null;
+const mockMin = lastMock && lastMock.smax === 1600 ? 400 : 200;
+const mockTarget = lastMock ? Math.round(tgt * lastMock.smax / 800) : tgt;
 const forecastText = (() => {
-  const pts = (R.history || []).slice(0, 8).reverse();
-  if (pts.length < 2) return 'Not enough attempts yet';
-  const lastSc = Math.round(pts[pts.length - 1].acc * 8);
+  const pts = mocksAll.slice(0, 8).reverse();
+  if (pts.length < 2) return 'Take two mock tests to see a forecast';
+  const lastSc = pts[pts.length - 1].norm;
   if (lastSc >= tgt) return 'Target ' + tgt + ' reached';
   const t0 = pts[0].ts;
   const xs = pts.map((h) => (h.ts - t0) / 86400000);
-  const ys = pts.map((h) => Math.round(h.acc * 8));
+  const ys = pts.map((h) => h.norm);
   const nPts = pts.length;
   const mx = xs.reduce((a, b) => a + b, 0) / nPts;
   const my = ys.reduce((a, b) => a + b, 0) / nPts;
@@ -756,9 +761,10 @@ checklist,
 dateLine: new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }),
 focusA: wk ? wk.name : 'Mixed', focusB: 'practice.',
 focusText: wk && wk.started ? 'Your lowest domain right now. Ten questions here move your score the most.' : 'Start with a short set to find your level — your results build everything on this screen.',
-lastScore: String(R.last ? Math.round(R.last.acc * 8) : 0), lastOff: String(100 - (R.last ? Math.round(R.last.acc) : 0)), tgtMark: String(-(window.Ufq.goal().target / 8 - 2.75).toFixed(1)),
-lastTitle: R.last ? R.last.t + '.' : 'No attempts yet.',
-lastNote: R.last ? Math.max(0, window.Ufq.goal().target - Math.round(R.last.acc * 8)) + ' points to your ' + window.Ufq.goal().target + ' target.' : 'Finish a practice set to see your score here.',
+lastScore: String(lastMock ? lastMock.scaled : 0), cntDisp: lastMock ? 'inline' : 'none', dashDisp: lastMock ? 'none' : 'inline',
+lastOff: String(100 - (lastMock ? Math.max(0, Math.min(100, Math.round((lastMock.scaled - mockMin) / (lastMock.smax - mockMin) * 100))) : 0)), tgtMark: String(-(Math.max(0, Math.min(100, (window.Ufq.goal().target - 200) / 6)) - 2.75).toFixed(1)),
+lastTitle: lastMock ? lastMock.t + '.' : 'No mock test yet.',
+lastNote: lastMock ? (lastMock.scaled >= mockTarget ? 'You reached your ' + mockTarget + ' target (of ' + lastMock.smax + ').' : (mockTarget - lastMock.scaled) + ' points to your ' + mockTarget + ' target (of ' + lastMock.smax + ').') : 'Practice sets show a percentage. Take a mock test to get your SAT score.',
 streakNow: String(R.streak), weekIn: String(R.weekIn), streakOff: String(Math.round(100 - Math.min(100, R.streak / 14 * 100))),
 accWeek: R.accWeek === null ? '—' : R.accWeek + '%', accOff: String(R.accWeek === null ? 100 : 100 - R.accWeek),
 accNote: R.accWeek === null ? 'no attempts this week' : R.accPrev === null ? 'first week of data' : (R.accWeek >= R.accPrev ? 'up from ' : 'down from ') + R.accPrev + '% last week',
