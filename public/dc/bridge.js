@@ -177,6 +177,49 @@
     return refreshing;
   }
 
+  /* a request answered 401 ("JWT expired"): the token ran out before the quiet refresh got through (sleeping laptop, throttled tab,
+     two tabs refreshing at once). Refresh it now, once, and let the caller try again. null = the sign-in itself is dead. */
+  var recovering = null;
+  function recover(stale) {
+    var cur = read();
+    if (cur && cur.access_token && cur.access_token !== stale && cur.expires_at && cur.expires_at - 10 > Date.now() / 1000) return Promise.resolve(cur);
+    if (!cur || !cur.refresh_token) return Promise.resolve(null);
+    if (!recovering) {
+      recovering = api('/auth/v1/token?grant_type=refresh_token', {
+        method: 'POST', headers: authHeaders(), body: JSON.stringify({ refresh_token: cur.refresh_token }),
+      }).then(function (j) { return save(j); }).catch(function (err) {
+        if (!err || [400, 401, 403].indexOf(err.status) < 0) throw err; /* offline or server trouble: not a dead sign-in */
+        /* another tab may have rotated the token a moment ago */
+        return new Promise(function (r) { setTimeout(r, 500); }).then(function () {
+          var again = read();
+          return again && again.access_token && again.access_token !== stale && again.expires_at && again.expires_at - 10 > Date.now() / 1000 ? again : null;
+        });
+      }).then(function (r) { recovering = null; return r; }, function (e) { recovering = null; throw e; });
+    }
+    return recovering;
+  }
+  var ending = false;
+  function sessionEnded() {
+    if (ending) return;
+    ending = true;
+    save(null); cacheClear();
+    try { sessionStorage.setItem('ufq_expired', '1'); } catch (e) { /* storage blocked */ }
+    if (page && !PUBLIC[page]) location.replace('/auth');
+  }
+  /* one signed request that mends an expired token by itself: send(token) must return a fetch Response */
+  function signedFetch(send) {
+    return ensureFresh().then(function (s) {
+      var token = s && s.access_token;
+      return send(token).then(function (r) {
+        if (r.status !== 401 || !token) return r;
+        return recover(token).then(function (n) {
+          if (!n) { sessionEnded(); return r; }
+          return send(n.access_token);
+        });
+      });
+    });
+  }
+
   /* Google refuses to sign in inside apps' built-in browsers (Telegram, Instagram, Facebook) */
   function inAppBrowser() {
     return !!(window.TelegramWebviewProxy || window.TelegramWebview) || /; wv\)|Instagram|FBAN|FBAV|Line\//.test(navigator.userAgent);
@@ -309,10 +352,17 @@
       /* several widgets ask for the same row at boot (the role check, the streak, subjects):
          share one request instead of sending three identical ones */
       if (method === 'GET' && restPending[path]) return restPending[path];
+      var extra = opts.headers || {};
+      var send = function (token) { return api(path, Object.assign({}, opts, { headers: Object.assign(authHeaders(token), extra) })); };
       var p = ensureFresh().then(function (s) {
         var token = s && s.access_token;
-        opts.headers = Object.assign(authHeaders(token), opts.headers || {});
-        return api(path, opts);
+        return send(token).catch(function (err) {
+          if (!err || err.status !== 401 || !token) throw err;
+          return recover(token).then(function (n) {
+            if (!n) { sessionEnded(); throw err; }
+            return send(n.access_token);
+          });
+        });
       }).then(function (res) {
         if (key) cachePut(key, res); else if (method !== 'GET' && !opts.keepCache) cacheClear();
         /* results changed: the remembered numbers are out of date */
@@ -328,9 +378,12 @@
     },
     /* number of rows a filtered query matches, without downloading them */
     restCount: function (path) {
-      return ensureFresh().then(function (s) {
-        var h = authHeaders(s && s.access_token); h.Prefer = 'count=exact'; h.Range = '0-0'; h['Range-Unit'] = 'items';
-        return fetch(cfg.url + path, { headers: h }).then(function (r) { var m = /\/(\d+)$/.exec(r.headers.get('content-range') || ''); return m ? Number(m[1]) : 0; });
+      return signedFetch(function (token) {
+        var h = authHeaders(token); h.Prefer = 'count=exact'; h.Range = '0-0'; h['Range-Unit'] = 'items';
+        return fetch(cfg.url + path, { headers: h });
+      }).then(function (r) {
+        if (!r.ok) throw new Error('Count failed (' + r.status + ')'); /* never pass a failed request off as "0 rows" */
+        var m = /\/(\d+)$/.exec(r.headers.get('content-range') || ''); return m ? Number(m[1]) : 0;
       });
     },
     go: function (name) { location.assign(ROUTES[name] || '/'); },
@@ -494,11 +547,12 @@
   /* every column: passage, skill and is_prediction exist only once the 20261209 migration has run */
   var QCOLS = '*';
   function countOf(subjectId, hard, pred) {
-    return ensureFresh().then(function (s) {
-      var h = authHeaders(s && s.access_token); h.Prefer = 'count=exact'; h.Range = '0-0'; h['Range-Unit'] = 'items';
-      return fetch(cfg.url + '/rest/v1/questions?select=id&subject_id=eq.' + subjectId + (hard ? '&difficulty=in.(hard,elite)' : '') + (pred ? '&is_prediction=eq.true' : ''), { headers: h }).then(function (r) {
-        var m = /\/(\d+)$/.exec(r.headers.get('content-range') || ''); return m ? Number(m[1]) : 0;
-      });
+    return signedFetch(function (token) {
+      var h = authHeaders(token); h.Prefer = 'count=exact'; h.Range = '0-0'; h['Range-Unit'] = 'items';
+      return fetch(cfg.url + '/rest/v1/questions?select=id&subject_id=eq.' + subjectId + (hard ? '&difficulty=in.(hard,elite)' : '') + (pred ? '&is_prediction=eq.true' : ''), { headers: h });
+    }).then(function (r) {
+      if (!r.ok) throw new Error('Count failed (' + r.status + ')'); /* a failed request is not "0 questions" */
+      var m = /\/(\d+)$/.exec(r.headers.get('content-range') || ''); return m ? Number(m[1]) : 0;
     });
   }
   /* plain-text passages keep their paragraphs; "$5" in an English text is money, not math */
@@ -1959,6 +2013,7 @@
   }
 
   if (page === 'Auth' && Ufq.isSignedIn()) { location.replace('/dashboard'); return; }
+  if (page === 'Auth') { try { if (sessionStorage.getItem('ufq_expired')) { sessionStorage.removeItem('ufq_expired'); window.addEventListener('load', function () { Ufq.toast('Your session expired. Please sign in again.'); }); } } catch (e) { /* storage blocked */ } }
 
   // refresh an almost-expired token in the background
   ensureFresh();

@@ -152,3 +152,58 @@ test('entrance animations are paused while the page gate hides main, so they pla
   const js = read('public/dc/bridge.js')
   expect(js).toMatch(/html\.ufq-wait main \*[^`'"]*animation-play-state:paused/)
 })
+
+const SESSION = (token, refresh) => ({
+  access_token: token, refresh_token: refresh, expires_at: Math.floor(Date.now() / 1000) + 3000,
+  user: { id: '00000000-0000-4000-8000-000000000001', email: 's@example.com', user_metadata: {} },
+})
+
+async function stubExpiring(page, { refreshWorks }) {
+  const seen = { tokens: [], refreshed: 0 }
+  await page.route('**/*%7B%7B*', (r) => r.fulfill({ status: 204, body: '' }))
+  await page.route('https://*.supabase.co/**', async (route) => {
+    const req = route.request(), u = new URL(req.url())
+    if (u.pathname.includes('/auth/v1/token')) {
+      seen.refreshed++
+      if (!refreshWorks) return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ error: 'invalid_grant', error_description: 'Invalid Refresh Token' }) })
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ...SESSION('fresh-token', 'r2'), expires_in: 3600 }) })
+    }
+    const bearer = (req.headers().authorization || '').replace('Bearer ', '')
+    if (u.pathname.includes('/rest/v1/questions')) {
+      seen.tokens.push(bearer)
+      if (bearer !== 'fresh-token') return route.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST301', message: 'JWT expired' }) })
+      return route.fulfill({ status: 206, contentType: 'application/json', headers: { 'content-range': '0-0/123', 'access-control-allow-origin': '*', 'access-control-expose-headers': 'content-range' }, body: '[]' })
+    }
+    return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'content-range': '0-0/0' }, body: '[]' })
+  })
+  return seen
+}
+
+test('an expired token is refreshed and the request retried, so counts are real and never a fake "Coming soon" zero', async ({ page }) => {
+  const seen = await stubExpiring(page, { refreshWorks: true })
+  await page.addInitScript((s) => localStorage.setItem('satap_session', JSON.stringify(s)), SESSION('old-token', 'r1'))
+  await page.goto('/help')
+  const n = await page.evaluate(() => window.Ufq.restCount('/rest/v1/questions?select=id'))
+  expect(n).toBe(123)
+  expect(seen.tokens).toEqual(['old-token', 'fresh-token'])
+  expect(seen.refreshed).toBe(1)
+  const rows = await page.evaluate(() => window.Ufq.rest('/rest/v1/questions?select=id&limit=1'))
+  expect(rows).toEqual([])
+})
+
+test('a dead sign-in sends the person to the login page instead of leaving empty pages', async ({ page }) => {
+  await stubExpiring(page, { refreshWorks: false })
+  await page.addInitScript((s) => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('satap_session', JSON.stringify(s)) } }, SESSION('old-token', 'r1'))
+  await page.goto('/dashboard')
+  await page.evaluate(() => window.Ufq.restCount('/rest/v1/questions?select=id')).catch(() => {})
+  await page.waitForURL('**/auth', { timeout: 5000 })
+  expect(await page.evaluate(() => localStorage.getItem('satap_session'))).toBeNull()
+})
+
+test('a failed question count is an error, not zero', async ({ page }) => {
+  await page.route('**/*%7B%7B*', (r) => r.fulfill({ status: 204, body: '' }))
+  await page.route('https://*.supabase.co/**', (r) => r.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"boom"}' }))
+  await page.goto('/help')
+  const out = await page.evaluate(() => window.Ufq.restCount('/rest/v1/questions?select=id').then(() => 'ok', (e) => e.message))
+  expect(out).toMatch(/Count failed \(500\)/)
+})

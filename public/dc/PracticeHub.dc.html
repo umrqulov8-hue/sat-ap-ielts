@@ -332,7 +332,7 @@ constructor(props) { super(props); this.state = { R: null, bank: null, pred: nul
 this.cur = null; this.anims = []; this.rec = 0; this.recAt = Date.now(); this.held = false;
 window.Ufq.progressList().then((saved) => this.setState({ saved })).catch(() => {});
 this.load();
-window.Ufq.bankCounts((bank) => this.setState({ bank })).then((bank) => this.setState({ bank })).catch((err) => { window.Ufq.toast(err.message || 'Could not load the question bank.'); this.setState({ bank: {} }); });
+window.Ufq.bankCounts((bank) => this.setState({ bank })).then((bank) => this.setState({ bank })).catch((err) => { window.Ufq.toast(err.message || 'Could not load the question bank.'); this.setState({ bankErr: true }); });
 window.Ufq.predictionCounts((pred) => this.setState({ pred })).then((pred) => this.setState({ pred })).catch(() => this.setState({ pred: {} }));
 this._esc = (e) => { if (e.key === 'Escape' && this.cur) this.closeSubject(); };
 window.addEventListener('keydown', this._esc);
@@ -458,7 +458,7 @@ const size = s.size;
 const sizeText = size === 'all' ? 'every question' : size + ' questions per set';
 const cards = ['english', 'math'].map((key) => {
 const slugs = window.Ufq.slugsOf(key), n = sum(bank, slugs);
-const line = !bank ? 'Counting questions…' : n ? num(n) + ' questions · 4 domains + prediction test' : '4 domains + prediction test · questions coming soon';
+const line = !bank ? (s.bankErr ? 'Could not load the question count. Reload the page.' : 'Counting questions…') : n ? num(n) + ' questions · 4 domains + prediction test' : '4 domains + prediction test · questions coming soon';
 return { id: 'card-' + key, tone: key === 'math' ? 'mat' : 'eng', glyph: key === 'math' ? 'x²' : 'Aa', kicker: key === 'math' ? 'SAT Math' : 'SAT Reading & Writing', title: CAT[key].name, aria: 'Open ' + CAT[key].name + ' practice',
 chips: CAT[key].domains.map((d) => ({ t: d.name })).concat([{ t: 'Prediction test' }]), line, open: () => this.openSubject(key) };
 });
@@ -476,7 +476,7 @@ q: !bank ? '…' : q ? num(q) + ' questions' : 'No questions yet', cta: q ? 'Pra
 });
 const nSec = sum(bank, slugsAll), nPred = sum(pred, slugsAll);
 return { id: 'panel-' + sec, tone: sec === 'math' ? 'mat' : 'eng', glyph: sec === 'math' ? 'x²' : 'Aa', kicker: sec === 'math' ? 'SAT Math' : 'SAT Reading & Writing', title: CAT[sec].name,
-line: !bank ? 'Counting questions…' : nSec ? num(nSec) + ' questions in the bank · ' + sizeText : 'No questions here yet. They appear as soon as they are added in Admin.',
+line: !bank ? (s.bankErr ? 'Could not load the question count. Reload the page.' : 'Counting questions…') : nSec ? num(nSec) + ' questions in the bank · ' + sizeText : 'No questions here yet. They appear as soon as they are added in Admin.',
 doms, close: () => this.closeSubject(), swap: () => this.swapSubject(sec === 'math' ? 'english' : 'math'), swapLabel: sec === 'math' ? 'English practice' : 'Math practice',
 predHref: nPred ? '/practice/session?d=' + slugsAll.join(',') + '&pred=1&n=' + size : undefined, predOff: nPred ? 'false' : 'true',
 predLine: !pred ? 'Checking…' : nPred ? num(nPred) + ' question' + (nPred === 1 ? '' : 's') + ' picked by your Ufq admins for the coming test.' : 'Not published yet. It opens when an admin adds questions to it.', predCta: nPred ? 'Start →' : 'Not yet' };
