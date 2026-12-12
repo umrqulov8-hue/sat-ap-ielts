@@ -158,6 +158,7 @@ a.pred[href]:hover{transform:translateY(-3px);box-shadow:0 22px 40px -24px rgba(
 .slide{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;padding:24px 40px 24px 24px;color:#FFFFFF;text-decoration:none;visibility:hidden;background:#003049}
 .slide.eng{background:#780000}
 .slides:not([data-i])>.slide:first-child,.slide[data-on]{visibility:visible}
+.rec:not(:has(.slide)){display:none}
 .slide:focus-visible{outline:3px solid #F6DDB0;outline-offset:-5px}
 .dots{position:absolute;right:9px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;z-index:3}
 .dot{width:20px;height:20px;padding:0;border:0;background:transparent;display:grid;place-items:center;cursor:pointer}

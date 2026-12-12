@@ -774,7 +774,7 @@ _rv() {
   return {
     offline: s.offline, isLoading: s.st === 'loading', isReady: s.st === 'ready', isError: s.st === 'error',
     errMsg: s.err === 'offline' ? 'You’re offline, so we can’t load your scores right now.' : 'We couldn’t load your games. Please try again.', reload: () => this.load(),
-    weekRange: md(d0) + ' – ' + md(d1), weekPts: empty ? '0' : fmt(s.wp), wSpeed: fmt(wk.speed), wSurv: fmt(wk.survival), wDuels: wk.duelWins + (wk.duelWins === 1 ? ' match won' : ' matches won') + ' × 150',
+    weekRange: md(d0) + ' – ' + md(d1), weekPts: empty ? '0' : fmt(s.wp), wSpeed: fmt(wk.speed), wSurv: fmt(wk.survival), wDuels: (wk.duelWins || 0) + ((wk.duelWins || 0) === 1 ? ' match won' : ' matches won') + ' × 150',
     onBoard: !!(lb && lb.me), offBoard: !(lb && lb.me), rank: lb && lb.me ? String(lb.me.rank) : '', total: lb ? String(lb.total) : '', resetIn: fmtLeft(w.resetsAt - Date.now()),
     cards, tg: tong('happy')
   };
