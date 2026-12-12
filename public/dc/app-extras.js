@@ -52,7 +52,10 @@
     var resolved = resolveTheme(m);
     document.documentElement.setAttribute('data-theme', resolved);
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', resolved === 'dark' ? '#003049' : '#FFFFFF');
+    if (meta) meta.setAttribute('content', resolved === 'dark' ? '#081820' : '#FFFFFF');
+    var boot = document.getElementById('ufq-dark-boot');
+    if (resolved !== 'dark' && boot) boot.remove();
+    if (window.Ufq && window.Ufq.decorate) window.Ufq.decorate(null);
     return resolved;
   }
   applyTheme();

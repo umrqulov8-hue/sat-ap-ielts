@@ -69,6 +69,24 @@
      browser's parser moves <sc-for> rows out of its tables, so it needs the page text as written */
   if (page !== 'Admin' && !window.__resources) window.__resources = {};
 
+  /* apply theme synchronously before first paint to prevent white loading flashes */
+  try {
+    var htmlEl = document.documentElement;
+    htmlEl.setAttribute('data-ufq-page', page || '');
+    var sv0 = JSON.parse(localStorage.getItem('ufq_settings') || 'null');
+    var pref0 = (sv0 && sv0.theme) || 'light';
+    var res0 = pref0 === 'system'
+      ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      : pref0;
+    htmlEl.setAttribute('data-theme', res0 === 'dark' ? 'dark' : 'light');
+    if (res0 === 'dark' && page !== 'MockTest' && !document.getElementById('ufq-dark-boot')) {
+      var bst = document.createElement('style');
+      bst.id = 'ufq-dark-boot';
+      bst.textContent = 'html,body,#ufq-gate,.gate{background:#081820!important;color:#F8FAFC!important}';
+      (document.head || htmlEl).appendChild(bst);
+    }
+  } catch (e) { /* ignore */ }
+
   /* every design page forgot rel=icon, manifest, dark-mode.css, and app-extras.js */
   try {
     var headEl = document.head || document.documentElement;
@@ -1263,6 +1281,38 @@
       if (decR && decR.days) {
         var left = (Ufq.freezeStreak(decR.days).usedThisWeek ? 0 : 1) + ' left';
         document.querySelectorAll('[data-ufq="freeze"]').forEach(function (fr) { if (fr.textContent !== left) fr.textContent = left; });
+      }
+      if (document.documentElement.getAttribute('data-theme') === 'dark' && page !== 'MockTest' && document.body) {
+        var LIGHT_BG = { 'rgb(255, 255, 255)': 1, 'rgb(244, 246, 248)': 1, 'rgb(238, 242, 245)': 1, 'rgb(241, 244, 247)': 1, 'rgb(250, 251, 252)': 1 };
+        var DARK_FG = { 'rgb(0, 48, 73)': 1, 'rgb(15, 23, 42)': 1, 'rgb(30, 41, 59)': 1, 'rgb(51, 65, 85)': 1 };
+        document.body.querySelectorAll('[style]').forEach(function (el) {
+          if (el.closest('.side.dk, .pdf-viewer, .dcg-container, [data-ufq-pdf]') || el.classList.contains('shell') || el.classList.contains('nv') || el.tagName === 'SVG' || el.tagName === 'IMG') return;
+          var bg = el.style.backgroundColor || '';
+          var fg = el.style.color || '';
+          var wantBg = LIGHT_BG[bg] && !el.closest('[style*="246, 221, 176"]') ? '1' : '';
+          var wantMiss = bg === 'rgb(252, 233, 230)' ? '1' : '';
+          var wantFg = DARK_FG[fg] && bg !== 'rgb(246, 221, 176)' && !el.closest('[style*="246, 221, 176"]') ? '1' : '';
+          var wantMuted = fg.indexOf('rgba(0, 48, 73,') === 0 ? '1' : '';
+          var wantAcc = fg === 'rgb(120, 0, 0)' ? '1' : '';
+          if (wantBg) { if (el.getAttribute('data-ufq-dk-bg') !== '1') el.setAttribute('data-ufq-dk-bg', '1'); }
+          else if (el.hasAttribute('data-ufq-dk-bg')) el.removeAttribute('data-ufq-dk-bg');
+          if (wantMiss) { if (el.getAttribute('data-ufq-dk-missed') !== '1') el.setAttribute('data-ufq-dk-missed', '1'); }
+          else if (el.hasAttribute('data-ufq-dk-missed')) el.removeAttribute('data-ufq-dk-missed');
+          if (wantFg) { if (el.getAttribute('data-ufq-dk-fg') !== '1') el.setAttribute('data-ufq-dk-fg', '1'); }
+          else if (el.hasAttribute('data-ufq-dk-fg')) el.removeAttribute('data-ufq-dk-fg');
+          if (wantMuted) { if (el.getAttribute('data-ufq-dk-muted') !== '1') el.setAttribute('data-ufq-dk-muted', '1'); }
+          else if (el.hasAttribute('data-ufq-dk-muted')) el.removeAttribute('data-ufq-dk-muted');
+          if (wantAcc) { if (el.getAttribute('data-ufq-dk-accent') !== '1') el.setAttribute('data-ufq-dk-accent', '1'); }
+          else if (el.hasAttribute('data-ufq-dk-accent')) el.removeAttribute('data-ufq-dk-accent');
+        });
+      } else if (document.body) {
+        document.body.querySelectorAll('[data-ufq-dk-bg],[data-ufq-dk-missed],[data-ufq-dk-fg],[data-ufq-dk-muted],[data-ufq-dk-accent]').forEach(function (el) {
+          el.removeAttribute('data-ufq-dk-bg');
+          el.removeAttribute('data-ufq-dk-missed');
+          el.removeAttribute('data-ufq-dk-fg');
+          el.removeAttribute('data-ufq-dk-muted');
+          el.removeAttribute('data-ufq-dk-accent');
+        });
       }
     };
     apply();

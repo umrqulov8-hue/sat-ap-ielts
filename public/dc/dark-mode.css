@@ -1,4 +1,5 @@
 /* UFQ Dark Mode & Theme Variables (F52) + Onboarding Tour Styles (F54) */
+/* Palette harmonized with the dark slate-petrol sidebar image (#081820 -> #0E232E -> #14303F) */
 :root {
   --ufq-bg: #FFFFFF;
   --ufq-surface: #F4F6F8;
@@ -12,277 +13,320 @@
   color-scheme: light;
 }
 
-[data-theme="dark"] {
-  --ufq-bg: #041D2E;
-  --ufq-surface: #082B42;
-  --ufq-surface-2: #0D3854;
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) {
+  --ufq-bg: #081820;
+  --ufq-surface: #0E232E;
+  --ufq-surface-2: #14303F;
+  --ufq-surface-3: #1B3F52;
   --ufq-ink: #F8FAFC;
   --ufq-cream: #F6DDB0;
-  --ufq-muted: rgba(246, 221, 176, 0.85);
+  --ufq-muted: #B8CEDB;
   --ufq-blue: #669BBC;
   --ufq-red: #C1121F;
-  --ufq-border: rgba(102, 155, 188, 0.26);
+  --ufq-border: rgba(102, 155, 188, 0.25);
   color-scheme: dark;
 }
 
-[data-theme="dark"] html,
-[data-theme="dark"] body,
-[data-theme="dark"] .shell {
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) html,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) body,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .shell {
   background: var(--ufq-bg) !important;
   color: var(--ufq-ink) !important;
 }
 
 /* Sidebar + photo harmony in dark mode */
-[data-theme="dark"] .side.dk {
-  background: #021420 !important;
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .side.dk {
+  background: #06141B !important;
   color: #FFFFFF !important;
   border-right: 1px solid var(--ufq-border) !important;
 }
 
-[data-theme="dark"] .side.dk > .sbg {
-  filter: brightness(0.55) contrast(1.08) saturate(0.88);
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .side.dk > .sbg {
+  filter: brightness(0.68) contrast(1.04) saturate(0.9);
 }
 
-[data-theme="dark"] .side.dk .srf,
-[data-theme="dark"] .side.dk .acct,
-[data-theme="dark"] .side.dk .gear,
-[data-theme="dark"] .side.dk .cap {
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .side.dk .srf,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .side.dk .acct,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .side.dk .cap {
   color: #FFFFFF !important;
 }
 
-[data-theme="dark"] .side.dk a.nv {
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .side.dk a.nv {
   color: rgba(255, 255, 255, 0.84) !important;
 }
 
-[data-theme="dark"] .side.dk a.nv:hover,
-[data-theme="dark"] .side.dk .acct:hover {
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .side.dk a.nv:hover,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .side.dk .acct:hover {
   background: rgba(255, 255, 255, 0.12) !important;
   color: #FFFFFF !important;
 }
 
-[data-theme="dark"] .side.dk a.nv[aria-current="page"],
-[data-theme="dark"] .side.dk a.nv.act {
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .side.dk a.nv[aria-current="page"],
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .side.dk a.nv.act {
   background: #FFFFFF !important;
   color: #003049 !important;
 }
 
-[data-theme="dark"] .side.dk a.nv[aria-current="page"] *,
-[data-theme="dark"] .side.dk a.nv.act * {
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .side.dk a.nv[aria-current="page"] *,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .side.dk a.nv.act * {
   color: #003049 !important;
 }
 
-[data-theme="dark"] .side:not(.dk) {
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .side.dk .gear {
+  color: rgba(255, 255, 255, 0.84) !important;
+}
+
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .side.dk .gear:hover,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .side.dk .gear[aria-current="page"] {
+  background: #FFFFFF !important;
+  color: #003049 !important;
+}
+
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .side.dk .gear:hover *,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .side.dk .gear[aria-current="page"] * {
+  color: #003049 !important;
+}
+
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .side:not(.dk) {
   background: var(--ufq-surface) !important;
   border-right: 1px solid var(--ufq-border) !important;
 }
 
-[data-theme="dark"] .side:not(.dk) a.nv {
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .side:not(.dk) a.nv {
   color: rgba(255, 255, 255, 0.84) !important;
 }
 
-[data-theme="dark"] .side:not(.dk) a.nv:hover {
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .side:not(.dk) a.nv:hover {
   background: var(--ufq-surface-2) !important;
   color: #FFFFFF !important;
 }
 
-[data-theme="dark"] .side:not(.dk) a.nv[aria-current="page"],
-[data-theme="dark"] .side:not(.dk) a.nv.act {
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .side:not(.dk) a.nv[aria-current="page"],
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .side:not(.dk) a.nv.act {
   background: var(--ufq-blue) !important;
   color: #003049 !important;
 }
 
 /* Cards, tiles, drawers, modals */
-[data-theme="dark"] .card,
-[data-theme="dark"] .dom,
-[data-theme="dark"] .ucard,
-[data-theme="dark"] .lh-card,
-[data-theme="dark"] .lh-bcard,
-[data-theme="dark"] .lh-panel,
-[data-theme="dark"] [role="dialog"],
-[data-theme="dark"] .drawer,
-[data-theme="dark"] .dlg {
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .card,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .dom,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .ucard,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .lh-card,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .lh-bcard,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .lh-panel,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) [role="dialog"],
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .drawer,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .dlg {
   background: var(--ufq-surface) !important;
   color: var(--ufq-ink) !important;
   box-shadow: inset 0 0 0 1px var(--ufq-border) !important;
 }
 
-[data-theme="dark"] .tile,
-[data-theme="dark"] .wk:hover,
-[data-theme="dark"] .wk[aria-expanded="true"],
-[data-theme="dark"] .dayb:hover {
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .tile,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .pday,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .wk:hover,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .wk[aria-expanded="true"],
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .dayb:hover,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .qotd-opt {
   background: var(--ufq-surface-2) !important;
   color: var(--ufq-ink) !important;
+  box-shadow: inset 0 0 0 1px var(--ufq-border) !important;
 }
 
-[data-theme="dark"] .tile {
-  box-shadow: inset 0 0 0 1px var(--ufq-border);
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .pday:hover,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .qotd-opt:hover:not([disabled]) {
+  background: var(--ufq-surface-3) !important;
 }
 
-/* Override light inline backgrounds & dark inline text across .dc.html pages */
-[data-theme="dark"] [style*="background: #FFFFFF"],
-[data-theme="dark"] [style*="background:#FFFFFF"],
-[data-theme="dark"] [style*="background: #fff"],
-[data-theme="dark"] [style*="background:#fff"],
-[data-theme="dark"] [style*="background: #F4F6F8"],
-[data-theme="dark"] [style*="background:#F4F6F8"],
-[data-theme="dark"] [style*="background: #EEF2F5"],
-[data-theme="dark"] [style*="background:#EEF2F5"],
-[data-theme="dark"] [style*="background: #F1F4F7"],
-[data-theme="dark"] [style*="background:#F1F4F7"] {
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .lg {
+  color: var(--ufq-muted) !important;
+}
+
+/* Dynamic & static inline style normalization (tagged by bridge.js + CSS fallback) */
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) [data-ufq-dk-bg="1"],
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) [style*="background: #FFFFFF"]:not(.shell):not(.nv),
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) [style*="background:#FFFFFF"]:not(.shell):not(.nv),
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) [style*="background: #fff"]:not(.shell):not(.nv),
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) [style*="background:#fff"]:not(.shell):not(.nv),
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) [style*="background: #F4F6F8"],
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) [style*="background:#F4F6F8"],
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) [style*="background: #EEF2F5"],
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) [style*="background:#EEF2F5"],
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) [style*="background: #F1F4F7"],
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) [style*="background:#F1F4F7"] {
   background: var(--ufq-surface-2) !important;
   color: var(--ufq-ink) !important;
   border-color: var(--ufq-border) !important;
 }
 
-[data-theme="dark"] [style*="color: #003049"],
-[data-theme="dark"] [style*="color:#003049"],
-[data-theme="dark"] [style*="color: #0f172a"],
-[data-theme="dark"] [style*="color:#0f172a"],
-[data-theme="dark"] [style*="color: #1e293b"],
-[data-theme="dark"] [style*="color:#1e293b"],
-[data-theme="dark"] [style*="color: #334155"],
-[data-theme="dark"] [style*="color:#334155"] {
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) [data-ufq-dk-missed="1"] {
+  background: rgba(193, 18, 31, 0.22) !important;
+  color: #FFD6D6 !important;
+  box-shadow: inset 0 0 0 1px rgba(193, 18, 31, 0.52) !important;
+}
+
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) [data-ufq-dk-fg="1"],
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) [style*="color: #003049"],
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) [style*="color:#003049"],
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) [style*="color: #0f172a"],
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) [style*="color: #1e293b"],
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) [style*="color: #334155"] {
   color: var(--ufq-ink) !important;
 }
 
-[data-theme="dark"] [style*="color: rgba(0,48,73"],
-[data-theme="dark"] [style*="color:rgba(0,48,73"],
-[data-theme="dark"] [style*="color: rgba(0, 48, 73"],
-[data-theme="dark"] [style*="color:rgba(0, 48, 73"] {
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) [data-ufq-dk-muted="1"],
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) [style*="color: rgba(0,48,73"],
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) [style*="color:rgba(0,48,73"],
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) [style*="color: rgba(0, 48, 73"],
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) [style*="color:rgba(0, 48, 73"] {
   color: var(--ufq-muted) !important;
 }
 
-[data-theme="dark"] [style*="background: #F6DDB0"],
-[data-theme="dark"] [style*="background:#F6DDB0"] {
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) [data-ufq-dk-accent="1"] {
+  color: var(--ufq-cream) !important;
+}
+
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) [style*="background: #F6DDB0"],
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) [style*="background:#F6DDB0"] {
   background: #F6DDB0 !important;
   color: #003049 !important;
 }
 
-[data-theme="dark"] [style*="background: #F6DDB0"] *,
-[data-theme="dark"] [style*="background:#F6DDB0"] * {
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) [style*="background: #F6DDB0"] *,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) [style*="background:#F6DDB0"] * {
   color: #003049 !important;
 }
 
 /* Dashboard SVG score rings */
-[data-theme="dark"] circle[stroke="#EEF2F5"] {
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) circle[stroke="#EEF2F5"],
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) circle[stroke="#E3E9EE"] {
   stroke: rgba(255, 255, 255, 0.14) !important;
 }
 
-[data-theme="dark"] circle[stroke="#003049"] {
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) circle[stroke="#003049"] {
   stroke: #669BBC !important;
 }
 
 /* Forms & inputs */
-[data-theme="dark"] .inp,
-[data-theme="dark"] textarea.inp,
-[data-theme="dark"] select.inp,
-[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-[data-theme="dark"] textarea,
-[data-theme="dark"] select {
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .inp,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) textarea.inp,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) select.inp,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) textarea,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) select {
   background: var(--ufq-surface-2) !important;
   color: #FFFFFF !important;
   border-color: var(--ufq-border) !important;
   box-shadow: inset 0 0 0 1px var(--ufq-border) !important;
 }
 
-[data-theme="dark"] select option {
-  background: #082B42;
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) select option {
+  background: #0E232E;
   color: #FFFFFF;
 }
 
-[data-theme="dark"] .inp::placeholder,
-[data-theme="dark"] input::placeholder,
-[data-theme="dark"] textarea::placeholder {
-  color: rgba(246, 221, 176, 0.65);
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .inp::placeholder,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) input::placeholder,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) textarea::placeholder {
+  color: rgba(184, 206, 219, 0.7);
 }
 
-[data-theme="dark"] .inp:focus,
-[data-theme="dark"] input:focus,
-[data-theme="dark"] textarea:focus,
-[data-theme="dark"] select:focus {
-  background: #114466 !important;
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .inp:focus,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) input:focus,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) textarea:focus,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) select:focus {
+  background: var(--ufq-surface-3) !important;
   box-shadow: inset 0 0 0 2px var(--ufq-blue) !important;
 }
 
-/* Links & buttons */
-[data-theme="dark"] a,
-[data-theme="dark"] .lnk,
-[data-theme="dark"] .ufqback,
-[data-theme="dark"] .wk,
-[data-theme="dark"] .dayb {
-  color: var(--ufq-ink);
-}
-
-[data-theme="dark"] .lnk:hover {
-  color: var(--ufq-cream);
-}
-
-[data-theme="dark"] .ghost,
-[data-theme="dark"] .chipb,
-[data-theme="dark"] .seg,
-[data-theme="dark"] .lh-tab,
-[data-theme="dark"] .lh-chip,
-[data-theme="dark"] .lh-pill {
+/* Back button, ghost buttons, chips, segmented controls */
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .ufqback {
   background: var(--ufq-surface-2) !important;
   color: #FFFFFF !important;
   box-shadow: inset 0 0 0 1px var(--ufq-border) !important;
 }
 
-[data-theme="dark"] .ghost:hover,
-[data-theme="dark"] .chipb:hover,
-[data-theme="dark"] .lh-tab:hover,
-[data-theme="dark"] .lh-chip:hover,
-[data-theme="dark"] .lh-pill:hover {
-  background: #124669 !important;
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .ufqback:hover {
+  background: var(--ufq-surface-3) !important;
+}
+
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) a,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .lnk,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .wk,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .dayb {
+  color: var(--ufq-ink);
+}
+
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .lnk:hover {
+  color: var(--ufq-cream);
+}
+
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .ghost,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .chipb,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .seg,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .lh-tab,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .lh-chip,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .lh-pill {
+  background: var(--ufq-surface-2) !important;
+  color: #FFFFFF !important;
+  box-shadow: inset 0 0 0 1px var(--ufq-border) !important;
+}
+
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .ghost:hover,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .chipb:hover,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .lh-tab:hover,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .lh-chip:hover,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .lh-pill:hover {
+  background: var(--ufq-surface-3) !important;
   box-shadow: inset 0 0 0 1px var(--ufq-cream) !important;
 }
 
-[data-theme="dark"] .chipb[aria-pressed="true"],
-[data-theme="dark"] .seg[aria-pressed="true"],
-[data-theme="dark"] .dayb[aria-pressed="true"],
-[data-theme="dark"] .lh-tab.on,
-[data-theme="dark"] .lh-tab[aria-pressed="true"] {
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .chipb[aria-pressed="true"],
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .seg[aria-pressed="true"],
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .dayb[aria-pressed="true"],
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .lh-tab.on,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .lh-tab[aria-pressed="true"] {
   background: var(--ufq-blue) !important;
-  color: #003049 !important;
+  color: #06141B !important;
   box-shadow: none !important;
 }
 
-[data-theme="dark"] .btn.navy {
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .btn.navy {
   background: var(--ufq-blue) !important;
-  color: #003049 !important;
+  color: #06141B !important;
 }
 
-[data-theme="dark"] .sw {
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .sw {
   background: rgba(255, 255, 255, 0.24);
 }
 
-[data-theme="dark"] .sw[aria-checked="true"] {
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .sw[aria-checked="true"] {
   background: var(--ufq-blue);
 }
 
-[data-theme="dark"] .row,
-[data-theme="dark"] .faq,
-[data-theme="dark"] table th,
-[data-theme="dark"] table td {
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .row,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .faq,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) table th,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) table td {
   border-color: var(--ufq-border) !important;
 }
 
-[data-theme="dark"] .faq button {
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .faq button {
   color: var(--ufq-ink) !important;
 }
 
-[data-theme="dark"] .kbd {
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .kbd {
   background: var(--ufq-surface-2) !important;
   color: var(--ufq-cream) !important;
   border-color: var(--ufq-border) !important;
 }
 
-[data-theme="dark"] .katex,
-[data-theme="dark"] .katex * {
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .katex,
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) .katex * {
   color: inherit;
 }
 
-[data-theme="dark"] footer {
+[data-theme="dark"]:not([data-ufq-page="MockTest"]) footer {
   color: var(--ufq-muted) !important;
 }
 
