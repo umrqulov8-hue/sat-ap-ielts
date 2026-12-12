@@ -106,3 +106,11 @@ test('push_subscriptions repair migration adds the columns the code writes and r
   expect(sql).toMatch(/create unique index if not exists push_subscriptions_endpoint_key/) // on_conflict=endpoint needs it
   expect(read('public/dc/app-extras.js')).toContain('push_subscriptions?on_conflict=endpoint')
 })
+
+test('card frost waits for the card to be seen and plays slowly; background snow fades in on every page', () => {
+  const js = read('public/dc/snow.js')
+  expect(js).toMatch(/ufq-snow-host:not\(\.ufq-in\)[^']*animation-play-state:paused/)
+  expect(js).toMatch(/ufqFrostIn 2\.2s/)
+  expect(js).not.toMatch(/ufq-snow-seen'\)\) \{ fall\.style/) // no skipping of the fade on later pages
+  expect(js).toContain("fall.style.transition = 'opacity 1.4s ease'")
+})

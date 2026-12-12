@@ -20,7 +20,7 @@
 
   var root = document.documentElement;
   if (off) root.classList.add('ufq-snow-off');
-  /* remembered only so the background snow does not fade in again on every page */
+  /* kept for pages that want to know whether this is the first one of the visit */
   try { if (sessionStorage.getItem('ufq_snow_seen') === '1') root.classList.add('ufq-snow-seen'); else sessionStorage.setItem('ufq_snow_seen', '1'); } catch (e) { /* storage blocked */ }
 
   /* ---------------- 1. Styles for Flush Snow Caps, Adaptive Corner Frost & Pill ---------------- */
@@ -29,15 +29,17 @@
   style.textContent = [
     '.ufq-snow-host-rel{position:relative}',
     '@keyframes ufqSnowCapIn{from{opacity:0;transform:translateY(-4px) scaleY(.7)}to{opacity:1;transform:none}}',
-    '.ufq-snow-cap{position:absolute;top:0;left:0;right:0;height:13px;pointer-events:none;z-index:4;overflow:hidden;border-radius:inherit;animation:ufqSnowCapIn .7s cubic-bezier(.16,1,.3,1) both;transition:opacity .35s ease,transform .35s ease}',
+    '.ufq-snow-cap{position:absolute;top:0;left:0;right:0;height:13px;pointer-events:none;z-index:4;overflow:hidden;border-radius:inherit;animation:ufqSnowCapIn 1s cubic-bezier(.3,.7,.3,1) both;transition:opacity .35s ease,transform .35s ease}',
     '.ufq-snow-cap svg{display:block;width:100%;height:100%}',
     '.ufq-snow-pin{position:sticky;flex:none;align-self:stretch;pointer-events:none;z-index:3;border-radius:inherit}',
     '.ufq-snow-box{position:absolute;border-radius:inherit}',
     '.ufq-snow-frost{position:absolute;inset:0;pointer-events:none;z-index:3;border-radius:inherit;overflow:hidden;transition:opacity .35s ease;color:rgba(116,166,208,.36);background:radial-gradient(125px 82px at 0% 100%,rgba(165,204,236,.18),transparent 72%),radial-gradient(125px 82px at 100% 100%,rgba(165,204,236,.18),transparent 72%),radial-gradient(110px 70px at 100% 0%,rgba(165,204,236,.10),transparent 72%)}',
     '.ufq-snow-host.ufq-snow-dark .ufq-snow-frost{color:rgba(220,238,255,.5);background:radial-gradient(130px 85px at 0% 100%,rgba(220,238,255,.22),transparent 72%),radial-gradient(130px 85px at 100% 100%,rgba(220,238,255,.22),transparent 72%),radial-gradient(115px 72px at 100% 0%,rgba(220,238,255,.12),transparent 72%)}',
-    '.ufq-snow-frost svg{position:absolute;width:150px;height:110px;max-width:46%;opacity:.82;animation:ufqFrostIn 1.5s cubic-bezier(.16,1,.3,1) both;transition:opacity .5s ease}',
+    '.ufq-snow-frost svg{position:absolute;width:150px;height:110px;max-width:46%;opacity:.82;animation:ufqFrostIn 2.2s cubic-bezier(.3,.6,.25,1) both;transition:opacity .5s ease}',
     /* each ornament slides out of its own corner */
-    '@keyframes ufqFrostIn{from{opacity:0;translate:var(--fx,-26px) var(--fy,20px)}}',
+    '@keyframes ufqFrostIn{from{opacity:0;translate:var(--fx,-44px) var(--fy,34px)}}',
+    /* a card plays its entrance when it scrolls into view, not while it is still below the fold */
+    '.ufq-snow-host:not(.ufq-in) .ufq-snow-cap,.ufq-snow-host:not(.ufq-in) .ufq-snow-frost svg{animation-play-state:paused}',
     '.ufq-snow-host:hover .ufq-snow-frost svg{opacity:1}',
     '@keyframes ufqGlint{0%,100%{opacity:.15}50%{opacity:1}}',
     '@keyframes ufqTurn{to{rotate:360deg}}',
@@ -51,8 +53,8 @@
     '.ufq-snow-fall{position:absolute;left:0;right:0;top:-480px;bottom:0;background-size:480px 480px;animation:ufqFall linear infinite;will-change:transform}',
     '@keyframes ufqFall{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,480px,0)}}',
     '.ufq-snow-frost .ufq-f-bl{left:0;bottom:0}',
-    '.ufq-snow-frost .ufq-f-br{right:0;bottom:0;transform:scaleX(-1);--fx:26px;animation-delay:.18s}',
-    '.ufq-snow-frost .ufq-f-tr{right:0;top:0;transform:scale(-1,-1);opacity:.5;--fx:26px;--fy:-20px;animation-delay:.36s}',
+    '.ufq-snow-frost .ufq-f-br{right:0;bottom:0;transform:scaleX(-1);--fx:44px;animation-delay:.25s}',
+    '.ufq-snow-frost .ufq-f-tr{right:0;top:0;transform:scale(-1,-1);opacity:.5;--fx:44px;--fy:-34px;animation-delay:.5s}',
     'html.ufq-snow-off .ufq-snow-cap,html.ufq-snow-off .ufq-snow-frost{opacity:0!important;transform:translateY(-3px)}',
     /* the side menu is on every page: its frost must not play its entrance again on each navigation */
     '.side .ufq-snow-cap,.side .ufq-snow-frost svg{animation:none!important}'
@@ -253,7 +255,7 @@
     fall.className = 'ufq-snow-fall';
     fall.style.animationDuration = (TILE / d.speed).toFixed(2) + 's';
     fall.style.animationDelay = '-' + (elapsed % (TILE / d.speed)).toFixed(2) + 's';
-    if (!root.classList.contains('ufq-snow-seen')) { fall.style.opacity = '0'; fall.style.transition = 'opacity .5s ease'; }
+    fall.style.opacity = '0'; fall.style.transition = 'opacity 1.4s ease';
     sway.appendChild(fall);
     sky.appendChild(sway);
     paintTile(d, function (url) { fall.style.backgroundImage = 'url(' + url + ')'; fall.style.opacity = '1'; }, rngFor(i + 1));
@@ -348,6 +350,22 @@
     return box;
   }
 
+  var inView = null;
+  function watchIn(el) {
+    if (el.matches && el.matches('.side, .side *')) { el.classList.add('ufq-in'); return; }
+    if (!window.IntersectionObserver) { el.classList.add('ufq-in'); return; }
+    if (!inView) {
+      inView = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          e.target.classList.add('ufq-in');
+          inView.unobserve(e.target);
+        });
+      }, { threshold: 0.12 });
+    }
+    inView.observe(el);
+  }
+
   function decorateElement(el, withFrost, position, dark, scrolls) {
     if (!el || el.dataset.ufqSnowDecorated) return;
     if (el.parentElement && el.parentElement.closest && el.parentElement.closest('.ufq-snow-host')) return;
@@ -357,6 +375,7 @@
     if (dark) el.classList.add('ufq-snow-dark');
 
     var into = scrolls ? pinToView(el) : el;
+    watchIn(el);
 
     var cap = document.createElement('div');
     cap.className = 'ufq-snow-cap';
