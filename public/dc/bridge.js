@@ -33,7 +33,7 @@
     /* placeholders that are filled by scripts must not take a gap in the column while empty: they used to
        vanish a moment later and pull the page up by one gap */
     gateCss.textContent = '#ufq-announcements:empty,#ufq-live-mock-card:empty,#ufq-homework-card:empty,#ufq-join-class:empty{display:none!important}' +
-      (GATED[page] ? 'html.ufq-wait main{opacity:0!important}main{transition:opacity .32s ease}' +
+      (GATED[page] ? 'html.ufq-wait main{opacity:0!important}main{transition:opacity .2s ease}' +
         /* the entrance animations of the cards wait too, so they play when the page appears instead of finishing unseen */
         'html.ufq-wait main,html.ufq-wait main *,html.ufq-wait main *::before,html.ufq-wait main *::after{animation-play-state:paused!important}' +
         /* between two app pages the side menu and the snow stay where they are; only the page crossfades (browsers without cross-document view transitions just navigate as before) */
@@ -44,9 +44,9 @@
       rootEl.classList.add('ufq-wait');
       var gOpen = false, gBusy = 0, gSeen = false, gTimer = 0, gDom = document.readyState !== 'loading';
       var gRelease = function () { if (gOpen) return; gOpen = true; clearTimeout(gTimer); rootEl.classList.remove('ufq-wait'); };
-      var gCheck = function () { clearTimeout(gTimer); if (!gOpen && gDom && gBusy === 0) gTimer = setTimeout(gRelease, gSeen ? 180 : 450); };
+      var gCheck = function () { clearTimeout(gTimer); if (!gOpen && gDom && gBusy === 0) gTimer = setTimeout(gRelease, gSeen ? 100 : 150); };
       if (!gDom) document.addEventListener('DOMContentLoaded', function () { gDom = true; gCheck(); });
-      setTimeout(gRelease, 1000);
+      setTimeout(gRelease, 500);
       var rawFetch = window.fetch;
       if (rawFetch) {
         window.fetch = function (input) {
@@ -55,7 +55,7 @@
             var u = ''; try { u = typeof input === 'string' ? input : (input && input.url) || ''; } catch (e) { u = ''; }
             var gm = ''; try { gm = String((arguments[1] && arguments[1].method) || (input && input.method) || 'GET').toUpperCase(); } catch (e) { gm = 'GET'; }
             /* only the requests that fill the page keep it hidden: writes, rpc calls, sign-in plumbing and side checks (role, tour, banners) never do */
-            if (/supabase\.co|\/api\//.test(u) && gm === 'GET' && !/\/rpc\/|\/auth\/v1\/|profiles\?select=(role|tour_done)|site_settings|announcements|teacher_notes|live_mocks|\/api\/(reminders|admin)/.test(u)) { gBusy++; gSeen = true; clearTimeout(gTimer); var fin = function () { gBusy--; gCheck(); }; pr.then(fin, fin); }
+            if (/supabase\.co|\/api\//.test(u) && gm === 'GET' && !/\/rpc\/|\/auth\/v1\/|profiles\?select=(role|tour_done)|site_settings|announcements|teacher_notes|practice_tests\?select=score,total,subject,taken_at|saved_universities|university_deadlines|guides\?slug|live_mocks|\/api\/(reminders|admin)/.test(u)) { gBusy++; gSeen = true; clearTimeout(gTimer); var fin = function () { gBusy--; gCheck(); }; pr.then(fin, fin); }
           }
           return pr;
         };
@@ -95,10 +95,10 @@
   } catch (e) { /* ignore */ }
 
   /* ---------------- session ---------------- */
-  /* short-lived read cache: a page opened again within 90 s paints with its real data at once instead of empty-then-filled.
+  /* short-lived read cache: a page opened again within 5 minutes paints with its real data at once instead of empty-then-filled.
      Any write (POST/PATCH/DELETE) empties it, so results you just saved always show. */
-  var CACHEABLE = /\/rest\/v1\/(user_scores|login_streaks|subjects|mock_tests|practice_progress|profiles)\?/;
-  function cacheGet(key) { try { var r = JSON.parse(sessionStorage.getItem(key) || 'null'); if (r && Date.now() - r.t < 90000) return r.v; } catch (e) { /* ignore */ } return undefined; }
+  var CACHEABLE = /\/rest\/v1\/(user_scores|login_streaks|subjects|mock_tests|practice_progress|profiles|universities_extra|saved_universities|university_deadlines|guides|site_settings|announcements)\?/;
+  function cacheGet(key) { try { var r = JSON.parse(sessionStorage.getItem(key) || 'null'); if (r && Date.now() - r.t < 300000) return r.v; } catch (e) { /* ignore */ } return undefined; }
   function cachePut(key, v) { try { var j = JSON.stringify({ t: Date.now(), v: v }); if (j.length < 600000) sessionStorage.setItem(key, j); } catch (e) { /* storage full or blocked */ } }
   function cacheClear() { try { Object.keys(sessionStorage).forEach(function (k) { if (k.indexOf('ufq_c:') === 0) sessionStorage.removeItem(k); }); } catch (e) { /* ignore */ } }
   /* last known numbers, kept on this device: a page shows them at once and swaps in the server's answer when it arrives */
@@ -2009,6 +2009,8 @@
     setInterval(check, 60000);
     setTimeout(check, 15000);
     document.addEventListener('visibilitychange', check);
+    /* the service worker saw a new deploy: say so now, not at the next poll */
+    if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.type === 'ufq-new-version') { last = 0; check(); } });
   })();
 
   /* ---------------- guard + clean URL ---------------- */
@@ -2052,6 +2054,17 @@
         (document.head || document.documentElement).appendChild(mJs);
       }
     } catch (e) { /* ignore */ }
+  }
+
+  /* save the menu pages in the service worker while the browser is idle: the first click on each is then instant too */
+  if (page && !PUBLIC[page] && Ufq.isSignedIn() && navigator.serviceWorker) {
+    var warmMenu = function () {
+      try {
+        var urls = [].slice.call(document.querySelectorAll('aside.side a[href^="/"], .mnav a[href^="/"], nav a[href^="/"]')).map(function (a) { return a.pathname; }).filter(function (p, i, all) { return p !== '/' && all.indexOf(p) === i; });
+        navigator.serviceWorker.ready.then(function (reg) { if (reg.active) reg.active.postMessage({ type: 'ufq-warm', urls: urls }); }).catch(function () { /* no service worker */ });
+      } catch (e) { /* ignore */ }
+    };
+    window.addEventListener('load', function () { (window.requestIdleCallback || function (f) { setTimeout(f, 2500); })(warmMenu, { timeout: 6000 }); });
   }
 
   // fetch the next page as soon as a link is hovered or touched, so the press itself waits for little

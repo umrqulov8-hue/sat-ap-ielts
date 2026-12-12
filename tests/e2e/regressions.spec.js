@@ -6,13 +6,17 @@ import path from 'node:path'
 const root = path.resolve(import.meta.dirname, '..', '..')
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8')
 
-test('service worker serves the app shell network-first, so deploys reach people at once', () => {
+test('service worker opens pages and scripts from its saved copy at once and renews them in the background', () => {
   const sw = read('public/sw.js')
-  expect(sw).toContain("'ufq-shell-v2'")
-  expect(sw).not.toMatch(/cache-first/i)
-  const shellBranch = sw.slice(sw.indexOf('if (isShellAsset(url))'))
-  expect(shellBranch.indexOf('fetch(req)')).toBeGreaterThan(-1)
-  expect(shellBranch.indexOf('fetch(req)')).toBeLessThan(shellBranch.indexOf('caches.match(req)'))
+  expect(sw).toContain("'ufq-shell-v3'")
+  expect(sw).toMatch(/const APP_ROUTE = .*universities/)
+  const swr = sw.slice(sw.indexOf('if (isPage || isAsset)'))
+  expect(swr.indexOf('cache.match(key)')).toBeGreaterThan(-1)
+  expect(swr.indexOf('if (hit) return hit')).toBeGreaterThan(-1)
+  expect(sw).toContain("'/dc/version.json'") // a new deploy empties the saved copies and tells the open pages
+  expect(sw).toContain('ufq-new-version')
+  expect(sw).toMatch(/!res\.redirected/)
+  expect(read('public/dc/bridge.js')).toContain("type: 'ufq-warm'")
 })
 
 test('every admin tab script mounts when its pane appears (the Stories tab once never did)', () => {
@@ -118,7 +122,7 @@ test('card frost waits for the card to be seen and plays slowly; background snow
 test('data pages are held back until their first requests settle, and empty script placeholders take no gap', () => {
   const js = read('public/dc/bridge.js')
   expect(js).toContain('html.ufq-wait main{opacity:0!important}')
-  expect(js).toContain('setTimeout(gRelease, 1000)') // never longer than 1.3 s
+  expect(js).toContain('setTimeout(gRelease, 500)') // never longer than 1.3 s
   expect(js).toMatch(/#ufq-announcements:empty,#ufq-live-mock-card:empty,#ufq-homework-card:empty/)
 })
 
