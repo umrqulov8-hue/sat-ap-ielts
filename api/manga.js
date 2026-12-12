@@ -316,6 +316,50 @@ async function mkChaptersByTitle(title, directUrl) {
   return res;
 }
 
+async function ckFetchInfo(slug) {
+  const html = await fetchText(`https://comick.art/comic/${encodeURIComponent(slug)}`, { Referer: 'https://comick.art' }, 9000);
+  const m = /<script[^>]+id=["']comic-data["'][^>]*>([\s\S]*?)<\/script>/i.exec(html);
+  if (!m) throw new Error('Comic not found.');
+  const d = JSON.parse(m[1]);
+  const genres = Array.isArray(d.md_comic_md_genres)
+    ? d.md_comic_md_genres.map((g) => g && g.md_genres && g.md_genres.name).filter(Boolean)
+    : [];
+  const authors = Array.isArray(d.authors) ? d.authors.map((a) => a && a.name).filter(Boolean) : [];
+  const cover = d.default_thumbnail ? proxyImgUrl(d.default_thumbnail, 'https://comick.art') : '';
+  return {
+    src: 'ck',
+    id: d.slug || slug,
+    title: d.title || 'Untitled',
+    author: authors.slice(0, 3).join(', '),
+    cover,
+    language: 'English',
+    summary: d.desc || '',
+    subjects: genres.slice(0, 10),
+    facts: [d.status === 1 ? 'Ongoing' : d.status === 2 ? 'Completed' : '', d.year ? String(d.year) : ''].filter(Boolean)
+  };
+}
+
+async function ckSearch(text) {
+  const ck = new MANGA.ComicK();
+  let sr = await Promise.race([ck.search(text), new Promise((_, rej) => setTimeout(() => rej(new Error('ck search timeout')), 8000))]);
+  let list = (sr && sr.results) || [];
+  if (!list.length && /[-–—]/.test(text)) {
+    const clean = text.replace(/[-–—]+/g, ' ').replace(/\s+/g, ' ').trim();
+    if (clean.length >= 2) {
+      sr = await Promise.race([ck.search(clean), new Promise((_, rej) => setTimeout(() => rej(new Error('ck search timeout')), 8000))]).catch(() => null);
+      list = (sr && sr.results) || [];
+    }
+  }
+  return list.slice(0, 30).map((r) => ({
+    src: 'ck',
+    id: r.id,
+    title: r.title || 'Untitled',
+    cover: r.image ? proxyImgUrl(r.image, 'https://comick.art') : '',
+    lang: 'en',
+    note: 'ComicK · EN'
+  }));
+}
+
 async function ckChaptersByTitle(title, directId) {
   const ckey = 'ckch:' + (directId || normTitle(title));
   const hit = recall(ckey);
@@ -329,23 +373,31 @@ async function ckChaptersByTitle(title, directId) {
     if (!match) return [];
     mangaId = match.id;
   }
-  const info = await Promise.race([ck.fetchMangaInfo(mangaId), new Promise((_, rej) => setTimeout(() => rej(new Error('ck info timeout')), 9000))]);
-  const chs = (info && info.chapters) || [];
-  const mapped = chs
-    .filter((c) => !c.lang || String(c.lang).toLowerCase() === 'en')
-    .map((c, idx) => {
-      const num = parseChNum(c.chapterNumber, c.title);
-      return {
-        id: c.id,
-        ch: Number.isFinite(num) ? String(num) : (c.title || String(idx + 1)),
+  const slug = String(mangaId).replace(/^\/+|\/+$/g, '');
+  const collected = [];
+  for (let page = 1; page <= 6; page++) {
+    const j = await fetchJson(`https://comick.art/api/comics/${encodeURIComponent(slug)}/chapter-list?page=${page}`, 9000).catch(() => null);
+    const rows = (j && Array.isArray(j.data) ? j.data : []);
+    if (!rows.length) break;
+    for (let i = 0; i < rows.length; i++) {
+      const c = rows[i];
+      if (c.lang && String(c.lang).toLowerCase() !== 'en') continue;
+      const chapStr = c.chap != null ? String(c.chap) : String(collected.length + 1);
+      const num = parseChNum(chapStr, c.title);
+      collected.push({
+        id: `${slug}/${c.hid}-chapter-${chapStr}-${c.lang || 'en'}`,
+        ch: Number.isFinite(num) ? String(num) : (c.title || chapStr),
         num,
         title: c.title || '',
         lang: 'en',
-        pages: 0,
+        pages: Number(c.images_count || 0),
         provider: 'ck'
-      };
-    });
-  return remember(ckey, sortAndDedupeEnglishChapters(mapped), 3600 * 1000);
+      });
+    }
+    const lastPage = Number(j.last_page || 1);
+    if (page >= lastPage) break;
+  }
+  return remember(ckey, sortAndDedupeEnglishChapters(collected), 3600 * 1000);
 }
 
 async function getUnifiedChapters({ id, src = 'md', title = '' }) {
@@ -460,6 +512,38 @@ export default async function handler(req, res) {
   const op = String(q.op || '').trim();
 
   try {
+    if (op === 'comics_popular') {
+      const ckey = 'cpop:all';
+      const hit = recall(ckey);
+      if (hit) return sendJson(res, 200, { results: hit }, 3600);
+      const seeds = ['Batman', 'Spider-Man', 'Avengers', 'Deadpool', 'Superman', 'Justice League', 'Marvel'];
+      const groups = await Promise.all(seeds.map((s) => ckSearch(s).catch(() => [])));
+      const seen = new Set(), merged = [];
+      for (let i = 0; i < 10; i++) {
+        for (const g of groups) {
+          const item = g[i];
+          if (!item) continue;
+          const k = normTitle(item.title);
+          if (!k || seen.has(k)) continue;
+          seen.add(k);
+          merged.push(item);
+          if (merged.length >= 36) break;
+        }
+        if (merged.length >= 36) break;
+      }
+      return sendJson(res, 200, { results: remember(ckey, merged, 3600 * 1000) }, 3600);
+    }
+
+    if (op === 'comics_search') {
+      const text = String(q.q || '').replace(/\s+/g, ' ').trim().slice(0, 100);
+      if (text.length < 2) return sendJson(res, 200, { results: [] }, 300);
+      const ckey = 'csearch:' + normTitle(text);
+      const hit = recall(ckey);
+      if (hit) return sendJson(res, 200, { results: hit }, 3600);
+      const list = await ckSearch(text).catch(() => []);
+      return sendJson(res, 200, { results: remember(ckey, list, 3600 * 1000) }, 3600);
+    }
+
     if (op === 'popular') {
       const ckey = 'mpop:all';
       const hit = recall(ckey);
@@ -529,6 +613,11 @@ export default async function handler(req, res) {
       const ckey = `minfo:${src}:${id}`;
       const hit = recall(ckey);
       if (hit) return sendJson(res, 200, hit, 3600);
+
+      if (src === 'ck') {
+        const out = await ckFetchInfo(id);
+        return sendJson(res, 200, remember(ckey, out, 3600 * 1000), 3600);
+      }
 
       if (src === 'mk' && /^https:\/\/mangakatana\.com\/manga\//i.test(id)) {
         const out = await mkInfo(id);

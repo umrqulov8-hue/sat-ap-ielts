@@ -638,7 +638,7 @@
   var BOOKS_NOTE = 'Book Box lists free books only: public-domain titles from Project Gutenberg, Uzbek Wikisource and openly readable texts from the Internet Archive. Books still under copyright are not offered.';
   var UZ_NOTE = 'Uzbek shelf: Uzbek Wikisource holds classics, poems and articles (a few full novels), and the Internet Archive adds Uzbek texts uploaded by libraries and readers, so quality varies. A book you cannot find here may still be under copyright.';
   var ARTICLES_NOTE = 'Articles come from Wikipedia, in English and in Uzbek. They are free to read and share under the CC BY-SA licence, so the full text opens here and every PDF names its source.';
-  var COMICS_NOTE = 'Comics here are free to read and share: Pepper&Carrot by David Revoy, under the CC BY 4.0 licence. Read every page in this site, in the language you choose.';
+  var COMICS_NOTE = 'Read full English comic series (Marvel, DC, Spider-Man, Batman, Avengers, and free CC comics) with all issues and AI page translation.';
   var ANIME_NOTE = 'Manga pages come from MangaDex. They show the story and genres in English, then send you to MangaDex or the official publisher to read the chapters.';
   var AUDIO_NOTE = 'Audiobooks come from LibriVox: public-domain recordings read by volunteers worldwide.';
 
@@ -951,7 +951,7 @@
     var chips = el('div', 'lh-bchips');
     var ART_NAMES = { en: ['Photosynthesis', 'French Revolution', 'Black hole', 'Climate change', 'Great Depression', 'Mitochondrion', 'Silk Road', 'Shakespeare'],
       uz: ['Amir Temur', 'Fotosintez', 'Toshkent', 'Alisher Navoiy', 'Buxoro', 'Quyosh tizimi', 'Bobur', 'Oʻzbekiston'] };
-    var FUN_NAMES = { comics: ['Potion', 'Witches', 'Dragon', 'Tavern', 'Magic', 'Hero'],
+    var FUN_NAMES = { comics: ['Marvel', 'Batman', 'Spider-Man', 'Avengers', 'Superman', 'Deadpool', 'Justice League', 'Iron Man'],
       manga: ['One Piece', 'Vagabond', 'Slam Dunk', 'Monster', 'Akira', 'Chainsaw Man', 'Blue Lock', 'Haikyu'],
       audio: ['Sherlock Holmes', 'Pride and Prejudice', 'Frankenstein', 'Jane Austen', 'Shakespeare', 'Charles Dickens', 'Mark Twain', 'Aesop'] };
     var NAMES = { en: ['Pride and Prejudice', 'Sherlock Holmes', 'Frankenstein', 'Jane Austen', 'Charles Dickens', 'Great Expectations', 'Shakespeare', 'Mark Twain'],
@@ -969,7 +969,7 @@
         add(chips, btn('lh-chip', name, function () { input.value = name; run(name); }));
       });
       note.textContent = shelf.kind === 'audio' ? AUDIO_NOTE : shelf.kind === 'comics' ? COMICS_NOTE : fun ? ANIME_NOTE : shelf.kind === 'articles' ? ARTICLES_NOTE : shelf.lang === 'uz' ? UZ_NOTE : BOOKS_NOTE;
-      input.placeholder = shelf.kind === 'audio' ? 'Search an audiobook…' : fun ? (shelf.kind === 'comics' ? 'Search a comic episode…' : 'Search a manga…') : shelf.kind === 'articles' ? (shelf.lang === 'uz' ? 'Maqola mavzusini qidiring…' : 'Search an article topic…') : shelf.lang === 'uz' ? 'Kitob yoki muallifni qidiring…' : 'Search a book or an author…';
+      input.placeholder = shelf.kind === 'audio' ? 'Search an audiobook…' : fun ? (shelf.kind === 'comics' ? 'Search Marvel, DC, Batman, Spider-Man, X-Men…' : 'Search a manga…') : shelf.kind === 'articles' ? (shelf.lang === 'uz' ? 'Maqola mavzusini qidiring…' : 'Search an article topic…') : shelf.lang === 'uz' ? 'Kitob yoki muallifni qidiring…' : 'Search a book or an author…';
     }
     var cont = el('div', 'lh-cont'); cont.hidden = true;
     var out = el('div', 'lh-bout');
@@ -1072,7 +1072,7 @@
     }
     function popular() {
       var fun = shelf.kind === 'manga' || shelf.kind === 'comics' || shelf.kind === 'audio', art = shelf.kind === 'articles', lang = fun ? 'en' : art ? shelf.lang : (shelf.lang === 'uz' ? 'uz' : 'en'), ck = shelf.kind + lang, kind = shelf.kind;
-      var title = shelf.kind === 'audio' ? 'Popular audiobooks' : fun ? (shelf.kind === 'comics' ? 'Pepper&Carrot, all episodes' : 'Popular manga') : art ? 'Good places to start' : lang === 'uz' ? 'Uzbek classics' : 'Most read right now', hint = shelf.kind === 'audio' ? 'LibriVox · public domain' : fun ? (shelf.kind === 'comics' ? 'Free comic · CC BY 4.0' : 'MangaDex') : art ? 'Wikipedia · free to read' : lang === 'uz' ? 'Uzbek Wikisource · public domain' : 'Project Gutenberg · free';
+      var title = shelf.kind === 'audio' ? 'Popular audiobooks' : fun ? (shelf.kind === 'comics' ? 'Popular comics' : 'Popular manga') : art ? 'Good places to start' : lang === 'uz' ? 'Uzbek classics' : 'Most read right now', hint = shelf.kind === 'audio' ? 'LibriVox · public domain' : fun ? (shelf.kind === 'comics' ? 'All issues · Full reader' : 'MangaDex') : art ? 'Wikipedia · free to read' : lang === 'uz' ? 'Uzbek Wikisource · public domain' : 'Project Gutenberg · free';
       var t = ++shelf.token;
       if (shelf.popular[ck]) {
         loadBookOverrides().then(function () {
@@ -1085,7 +1085,12 @@
         loadBookOverrides(),
         shelf.kind === 'manga'
           ? fetch('/api/manga?op=popular').then(function (r) { return r.json(); })
-          : booksApi('popular', { lang: lang, kind: shelf.kind })
+          : shelf.kind === 'comics'
+            ? Promise.all([
+                fetch('/api/manga?op=comics_popular').then(function (r) { return r.json(); }).catch(function () { return { results: [] }; }),
+                booksApi('popular', { lang: lang, kind: 'comics' }).catch(function () { return { results: [] }; })
+              ]).then(function (pair) { return { results: (pair[0].results || []).concat((pair[1].results || []).slice(0, 6)) }; })
+            : booksApi('popular', { lang: lang, kind: shelf.kind })
       ]).then(function (res) { return res[1]; });
       popP.then(function (j) { shelf.popular[ck] = j.results || []; if (t === shelf.token && out.isConnected && !input.value.trim()) renderPopularShelf(title, shelf.popular[ck], hint, kind, t); })
         .catch(function () { if (t === shelf.token) say('The library is busy. Try the search above in a moment.'); });
@@ -1100,13 +1105,18 @@
         loadBookOverrides(),
         shelf.kind === 'manga'
           ? fetch('/api/manga/search?q=' + encodeURIComponent(q)).then(function (r) { return r.json(); })
-          : booksApi('search', { q: q, lang: shelf.lang, kind: shelf.kind })
+          : shelf.kind === 'comics'
+            ? Promise.all([
+                fetch('/api/manga?op=comics_search&q=' + encodeURIComponent(q)).then(function (r) { return r.json(); }).catch(function () { return { results: [] }; }),
+                booksApi('search', { q: q, lang: shelf.lang, kind: 'comics' }).catch(function () { return { results: [] }; })
+              ]).then(function (pair) { return { results: (pair[0].results || []).concat(pair[1].results || []) }; })
+            : booksApi('search', { q: q, lang: shelf.lang, kind: shelf.kind })
       ]).then(function (res) { return res[1]; });
       searchP.then(function (j) {
         if (t !== shelf.token || !out.isConnected) return;
         shelf.results = j.results || [];
-        if (!shelf.results.length) say(shelf.kind === 'manga' ? 'Nothing found for “' + q + '”. Try the English or the romaji title.' : shelf.kind === 'articles' ? 'No Wikipedia article for “' + q + '” was found. Try a shorter or different word.' : shelf.lang === 'uz' ? 'No free Uzbek copy of “' + q + '” was found. Try the author’s name or another spelling (o‘, g‘ and ’ are matched loosely). Books that are still under copyright cannot be offered here.' : 'No free copy of “' + q + '” was found. Books that are still under copyright cannot be offered here, but you may be able to borrow one.', shelf.lang === 'uz' ? ['Search Uzbek Wikisource →', 'https://wikisource.org/w/index.php?search=' + encodeURIComponent(q)] : ['Look on Open Library →', 'https://openlibrary.org/search?q=' + encodeURIComponent(q)]);
-        else shelfOf(count(shelf.results.length, kindWord()) + ' for “' + q + '”', shelf.results, shelf.kind === 'manga' ? 'Story, score and where to watch or read' : 'Free to read and download');
+        if (!shelf.results.length) say((shelf.kind === 'manga' || shelf.kind === 'comics') ? 'Nothing found for “' + q + '”. Try another title or series name.' : shelf.kind === 'articles' ? 'No Wikipedia article for “' + q + '” was found. Try a shorter or different word.' : shelf.lang === 'uz' ? 'No free Uzbek copy of “' + q + '” was found. Try the author’s name or another spelling (o‘, g‘ and ’ are matched loosely). Books that are still under copyright cannot be offered here.' : 'No free copy of “' + q + '” was found. Books that are still under copyright cannot be offered here, but you may be able to borrow one.', shelf.lang === 'uz' ? ['Search Uzbek Wikisource →', 'https://wikisource.org/w/index.php?search=' + encodeURIComponent(q)] : ['Look on Open Library →', 'https://openlibrary.org/search?q=' + encodeURIComponent(q)]);
+        else shelfOf(count(shelf.results.length, kindWord()) + ' for “' + q + '”', shelf.results, shelf.kind === 'manga' || shelf.kind === 'comics' ? 'All issues & full reader' : 'Free to read and download');
       }).catch(function () {
         if (t === shelf.token && out.isConnected) say('The library did not answer. Please search again.');
       });
