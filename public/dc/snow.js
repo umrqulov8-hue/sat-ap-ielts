@@ -56,8 +56,8 @@
     '.ufq-snow-frost .ufq-f-br{right:0;bottom:0;transform:scaleX(-1);--fx:44px;animation-delay:.25s}',
     '.ufq-snow-frost .ufq-f-tr{right:0;top:0;transform:scale(-1,-1);opacity:.5;--fx:44px;--fy:-34px;animation-delay:.5s}',
     'html.ufq-snow-off .ufq-snow-cap,html.ufq-snow-off .ufq-snow-frost{opacity:0!important;transform:translateY(-3px)}',
-    /* the side menu is on every page: its frost must not play its entrance again on each navigation */
-    '.side .ufq-snow-cap,.side .ufq-snow-frost svg{animation:none!important}'
+    /* the side menu is on every page: only its snow strip stays still; the frost ornaments grow in as everywhere else */
+    '.side .ufq-snow-cap{animation:none!important}'
   ].join('');
   (document.head || document.documentElement).appendChild(style);
 
