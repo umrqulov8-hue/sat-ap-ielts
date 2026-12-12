@@ -944,14 +944,14 @@
     };
   })();
   /* remove the design's sample-only areas and fix role-based links */
-  var hideAdmin = document.createElement('style'); hideAdmin.textContent = 'a.nv[href="/admin"]{display:none!important}.drawer,.dlg,.dlg *{scrollbar-width:none}.drawer::-webkit-scrollbar,.dlg::-webkit-scrollbar,.dlg *::-webkit-scrollbar{display:none}'; (document.head || document.documentElement).appendChild(hideAdmin);
+  var hideAdmin = document.createElement('style'); hideAdmin.textContent = 'a.nv[href="/admin"],a.nv[href="/teacher"]{display:none!important}.drawer,.dlg,.dlg *{scrollbar-width:none}.drawer::-webkit-scrollbar,.dlg::-webkit-scrollbar,.dlg *::-webkit-scrollbar{display:none}'; (document.head || document.documentElement).appendChild(hideAdmin);
   /* The role is remembered, so the Admin entry is in the side menu from the first paint instead of
      popping in after the profile request on every page. The request below still has the last word. */
   var adminStyle = null;
   function setAdminLink(on) {
     if (on && !adminStyle) {
       adminStyle = document.createElement('style');
-      adminStyle.textContent = 'a.nv[href="/admin"]{display:flex!important}';
+      adminStyle.textContent = 'a.nv[href="/admin"],a.nv[href="/teacher"]{display:flex!important}';
       (document.head || document.documentElement).appendChild(adminStyle);
     } else if (!on && adminStyle) { adminStyle.remove(); adminStyle = null; }
   }
@@ -1228,19 +1228,38 @@
     }
     return { cur: cur, usedThisWeek: !!used[weekOf(new Date())] };
   };
-  /* sidebar: real target line, initial, streak-freeze count */
-  var decR = null, decObs = null;
+  /* sidebar: real target line, initial, streak-freeze count, Teacher nav, XP/level */
+  var decR = null, decObs = null, decXp = null;
+  try {
+    var uid0 = (Ufq.user() || {}).id || '';
+    var xpC = uid0 ? JSON.parse(localStorage.getItem('ufq_xp_cache_' + uid0) || 'null') : null;
+    if (xpC && typeof xpC.xp === 'number') decXp = xpC.xp;
+  } catch (e) { /* ignore */ }
   Ufq.decorate = function (R) {
     if (R) decR = R;
     var g = Ufq.goal();
-    var line = 'Target ' + g.target + (g.date ? ' · ' + g.date.replace(/ \d{4}$/, '') : '');
+    var xpTag = decXp != null ? (' · Lvl ' + (Math.floor(decXp / 200) + 1) + ' (' + decXp + ' XP)') : '';
+    var line = 'Target ' + g.target + (g.date ? ' · ' + g.date.replace(/ \d{4}$/, '') : '') + xpTag;
     var init = ((Ufq.displayName() || 'U').trim()[0] || 'U').toUpperCase();
     var apply = function () {
+      document.querySelectorAll('a.nv[href="/admin"]').forEach(function (adm) {
+        if (adm.parentNode && !adm.parentNode.querySelector('a.nv[href="/teacher"]')) {
+          var t = document.createElement('a');
+          t.className = 'nv' + (location.pathname === '/teacher' ? ' act' : '');
+          t.href = '/teacher';
+          t.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Teacher</span>';
+          adm.parentNode.insertBefore(t, adm);
+        }
+      });
       document.querySelectorAll('a.acct').forEach(function (a) {
         var spans = a.querySelectorAll('span');
         if (spans[0] && spans[0].textContent !== init) spans[0].textContent = init;
         spans.forEach(function (sp) { if (/^Target \d+/.test(sp.textContent) && sp.textContent !== line) sp.textContent = line; });
       });
+      if (decXp != null) {
+        var badge = 'Lvl ' + (Math.floor(decXp / 200) + 1) + ' · ' + decXp + ' XP →';
+        document.querySelectorAll('[data-ufq-xp]').forEach(function (el) { if (el.textContent !== badge) el.textContent = badge; });
+      }
       if (decR && decR.days) {
         var left = (Ufq.freezeStreak(decR.days).usedThisWeek ? 0 : 1) + ' left';
         document.querySelectorAll('[data-ufq="freeze"]').forEach(function (fr) { if (fr.textContent !== left) fr.textContent = left; });
@@ -1257,6 +1276,13 @@
       var days = {}, join = Ufq.today(); (rows || []).forEach(function (x) { days[x.login_date] = 1; if (x.login_date < join) join = x.login_date; });
       Ufq.decorate({ days: days, join: join });
     }).catch(function () { Ufq.decorate(null); });
+    Ufq.rest('/rest/v1/xp_events?select=xp&limit=500').then(function (rows) {
+      if (!Array.isArray(rows)) return;
+      var total = 0; rows.forEach(function (r) { total += Number(r.xp) || 0; });
+      decXp = total;
+      try { var uid1 = (Ufq.user() || {}).id; if (uid1) localStorage.setItem('ufq_xp_cache_' + uid1, JSON.stringify({ xp: total, t: Date.now() })); } catch (e) { /* ignore */ }
+      Ufq.decorate(null);
+    }).catch(function () { /* table may not be migrated yet */ });
   }
   /* every signed-in page: pick up a pending invite once, turn suspended accounts away, guard Admin */
   if (Ufq.isSignedIn() && page && !PUBLIC[page]) {

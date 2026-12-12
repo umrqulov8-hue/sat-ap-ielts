@@ -212,7 +212,7 @@ a{color:#003049}
 <sc-for list="{{uniCards}}" as="u" hint-placeholder-count="4">
 <article class="ucard">
 <div class="uph">
-<sc-if value="{{u.hasImg}}" hint-placeholder-val="{{ true }}"><img src="{{u.img}}" alt="{{u.imgAlt}}" loading="lazy" decoding="async" width="900" height="560"></sc-if>
+<sc-if value="{{u.hasImg}}" hint-placeholder-val="{{ true }}"><img src="{{u.img}}" alt="{{u.imgAlt}}" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="900" height="560"></sc-if>
 <sc-if value="{{u.noImg}}" hint-placeholder-val="{{ false }}"><div class="uph-ph srf" aria-hidden="true">{{u.initials}}</div></sc-if>
 <div class="uph-shade"></div>
 <span class="uph-state">{{u.stateName}}</span>
@@ -604,10 +604,22 @@ function initialsOf(name) {
 
 /* campus photo and facts: built-in schools come ready from universities-media.js (Wikipedia / Wikimedia Commons);
    any other school (added in Admin, found through Scorecard) is looked up on Wikipedia once and remembered on this device */
+function normUniKey(name) {
+  return String(name || '')
+    .toLowerCase()
+    .replace(/[-–—]/g, ' ')
+    .replace(/\b(main campus|in the city of new york)\b/g, '')
+    .replace(/[^a-z0-9\s]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function mediaOf(u, looked) {
   let slug = String(u.id || '').indexOf('b:') === 0 ? String(u.id).slice(2) : '';
   if (!slug && Array.isArray(window.UFQ_UNIS)) { /* a Scorecard school with the same name as a built-in one reuses its photo */
-    const hit = window.UFQ_UNIS.filter((r) => String(r[1]).toLowerCase() === String(u.name || '').toLowerCase())[0];
+    const rawName = String(u.name || '').toLowerCase();
+    const normName = normUniKey(u.name);
+    const hit = window.UFQ_UNIS.filter((r) => String(r[1]).toLowerCase() === rawName || normUniKey(r[1]) === normName)[0];
     if (hit) slug = hit[0];
   }
   const base = (window.UFQ_UNI_MEDIA && slug && window.UFQ_UNI_MEDIA[slug]) || (looked && looked[String(u.name || '').toLowerCase()]) || null;
@@ -618,7 +630,8 @@ const WIKI_KEY = 'ufq_uni_wiki:';
 function wikiLookup(name) {
   const key = WIKI_KEY + String(name).toLowerCase();
   try { const c = JSON.parse(localStorage.getItem(key) || 'null'); if (c && Date.now() - c.t < 2592000000) return Promise.resolve(c.v); } catch (e) { /* ignore */ }
-  return fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(String(name).replace(/ /g, '_')) + '?redirect=true', { headers: { Accept: 'application/json' } })
+  const cleanName = String(name).replace(/\s*[-–—]\s*Main Campus$/i, '').trim();
+  return fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(cleanName.replace(/ /g, '_')) + '?redirect=true', { headers: { Accept: 'application/json' } })
     .then((r) => (r.ok ? r.json() : null))
     .then((d) => {
       let v = {};
@@ -637,7 +650,7 @@ function wikiLookup(name) {
     .catch(() => ({}));
 }
 
-const PAGE_SIZE = 12;
+const PAGE_SIZE = 24;
 
 function satRangeOf(u) {
   if (u.sat_rw_25 != null && u.sat_math_25 != null && u.sat_rw_75 != null && u.sat_math_75 != null) {
@@ -658,7 +671,7 @@ class Component extends DCLogic {
       admMax: '',
       stateFilter: '',
       sizeFilter: '',
-      sortKey: '',
+      sortKey: 'sat_desc',
       page: 0,
       hasMore: false,
       uniLoading: true,
@@ -748,7 +761,7 @@ class Component extends DCLogic {
     if (st.sizeFilter === 'small') params.set('size_max', '4999');
     if (st.sizeFilter === 'medium') { params.set('size_min', '5000'); params.set('size_max', '14999'); }
     if (st.sizeFilter === 'large') params.set('size_min', '15000');
-    params.set('sort', st.sortKey || 'adm_asc');
+    params.set('sort', st.sortKey || 'sat_desc');
     params.set('page', String(p));
     params.set('per_page', String(PAGE_SIZE));
 

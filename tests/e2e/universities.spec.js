@@ -57,7 +57,7 @@ test.describe('Universities', () => {
   test('built-in list works without a Scorecard key: search, state, sort, paging', async ({ page }) => {
     await setup(page);
     await page.goto('/universities');
-    await expect(cards(page)).toHaveCount(12);
+    await expect(cards(page)).toHaveCount(24);
     await expect(page.getByText('Showing our built-in list')).toBeVisible();
 
     await page.getByPlaceholder('e.g. Stanford, Boston').fill('stanford');
@@ -67,7 +67,7 @@ test.describe('Universities', () => {
     await expect(cards(page).first()).toContainText('4%');
 
     await page.getByRole('button', { name: 'Reset' }).click();
-    await expect(cards(page)).toHaveCount(12);
+    await expect(cards(page)).toHaveCount(24);
     await page.getByRole('button', { name: 'Next' }).click();
     await expect(page.getByText('Page 2')).toBeVisible();
     await page.getByRole('button', { name: 'Previous' }).click();
@@ -119,7 +119,7 @@ test.describe('Universities', () => {
       ],
     });
     await page.goto('/universities');
-    await expect(cards(page)).toHaveCount(12);
+    await expect(cards(page)).toHaveCount(24);
     // save Harvard (reach), Rutgers (likely), Purdue-ish target via search
     for (const name of ['Harvard', 'Rutgers', 'Wisconsin']) {
       await page.getByPlaceholder('e.g. Stanford, Boston').fill(name);

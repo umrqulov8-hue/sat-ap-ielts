@@ -709,6 +709,9 @@ async function handleUni(req, res) {
       'latest.admissions.admission_rate.overall__range',
       `${admMin !== null ? admMin : 0}..${admMax !== null ? admMax : 1}`
     );
+  } else if (!q && sortKey === 'adm_asc') {
+    params.set('school.degrees_awarded.predominant', '3');
+    params.set('latest.admissions.admission_rate.overall__range', '0.005..1');
   }
   if (sizeMin !== null || sizeMax !== null) {
     params.set(
