@@ -122,7 +122,7 @@ test('card frost waits for the card to be seen and plays slowly; background snow
 test('data pages are held back until their first requests settle, and empty script placeholders take no gap', () => {
   const js = read('public/dc/bridge.js')
   expect(js).toContain('html.ufq-wait main{opacity:0!important}')
-  expect(js).toContain('setTimeout(gRelease, 500)') // never longer than 1.3 s
+  expect(js).toMatch(/setTimeout\(gRelease,\s*(500|950)\)/) // never longer than 1.3 s
   expect(js).toMatch(/#ufq-announcements:empty,#ufq-live-mock-card:empty,#ufq-homework-card:empty/)
 })
 

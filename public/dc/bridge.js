@@ -46,7 +46,7 @@
       var gRelease = function () { if (gOpen) return; gOpen = true; clearTimeout(gTimer); rootEl.classList.remove('ufq-wait'); };
       var gCheck = function () { clearTimeout(gTimer); if (!gOpen && gDom && gBusy === 0) gTimer = setTimeout(gRelease, gSeen ? 100 : 150); };
       if (!gDom) document.addEventListener('DOMContentLoaded', function () { gDom = true; gCheck(); });
-      setTimeout(gRelease, 500);
+      setTimeout(gRelease, 950);
       var rawFetch = window.fetch;
       if (rawFetch) {
         window.fetch = function (input) {
@@ -54,8 +54,8 @@
           if (!gOpen) {
             var u = ''; try { u = typeof input === 'string' ? input : (input && input.url) || ''; } catch (e) { u = ''; }
             var gm = ''; try { gm = String((arguments[1] && arguments[1].method) || (input && input.method) || 'GET').toUpperCase(); } catch (e) { gm = 'GET'; }
-            /* only the requests that fill the page keep it hidden: writes, rpc calls, sign-in plumbing and side checks (role, tour, banners) never do */
-            if (/supabase\.co|\/api\//.test(u) && gm === 'GET' && !/\/rpc\/|\/auth\/v1\/|profiles\?select=(role|tour_done)|site_settings|announcements|teacher_notes|practice_tests\?select=score,total,subject,taken_at|saved_universities|university_deadlines|guides\?slug|live_mocks|\/api\/(reminders|admin)/.test(u)) { gBusy++; gSeen = true; clearTimeout(gTimer); var fin = function () { gBusy--; gCheck(); }; pr.then(fin, fin); }
+            /* hold page reveal briefly until initial data GETs settle so widgets do not pop in after paint */
+            if (/supabase\.co|\/api\//.test(u) && gm === 'GET' && !/\/rpc\/|\/auth\/v1\/|profiles\?select=(role|tour_done)|site_settings|teacher_notes|\/api\/(reminders|admin)/.test(u)) { gBusy++; gSeen = true; clearTimeout(gTimer); var fin = function () { gBusy--; gCheck(); }; pr.then(fin, fin); }
           }
           return pr;
         };
@@ -97,10 +97,28 @@
   /* ---------------- session ---------------- */
   /* short-lived read cache: a page opened again within 5 minutes paints with its real data at once instead of empty-then-filled.
      Any write (POST/PATCH/DELETE) empties it, so results you just saved always show. */
-  var CACHEABLE = /\/rest\/v1\/(user_scores|login_streaks|subjects|mock_tests|practice_progress|profiles|universities_extra|saved_universities|university_deadlines|guides|site_settings|announcements)\?/;
-  function cacheGet(key) { try { var r = JSON.parse(sessionStorage.getItem(key) || 'null'); if (r && Date.now() - r.t < 300000) return r.v; } catch (e) { /* ignore */ } return undefined; }
-  function cachePut(key, v) { try { var j = JSON.stringify({ t: Date.now(), v: v }); if (j.length < 600000) sessionStorage.setItem(key, j); } catch (e) { /* storage full or blocked */ } }
-  function cacheClear() { try { Object.keys(sessionStorage).forEach(function (k) { if (k.indexOf('ufq_c:') === 0) sessionStorage.removeItem(k); }); } catch (e) { /* ignore */ } }
+  var CACHEABLE = /\/rest\/v1\/(user_scores|login_streaks|subjects|mock_tests|practice_progress|profiles|universities_extra|saved_universities|university_deadlines|guides|site_settings|announcements|live_mocks|assignments|assignment_status|qotd_answers|xp_events|videos|book_overrides|vocab_edits|saved_questions|class_members|mistake_tags|practice_tests|certificates|classes|friendships|reading_progress|reading_stats|success_stories|posts)\?/;
+  var revalAt = {};
+  function cacheGet(key) {
+    try {
+      var r = JSON.parse(localStorage.getItem(key) || sessionStorage.getItem(key) || 'null');
+      if (r && Date.now() - r.t < 600000) return r.v;
+    } catch (e) { /* ignore */ }
+    return undefined;
+  }
+  function cachePut(key, v) {
+    try {
+      var j = JSON.stringify({ t: Date.now(), v: v });
+      if (j.length < 400000) localStorage.setItem(key, j);
+      else if (j.length < 600000) sessionStorage.setItem(key, j);
+    } catch (e) { /* storage full or blocked */ }
+  }
+  function cacheClear() {
+    try {
+      Object.keys(sessionStorage).forEach(function (k) { if (k.indexOf('ufq_c:') === 0) sessionStorage.removeItem(k); });
+      Object.keys(localStorage).forEach(function (k) { if (k.indexOf('ufq_c:') === 0) localStorage.removeItem(k); });
+    } catch (e) { /* ignore */ }
+  }
   /* last known numbers, kept on this device: a page shows them at once and swaps in the server's answer when it arrives */
   var SAVED = 'ufq_d:';
   function savedKey(name) { return SAVED + ((Ufq.user() || {}).id || '') + ':' + name; }
@@ -112,7 +130,7 @@
     try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; }
   }
   function save(s) {
-    if (!s) { savedForget(); try { localStorage.removeItem(KEY); } catch (e) { /* storage blocked */ } return null; }
+    if (!s) { cacheClear(); savedForget(); try { localStorage.removeItem(KEY); } catch (e) { /* storage blocked */ } return null; }
     if (!s.expires_at && s.expires_in) s.expires_at = Math.floor(Date.now() / 1000) + Number(s.expires_in);
     try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* storage blocked */ }
     return s;
@@ -349,8 +367,22 @@
       if (window.__ufqHosted && !/rpc\/(livechat_(?!invites)|friends_hub)|music_tracks/.test(path)) return new Promise(function () {});
       opts = opts || {};
       var method = String(opts.method || 'GET').toUpperCase();
-      var key = method === 'GET' && CACHEABLE.test(path) ? 'ufq_c:' + ((Ufq.user() || {}).id || '') + ':' + path : '';
-      if (key) { var hit = cacheGet(key); if (hit !== undefined) return Promise.resolve(hit); }
+      var key = method === 'GET' && !opts.noCache && CACHEABLE.test(path) ? 'ufq_c:' + ((Ufq.user() || {}).id || '') + ':' + path : '';
+      if (key) {
+        var hit = cacheGet(key);
+        if (hit !== undefined) {
+          if (!revalAt[key] || Date.now() - revalAt[key] > 30000) {
+            revalAt[key] = Date.now();
+            setTimeout(function () {
+              ensureFresh().then(function (s) {
+                var token = s && s.access_token;
+                return api(path, Object.assign({}, opts, { headers: Object.assign(authHeaders(token), opts.headers || {}) }));
+              }).then(function (fresh) { cachePut(key, fresh); }).catch(function () {});
+            }, 50);
+          }
+          return Promise.resolve(hit);
+        }
+      }
       /* several widgets ask for the same row at boot (the role check, the streak, subjects):
          share one request instead of sending three identical ones */
       if (method === 'GET' && restPending[path]) return restPending[path];
